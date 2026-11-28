@@ -44,6 +44,13 @@ importers:
       '@ode/server':
         specifier: workspace:*
         version: link:../../packages/server
+      '@vscode/ripgrep':
+        specifier: ^1.18.0
+        version: 1.18.0
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
 
   apps/desktop:
     dependencies:

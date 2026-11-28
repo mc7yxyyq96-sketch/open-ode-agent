@@ -10,7 +10,11 @@
   "dependencies": {
     "@ode/client": "workspace:*",
     "@ode/core": "workspace:*",
-    "@ode/server": "workspace:*"
+    "@ode/server": "workspace:*",
+    "@vscode/ripgrep": "^1.18.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

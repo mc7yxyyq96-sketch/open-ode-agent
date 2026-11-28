@@ -11,7 +11,7 @@ await build({
   format: 'esm',
   target: 'node24',
   packages: 'bundle',
-  external: ['electron'],
+  external: ['electron', '@vscode/ripgrep'],
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   logLevel: 'info',
 })
