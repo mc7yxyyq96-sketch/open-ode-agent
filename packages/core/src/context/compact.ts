@@ -171,7 +171,7 @@ Write a concise, dense, factual summary (~400–900 words, terse bullets) anothe
 2. Progress: what has been done (files read, edited or created, commands run and their results).
 3. Current state: what was happening right before this point, including errors still unresolved.
 4. Next steps: the remaining work, in order.
-5. Key facts: exact paths, function names, error messages, decisions and values that must not be lost (for fiction/novel tasks: immutable world canon, timeline dates/ages, character voice fingerprints, current chapter/location/props, and unpaid plot threads).
+5. Key facts: exact paths, function names, error messages, decisions and values that must not be lost.
 Efficiency rules:
 - Never copy long file contents, code blocks, scripts, tables, or asset/character sheets that already exist on disk — cite their exact file paths instead.
 - Drop superseded debugging attempts and redundant chatter; keep only outcomes and unresolved issues.
@@ -275,25 +275,15 @@ export function anchorText(a: GoalAnchor): string {
   return out.join('\n')
 }
 
-const NOVEL_FILE_ANCHOR_RE = /(?:^|[\\/])(?:novels|小说)[\\/]|(?:^|[\\/])(?:00-世界观铁律表\.json|00-大纲\.md|01-人物档案\.md|02-情绪曲线\.md|03-黄金开篇\.md|第0*\d+章.*\.md)$/
-
-export function isNovelGoalAnchor(a: GoalAnchor): boolean {
-  return a.files.some((f) => NOVEL_FILE_ANCHOR_RE.test(f))
-}
-
 /** The user-role message that replaces compacted history in the model context. */
 export function summaryMessage(summary: string, anchor: GoalAnchor): ModelMessage {
   const a = anchorText(anchor)
-  const novelReminder = isNovelGoalAnchor(anchor)
-    ? '\nNovel continuity guard: before writing the next chapter, call NovelCheck (mode: "brief") or re-read 00-世界观铁律表.json and the last chapter\'s ending so timeline dates, character voices, and unpaid clues stay exact.'
-    : ''
   return {
     role: 'user',
     content:
       `<context-summary>\nEarlier messages in this conversation were compacted to save context. Summary:\n\n${summary.trim()}\n` +
       (a ? `\nKept verbatim:\n${a}\n` : '') +
-      `</context-summary>\nContinue from here. If a task was in progress, carry on with the next step; do not repeat finished work.` +
-      novelReminder,
+      `</context-summary>\nContinue from here. If a task was in progress, carry on with the next step; do not repeat finished work.`,
   }
 }
 
