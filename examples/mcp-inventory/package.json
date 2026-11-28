@@ -1,0 +1,12 @@
+{
+  "name": "@ode/example-mcp-inventory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny MCP server (stdio or streamable HTTP) used by tests and the phase 3 demo",
+  "bin": { "inventory-mcp": "./server.mjs" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,21 @@
+/* Settings → Security & privacy */
+.sec-page { width: min(720px, calc(100vw - 48px)); }
+.sec-body { display: flex; flex-direction: column; gap: 10px; }
+.sec-status { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg, 10px); border: 1px solid var(--border); background: var(--surface-1); }
+.sec-status.tone-ok .sec-status-icon, .sec-title-icon.tone-ok { color: var(--success); }
+.sec-status.tone-warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+.sec-status.tone-warn .sec-status-icon, .sec-title-icon.tone-warn { color: var(--warn); }
+.sec-status.tone-off .sec-status-icon, .sec-title-icon.tone-off { color: var(--text-3, var(--muted)); }
+.sec-row { display: flex; align-items: center; gap: 14px; padding: 6px 0; }
+.sec-row-text { flex: 1; min-width: 0; }
+.sec-row-title { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.sec-locked { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3, var(--muted)); }
+.sec-textarea { width: 100%; resize: vertical; padding: 8px 10px; border-radius: var(--r-md, 8px); border: 1px solid var(--border); background: var(--surface-0, transparent); color: inherit; font-size: 12px; }
+.sec-warn { display: flex; align-items: center; gap: 5px; color: var(--warn); margin-top: 4px; }
+.sec-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.sec-blocked ul { margin: 6px 0 0; padding-left: 18px; }
+.sec-files { margin-top: 6px; word-break: break-all; }
+.sec-chip { padding: 3px 10px; border: 0; border-radius: var(--r-full); background: var(--surface-2); color: var(--text-2); font: inherit; font-size: var(--fs-12); cursor: pointer; }
+.sec-chip:hover:not(:disabled) { background: var(--surface-3); }
+.sec-chip.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-medium); }
+.sec-chip:disabled { opacity: 0.55; cursor: default; }

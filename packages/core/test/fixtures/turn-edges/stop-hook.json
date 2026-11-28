@@ -1,0 +1,405 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "All "
+  },
+  {
+   "type": "message.delta",
+   "text": "done."
+  },
+  {
+   "type": "usage",
+   "inputTokens": 706,
+   "outputTokens": 3,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 709,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "All done."
+  },
+  {
+   "type": "hook.result",
+   "event": "Stop",
+   "command": "echo \"Run the tests first.\" >&2; exit 2",
+   "outcome": "blocked",
+   "exitCode": 2,
+   "durationMs": "<t>",
+   "message": "Run the tests first.",
+   "effect": "continued"
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "usage",
+   "inputTokens": 764,
+   "outputTokens": 5,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 769,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: "
+  },
+  {
+   "type": "hook.result",
+   "event": "Stop",
+   "command": "echo \"Run the tests first.\" >&2; exit 2",
+   "outcome": "blocked",
+   "exitCode": 2,
+   "durationMs": "<t>",
+   "message": "Run the tests first.",
+   "effect": "continued"
+  },
+  {
+   "type": "step.start",
+   "step": 3
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "usage",
+   "inputTokens": 825,
+   "outputTokens": 5,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 830,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: "
+  },
+  {
+   "type": "hook.result",
+   "event": "Stop",
+   "command": "echo \"Run the tests first.\" >&2; exit 2",
+   "outcome": "blocked",
+   "exitCode": 2,
+   "durationMs": "<t>",
+   "message": "Run the tests first.",
+   "effect": "continued"
+  },
+  {
+   "type": "step.start",
+   "step": 4
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "usage",
+   "inputTokens": 886,
+   "outputTokens": 5,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 891,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: "
+  },
+  {
+   "type": "hook.result",
+   "event": "Stop",
+   "command": "echo \"Run the tests first.\" >&2; exit 2",
+   "outcome": "blocked",
+   "exitCode": 2,
+   "durationMs": "<t>",
+   "message": "Run the tests first."
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "fix it"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "All done."
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: "
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: "
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: "
+    }
+   ]
+  }
+ ],
+ "notRemembered": null,
+ "run": null,
+ "rewindNote": null,
+ "sent": [
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "fix it"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "fix it"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "All done."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "fix it"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "All done."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: "
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "fix it"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "All done."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: "
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: "
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>A Stop hook asked you to keep working before you finish:\nRun the tests first.</system-reminder>"
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "answer "
+  },
+  {
+   "type": "message.delta",
+   "text": "one"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 705,
+   "outputTokens": 3,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 708,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "answer one"
+  },
+  {
+   "type": "steer.applied",
+   "ids": [
+    "id1"
+   ],
+   "text": "also check b",
+   "index": 2
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "message.delta",
+   "text": "also "
+  },
+  {
+   "type": "message.delta",
+   "text": "check "
+  },
+  {
+   "type": "message.delta",
+   "text": "b"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 739,
+   "outputTokens": 8,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 747,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: also check b"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "start"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "answer one"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "also check b"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: also check b"
+    }
+   ]
+  }
+ ],
+ "notRemembered": null,
+ "run": null,
+ "rewindNote": null,
+ "sent": [
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "start"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "start"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "answer one"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "also check b"
+     }
+    ]
+   }
+  ]
+ ]
+}

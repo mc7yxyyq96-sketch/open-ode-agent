@@ -1,0 +1,33 @@
+{
+  "name": "ode-agent",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/tsconfig.json",
+    "lint": "biome lint --error-on-warnings packages/core packages/server packages/client apps/cli apps/desktop/src apps/desktop/test",
+    "test": "vitest run --maxWorkers=2",
+    "ode": "node apps/cli/bin/ode.mjs",
+    "build:cli": "node apps/cli/scripts/build.mjs",
+    "build": "node apps/cli/scripts/build.mjs && pnpm --filter @ode/desktop build",
+    "desktop": "pnpm --filter @ode/desktop build && pnpm --filter @ode/desktop start",
+    "dist:linux": "pnpm --filter @ode/desktop dist:linux",
+    "dist:win": "pnpm --filter @ode/desktop dist:win",
+    "dist:mac": "pnpm --filter @ode/desktop dist:mac"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^24.19.2",
+    "@types/picomatch": "^4.0.3",
+    "jsdom": "30.1.3",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

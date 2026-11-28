@@ -1,0 +1,299 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "usage",
+   "inputTokens": 665,
+   "outputTokens": 25,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 690,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id1",
+   "name": "Task",
+   "input": {
+    "description": "look",
+    "prompt": "look at a.txt",
+    "subagent_type": "explore"
+   }
+  },
+  {
+   "type": "subagent.start",
+   "toolCallId": "id1",
+   "agentId": "id5",
+   "role": "explore",
+   "description": "look",
+   "model": "mock/scripted"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 873,
+   "outputTokens": 12,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>",
+   "agent": {
+    "id": "id5",
+    "toolCallId": "id1",
+    "role": "explore"
+   }
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id2",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   },
+   "agent": {
+    "id": "id5",
+    "toolCallId": "id1",
+    "role": "explore"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id2",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false,
+   "agent": {
+    "id": "id5",
+    "toolCallId": "id1",
+    "role": "explore"
+   }
+  },
+  {
+   "type": "usage",
+   "inputTokens": 944,
+   "outputTokens": 4,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>",
+   "agent": {
+    "id": "id5",
+    "toolCallId": "id1",
+    "role": "explore"
+   }
+  },
+  {
+   "type": "subagent.done",
+   "toolCallId": "id1",
+   "agentId": "id5",
+   "role": "explore",
+   "status": "done",
+   "steps": 2,
+   "toolCalls": 1,
+   "inputTokens": 1817,
+   "outputTokens": 16,
+   "durationMs": "<t>",
+   "summary": "child report"
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id1",
+   "name": "Task",
+   "output": "child report\n\n[explore agent · done · 1 tool call · 1.8k tokens · <dur> · session id5]",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "usage",
+   "inputTokens": 776,
+   "outputTokens": 53,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 829,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id3",
+   "name": "Task",
+   "input": {
+    "description": "x",
+    "prompt": "x",
+    "subagent_type": "explore",
+    "id": "a",
+    "depends_on": [
+     "missing"
+    ]
+   }
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id4",
+   "name": "Task",
+   "input": {
+    "description": "y",
+    "prompt": "y",
+    "subagent_type": "explore",
+    "id": "b"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id3",
+   "name": "Task",
+   "output": "Plan rejected, no task in it ran: Task \"a\" depends on unknown task \"missing\". Known ids: a, b. Put every task of the plan in the same message, or depend on one that already finished.",
+   "isError": true
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id4",
+   "name": "Task",
+   "output": "Plan rejected, no task in it ran: Task \"a\" depends on unknown task \"missing\". Known ids: a, b. Put every task of the plan in the same message, or depend on one that already finished.",
+   "isError": true
+  },
+  {
+   "type": "step.start",
+   "step": 3
+  },
+  {
+   "type": "message.delta",
+   "text": "plan "
+  },
+  {
+   "type": "message.delta",
+   "text": "done"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1021,
+   "outputTokens": 3,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1024,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "plan done"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "delegate"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id1",
+     "toolName": "Task",
+     "input": {
+      "description": "look",
+      "prompt": "look at a.txt",
+      "subagent_type": "explore"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id1",
+     "toolName": "Task",
+     "output": {
+      "type": "text",
+      "value": "child report\n\n[explore agent · done · 1 tool call · 1.8k tokens · <dur> · session id5]"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id3",
+     "toolName": "Task",
+     "input": {
+      "description": "x",
+      "prompt": "x",
+      "subagent_type": "explore",
+      "id": "a",
+      "depends_on": [
+       "missing"
+      ]
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id4",
+     "toolName": "Task",
+     "input": {
+      "description": "y",
+      "prompt": "y",
+      "subagent_type": "explore",
+      "id": "b"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id3",
+     "toolName": "Task",
+     "output": {
+      "type": "text",
+      "value": "Error: Plan rejected, no task in it ran: Task \"a\" depends on unknown task \"missing\". Known ids: a, b. Put every task of the plan in the same message, or depend on one that already finished."
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id4",
+     "toolName": "Task",
+     "output": {
+      "type": "text",
+      "value": "Error: Plan rejected, no task in it ran: Task \"a\" depends on unknown task \"missing\". Known ids: a, b. Put every task of the plan in the same message, or depend on one that already finished."
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "plan done"
+    }
+   ]
+  }
+ ]
+}

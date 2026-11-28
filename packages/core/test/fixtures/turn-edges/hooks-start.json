@@ -1,0 +1,227 @@
+{
+ "events": [
+  {
+   "type": "hook.result",
+   "event": "SessionStart",
+   "command": "echo \"session ready\"",
+   "outcome": "ok",
+   "exitCode": 0,
+   "durationMs": "<t>",
+   "message": "added 1 line(s) of context",
+   "effect": "context"
+  },
+  {
+   "type": "hook.result",
+   "event": "UserPromptSubmit",
+   "command": "if grep -qi password; then echo \"Prompts must not contain passwords.\" >&2; exit 2; fi; echo \"Current sprint: S42\"",
+   "outcome": "blocked",
+   "exitCode": 2,
+   "durationMs": "<t>",
+   "message": "Prompts must not contain passwords.",
+   "effect": "blocked_prompt"
+  },
+  {
+   "type": "done",
+   "reason": "blocked"
+  },
+  {
+   "type": "hook.result",
+   "event": "UserPromptSubmit",
+   "command": "if grep -qi password; then echo \"Prompts must not contain passwords.\" >&2; exit 2; fi; echo \"Current sprint: S42\"",
+   "outcome": "ok",
+   "exitCode": 0,
+   "durationMs": "<t>",
+   "message": "added 1 line(s) of context",
+   "effect": "context"
+  },
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "first"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 739,
+   "outputTokens": 2,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 741,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "first"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  },
+  {
+   "type": "hook.result",
+   "event": "UserPromptSubmit",
+   "command": "if grep -qi password; then echo \"Prompts must not contain passwords.\" >&2; exit 2; fi; echo \"Current sprint: S42\"",
+   "outcome": "ok",
+   "exitCode": 0,
+   "durationMs": "<t>",
+   "message": "added 1 line(s) of context",
+   "effect": "context"
+  },
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "message.delta",
+   "text": "and "
+  },
+  {
+   "type": "message.delta",
+   "text": "now?"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 799,
+   "outputTokens": 7,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 806,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: and now?"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>UserPromptSubmit hook output:\nCurrent sprint: S42</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "what are we working on?"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "first"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>UserPromptSubmit hook output:\nCurrent sprint: S42</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "and now?"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: and now?"
+    }
+   ]
+  }
+ ],
+ "notRemembered": null,
+ "run": null,
+ "rewindNote": null,
+ "sent": [
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>UserPromptSubmit hook output:\nCurrent sprint: S42</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "what are we working on?"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>UserPromptSubmit hook output:\nCurrent sprint: S42</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "what are we working on?"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "first"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>UserPromptSubmit hook output:\nCurrent sprint: S42</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "and now?"
+     }
+    ]
+   }
+  ]
+ ]
+}

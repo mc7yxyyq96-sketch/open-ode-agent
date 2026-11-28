@@ -1,0 +1,33 @@
+/* INV-6d3 「你的价格」 on a connection */
+.conn-prices .conn-card-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.conn-prices-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--sp-2);
+}
+.conn-prices-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.6fr) repeat(3, minmax(70px, 1fr)) 28px;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.conn-prices-row .field {
+  min-width: 0;
+}
+.conn-prices-row.bad .field {
+  border-color: var(--danger);
+}
+.conn-prices-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.conn-prices-note {
+  margin-top: var(--sp-2);
+  line-height: var(--lh-body);
+}

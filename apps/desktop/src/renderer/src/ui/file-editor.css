@@ -1,0 +1,191 @@
+/*
+ * FE-a editable file panel. Theme tokens only; one quiet surface, no box inside a box: the warnings are tinted strips,
+ * the diff reuses the app's <Diff> (its --diff-* colours, minimap and change pill).
+ */
+.fe {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.fe-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 6px 12px;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  flex: none;
+}
+.fe-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+.fe-counts .add {
+  color: var(--success);
+}
+.fe-counts .del {
+  color: var(--danger);
+}
+.fe-note,
+.fe-warn,
+.fe-saved {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 12px 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-12);
+  line-height: var(--lh-tight);
+  flex: none;
+}
+.fe-note {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.fe-warn {
+  background: var(--warn-soft);
+  color: var(--text-1);
+}
+.fe-warn > svg {
+  color: var(--warn);
+  flex: none;
+}
+.fe-warn > span {
+  flex: 1 1 220px;
+}
+.fe-warn.strong b {
+  font-weight: var(--fw-semibold);
+}
+.fe-saved {
+  background: var(--success-soft);
+  color: var(--text-1);
+}
+.fe-saved > svg {
+  color: var(--success);
+}
+.fe-saved.undone {
+  background: var(--surface-2);
+}
+.fe-saved .btn {
+  margin-left: auto;
+}
+.fe-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--surface-1);
+  margin: 0 12px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.fe-main.hidden {
+  display: none;
+}
+.fe-gutter {
+  margin: 0;
+  padding: 8px 10px 8px 12px;
+  min-width: 4ch;
+  text-align: right;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: var(--lh-code);
+  overflow: hidden;
+  user-select: none;
+  flex: none;
+  white-space: pre;
+}
+.fe-area {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  margin: 0;
+  padding: 8px 12px 8px 4px;
+  background: transparent;
+  color: var(--shiki-foreground);
+  font-size: 12.5px;
+  line-height: var(--lh-code);
+  white-space: pre;
+  overflow: auto;
+  tab-size: 4;
+  caret-color: var(--accent);
+}
+.fe-area::selection {
+  background: var(--accent-soft);
+}
+.fe-main:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent-ring);
+}
+.fe-diff {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 12px;
+}
+.fe-diff-h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 0 6px;
+  font-size: var(--fs-12);
+  color: var(--text-1);
+}
+.fe-diff .diff-frame.fe-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fe-diff .diff-frame.fe-fill > .diff {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+}
+.fe-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--text-3);
+  flex: none;
+}
+.fe-refused {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 56px 28px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+}
+.fe-refused > svg {
+  color: var(--warn);
+}
+.fe-refused b {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+.fe-refused .fe-path {
+  font-size: 11px;
+  word-break: break-all;
+}
+.fe-err {
+  color: var(--danger);
+}

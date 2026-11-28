@@ -1,0 +1,53 @@
+/* BL-270c: Auto-review row on the Permissions panel (tokens only) */
+.chat-review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+}
+.chat-review.on {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+.chat-review-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-review-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.chat-review-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.chat-review-err {
+  color: var(--danger);
+}
+
+.chat-review-model {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chat-review-model select {
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+}

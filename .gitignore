@@ -2,3 +2,10 @@ node_modules/
 dist/
 .env
 *.log
+*.tsbuildinfo
+*.tmp.json
+out/
+release/
+coverage/
+.env.*
+.DS_Store

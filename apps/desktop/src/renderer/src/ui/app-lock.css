@@ -1,0 +1,154 @@
+/*
+ * AL-a 应用锁. While locked, #root (and every portal in <body>) is hidden (not just covered): screen shares, window thumbnails and the OS
+ * switcher see only the lock screen. Theme tokens only.
+ */
+html[data-app-locked] body > :not(#app-lock-root) {
+  visibility: hidden;
+}
+:root[data-chrome='mac'] .al-screen[role='dialog'],
+:root[data-chrome='windows'] .al-screen[role='dialog'],
+.al-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--brand-a) 14%, var(--bg)) 0%, var(--bg) 60%);
+  color: var(--text-1);
+  -webkit-app-region: drag;
+}
+:root[data-chrome='mac'] .al-card,
+:root[data-chrome='windows'] .al-card,
+.al-card {
+  -webkit-app-region: no-drag;
+  width: min(360px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5);
+  border-radius: var(--r-xl, 16px);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-lg, 0 20px 60px rgb(0 0 0 / 0.35));
+}
+.al-mark {
+  position: relative;
+  display: inline-flex;
+}
+.al-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.al-title {
+  margin: 0;
+  font-size: var(--fs-18, 18px);
+  font-weight: var(--fw-semibold);
+}
+.al-lead {
+  margin: 0;
+  text-align: center;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+}
+.al-input,
+.al-field {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--r-md, 8px);
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  outline: none;
+}
+.al-input:focus-visible,
+.al-field:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent, var(--brand-a));
+}
+.al-error {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-md, 8px);
+  color: var(--warn);
+  background: var(--warn-soft);
+  font-size: var(--fs-12);
+}
+.al-go {
+  width: 100%;
+  justify-content: center;
+}
+.al-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+.al-link:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+.al-link.danger {
+  color: var(--danger);
+}
+.al-forgot {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-body);
+  text-align: center;
+}
+.app-lock {
+  margin-top: var(--sp-2);
+}
+.al-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) 14px 0;
+}
+.al-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+}
+.al-opt select {
+  background: var(--surface-2);
+  color: var(--text-1);
+  border: none;
+  border-radius: var(--r-sm, 6px);
+  padding: 3px 6px;
+  font: inherit;
+}
+.al-actions {
+  display: inline-flex;
+  gap: var(--sp-3);
+  margin-left: auto;
+}
+.al-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 14px 0;
+  max-width: 420px;
+}
+.al-form-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+.al-note {
+  margin: 0;
+}

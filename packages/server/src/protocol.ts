@@ -1,0 +1,11 @@
+// HTTP / event wire types. BL-342: split by area; this file only re-exports them.
+export * from './protocol-chat'
+export * from './protocol-plugins'
+export * from './protocol-skills'
+export * from './protocol-sessions'
+export * from './protocol-git'
+export * from './protocol-split'
+export * from './protocol-system'
+export * from './protocol-memory'
+export * from './protocol-integrations'
+export * from './protocol-mcp-catalog'

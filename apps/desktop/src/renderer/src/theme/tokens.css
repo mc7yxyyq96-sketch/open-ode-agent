@@ -1,0 +1,253 @@
+/* Design tokens. The only file allowed to contain raw colors. Every other stylesheet uses var(--…). */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+:root {
+  /* type */
+  --font-ui: 'Inter Variable', 'SF Pro Text', 'Segoe UI Variable', system-ui, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'SF Mono', 'Cascadia Code', Menlo, 'Noto Sans Mono CJK SC', monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-32: 32px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-body: 1.6;
+  --lh-tight: 1.3;
+  --lh-code: 1.55;
+
+  /* spacing (4-pt) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* radius */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  /* motion */
+  --dur-fast: 120ms;
+  --dur-med: 180ms;
+  --dur-slow: 260ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* layout */
+  --sidebar-w: 264px;
+  --panel-w: 320px;
+  --header-h: 52px;
+  --thread-w: 768px;
+  /* BL-110: the Ode Agent app icon (About hero) looks the same in both themes, like the packaged icon */
+  --logo-a: #8b97ff;
+  --logo-b: #c58bff;
+  --logo-tile-a: #1d1f27;
+  --logo-tile-b: #111216;
+  --logo-ink: #ffffff;
+  /* BL-070c: language colours on the Code index page (readable on both themes) */
+  --lang-ts: #3178c6;
+  --lang-js: #d9b628;
+  --lang-py: #3d8bd8;
+  --lang-py-2: #f2c94c;
+  --lang-go: #00add8;
+  --lang-rust: #c8643b;
+  --lang-java: #e76f00;
+  --lang-c: #8a8fa3;
+  --lang-cpp: #c0457a;
+
+  /* thinking-effort slider, after the Codex Select-effort / Power control */
+  --effort-fill: #0285ff;
+  --effort-rail-shadow: inset 0 0 2px #0000002e;
+  --effort-tick-lit: #ffffff57;
+  --effort-thumb: #ffffff;
+  --effort-thumb-border: #0003;
+  --effort-thumb-shadow: 0 1px 3px #00000024;
+  --effort-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- dark ---------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0e11;
+  --bg-sidebar: #111216;
+  --surface-1: #16171c;
+  --surface-2: #1d1f25;
+  --surface-3: #25272f;
+  --overlay: rgba(6, 7, 9, 0.62);
+  /* ui-simple: softer hairlines (was #24262d / #353843) */
+  --border: #1f2127;
+  --border-strong: #2b2e36;
+  --text-1: #ededf0;
+  --text-2: #a9adb8;
+  --text-3: #868b98;
+  --text-on-accent: #0d0e11;
+  /* BL-095: QR codes need a light quiet zone in every theme */
+  --qr-bg: #ffffff;
+  --paper: #ffffff; /* BL-060e: the sheet in the PDF preview is paper-white in both themes */
+  --accent: #8b97ff;
+  --accent-hover: #a3adff;
+  --accent-soft: rgba(139, 151, 255, 0.14);
+  --accent-ring: rgba(139, 151, 255, 0.55);
+  /* thinking-effort slider rail (Codex dark track) */
+  --effort-rail: #ffffff1a;
+  --success: #45c08a;
+  --success-soft: rgba(69, 192, 138, 0.14);
+  --warn: #eab550;
+  --warn-soft: rgba(234, 181, 80, 0.13);
+  /* search / find-in-session highlights (BL-096c) */
+  --find-hit: rgba(234, 181, 80, 0.28);
+  --find-hit-text: #f6d58f;
+  --find-current: #eab550;
+  --find-current-text: #1a1406;
+  --danger: #f2707b;
+  --danger-soft: rgba(242, 112, 123, 0.14);
+  --info: #5fb3f0;
+  /* BL-153 slice 3: the Computer tab's activity list looks like a terminal in both themes */
+  --term-bg: #0d1117;
+  --term-text: #d1d5db;
+  --term-dim: #9ca3af;
+  --term-faint: #6b7280;
+  --term-ok: #4ade80;
+  --term-err: #f87171;
+  --term-run: #93c5fd;
+  --diff-add-bg: rgba(69, 192, 138, 0.11);
+  --diff-add-word: rgba(69, 192, 138, 0.3);
+  --diff-del-bg: rgba(242, 112, 123, 0.11);
+  --diff-del-word: rgba(242, 112, 123, 0.3);
+  --diff-gutter: #5d6270;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.24);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 48px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  --scrollbar: rgba(255, 255, 255, 0.1);
+  --scrollbar-hover: rgba(255, 255, 255, 0.2);
+  --brand-a: #8b97ff;
+  --brand-b: #c58bff;
+  --mode-plan: #5fb3f0;
+  --mode-edits: #eab550;
+  --mode-auto: #f2707b;
+  --mode-full: #e8893a;
+  /* sub-agent roles (Agents panel) */
+  --role-explore: #5fb3f0;
+  --role-review: #c58bff;
+  --role-research: #4cc7c0;
+  --role-test: #45c08a;
+  --role-build: #f0a96b;
+  --role-map: #8b97ff;
+  --role-trace: #eab550;
+  --role-reverse: #f2707b;
+  /* BL-102e: other sessions' browser tab groups (accent stays "this session") */
+  --tint-1: #5fb3f0;
+  --tint-2: #c58bff;
+  --tint-3: #4cc7c0;
+  --tint-4: #f0a96b;
+  --tint-5: #e3c15a;
+  --tint-6: #f48fc0;
+
+  /* syntax (Shiki css-variables theme) */
+  --shiki-foreground: #e3e4e8;
+  --shiki-background: transparent;
+  --shiki-token-constant: #f0a96b;
+  --shiki-token-string: #9fd88a;
+  --shiki-token-string-expression: #9fd88a;
+  --shiki-token-comment: #8e94a3;
+  --shiki-token-keyword: #c69cff;
+  --shiki-token-parameter: #f0c987;
+  --shiki-token-function: #7cc4ff;
+  --shiki-token-punctuation: #a9adb8;
+  --shiki-token-link: #7cc4ff;
+}
+
+/* ---------- light ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-sidebar: #f7f7f8;
+  --surface-1: #f7f7f8;
+  --surface-2: #f0f1f3;
+  --surface-3: #e6e8eb;
+  --overlay: rgba(20, 22, 28, 0.28);
+  /* ui-simple: softer hairlines (was #e5e6ea / #cfd2d8) */
+  --border: #ececf0;
+  --border-strong: #dcdee3;
+  --text-1: #15171c;
+  --text-2: #50555f;
+  --text-3: #62666f;
+  --text-on-accent: #ffffff;
+  --accent: #4a55d4;
+  --accent-hover: #3b45b8;
+  --accent-soft: rgba(74, 85, 212, 0.1);
+  --effort-rail: #f3f3f3;
+  --accent-ring: rgba(74, 85, 212, 0.45);
+  --success: #18744c;
+  --success-soft: rgba(28, 127, 83, 0.1);
+  --warn: #885809;
+  --warn-soft: rgba(183, 121, 31, 0.12);
+  --find-hit: rgba(245, 190, 60, 0.32);
+  --find-hit-text: #5c3b00;
+  --find-current: #f0a91c;
+  --find-current-text: #1d1300;
+  --danger: #c52f3b;
+  --danger-soft: rgba(209, 52, 63, 0.09);
+  --info: #1f6fb2;
+  /* BL-153 slice 3: the Computer tab's activity list looks like a terminal in both themes */
+  --term-bg: #0d1117;
+  --term-text: #d1d5db;
+  --term-dim: #9ca3af;
+  --term-faint: #6b7280;
+  --term-ok: #4ade80;
+  --term-err: #f87171;
+  --term-run: #93c5fd;
+  --diff-add-bg: #e9f7ef;
+  --diff-add-word: #bfe8d0;
+  --diff-del-bg: #fdeef0;
+  --diff-del-word: #f6c9ce;
+  --diff-gutter: #8d929c;
+  --shadow-1: 0 1px 2px rgba(16, 18, 24, 0.06), 0 4px 16px rgba(16, 18, 24, 0.06);
+  --shadow-2: 0 2px 6px rgba(16, 18, 24, 0.08), 0 16px 48px rgba(16, 18, 24, 0.16);
+  --glow: 0 0 0 1px rgba(0, 0, 0, 0) inset;
+  --scrollbar: rgba(0, 0, 0, 0.12);
+  --scrollbar-hover: rgba(0, 0, 0, 0.24);
+  --brand-a: #4a55d4;
+  --brand-b: #9b4fd6;
+  --mode-plan: #1f6fb2;
+  --mode-edits: #9a640e;
+  --mode-auto: #c52f3b;
+  --mode-full: #b8610e;
+  --tint-1: #1f6fb2;
+  --tint-2: #8a3fc7;
+  --tint-3: #0f7069;
+  --tint-4: #a04a0c;
+  --tint-5: #805500;
+  --tint-6: #b02a6c;
+
+  --shiki-foreground: #24292f;
+  --shiki-token-constant: #9e4a07;
+  --shiki-token-string: #177233;
+  --shiki-token-string-expression: #177233;
+  --shiki-token-comment: #5c636c;
+  --shiki-token-keyword: #7642d4;
+  --shiki-token-parameter: #953800;
+  --shiki-token-function: #0b62c4;
+  --shiki-token-punctuation: #57606a;
+  --shiki-token-link: #0b62c4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

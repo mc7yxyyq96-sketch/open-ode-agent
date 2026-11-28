@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - apps/*
+  - examples/mcp-inventory
+onlyBuiltDependencies:
+  - '@electron-internal/extract-zip'
+  - electron
+  - esbuild

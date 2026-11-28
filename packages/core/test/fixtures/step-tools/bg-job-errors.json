@@ -1,0 +1,231 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "usage",
+   "inputTokens": 707,
+   "outputTokens": 22,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 729,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id1",
+   "name": "Bash",
+   "input": {
+    "command": "sleep 0.7; echo started",
+    "run_in_background": true
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id1",
+   "name": "Bash",
+   "output": "Started background job bg-1 (pid <n>). It keeps running while you continue.\nRead new output with BashOutput {\"bash_id\":\"bg-1\"}; stop it with KillBash {\"bash_id\":\"bg-1\"}.",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "usage",
+   "inputTokens": 830,
+   "outputTokens": 32,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 862,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id2",
+   "name": "NoSuchTool",
+   "input": {}
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id2",
+   "name": "NoSuchTool",
+   "output": "Unknown tool: NoSuchTool",
+   "isError": true
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id3",
+   "name": "Read",
+   "input": {
+    "nope": 1
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id3",
+   "name": "Read",
+   "output": "Invalid input for Read: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"file_path\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]",
+   "isError": true
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id4",
+   "name": "Bash",
+   "input": {
+    "command": "sleep 2; echo waited"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id4",
+   "name": "Bash",
+   "output": "waited",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 3
+  },
+  {
+   "type": "message.delta",
+   "text": "finished"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1090,
+   "outputTokens": 3,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1093,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "finished"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "background"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id1",
+     "toolName": "Bash",
+     "input": {
+      "command": "sleep 0.7; echo started",
+      "run_in_background": true
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id1",
+     "toolName": "Bash",
+     "output": {
+      "type": "text",
+      "value": "Started background job bg-1 (pid <n>). It keeps running while you continue.\nRead new output with BashOutput {\"bash_id\":\"bg-1\"}; stop it with KillBash {\"bash_id\":\"bg-1\"}."
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id2",
+     "toolName": "NoSuchTool",
+     "input": {}
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id3",
+     "toolName": "Read",
+     "input": {
+      "nope": 1
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id4",
+     "toolName": "Bash",
+     "input": {
+      "command": "sleep 2; echo waited"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id2",
+     "toolName": "NoSuchTool",
+     "output": {
+      "type": "text",
+      "value": "Error: Unknown tool: NoSuchTool"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id3",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "Error: Invalid input for Read: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"file_path\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id4",
+     "toolName": "Bash",
+     "output": {
+      "type": "text",
+      "value": "waited\n\n[background job bg-1 exited 0 after <dur>: sleep 0.7; echo started (BashOutput shows its output)]"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "finished"
+    }
+   ]
+  }
+ ]
+}

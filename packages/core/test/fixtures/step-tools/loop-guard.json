@@ -1,0 +1,298 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "usage",
+   "inputTokens": 705,
+   "outputTokens": 12,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 717,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id1",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id1",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "usage",
+   "inputTokens": 776,
+   "outputTokens": 12,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 788,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id2",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id2",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 3
+  },
+  {
+   "type": "usage",
+   "inputTokens": 846,
+   "outputTokens": 23,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 869,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id3",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id3",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id4",
+   "name": "Glob",
+   "input": {
+    "pattern": "*.md"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id4",
+   "name": "Glob",
+   "output": "No files found",
+   "isError": false
+  },
+  {
+   "type": "loop.detected",
+   "tool": "Read",
+   "count": 3,
+   "action": "warned"
+  },
+  {
+   "type": "step.start",
+   "step": 4
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1038,
+   "outputTokens": 12,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1050,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id5",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id5",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false
+  },
+  {
+   "type": "loop.detected",
+   "tool": "Read",
+   "count": 4,
+   "action": "stopped"
+  },
+  {
+   "type": "done",
+   "reason": "loop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "loop"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id1",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id1",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\talpha"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id2",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id2",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\talpha"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id3",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id4",
+     "toolName": "Glob",
+     "input": {
+      "pattern": "*.md"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id3",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\talpha\n\n[loop guard] This is the 3th identical Read call with the same input and the same result in this turn. Repeating it will not change anything: use what you already have, try a different approach, or explain what is blocking you. The turn stops at 4 identical calls."
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id4",
+     "toolName": "Glob",
+     "output": {
+      "type": "text",
+      "value": "No files found"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id5",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id5",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\talpha"
+     }
+    }
+   ]
+  }
+ ]
+}

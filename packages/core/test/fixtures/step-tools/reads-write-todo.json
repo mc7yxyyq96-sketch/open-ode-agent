@@ -1,0 +1,342 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "reading"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 708,
+   "outputTokens": 65,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 773,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "reading"
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id1",
+   "name": "Read",
+   "input": {
+    "file_path": "a.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id1",
+   "name": "Read",
+   "output": "     1\talpha",
+   "isError": false
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id2",
+   "name": "Read",
+   "input": {
+    "file_path": "b.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id2",
+   "name": "Read",
+   "output": "     1\tbeta",
+   "isError": false
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id3",
+   "name": "Glob",
+   "input": {
+    "pattern": "*.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id3",
+   "name": "Glob",
+   "output": "a.txt\nb.txt",
+   "isError": false
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id4",
+   "name": "Write",
+   "input": {
+    "file_path": "c.txt",
+    "content": "gamma\n"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id4",
+   "name": "Write",
+   "output": "Wrote 2 lines to c.txt",
+   "isError": false
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id5",
+   "name": "Read",
+   "input": {
+    "file_path": "c.txt"
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id5",
+   "name": "Read",
+   "output": "     1\tgamma",
+   "isError": false
+  },
+  {
+   "type": "step.start",
+   "step": 2
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1015,
+   "outputTokens": 33,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1048,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "tool.call",
+   "toolCallId": "id6",
+   "name": "TodoWrite",
+   "input": {
+    "todos": [
+     {
+      "content": "check files",
+      "status": "in_progress"
+     },
+     {
+      "content": "report",
+      "status": "pending"
+     }
+    ]
+   }
+  },
+  {
+   "type": "tool.result",
+   "toolCallId": "id6",
+   "name": "TodoWrite",
+   "output": "Todo list updated (0/2 completed).",
+   "isError": false
+  },
+  {
+   "type": "todo.update",
+   "todos": [
+    {
+     "content": "check files",
+     "status": "in_progress"
+    },
+    {
+     "content": "report",
+     "status": "pending"
+    }
+   ]
+  },
+  {
+   "type": "step.start",
+   "step": 3
+  },
+  {
+   "type": "message.delta",
+   "text": "done"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1113,
+   "outputTokens": 2,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1115,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "done"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "look at the files"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "reading"
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id1",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id2",
+     "toolName": "Read",
+     "input": {
+      "file_path": "b.txt"
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id3",
+     "toolName": "Glob",
+     "input": {
+      "pattern": "*.txt"
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id4",
+     "toolName": "Write",
+     "input": {
+      "file_path": "c.txt",
+      "content": "gamma\n"
+     }
+    },
+    {
+     "type": "tool-call",
+     "toolCallId": "id5",
+     "toolName": "Read",
+     "input": {
+      "file_path": "c.txt"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id1",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\talpha"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id2",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\tbeta"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id3",
+     "toolName": "Glob",
+     "output": {
+      "type": "text",
+      "value": "a.txt\nb.txt"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id4",
+     "toolName": "Write",
+     "output": {
+      "type": "text",
+      "value": "Wrote 2 lines to c.txt"
+     }
+    },
+    {
+     "type": "tool-result",
+     "toolCallId": "id5",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "     1\tgamma"
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "id6",
+     "toolName": "TodoWrite",
+     "input": {
+      "todos": [
+       {
+        "content": "check files",
+        "status": "in_progress"
+       },
+       {
+        "content": "report",
+        "status": "pending"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "id6",
+     "toolName": "TodoWrite",
+     "output": {
+      "type": "text",
+      "value": "Todo list updated (0/2 completed)."
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "done"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+/* INV-6c: per-turn budget card (tokens only) */
+.tb-card {
+  border-color: var(--warn);
+}
+.tb-card .retry-icon {
+  color: var(--warn);
+}
+.tb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tb-actions .link {
+  font-size: var(--fs-12);
+}
+.tb-note.stopped {
+  color: var(--warn);
+}

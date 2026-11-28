@@ -1,0 +1,41 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["packages/*/src/**", "packages/*/test/**", "apps/*/src/**", "apps/*/test/**", "!**/node_modules", "!**/dist", "!**/out", "!**/build", "!**/release"],
+    "maxSize": 2097152
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": "warn",
+        "noUnusedPrivateClassMembers": "warn",
+        "noConstAssign": "error",
+        "noUndeclaredVariables": "error",
+        "noInvalidConstructorSuper": "error",
+        "noUnreachable": "error",
+        "noSelfAssign": "error",
+        "noSwitchDeclarations": "error",
+        "useValidTypeof": "error",
+        "useIsNan": "error"
+      },
+      "suspicious": {
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateClassMembers": "error",
+        "noSelfCompare": "error",
+        "noCompareNegZero": "error",
+        "noDebugger": "error",
+        "noDoubleEquals": "off",
+        "noRedeclare": "error",
+        "noFallthroughSwitchClause": "error",
+        "noAssignInExpressions": "off"
+      }
+    }
+  }
+}

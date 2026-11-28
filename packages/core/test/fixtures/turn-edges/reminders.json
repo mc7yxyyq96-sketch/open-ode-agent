@@ -1,0 +1,593 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "message.delta",
+   "text": "look\n"
+  },
+  {
+   "type": "message.delta",
+   "text": "[the "
+  },
+  {
+   "type": "message.delta",
+   "text": "user "
+  },
+  {
+   "type": "message.delta",
+   "text": "attached "
+  },
+  {
+   "type": "message.delta",
+   "text": "image "
+  },
+  {
+   "type": "message.delta",
+   "text": "x.png, "
+  },
+  {
+   "type": "message.delta",
+   "text": "2×2, "
+  },
+  {
+   "type": "message.delta",
+   "text": "saved "
+  },
+  {
+   "type": "message.delta",
+   "text": "at "
+  },
+  {
+   "type": "message.delta",
+   "text": "/tmp/x.png; "
+  },
+  {
+   "type": "message.delta",
+   "text": "this "
+  },
+  {
+   "type": "message.delta",
+   "text": "model "
+  },
+  {
+   "type": "message.delta",
+   "text": "can't "
+  },
+  {
+   "type": "message.delta",
+   "text": "view "
+  },
+  {
+   "type": "message.delta",
+   "text": "images]"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 983,
+   "outputTokens": 28,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1011,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  },
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "message.delta",
+   "text": "private "
+  },
+  {
+   "type": "message.delta",
+   "text": "one"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1101,
+   "outputTokens": 8,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1109,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: private one"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  },
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "(mock) "
+  },
+  {
+   "type": "message.delta",
+   "text": "You "
+  },
+  {
+   "type": "message.delta",
+   "text": "said: "
+  },
+  {
+   "type": "message.delta",
+   "text": "don't "
+  },
+  {
+   "type": "message.delta",
+   "text": "remember "
+  },
+  {
+   "type": "message.delta",
+   "text": "this: "
+  },
+  {
+   "type": "message.delta",
+   "text": "my "
+  },
+  {
+   "type": "message.delta",
+   "text": "locker "
+  },
+  {
+   "type": "message.delta",
+   "text": "is "
+  },
+  {
+   "type": "message.delta",
+   "text": "42"
+  },
+  {
+   "type": "usage",
+   "inputTokens": 1145,
+   "outputTokens": 14,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 1159,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "(mock) You said: don't remember this: my locker is 42"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "earlier"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool-call",
+     "toolCallId": "orphan1",
+     "toolName": "Read",
+     "input": {
+      "file_path": "a.txt"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "content": [
+    {
+     "type": "tool-result",
+     "toolCallId": "orphan1",
+     "toolName": "Read",
+     "output": {
+      "type": "text",
+      "value": "Error: Interrupted — the app stopped before this tool finished. It may or may not have run; check the current state before repeating it."
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>The conversation was rewound to an earlier point.</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "<system-reminder>The previous turn was cut off (the app or the model connection stopped, not the user). Tool calls that had no result were marked as interrupted. Check the current state (files, git status) before repeating any of them, then carry on.</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "<system-reminder>Extra context A</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "<system-reminder>Extra context B</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "look",
+     "providerOptions": {
+      "agent": {
+       "images": [
+        {
+         "path": "/tmp/x.png",
+         "mediaType": "image/png",
+         "width": 2,
+         "height": 2
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "<system-reminder>The user turned on \"Don't remember this message\" for this message: don't save anything from it as a memory (no Remember call for it). It still counts for this conversation.</system-reminder>\n\n"
+    },
+    {
+     "type": "text",
+     "text": "private one"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: private one"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "don't remember this: my locker is 42"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "(mock) You said: don't remember this: my locker is 42"
+    }
+   ]
+  }
+ ],
+ "notRemembered": [
+  {
+   "index": 5,
+   "by": "switch"
+  },
+  {
+   "index": 7,
+   "by": "words"
+  }
+ ],
+ "run": null,
+ "rewindNote": null,
+ "sent": [
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "earlier"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool-call",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "input": {
+       "file_path": "a.txt"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": [
+     {
+      "type": "tool-result",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "output": {
+       "type": "text",
+       "value": "Error: Interrupted — the app stopped before this tool finished. It may or may not have run; check the current state before repeating it."
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>The conversation was rewound to an earlier point.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>The previous turn was cut off (the app or the model connection stopped, not the user). Tool calls that had no result were marked as interrupted. Check the current state (files, git status) before repeating any of them, then carry on.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context A</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context B</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "earlier"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool-call",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "input": {
+       "file_path": "a.txt"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": [
+     {
+      "type": "tool-result",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "output": {
+       "type": "text",
+       "value": "Error: Interrupted — the app stopped before this tool finished. It may or may not have run; check the current state before repeating it."
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>The conversation was rewound to an earlier point.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>The previous turn was cut off (the app or the model connection stopped, not the user). Tool calls that had no result were marked as interrupted. Check the current state (files, git status) before repeating any of them, then carry on.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context A</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context B</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>The user turned on \"Don't remember this message\" for this message: don't save anything from it as a memory (no Remember call for it). It still counts for this conversation.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "private one"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "earlier"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool-call",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "input": {
+       "file_path": "a.txt"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "content": [
+     {
+      "type": "tool-result",
+      "toolCallId": "orphan1",
+      "toolName": "Read",
+      "output": {
+       "type": "text",
+       "value": "Error: Interrupted — the app stopped before this tool finished. It may or may not have run; check the current state before repeating it."
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>The conversation was rewound to an earlier point.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>The previous turn was cut off (the app or the model connection stopped, not the user). Tool calls that had no result were marked as interrupted. Check the current state (files, git status) before repeating any of them, then carry on.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context A</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "<system-reminder>Extra context B</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: look\n[the user attached image x.png, 2×2, saved at /tmp/x.png; this model can't view images]"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<system-reminder>The user turned on \"Don't remember this message\" for this message: don't save anything from it as a memory (no Remember call for it). It still counts for this conversation.</system-reminder>\n\n"
+     },
+     {
+      "type": "text",
+      "text": "private one"
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "(mock) You said: private one"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "don't remember this: my locker is 42"
+     }
+    ]
+   }
+  ]
+ ]
+}

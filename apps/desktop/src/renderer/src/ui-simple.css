@@ -1,0 +1,152 @@
+/*
+ * ui-simple: a quieter shell, after the Codex / Claude desktop apps (our own styles, loaded after styles.css).
+ * Fewer lines and boxes, softer borders, more air. Nothing here hides a feature for good: secondary details come
+ * back on hover / focus, and the moved controls live in the + menu, the header's More menu or the sidebar's More menu.
+ */
+/* softer --border / --border-strong live in theme/tokens.css */
+
+/* header: no rule under it, no divider before the panel icons, quieter icons */
+.topbar {
+  border-bottom-color: transparent;
+}
+.panel-toggles {
+  border-left: 0;
+  padding-left: 0;
+  margin-left: 0;
+}
+.topbar .ptab,
+.topbar .kbar,
+.topbar .bell-btn {
+  color: var(--text-3);
+  background: transparent;
+  border-color: transparent;
+}
+.topbar .ptab:hover,
+.topbar .kbar:hover,
+.topbar .bell-btn:hover,
+.topbar .ptab.on {
+  color: var(--text-1);
+}
+
+/* sidebar: no rule above the workbench block, the section label only on hover of the sidebar */
+.side-workbench {
+  border-top: 0;
+  padding-top: 4px;
+}
+.side-workbench-label {
+  opacity: 0;
+  transition: opacity var(--dur-fast, 0.12s) var(--ease-out, ease);
+}
+.sidebar:hover .side-workbench-label,
+.side-workbench:focus-within .side-workbench-label {
+  opacity: 1;
+}
+.side-foot {
+  border-top-color: transparent;
+}
+
+/* composer: a calm box (no glow ring), a little more room */
+.composer-box,
+.composer-box:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+.composer-box:focus-within {
+  border-color: color-mix(in srgb, var(--text-3) 45%, var(--border-strong));
+}
+/* the folder · branch · code-map line under the composer: shown while the pointer is over the composer */
+.composer-dock .dock-meta {
+  opacity: 0;
+  transition: opacity var(--dur-fast, 0.12s) var(--ease-out, ease);
+}
+.composer-dock:hover .dock-meta {
+  opacity: 0.72;
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-dock .dock-meta,
+  .side-workbench-label {
+    transition: none;
+  }
+}
+
+/* home: starter cards without heavy frames */
+.starter {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--surface-1) 70%, transparent);
+}
+.starter:hover {
+  border-color: var(--border-strong);
+}
+
+/* model picker (after the Codex desktop picker): one line per row, provider names as small group titles,
+   the current model checked, the effort block under its own hairline */
+.mp-pop .mp-default {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 8px;
+}
+.mp-pop .mp-default-t {
+  font-size: var(--fs-13);
+}
+.mp-pop .mp-default-s {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.mp-pop .mp-badge {
+  opacity: 0.8;
+}
+.mp-pop .mp-row:not(.active):not(.on) .mp-badge.coding,
+.mp-pop .mp-row:not(.active):not(.on) .mp-badge.local {
+  opacity: 0;
+}
+.mp-pop .mp-section .mp-dot {
+  display: none;
+}
+.mp-levels .mp-effort-head {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.mp-levels .mp-effort-head .grow {
+  flex: 1;
+}
+.mp-effort-off {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full, 999px);
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.mp-effort-off:hover {
+  color: var(--text-1);
+}
+.mp-effort-off.on {
+  color: var(--effort-fill);
+  border-color: color-mix(in srgb, var(--effort-fill) 55%, transparent);
+}
+.mp-effort-reset {
+  width: 22px;
+  height: 22px;
+  color: var(--text-3);
+}
+.mp-effort-track.idle .mps-fill {
+  opacity: 0;
+}
+.mp-effort-track.idle .mps-thumb {
+  opacity: 0.45;
+}
+.mp-effort-track.idle .mps-label.on {
+  color: var(--text-3);
+}
+.mp-pop .mp-default + .mp-search {
+  margin-top: 4px;
+}
+/* the 图片 / 视频 group titles already say it; no per-row media badge */
+.mp-pop .mp-badge.media {
+  display: none;
+}

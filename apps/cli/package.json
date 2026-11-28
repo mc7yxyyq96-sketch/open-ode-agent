@@ -1,0 +1,16 @@
+{
+  "name": "@ode/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ode Agent command line: run the local server, show the enterprise policy, run one task headless",
+  "bin": {
+    "ode": "./bin/ode.mjs"
+  },
+  "dependencies": {
+    "@ode/client": "workspace:*",
+    "@ode/core": "workspace:*",
+    "@ode/server": "workspace:*"
+  },
+  "license": "MIT"
+}

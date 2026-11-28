@@ -1,0 +1,249 @@
+{
+ "events": [
+  {
+   "type": "step.start",
+   "step": 1
+  },
+  {
+   "type": "message.delta",
+   "text": "# "
+  },
+  {
+   "type": "message.delta",
+   "text": "Plan: "
+  },
+  {
+   "type": "message.delta",
+   "text": "tidy "
+  },
+  {
+   "type": "message.delta",
+   "text": "the "
+  },
+  {
+   "type": "message.delta",
+   "text": "files\n\n"
+  },
+  {
+   "type": "message.delta",
+   "text": "1. "
+  },
+  {
+   "type": "message.delta",
+   "text": "Read "
+  },
+  {
+   "type": "message.delta",
+   "text": "a.txt "
+  },
+  {
+   "type": "message.delta",
+   "text": "and "
+  },
+  {
+   "type": "message.delta",
+   "text": "note "
+  },
+  {
+   "type": "message.delta",
+   "text": "what "
+  },
+  {
+   "type": "message.delta",
+   "text": "it "
+  },
+  {
+   "type": "message.delta",
+   "text": "holds.\n"
+  },
+  {
+   "type": "message.delta",
+   "text": "2. "
+  },
+  {
+   "type": "message.delta",
+   "text": "Rename "
+  },
+  {
+   "type": "message.delta",
+   "text": "a.txt "
+  },
+  {
+   "type": "message.delta",
+   "text": "to "
+  },
+  {
+   "type": "message.delta",
+   "text": "alpha.txt "
+  },
+  {
+   "type": "message.delta",
+   "text": "so "
+  },
+  {
+   "type": "message.delta",
+   "text": "the "
+  },
+  {
+   "type": "message.delta",
+   "text": "name "
+  },
+  {
+   "type": "message.delta",
+   "text": "says "
+  },
+  {
+   "type": "message.delta",
+   "text": "what "
+  },
+  {
+   "type": "message.delta",
+   "text": "it "
+  },
+  {
+   "type": "message.delta",
+   "text": "is.\n"
+  },
+  {
+   "type": "message.delta",
+   "text": "3. "
+  },
+  {
+   "type": "message.delta",
+   "text": "Update "
+  },
+  {
+   "type": "message.delta",
+   "text": "every "
+  },
+  {
+   "type": "message.delta",
+   "text": "reference "
+  },
+  {
+   "type": "message.delta",
+   "text": "to "
+  },
+  {
+   "type": "message.delta",
+   "text": "the "
+  },
+  {
+   "type": "message.delta",
+   "text": "old "
+  },
+  {
+   "type": "message.delta",
+   "text": "name "
+  },
+  {
+   "type": "message.delta",
+   "text": "in "
+  },
+  {
+   "type": "message.delta",
+   "text": "the "
+  },
+  {
+   "type": "message.delta",
+   "text": "project.\n"
+  },
+  {
+   "type": "message.delta",
+   "text": "4. "
+  },
+  {
+   "type": "message.delta",
+   "text": "Run "
+  },
+  {
+   "type": "message.delta",
+   "text": "the "
+  },
+  {
+   "type": "message.delta",
+   "text": "tests "
+  },
+  {
+   "type": "message.delta",
+   "text": "and "
+  },
+  {
+   "type": "message.delta",
+   "text": "report."
+  },
+  {
+   "type": "usage",
+   "inputTokens": 750,
+   "outputTokens": 52,
+   "cacheReadTokens": 0,
+   "reasoningTokens": 0,
+   "durationMs": "<t>"
+  },
+  {
+   "type": "context.usage",
+   "tokens": 802,
+   "window": 128000,
+   "threshold": 0.8
+  },
+  {
+   "type": "message.done",
+   "text": "# Plan: tidy the files\n\n1. Read a.txt and note what it holds.\n2. Rename a.txt to alpha.txt so the name says what it is.\n3. Update every reference to the old name in the project.\n4. Run the tests and report."
+  },
+  {
+   "type": "plan.saved",
+   "plan": {
+    "path": "<dir>/.ode/plans/s.md",
+    "relPath": ".ode/plans/s.md",
+    "title": "Plan: tidy the files",
+    "steps": [
+     "Read a.txt and note what it holds.",
+     "Rename a.txt to alpha.txt so the name says what it is.",
+     "Update every reference to the old name in the project.",
+     "Run the tests and report."
+    ],
+    "savedAt": "<t>",
+    "source": "answer",
+    "version": 1,
+    "hash": "133db427bb86c4e048c9aaca706cafc0b59647d79abf2608d21caf0eb829ff94",
+    "index": 1
+   },
+   "document": "# Plan: tidy the files\n\n1. Read a.txt and note what it holds.\n2. Rename a.txt to alpha.txt so the name says what it is.\n3. Update every reference to the old name in the project.\n4. Run the tests and report.\n"
+  },
+  {
+   "type": "done",
+   "reason": "stop"
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "plan the tidy-up"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "# Plan: tidy the files\n\n1. Read a.txt and note what it holds.\n2. Rename a.txt to alpha.txt so the name says what it is.\n3. Update every reference to the old name in the project.\n4. Run the tests and report."
+    }
+   ]
+  }
+ ],
+ "notRemembered": null,
+ "run": null,
+ "rewindNote": null,
+ "sent": [
+  [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "plan the tidy-up"
+     }
+    ]
+   }
+  ]
+ ]
+}
