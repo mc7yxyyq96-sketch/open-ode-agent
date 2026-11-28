@@ -245,7 +245,7 @@ export function Sidebar({
         <span className="logo" aria-hidden>
           <OdeMark size={18} />
         </span>
-        <span className="brand-name">Ode Agent</span>
+        <span className="brand-name">Open Ode Agent</span>
       </button>
       {peek ? (
         <>

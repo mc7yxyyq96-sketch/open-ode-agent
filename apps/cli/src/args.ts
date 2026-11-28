@@ -51,7 +51,7 @@ export function parseArgs(argv: readonly string[]): Command {
   return { cmd: 'error', message: `unknown command “${first}”. Try ode help` }
 }
 
-export const HELP = `Ode Agent — a local-first coding agent
+export const HELP = `Open Ode Agent — a local-first coding agent
 
 Usage:
   ode run "<task>" [--cwd <dir>] [--model <provider/model>] [--mode plan|default|acceptEdits] [--json]

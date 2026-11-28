@@ -73,12 +73,12 @@ describe('helpers survive a restart (as a record)', () => {
     expect(c).toMatchObject({ status: 'stopped', interrupted: 'crash', report: INTERRUPTED_REPORT.crash })
     // the model already had h-1; h-2 and h-3 are still owed to it
     expect(h.pendingEnded().map((x) => x.id)).toEqual(['h-2', 'h-3'])
-    expect(helperLine(b!, Date.parse('2026-10-31T10:06:00Z'))).toMatch(/Ode Agent ended unexpectedly while it ran · from an earlier run — helper h-2$/)
-    expect(helperNote(b!)).toContain('stopped (Ode Agent ended unexpectedly while it ran; it will not resume on its own — start a new helper if the work is still needed)')
+    expect(helperLine(b!, Date.parse('2026-10-31T10:06:00Z'))).toMatch(/Open Ode Agent ended unexpectedly while it ran · from an earlier run — helper h-2$/)
+    expect(helperNote(b!)).toContain('stopped (Open Ode Agent ended unexpectedly while it ran; it will not resume on its own — start a new helper if the work is still needed)')
     expect(helperNote(a!)).not.toContain('will not resume')
   })
 
-  it('a helper saved while Ode Agent was closing (stopAll quit marks it at once) comes back as closed, not cut off', () => {
+  it('a helper saved while Open Ode Agent was closing (stopAll quit marks it at once) comes back as closed, not cut off', () => {
     const h = new BackgroundHelpers()
     h.restore(snap([{ info: info('h-1', { status: 'running', endedAt: undefined, report: undefined, interrupted: 'quit' } as any), noticed: false }]))
     expect(h.get('h-1')).toMatchObject({ status: 'stopped', interrupted: 'quit', report: INTERRUPTED_REPORT.quit, restored: true })
@@ -131,7 +131,7 @@ describe('helpers survive a restart (as a record)', () => {
     await collect(s2.send('what happened?'))
     const sent = model.calls[0]!.prompt.filter((m: any) => m.role === 'user').map(userText).join('\n')
     expect(sent).toContain('[background helper h-1')
-    expect(sent).toContain('Ode Agent was closed while it ran; it will not resume on its own')
+    expect(sent).toContain('Open Ode Agent was closed while it ran; it will not resume on its own')
     expect(s2.helpers.pendingEnded()).toEqual([])
     // new helpers continue the numbering
     await collect(s2.send('start another'))

@@ -200,7 +200,7 @@ export abstract class MemoryClientMethods {
   restoreMemoryTags(before: MemoryTagChangeResponse['before']) {
     return this.req<{ restored: number }>('POST', '/api/memory/tags/restore', { before })
   }
-  /** import memories from a file's text (Ode Agent export, JSON list, Markdown notes); dryRun = preview only */
+  /** import memories from a file's text (Open Ode Agent export, JSON list, Markdown notes); dryRun = preview only */
   importMemories(b: MemoryImportBody) {
     return this.req<MemoryImportResponse>('POST', '/api/memory/import', b)
   }

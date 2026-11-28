@@ -4,7 +4,7 @@ import type { BackgroundHelpers, HelperSnapshot } from './helpers'
 
 /**
  * background helpers survive a restart as a record. Each chat's helper list is saved to
- * `~/.ode/helpers/<session id>.json` (written whole, through a temp file) so that after Ode Agent is closed or
+ * `~/.ode/helpers/<session id>.json` (written whole, through a temp file) so that after Open Ode Agent is closed or
  * ends unexpectedly the chat still shows its helpers, their reports, and why the unfinished ones stopped; reports the
  * model never got still reach it. Helpers do not run again after a restart.
  */

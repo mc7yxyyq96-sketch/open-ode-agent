@@ -1,4 +1,4 @@
-// the Ode Agent mark (speech bubble with an "O" ring cut out) for the sidebar, the rail, the welcome hero and About.
+// the Open Ode Agent mark (speech bubble with an "O" ring cut out) for the sidebar, the rail, the welcome hero and About.
 // Geometry lives in shared/brand-mark.ts so the app icons use the same shape.
 import { useId } from 'react'
 import { MARK_PATH, MARK_VIEWBOX } from '../../../shared/brand-mark'

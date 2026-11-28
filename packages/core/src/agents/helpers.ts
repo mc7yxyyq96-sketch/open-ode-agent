@@ -41,11 +41,11 @@ export interface HelperInfo {
   /** why it failed (model error) */
   error?: string
   /**
-   * Ode Agent closed while the helper still ran. `quit`: the app (or server/CLI) was closed and stopped it;
+   * Open Ode Agent closed while the helper still ran. `quit`: the app (or server/CLI) was closed and stopped it;
    * `crash`: found still marked running when the chat was opened again (the app ended without a chance to stop it)
    */
   interrupted?: 'quit' | 'crash'
-  /** brought back from the saved list when the chat was opened again (an earlier run of Ode Agent) */
+  /** brought back from the saved list when the chat was opened again (an earlier run of Open Ode Agent) */
   restored?: boolean
   /** ended, and the main agent has not been given its report yet (set by `list` / `get` only) */
   unread?: boolean
@@ -481,7 +481,7 @@ export class BackgroundHelpers {
   }
 
   /**
-   * stop every running helper and wait for them (session closed). `quit: true` when Ode Agent itself is closing:
+   * stop every running helper and wait for them (session closed). `quit: true` when Open Ode Agent itself is closing:
    * the helpers are marked `interrupted: 'quit'` so the list (and the model, next time) can say why they stopped.
    */
   async stopAll(o: { quit?: boolean } = {}): Promise<void> {
@@ -489,7 +489,7 @@ export class BackgroundHelpers {
       if (e.info.status === 'running') {
         if (o.quit) {
           e.interrupt = 'quit'
-          // said at once, so a save made before they wind down (Ode Agent may be gone by then) knows why
+          // said at once, so a save made before they wind down (Open Ode Agent may be gone by then) knows why
           e.info.interrupted = 'quit'
         }
         e.controller.abort()
@@ -516,7 +516,7 @@ export class BackgroundHelpers {
 
   /**
    * bring back a chat's helpers saved by an earlier run. Nothing runs again: a helper saved as running was cut
-   * off when Ode Agent ended without stopping it, so it comes back `stopped` with `interrupted: 'crash'` and the text
+   * off when Open Ode Agent ended without stopping it, so it comes back `stopped` with `interrupted: 'crash'` and the text
    * it had written so far. Reports the model never got are still told to it (next tool result / next message), but
    * they never start an automatic follow-up turn by themselves. New helpers continue the numbering (h-3 after h-2).
    * Refused (false) while a helper of this registry is running; otherwise it replaces the list.
@@ -531,7 +531,7 @@ export class BackgroundHelpers {
       const info: HelperInfo = { ...r.info, restored: true }
       const lastText = typeof r.lastText === 'string' ? r.lastText : ''
       if (info.status === 'running') {
-        // saved while Ode Agent was closing ('quit' set by stopAll) or by an unexpected end (still plain running)
+        // saved while Open Ode Agent was closing ('quit' set by stopAll) or by an unexpected end (still plain running)
         const why = info.interrupted === 'quit' ? 'quit' : 'crash'
         info.status = 'stopped'
         info.interrupted = why
@@ -549,16 +549,16 @@ export class BackgroundHelpers {
   }
 }
 
-/** the report of a helper Ode Agent cut off before it wrote anything */
+/** the report of a helper Open Ode Agent cut off before it wrote anything */
 export const INTERRUPTED_REPORT = {
-  quit: 'Stopped when Ode Agent was closed, before it finished.',
-  crash: 'Cut off when Ode Agent ended unexpectedly, before it finished.',
+  quit: 'Stopped when Open Ode Agent was closed, before it finished.',
+  crash: 'Cut off when Open Ode Agent ended unexpectedly, before it finished.',
 } as const
 
 /** why a helper stopped, in words (undefined for a plain stop) */
 export function helperInterruptedText(h: Pick<HelperInfo, 'interrupted'>): string | undefined {
-  if (h.interrupted === 'quit') return 'Ode Agent was closed while it ran'
-  if (h.interrupted === 'crash') return 'Ode Agent ended unexpectedly while it ran'
+  if (h.interrupted === 'quit') return 'Open Ode Agent was closed while it ran'
+  if (h.interrupted === 'crash') return 'Open Ode Agent ended unexpectedly while it ran'
   return undefined
 }
 

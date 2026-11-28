@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ode Agent command line: run the local server, show the enterprise policy, run one task headless",
+  "description": "Open Ode Agent command line: run the local server, show the enterprise policy, run one task headless",
   "bin": {
     "ode": "./bin/ode.mjs"
   },

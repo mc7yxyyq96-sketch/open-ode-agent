@@ -350,7 +350,7 @@ export const Composer = forwardRef<
     memory: p.memory?.label,
     noRemember: !!p.noRemember,
   })
-  // Signature Ode Agent controls (memory + no-remember) stay directly on the bar whenever width permits, folding into + only when narrow
+  // Signature Open Ode Agent controls (memory + no-remember) stay directly on the bar whenever width permits, folding into + only when narrow
   const memoryOnBar = !!p.memory && bar.showMemory
   const onBar = { noRemember: !!p.noRemember && bar.showNoRemember }
   // + badge: layout folded away, or no-remember when overflowed off the bar

@@ -1,52 +1,115 @@
-# Ode Agent
+<div align="center">
 
-**隐私安全优先的开源桌面 AI 编程智能体。** Ode Agent 默认只在你的电脑上运行：没有遥测和统计，没有崩溃上报，不会自动更新，也不会在后台偷偷联网；会话、记忆、审计日志和 API Key 都存在本机，并且默认加密存储。企业可以开启内网模式：出站地址走白名单，只放行配置好的模型和内网地址，其余外网一律拦截；发给云端模型之前，还会在本地把密钥、邮箱、手机号、IP、内部域名和自定义词典替换成占位符（脱敏）。想做到零数据出网，请使用本地或内网模型。
+**English** | [简体中文](README.zh-CN.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
 
-**A privacy-first, open-source desktop AI coding agent.** Ode Agent runs on your computer: no telemetry or analytics, no crash upload, no automatic updates and no background network calls. Chats, memory, audit logs and API keys stay on the machine and are encrypted at rest by default. Enterprise (intranet) mode adds an outbound allowlist that only lets traffic reach the configured model endpoints and intranet addresses, and masks secrets, emails, phone numbers, IPs, internal domains and a custom dictionary with placeholders before anything is sent to a cloud model. Masking is not encryption: for zero data egress, use a local or intranet model.
+<img src="docs/assets/logo.png" alt="Open Ode Agent logo" width="96" height="96">
 
-Ode Agent 基于 Hi Agent 0.3.8 精简而来，只保留编程智能体的核心。
-Ode Agent is a slimmed-down open-source edition derived from Hi Agent 0.3.8, keeping only the coding-agent core.
+# Open Ode Agent
 
-## 功能 / Features
+**A privacy-first, local-first, open-source desktop AI coding agent, built for teams that need to keep their code in-house.**
 
-- 对话与智能体主流程：计划、子智能体、上下文压缩 / chat and agent loop: plans, sub-agents, compaction
-- 读写文件、终端与工具，git diff 与回退 / file edits, terminal and tools, git diff and rewind
-- 权限规则与操作系统沙箱 / permission rules and an OS sandbox
-- 自带 Key（OpenAI、Anthropic、DeepSeek、Gemini、Qwen、Kimi、GLM、OpenRouter 等）或本地模型（Ollama、vLLM、LM Studio 等任意 OpenAI 兼容地址）/ bring your own key, or any local / OpenAI-compatible endpoint
-- MCP 服务器、插件、技能、钩子 / MCP servers, plugins, skills, hooks
-- 本地会话存储与搜索 / local session storage and search
-- 安全：内网模式、出站白名单、脱敏、本地加密存储、审计 / security: intranet mode, egress allowlist, masking, encryption at rest, audit log
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Electron](https://img.shields.io/badge/Electron-desktop-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Privacy-first](https://img.shields.io/badge/Privacy-first-5eead4)](SECURITY.md)
+[![Telemetry: none](https://img.shields.io/badge/Telemetry-none-lightgrey)](docs/enterprise.md)
 
-## 快速开始 / Quick start
+<img src="docs/assets/banner.png" alt="Open Ode Agent: an open-source desktop AI coding agent that keeps your code on your computer" width="100%">
 
-需要 Node.js 24+ 和 pnpm 10。/ Requires Node.js 24+ and pnpm 10.
+</div>
+
+Open Ode Agent runs on your computer and nowhere else. It has **no telemetry or analytics, no crash upload, no automatic updates and no background network calls**. Your chats, memory, audit log and API keys are stored locally, and chats, memory and audit lines are **encrypted at rest by default**. It only talks to the model endpoints you configure, plus the MCP servers and plugin sources you add yourself. Enterprise teams can switch on **intranet mode**: an outbound allowlist that refuses every destination you have not listed, and **masking** that swaps secrets, emails, phone numbers, IPs, internal domains and your own customer terms for placeholders before a request leaves the machine. Masking is not encryption, and a cloud model still reads everything that is not masked. For zero data egress, use a local or intranet model.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshot-chat-en.png" alt="Chat with a diff and an approval step"></td>
+    <td width="50%"><img src="docs/assets/screenshot-security-en.png" alt="Security & privacy: intranet mode and outbound allowlist"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Every edit is shown as a diff and waits for your approval.</sub></td>
+    <td align="center"><sub>Intranet mode and the outbound allowlist, switched on in the app.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>Masking and local encryption settings</summary>
+
+<img src="docs/assets/screenshot-masking-en.png" alt="Security & privacy: masking and encrypted local data" width="720">
+
+</details>
+
+## Highlights
+
+- **Agent loop in a desktop app.** Chat, plans, sub-agents and context compaction, with file reads and edits, a terminal and tools.
+- **You stay in control.** Edits and commands ask first; permission rules (`allow` / `ask` / `deny`) set the policy. Commands can run in an OS sandbox (macOS Seatbelt, Linux bubblewrap). Every change shows as a git diff and can be rewound.
+- **Bring your own model.** Use your own key (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, OpenRouter), a local model (Ollama, LM Studio, vLLM or any OpenAI-compatible address), or an intranet gateway. Presets are only pre-filled addresses you can edit.
+- **MCP, plugins, skills and hooks** for connecting internal tools and enforcing team conventions.
+- **Local sessions.** Sessions are stored and searchable on your machine. Desktop API keys are kept in the OS keychain and cannot be read back from the UI.
+- **A headless CLI**, `ode`, for scripts and for checking the active policy.
+
+## Intranet mode and masking
+
+Intranet mode is **off by default** for a personal install. When you turn it on (in the app, with `ODE_ENTERPRISE=1`, or through an administrator's managed policy file that users cannot override), these protections apply:
+
+| Protection | What it does | Default |
+| --- | --- | --- |
+| Outbound allowlist | `fetch` and socket connections (http/https, TLS, WebSocket) of the agent server process are checked against host names, `*.` wildcards, IPs, CIDR ranges and `host:port` entries, including every redirect hop. Everything else is refused. | On when intranet mode is on |
+| Masking | Before a request goes to a model, secrets, passwords, emails, phone numbers, IPs, internal domains and your custom dictionary are replaced with stable placeholders such as `<SECRET_1>`. Answers and tool-call arguments are restored before they are shown or run. The mapping stays in process memory only. | On when intranet mode is on |
+| Encrypted local data | Chat content, memory, profile and audit lines are sealed with AES-256-GCM. The key is wrapped by the OS keychain on the desktop. | **On by default**, with or without intranet mode |
+| Sandbox network | Commands run with the network off by default. Commands that send data out, such as `git push`, ask first. | On in intranet mode, where a sandbox is available |
+
+Be clear about the limits:
+
+- Masking replaces text with placeholders. **It is not encryption.** The model still sees everything else, such as your code logic and file layout, and pattern matching can miss things. Put customer names and project code names in the custom dictionary.
+- The allowlist covers the agent's own process. Child processes (Bash, stdio MCP servers, git) are governed by the sandbox and the approval gate. Where no sandbox is available, add a host firewall or an egress proxy.
+- Without an OS keychain (for example the CLI on a bare server), the data key is a `0600` file in the data folder. That protects copies and backups, not against another program running as the same user. Inject the key with `ODE_DATA_KEY` if you have a key-management system.
+- The only way to send **zero** data off the network is a local or intranet model.
+
+Details, policy file examples and the full list of defaults: [docs/enterprise.md](docs/enterprise.md).
+
+## Quick start
+
+There are no prebuilt installers yet, so you build from source. You need Node.js 24+ and pnpm 10.
 
 ```bash
+git clone https://github.com/mc7yxyyq96-sketch/open-ode-agent.git
+cd open-ode-agent
 pnpm install
-pnpm typecheck && pnpm lint && pnpm test
-pnpm desktop        # 构建并启动桌面端 / build and start the desktop app
-pnpm ode help       # 命令行 / CLI
+pnpm typecheck && pnpm lint && pnpm test   # optional: run the checks
+pnpm desktop                               # build and start the desktop app
+pnpm ode help                              # the command line
 ```
 
-断网环境安装见 [docs/offline-install.md](docs/offline-install.md)。
-Offline installation: see [docs/offline-install.md](docs/offline-install.md).
+Then open **Connections** and add a model: paste a key, or point it at a local or intranet address. To build an installer yourself, use `pnpm dist:linux`, `pnpm dist:win` or `pnpm dist:mac` on the matching OS. Open Ode Agent has been developed and tested on Linux so far; macOS and Windows builds are less tested.
 
-## 文档 / Docs
+**No internet on the target machine?** See [docs/offline-install.md](docs/offline-install.md) for installing from source with an internal npm mirror or a pre-filled pnpm store.
 
-- [docs/enterprise.md](docs/enterprise.md)：企业内网模式、脱敏、加密存储、二次开发扩展点 / intranet mode, masking, encryption, extension points
-- [docs/offline-install.md](docs/offline-install.md)：断网环境从源码安装 / installing from source without internet
-- [SECURITY.md](SECURITY.md)：安全模型与漏洞报告 / security model and vulnerability reports
+## Extend it
 
-## 仓库结构 / Layout
+Open Ode Agent is meant to be adapted to your own stack.
 
-| 目录 / Path | 内容 / Contents |
-| --- | --- |
-| `packages/core` | 智能体核心：模型、工具、权限、沙箱、会话、MCP、企业安全 / agent core |
-| `packages/server` | 本地 HTTP 服务（只监听 127.0.0.1，带随机 token）/ local server (loopback only, random token) |
-| `packages/client` | 服务端的 TypeScript 客户端 / TypeScript client |
-| `apps/desktop` | Electron 桌面端 / Electron desktop app |
-| `apps/cli` | 命令行 `ode` / CLI |
+| Extension point | Where | Use |
+| --- | --- | --- |
+| Model providers | `packages/core/src/provider` | Add vendor presets or private protocols. Any OpenAI Chat / Responses or Anthropic Messages compatible endpoint can also be added under Connections without code. |
+| MCP | `mcpServers` in `~/.ode/settings.json` or a project's `.ode/settings.json` | Connect internal tools and knowledge bases over stdio or HTTP. An example server is in `examples/mcp-inventory`. |
+| Plugins | `~/.ode/plugins/`, `packages/core/src/plugins` | Ship skills, commands, hooks and MCP config together. Git sources are pinned to a commit and checked against a content digest. |
+| Skills and hooks | `~/.ode/skills/`, `hooks` in settings | Team conventions, runbooks, and audit or blocking scripts around tool calls. |
+| Enterprise policy | `packages/core/src/enterprise` | The allowlist, masking and encryption code. Replace `KeyWrapper` to use a corporate KMS. |
 
-## 许可证 / License
+Repository layout: `packages/core` (agent core), `packages/server` (local HTTP server on 127.0.0.1 with a random token), `packages/client` (TypeScript client), `apps/desktop` (Electron app), `apps/cli` (the `ode` command).
 
-MIT，见 [LICENSE](LICENSE)。/ MIT, see [LICENSE](LICENSE).
+## Documentation
+
+- [docs/enterprise.md](docs/enterprise.md): intranet mode, masking, encrypted storage and extension points (Chinese and English)
+- [docs/offline-install.md](docs/offline-install.md): installing from source without internet
+- [SECURITY.md](SECURITY.md): security model, known limits and how to report a vulnerability
+
+## Where it comes from
+
+Open Ode Agent is a slimmed-down open-source edition derived from **Hi Agent 0.3.8**. It keeps the coding-agent core (chat and agent loop, file edits, terminal and tools, permissions and sandbox, bring-your-own-key and local models, MCP, sessions and git diff) and drops the rest. The security features above are new in this edition.
+
+## License
+
+[MIT](LICENSE) © Open Ode Agent contributors

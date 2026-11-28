@@ -1,4 +1,4 @@
-// An MCP server that did not connect when Ode Agent started it (not running yet, broken until fixed) is tried again by a
+// An MCP server that did not connect when Open Ode Agent started it (not running yet, broken until fixed) is tried again by a
 // new chat, the MCP page and the next message (not more than every 10 s), instead of showing "failed" until Restart.
 import fs from 'node:fs'
 import http from 'node:http'

@@ -53,7 +53,7 @@ describe('settings.json broken after the chat was made', () => {
     expect(send.status).toBe(409)
     const j = (await send.json()) as { error: string; code: string }
     expect(j.code).toBe('settings_invalid')
-    expect(j.error).toContain(`Ode Agent can't read ${file}: it is not valid JSON (line 3 column 1).`)
+    expect(j.error).toContain(`Open Ode Agent can't read ${file}: it is not valid JSON (line 3 column 1).`)
     // not left claimed: once the file is fixed the same chat takes the message
     expect(((await (await again.call('GET', `/api/sessions/${id}`)).json()) as { busy: boolean }).busy).toBe(false)
     fs.writeFileSync(file, '{\n  "memory": { "enabled": false }\n}\n')

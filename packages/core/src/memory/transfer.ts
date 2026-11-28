@@ -2,7 +2,7 @@
  * bring memories in from a file, and write them out as Markdown.
  *
  * Accepted input (auto-detected):
- *  - Ode Agent's own export (`{ exportedAt, memories: [...], candidates: [...] }`) or the raw `~/.ode/memory.json`
+ *  - Open Ode Agent's own export (`{ exportedAt, memories: [...], candidates: [...] }`) or the raw `~/.ode/memory.json`
  *    — scope, project, pinned, tags and which kind of chat it is for (`space`) are kept; suggestions (`candidates`) are NOT imported (they were never accepted)
  *  - a JSON list of memories or of plain strings, or `{ memories: ["…", …] }`
  *  - plain text / Markdown: one memory per bullet (`- `, `* `, `1. `) or per line; headings, code fences, tables,
@@ -12,7 +12,7 @@
  * scope, case-insensitive) are skipped, the 200-memory cap is respected, and nothing is written on a dry run.
  * The file is written once, atomically, at the end.
  *
- * a Ode Agent export (JSON `profile`, or the Markdown `## Your profile` block) also brings the profile document
+ * an Open Ode Agent export (JSON `profile`, or the Markdown `## Your profile` block) also brings the profile document
  * back — merged into yours by default (`profile-transfer.ts`); `profile: 'replace' | 'skip'` changes that.
  *
  * a memory kept to Assistant or Coding chats stays that way through a file: JSON carries `space`, Markdown puts
@@ -68,7 +68,7 @@ export interface MemoryImportReport {
   /** already remembered (or twice in the file) */
   duplicates: Array<{ text: string; at: number }>
   skipped: MemoryImportSkip[]
-  /** suggestions in a Ode Agent export that were left out */
+  /** suggestions in an Open Ode Agent export that were left out */
   candidatesIgnored: number
   /** memories saved after the import (or that would be) */
   total: number
@@ -302,7 +302,7 @@ export function importMemories(home: string, input: string, o: MemoryImportOptio
 export function memoriesMarkdown(items: MemoryItem[], o: { title?: string; now?: Date; profile?: string } = {}): string {
   const line = (m: MemoryItem) => `- ${m.text.replace(/\s*\n\s*/g, ' ')}${m.pinned ? ' 📌' : ''}${m.tags?.length ? ' ' + m.tags.map((t) => '#' + t).join(' ') : ''}`
   const prof = profileMarkdownSection(o.profile ?? '')
-  const out = [`# ${o.title ?? 'Ode Agent memories'}`, '', `<!-- exported ${(o.now ?? new Date()).toISOString()} · ${items.length} memories${prof ? ' + your profile' : ''} · import with: agent memory import <file> -->`]
+  const out = [`# ${o.title ?? 'Open Ode Agent memories'}`, '', `<!-- exported ${(o.now ?? new Date()).toISOString()} · ${items.length} memories${prof ? ' + your profile' : ''} · import with: agent memory import <file> -->`]
   if (prof) out.push('', prof)
   const user = items.filter((m) => m.scope === 'user')
   // memories kept to one kind of chat get their own section, so an import keeps them there

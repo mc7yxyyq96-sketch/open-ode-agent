@@ -488,7 +488,7 @@ export function LanguageServersPage({ client, cwd, home, onClose, initial }: Pro
 
               <div className="rm-foot faint xsmall">
                 {t(
-                  'Ode Agent looks in the folder’s node_modules/.bin first, then on PATH. Set ODE_LSP_<ID> to a command to use another server, or to off to skip one.',
+                  'Open Ode Agent looks in the folder’s node_modules/.bin first, then on PATH. Set ODE_LSP_<ID> to a command to use another server, or to off to skip one.',
                 )}
               </div>
             </>

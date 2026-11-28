@@ -12,8 +12,8 @@ afterEach(() => {
   setLangPref('en')
 })
 
-const QUIT = 'Stopped when Ode Agent was closed — it won’t pick up again on its own'
-const CRASH = 'Cut off when Ode Agent ended unexpectedly — it won’t pick up again on its own'
+const QUIT = 'Stopped when Open Ode Agent was closed — it won’t pick up again on its own'
+const CRASH = 'Cut off when Open Ode Agent ended unexpectedly — it won’t pick up again on its own'
 
 describe('helper end note', () => {
   it('desktop: why it stopped, and that it is from an earlier run', () => {

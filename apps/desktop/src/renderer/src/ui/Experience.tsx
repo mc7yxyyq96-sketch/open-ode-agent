@@ -623,7 +623,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
             void pickImport(f)
           }}
         />
-        <button className="btn sm exp-import-open" disabled={busy || !!imp} onClick={() => fileRef.current?.click()} title={t('Add lessons from a Ode Agent lesson export, an experience.json or a JSON list')}>
+        <button className="btn sm exp-import-open" disabled={busy || !!imp} onClick={() => fileRef.current?.click()} title={t('Add lessons from an Open Ode Agent lesson export, an experience.json or a JSON list')}>
           <Upload size={13} /> {t('Import')}
         </button>
       </div>

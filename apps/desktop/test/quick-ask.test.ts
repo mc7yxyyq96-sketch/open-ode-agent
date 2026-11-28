@@ -45,7 +45,7 @@ describe('quick ask helpers', () => {
     expect(attachmentsLabel(2, 'en')).toBe('2 attachments')
     expect(attachmentsLabel(1, 'zh-CN')).toBe('1 个附件')
     expect(quickTrayItems('en').map((i) => i.id)).toEqual(['ask', 'new-chat', 'shortcuts'])
-    expect(quickTrayItems('zh-CN').map((i) => i.label)).toEqual(['问 Ode Agent…', '新建助手对话', '键盘快捷键'])
+    expect(quickTrayItems('zh-CN').map((i) => i.label)).toEqual(['问 Open Ode Agent…', '新建助手对话', '键盘快捷键'])
   })
 
   it('exposes mini-window chrome copy and the shortcut-sheet string', () => {
@@ -57,9 +57,9 @@ describe('quick ask helpers', () => {
     expect(zhChrome.drop).toMatch(/拖入/)
     expect(zhChrome.hint).toMatch(/Ctrl\+Shift\+Space/)
     _resetLocale({ pref: 'en' })
-    expect(t('Ask Ode Agent from anywhere')).toBe('Ask Ode Agent from anywhere')
+    expect(t('Ask Open Ode Agent from anywhere')).toBe('Ask Open Ode Agent from anywhere')
     _resetLocale({ pref: 'zh-CN' })
-    expect(t('Ask Ode Agent from anywhere')).toBe('随处问 Ode Agent')
-    expect((zh as Record<string, string>)['Ask Ode Agent from anywhere']).toBeTruthy()
+    expect(t('Ask Open Ode Agent from anywhere')).toBe('随处问 Open Ode Agent')
+    expect((zh as Record<string, string>)['Ask Open Ode Agent from anywhere']).toBeTruthy()
   })
 })

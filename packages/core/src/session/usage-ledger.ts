@@ -15,7 +15,7 @@ export interface UsageRecord {
   model: string
   cwd: string
   sessionId?: string
-  /** bot id when the call belonged to a bot session (unused in Ode Agent) */
+  /** bot id when the call belonged to a bot session (unused in Open Ode Agent) */
   botId?: string
   inputTokens: number
   outputTokens: number

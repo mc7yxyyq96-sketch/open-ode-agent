@@ -123,7 +123,7 @@ export function defaultSkillDirs(cwd: string, home = os.homedir(), o: { builtin?
     path.join(home, '.ode', 'skills'),
     path.join(home, '.claude', 'skills'),
   ]
-  // Ode Agent's own skills come last, so a project / user / Claude skill of the same name always wins
+  // Open Ode Agent's own skills come last, so a project / user / Claude skill of the same name always wins
   if (o.builtin ?? builtinSkillsEnabled()) {
     syncBuiltinSkills(home)
     dirs.push(builtinSkillsDir(home))

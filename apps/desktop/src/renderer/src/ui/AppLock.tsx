@@ -22,8 +22,8 @@ export function appLockErrorText(e: AppLockError, s?: AppLockState, now = Date.n
     if (s?.waitUntil) return t('Wrong password. Too many tries — wait {time} before the next one.', { time: waitText(s.waitUntil - now) })
     return left > 0 ? t('Wrong password ({n} more tries before a wait).', { n: left }) : t('Wrong password.')
   }
-  if (e === 'wait') return s?.waitUntil ? t('Too many wrong tries. Try again in {time}.', { time: waitText(s.waitUntil - now) }) : t('Unlock Ode Agent first.')
-  if (e === 'bad') return t('The lock file is damaged, so Ode Agent stays locked. Quit Ode Agent, delete app-lock.json in its data folder, then open it again.')
+  if (e === 'wait') return s?.waitUntil ? t('Too many wrong tries. Try again in {time}.', { time: waitText(s.waitUntil - now) }) : t('Unlock Open Ode Agent first.')
+  if (e === 'bad') return t('The lock file is damaged, so Open Ode Agent stays locked. Quit Open Ode Agent, delete app-lock.json in its data folder, then open it again.')
   if (e === 'already-set') return t('A password is already set.')
   return t('No password is set.')
 }
@@ -131,7 +131,7 @@ export function AppLockScreen({ s, onTry, onState, now: fixedNow }: { s: AppLock
           </span>
         </div>
         <h1 id="al-title" className="al-title">
-          {t('Ode Agent is locked')}
+          {t('Open Ode Agent is locked')}
         </h1>
         <p className="al-lead">{t('Enter your password to continue. Running tasks keep going while it’s locked.')}</p>
         <input
@@ -160,7 +160,7 @@ export function AppLockScreen({ s, onTry, onState, now: fixedNow }: { s: AppLock
         </button>
         {forgot && (
           <p className="al-forgot" data-testid="app-lock-forgot-text">
-            {t('The lock is a privacy screen on this computer, not encryption. To start over: quit Ode Agent, delete app-lock.json in its data folder, and open it again — your chats and settings stay.')}
+            {t('The lock is a privacy screen on this computer, not encryption. To start over: quit Open Ode Agent, delete app-lock.json in its data folder, and open it again — your chats and settings stay.')}
             <br />
             <code className="faint xsmall">{appLockDataFileHint(platform())}</code>
           </p>

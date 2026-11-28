@@ -166,7 +166,7 @@ describe('moveDataFolder', () => {
     expect(findLegacyFolder(base, true)).toBeUndefined()
   })
 
-  it("dev runs also take a generic 'Electron' folder, but only when it holds Ode Agent's own files", () => {
+  it("dev runs also take a generic 'Electron' folder, but only when it holds Open Ode Agent's own files", () => {
     const base = appData()
     const generic = join(base, 'Electron')
     mkdirSync(join(generic, 'Local Storage'), { recursive: true })

@@ -19,7 +19,7 @@ describe('Auto-review for ordinary chats, on the desktop', () => {
     const on = renderToStaticMarkup(createElement(ChatAutoReviewCard, { data: { autoReview: true, reviewed: { allowed: 3, asked: 1 }, settingsFile: '/tmp/settings.json' }, onToggle() {} }))
     expect(on).toContain('aria-checked="true"')
     expect(on).not.toContain('Off by default')
-    expect(on).toContain('Since Ode Agent started: 3 let through · 1 handed to you')
+    expect(on).toContain('Since Open Ode Agent started: 3 let through · 1 handed to you')
     setLangPref('zh-CN')
     const zh = renderToStaticMarkup(createElement(ChatAutoReviewCard, { data: { autoReview: true, reviewed: { allowed: 3, asked: 1 }, settingsFile: '/tmp/settings.json' }, onToggle() {} }))
     expect(zh).toContain('自动审查')

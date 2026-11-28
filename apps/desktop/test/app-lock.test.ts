@@ -79,7 +79,7 @@ describe('shared rules', () => {
     expect(isLockShortcut({ ...k, shiftKey: true }, 'linux')).toBe(false) // Ctrl+Shift+L is the theme
     expect(isLockShortcut({ ...k, ctrlKey: false, metaKey: true, key: '¬' }, 'darwin')).toBe(true)
     expect(isLockShortcut(k, 'darwin')).toBe(false)
-    expect(lockedNotification('zh-CN', 'Ode Agent').body).toBe('有新动态。解锁后查看。')
+    expect(lockedNotification('zh-CN', 'Open Ode Agent').body).toBe('有新动态。解锁后查看。')
   })
 })
 
@@ -194,11 +194,11 @@ describe('wiring & lock bypass hardening', () => {
     expect(shouldBlockLockedKey({ type: 'keyDown', key: 'a', meta: false, control: false })).toBe(false)
 
     const { appMenuTemplate } = await import('../src/shared/native-text')
-    const lockedView = appMenuTemplate('zh-CN', 'darwin', 'Ode Agent', { locked: true }).find((m) => m.label === '视图')!
+    const lockedView = appMenuTemplate('zh-CN', 'darwin', 'Open Ode Agent', { locked: true }).find((m) => m.label === '视图')!
     for (const role of ['reload', 'forceReload', 'toggleDevTools']) {
       expect(lockedView.submenu?.find((i) => i.role === role)?.enabled).toBe(false)
     }
-    const openView = appMenuTemplate('zh-CN', 'darwin', 'Ode Agent', { locked: false }).find((m) => m.label === '视图')!
+    const openView = appMenuTemplate('zh-CN', 'darwin', 'Open Ode Agent', { locked: false }).find((m) => m.label === '视图')!
     expect(openView.submenu?.find((i) => i.role === 'toggleDevTools')?.enabled).toBeUndefined()
   })
   it('renderer: own root beside #root, synchronous initial lock state, #root hidden + inert while locked; the card sits in About', () => {
@@ -219,7 +219,7 @@ describe('screens (zh)', () => {
   it('lock screen: title, field, wait countdown', () => {
     setLangPref('zh-CN')
     const html = renderToStaticMarkup(createElement(AppLockScreen, { s: base, onTry: never, onState: () => {}, now: 0 }))
-    expect(html).toContain('Ode Agent 已锁定')
+    expect(html).toContain('Open Ode Agent 已锁定')
     expect(html).toContain('placeholder="密码"')
     expect(html).toContain('data-waiting="no"')
     const wait = renderToStaticMarkup(createElement(AppLockScreen, { s: { ...base, fails: 5, waitUntil: 30_000 }, onTry: never, onState: () => {}, now: 0 }))

@@ -1,7 +1,7 @@
 // Auto-review for ordinary (non-bot) chats. Off by default; the switch is the user's
 // ~/.ode/settings.json (a project file cannot turn it on). On: a step that would ask is reviewed by
 // this chat's own model first — a clearly safe one runs with no card, an unclear one still asks with
-// the reason — and the setting counts both since Ode Agent started. Bots keep their own Computer-tab
+// the reason — and the setting counts both since Open Ode Agent started. Bots keep their own Computer-tab
 // switch and do not share this count. Off: nothing is reviewed.
 import fs from 'node:fs'
 import os from 'node:os'

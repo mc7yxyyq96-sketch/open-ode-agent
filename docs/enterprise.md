@@ -139,7 +139,7 @@ See the Chinese section above for an example `policy.json`. A custom dictionary 
 - Entries: host names, `*.` wildcards, IPs, CIDR ranges, `host:port`. Loopback is always allowed; private ranges (RFC 1918, ULA, link-local) when `allowPrivateNetworks` is true; configured model hosts when `allowModelHosts` is true.
 - A host name outside the list is resolved first and allowed only if every address is loopback or private, so an internal-looking name cannot point outside.
 - Blocked requests are listed on the Security & privacy page.
-- **Traffic outside the process is not covered by this layer.** Bash commands, stdio MCP servers and git run as child processes and are governed by the OS sandbox (network off by default in enterprise mode) and by the outbound-command approval gate (commands that send data out, such as `curl` with an upload or `git push`, ask first). Where the sandbox is unavailable on your OS, only the approval gate remains; combine Ode Agent with a host firewall or egress proxy.
+- **Traffic outside the process is not covered by this layer.** Bash commands, stdio MCP servers and git run as child processes and are governed by the OS sandbox (network off by default in enterprise mode) and by the outbound-command approval gate (commands that send data out, such as `curl` with an upload or `git push`, ask first). Where the sandbox is unavailable on your OS, only the approval gate remains; combine Open Ode Agent with a host firewall or egress proxy.
 
 ### 4. Encryption at rest (implemented)
 

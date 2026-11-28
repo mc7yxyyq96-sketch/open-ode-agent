@@ -1,4 +1,4 @@
-// About → Data folder. Where Ode Agent keeps its settings, saved keys and crash reports, and (after the
+// About → Data folder. Where Open Ode Agent keeps its settings, saved keys and crash reports, and (after the
 // one-time move from the old "@ode/desktop" folder) where the old copy is, kept untouched as a backup.
 import { ArchiveRestore, CircleAlert, CircleCheck, FolderOpen, HardDrive } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -22,7 +22,7 @@ export function dataFolderNote(s: DataFolderState): { tone: 'ok' | 'warn' | 'mut
     const base = t('Moved here from the old folder on {date} ({size}).', { date: day(s.movedAt), size })
     return { tone: 'ok', text: s.oldFolder ? `${base} ${t('The old folder was kept as it was, as a backup. Delete it yourself once everything looks right.')}` : base }
   }
-  if (s.status === 'failed') return { tone: 'warn', text: t('Couldn’t copy your data to the new “Ode Agent” folder ({error}), so the old folder is still in use. Nothing was deleted; Ode Agent tries again next start.', { error: s.error ?? '?' }) }
+  if (s.status === 'failed') return { tone: 'warn', text: t('Couldn’t copy your data to the new “Ode Agent” folder ({error}), so the old folder is still in use. Nothing was deleted; Open Ode Agent tries again next start.', { error: s.error ?? '?' }) }
   if (s.status === 'kept-new' && s.oldFolder) return { tone: 'muted', text: t('An older data folder also exists. It wasn’t merged, so anything in it is still there.') }
   return null
 }

@@ -60,7 +60,7 @@ interface Conn {
   revive?: Promise<void>
   /** when the last start-again failed (no new try for REVIVE_PAUSE_MS) */
   reviveFailedAt?: number
-  /** never connected (failed when Ode Agent started it or on Restart): tried again by a new chat, the MCP page, the next message */
+  /** never connected (failed when Open Ode Agent started it or on Restart): tried again by a new chat, the MCP page, the next message */
   retry?: boolean
   /** the last try timed out: wait longer before the next (each try would hold a chat up) */
   timedOut?: boolean

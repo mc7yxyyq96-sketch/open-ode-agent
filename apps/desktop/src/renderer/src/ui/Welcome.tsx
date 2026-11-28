@@ -78,7 +78,7 @@ export function Welcome({ sessions, home, config, onOpenFolder, onOpenProject }:
         <div className="hero-mark" aria-hidden>
           <OdeMark size={26} tone="solid" />
         </div>
-        <div className="hero-brand">{t('Welcome to Ode Agent')}</div>
+        <div className="hero-brand">{t('Welcome to Open Ode Agent')}</div>
         <h1>{t('What are we building?')}</h1>
         <p className="faint">{t('Open a project folder. The agent reads your code, proposes changes as diffs and asks before it edits files or runs commands.')}</p>
       </div>

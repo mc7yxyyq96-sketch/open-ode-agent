@@ -44,7 +44,7 @@ describe('Phase 2 client state context hydration & pre-start compaction notices'
     const hydrated = hydrateStateFromDetail(detail, [
       {
         id: 'conn:sub' as any,
-        label: 'Ode Agent Subscription',
+        label: 'Open Ode Agent Subscription',
         models: ['qwen3.8-max'],
         defaultModel: 'qwen3.8-max',
         thinking: ['low', 'medium', 'high'],
@@ -56,7 +56,7 @@ describe('Phase 2 client state context hydration & pre-start compaction notices'
     expect(hydrated.settings).toMatchObject({
       provider: 'conn:sub',
       model: 'qwen3.8-max',
-      providerLabel: 'Ode Agent Subscription',
+      providerLabel: 'Open Ode Agent Subscription',
     })
 
     const store = createSessionViewStore()

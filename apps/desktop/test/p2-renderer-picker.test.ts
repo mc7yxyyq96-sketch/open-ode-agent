@@ -41,7 +41,7 @@ const providers: (PickerProvider & { defaultModel?: string; thinking?: string[];
   },
   {
     id: SUB,
-    label: 'Ode Agent 订阅',
+    label: 'Open Ode Agent 订阅',
     models: ['qwen3.8-flash-next', 'seedream-3'],
     defaultModel: 'qwen3.8-flash-next',
     available: true,

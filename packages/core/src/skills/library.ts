@@ -4,7 +4,7 @@
  *   claude   <cwd>/.claude/skills           Claude Code project skills, read in place
  *   user     ~/.ode/skills                yours, everywhere
  *   claude   ~/.claude/skills               Claude Code user skills, read in place (never written)
- *   builtin  ~/.ode/skills-builtin        shipped with Ode Agent (builtin.ts), rewritten when the app updates
+ *   builtin  ~/.ode/skills-builtin        shipped with Open Ode Agent (builtin.ts), rewritten when the app updates
  * plus plugin skills (`plugin:skill`). This file lists them with their layer, creates / edits / removes your own (version +
  * updatedAt), imports a skill folder (preview first), exports one, and drafts a skill from chat text. Nothing here writes outside `.ode/skills`, `~/.ode/skills-builtin` and the
  * export destination you name; `.claude` folders are only ever read.
@@ -400,7 +400,7 @@ export function exportSkill(o: { name: string; dest: string; cwd: string; home?:
   return { dir: out, files: walkFiles(out).length }
 }
 
-/** skill folders from other agents that are not in Ode Agent yet (Codex, OpenCode; Claude Code's are read in place already) */
+/** skill folders from other agents that are not in Open Ode Agent yet (Codex, OpenCode; Claude Code's are read in place already) */
 export function scanImportableSkills(o: { cwd: string; home?: string; extraDirs?: string[] }): Array<{ name: string; description: string; dir: string; from: string }> {
   const home = o.home ?? os.homedir()
   const have = new Set(listSkillLibrary({ cwd: o.cwd, home }).map((s) => s.name))

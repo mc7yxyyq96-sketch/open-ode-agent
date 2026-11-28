@@ -63,7 +63,7 @@ export function LongTasksCard({ client }: { client: AgentClient }) {
           <div className="faint xsmall">{t('Bots and channels')}</div>
           {picks(t('Bots and channels'), data.botChoices, data.botMs, 'botMs')}
           {toggle(t('Continue when a background command ends'), data.wake, 'wake', data.wake ? t('An idle chat checks the result and carries on — at most 3 times in a row.') : t('The result waits for your next message.'))}
-          {toggle(t('Bots pick up a message cut off by a restart'), data.resumeAfterRestart, 'resumeAfterRestart', data.resumeAfterRestart ? t('After Ode Agent restarts, the bot continues it and checks first whether outside actions already happened.') : t('Off: the message is marked as interrupted.'))}
+          {toggle(t('Bots pick up a message cut off by a restart'), data.resumeAfterRestart, 'resumeAfterRestart', data.resumeAfterRestart ? t('After Open Ode Agent restarts, the bot continues it and checks first whether outside actions already happened.') : t('Off: the message is marked as interrupted.'))}
         </>
       )}
       {error && <div className="ud-error">{error}</div>}

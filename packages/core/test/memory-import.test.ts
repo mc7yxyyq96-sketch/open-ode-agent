@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addMemory, exportMemories, importMemories, loadMemories, memoriesMarkdown, memoryFile, parseMemoryImport, MemoryImportError, MEMORY_MAX_COUNT } from '../src/memory'
 
-// import memories from Ode Agent exports, JSON lists and Markdown/plain notes; Markdown export round-trips
+// import memories from Open Ode Agent exports, JSON lists and Markdown/plain notes; Markdown export round-trips
 let home: string
 let proj: string
 beforeEach(() => {

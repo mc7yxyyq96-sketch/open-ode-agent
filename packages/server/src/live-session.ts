@@ -105,7 +105,7 @@ export class LiveSession {
   jobList() {
     return this.jobs.list().map((j) => ({ ...j, tail: j.tail.slice(-JOB_TAIL_CHARS) }))
   }
-  /** `quit`: Ode Agent is closing (helpers are saved as stopped by the close); otherwise the chat is going away */
+  /** `quit`: Open Ode Agent is closing (helpers are saved as stopped by the close); otherwise the chat is going away */
   async dispose(o: { quit?: boolean } = {}) {
     if (this.jobsTimer) clearTimeout(this.jobsTimer)
     this.jobsTimer = undefined

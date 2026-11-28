@@ -50,19 +50,19 @@ export function helperActivity(a: string | undefined): string | undefined {
 }
 
 /**
- * the line on a helper card that says why it stopped when Ode Agent closed, and/or that it is from an earlier
+ * the line on a helper card that says why it stopped when Open Ode Agent closed, and/or that it is from an earlier
  * run (helpers do not run again after a restart). Undefined for a helper of this run that ended normally.
  */
 export function helperEndNote(h: Pick<HelperLike, 'status' | 'interrupted' | 'restored'>): { text: string; tone: 'warn' | 'muted' } | undefined {
   if (h.status === 'running') return undefined
   const earlier = h.restored ? t('From an earlier run') : ''
-  if (h.interrupted === 'quit') return { tone: 'warn', text: [t('Stopped when Ode Agent was closed — it won’t pick up again on its own'), earlier].filter(Boolean).join(' · ') }
-  if (h.interrupted === 'crash') return { tone: 'warn', text: [t('Cut off when Ode Agent ended unexpectedly — it won’t pick up again on its own'), earlier].filter(Boolean).join(' · ') }
+  if (h.interrupted === 'quit') return { tone: 'warn', text: [t('Stopped when Open Ode Agent was closed — it won’t pick up again on its own'), earlier].filter(Boolean).join(' · ') }
+  if (h.interrupted === 'crash') return { tone: 'warn', text: [t('Cut off when Open Ode Agent ended unexpectedly — it won’t pick up again on its own'), earlier].filter(Boolean).join(' · ') }
   return earlier ? { tone: 'muted', text: earlier } : undefined
 }
 
-/** core's report for a helper Ode Agent stopped before it wrote anything (kept in step by a test) */
-export const INTERRUPTED_REPORTS = ['Stopped when Ode Agent was closed, before it finished.', 'Cut off when Ode Agent ended unexpectedly, before it finished.']
+/** core's report for a helper Open Ode Agent stopped before it wrote anything (kept in step by a test) */
+export const INTERRUPTED_REPORTS = ['Stopped when Open Ode Agent was closed, before it finished.', 'Cut off when Open Ode Agent ended unexpectedly, before it finished.']
 
 /** the report to show — none when it only repeats why the helper stopped (the end note says that) */
 export function helperShownReport(h: Pick<HelperLike, 'report' | 'interrupted'>): string {

@@ -1,4 +1,4 @@
-// Messages queued behind a running turn survive Ode Agent being quit or crashing before the turn ends
+// Messages queued behind a running turn survive Open Ode Agent being quit or crashing before the turn ends
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

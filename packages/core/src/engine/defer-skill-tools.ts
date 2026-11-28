@@ -1,6 +1,6 @@
 /**
  * Tools that belong to one skill stay out of the model's tool list until that skill is loaded with `Skill` (progressive
- * disclosure, like LoadCodeTools). Ode Agent ships no skill-owned tools; plugins can still add skills, and this hook
+ * disclosure, like LoadCodeTools). Open Ode Agent ships no skill-owned tools; plugins can still add skills, and this hook
  * stays as the extension point for a skill that brings its own tool.
  */
 import type { SkillInfo } from '../instructions/system-prompt'

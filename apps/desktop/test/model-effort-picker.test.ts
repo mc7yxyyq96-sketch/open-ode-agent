@@ -27,7 +27,7 @@ const SUB = 'conn:c_sub'
 const providers: (PickerProvider & { thinking?: string[]; modelThinking?: Record<string, string[]>; defaultModel?: string })[] = [
   {
     id: SUB,
-    label: 'Ode Agent',
+    label: 'Open Ode Agent',
     models: ['qwen3.8-flash-next', 'plain'],
     available: true,
     connection: { id: 'c_sub', preset: 'custom', protocol: 'openai' },

@@ -30,7 +30,7 @@ const SUB = 'conn:c_sub'
 const providers: any[] = [
   {
     id: SUB,
-    label: 'Ode Agent',
+    label: 'Open Ode Agent',
     models: ['qwen3.8-flash-next', 'plain'],
     available: true,
     connection: { id: 'c_sub', preset: 'custom', protocol: 'openai' },

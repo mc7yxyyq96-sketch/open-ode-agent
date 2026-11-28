@@ -1530,7 +1530,7 @@ export function App() {
               )}
             />
             <span className="grow" />
-            <button className="side-version" onClick={() => setOverlay({ kind: 'about' })} title={t('About Ode Agent')}>
+            <button className="side-version" onClick={() => setOverlay({ kind: 'about' })} title={t('About Open Ode Agent')}>
               v{config?.version ?? ''}
             </button>
           </>

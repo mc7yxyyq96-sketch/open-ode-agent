@@ -187,7 +187,7 @@ export function ShortcutSheet({ onClose }: { onClose(): void }) {
     [t('Approve for this session'), [m, '↵']],
     [t('Deny with a reason'), ['Esc']],
     [t('Show shortcuts'), ['?']],
-    [t('Ask Ode Agent from anywhere'), [m, 'Shift', 'Space']],
+    [t('Ask Open Ode Agent from anywhere'), [m, 'Shift', 'Space']],
     [t('Snapshot the screen into a sketch (from anywhere)'), [m, isMac() ? '⌥' : 'Alt', 'Shift', 'S']],
     [t('App snapshot: capture an external window into the chat (from anywhere)'), [m, 'Shift', 'A']],
     [t('Sketch board: pen · marker · arrow · box · oval · text · eraser'), ['P', 'H', 'A', 'R', 'O', 'T', 'E']],

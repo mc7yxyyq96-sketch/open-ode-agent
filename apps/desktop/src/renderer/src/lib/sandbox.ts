@@ -67,10 +67,10 @@ const SANDBOX_TEXT: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^Windows has no OS sandbox for the agent yet\.?$/, () => t('Windows has no OS sandbox for the agent yet')],
   [/^no OS sandbox on Windows yet\.?$/, () => t('Windows has no OS sandbox for the agent yet')],
   [
-    /^Keep the sandbox Off \(\/sandbox full\): approvals still apply, and the agent asks before each command unless you allowed it\. For a real sandbox, run the Ode Agent CLI inside WSL2 \(Linux\), where bubblewrap works\.$/,
-    () => t('Keep the sandbox Off: approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.'),
+    /^Keep the sandbox Off \(\/sandbox full\): approvals still apply, and the agent asks before each command unless you allowed it\. For a real sandbox, run the Open Ode Agent CLI inside WSL2 \(Linux\), where bubblewrap works\.$/,
+    () => t('Keep the sandbox Off: approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Open Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.'),
   ],
-  [/^Use sandbox mode "full" with approvals, or run the agent inside WSL2 where bubblewrap works\.$/, () => t('Keep the sandbox Off: approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.')],
+  [/^Use sandbox mode "full" with approvals, or run the agent inside WSL2 where bubblewrap works\.$/, () => t('Keep the sandbox Off: approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Open Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.')],
   [/^no OS sandbox on (\S+) yet\.?$/, (m) => t('no OS sandbox on {platform} yet', { platform: m[1]! })],
   [/^Keep the sandbox Off \(\/sandbox full\): approvals still apply\.$/, () => t('Keep the sandbox Off: approvals still apply.')],
   [/^no OS sandbox here$/, () => t('no OS sandbox here')],

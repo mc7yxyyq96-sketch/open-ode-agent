@@ -29,7 +29,7 @@ describe('memory import preview', () => {
   })
 
   it('labels formats and skip reasons (en + zh)', () => {
-    expect(importFormatLabel('ode-agent')).toBe('A Ode Agent memory export')
+    expect(importFormatLabel('ode-agent')).toBe('An Open Ode Agent memory export')
     expect(importSkipReason('secret')).toBe('Looks like a secret — never stored')
     expect(MEMORY_IMPORT_ACCEPT).toContain('.md')
     _resetLocale({ pref: 'zh-CN' })

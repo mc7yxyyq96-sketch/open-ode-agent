@@ -237,7 +237,7 @@ describe('token estimation, tool schemas, encrypted reasoning, & context windows
 })
 
 describe('reactive context-overflow detection & auto-recovery', () => {
-  it('classifies context overflow and parses token limits across OpenAI, Anthropic, Sub2API, Gemini, vLLM, and Ode Agent relay', () => {
+  it('classifies context overflow and parses token limits across OpenAI, Anthropic, Sub2API, Gemini, vLLM, and Open Ode Agent relay', () => {
     const cases: Array<[any, number | undefined]> = [
       [{ statusCode: 400, responseBody: JSON.stringify({ error: { code: 'context_length_exceeded', message: "This model's maximum context length is 128000 tokens. However, your messages resulted in 140000 tokens." } }) }, 128_000],
       [{ statusCode: 400, responseBody: JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'prompt is too long: 204123 tokens > 200000 maximum' } }) }, 200_000],

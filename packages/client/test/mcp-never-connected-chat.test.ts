@@ -7,7 +7,7 @@ import type { MockStep } from '@ode/core'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// An MCP server that was not working when Ode Agent started (broken until fixed, not running yet) stayed "failed" until
+// An MCP server that was not working when Open Ode Agent started (broken until fixed, not running yet) stayed "failed" until
 // Restart on the MCP page, and a chat opened meanwhile never got its tools. Now the next message tries it again
 // (not more than every 10 s) and the chat gets its tools once it connects.
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../core/test/fixtures/crashy-mcp.mjs')

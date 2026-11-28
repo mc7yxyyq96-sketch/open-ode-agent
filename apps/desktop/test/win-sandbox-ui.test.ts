@@ -10,7 +10,7 @@ const WIN_SUPPORT: SandboxResponse['support'] = {
   available: false,
   backend: 'none',
   reason: 'Windows has no OS sandbox for the agent yet',
-  fix: 'Keep the sandbox Off (/sandbox full): approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.',
+  fix: 'Keep the sandbox Off (/sandbox full): approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Open Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.',
 }
 const OFF = { mode: 'full' as const, network: false, writableRoots: [] }
 const winFresh: SandboxResponse = {

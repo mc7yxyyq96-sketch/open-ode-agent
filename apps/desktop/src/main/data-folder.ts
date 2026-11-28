@@ -21,7 +21,7 @@ export type MoveResult = {
 export type MoveOptions = {
   /** OS app-data dir (app.getPath('appData')) */
   appData: string
-  /** false for dev runs: also looks at a generic 'Electron' folder that holds Ode Agent's own files */
+  /** false for dev runs: also looks at a generic 'Electron' folder that holds Open Ode Agent's own files */
   packaged: boolean
   now?: () => Date
   pid?: number
@@ -129,7 +129,7 @@ export function moveDataFolder(o: MoveOptions): MoveResult {
     try {
       writeFileSync(
         join(from, MOVED_MARKER),
-        `Ode Agent now keeps its data in:\n  ${target}\n\nEverything in this folder was copied there on ${movedAt}.\n` +
+        `Open Ode Agent now keeps its data in:\n  ${target}\n\nEverything in this folder was copied there on ${movedAt}.\n` +
           `This folder is no longer used. It was kept as a backup; you can delete it once everything looks right.\n`,
       )
     } catch {

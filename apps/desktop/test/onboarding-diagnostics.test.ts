@@ -70,7 +70,7 @@ describe('crash reports (pure)', () => {
     expect(makeFeedback({ text: 'x' }, { ...ctx, crashes: [c] })!.crashes).toBeUndefined()
     expect(makeFeedback({ text: ' ' }, { ...ctx, crashes: [] })).toBeNull()
     const txt = feedbackText(f)
-    expect(txt).toContain('Ode Agent 0.9.0 · linux x64')
+    expect(txt).toContain('Open Ode Agent 0.9.0 · linux x64')
     expect(txt).toContain('Feedback: Idea')
     expect(txt).toContain('Recent crash reports (1)')
     expect(crashReportMarkdown([c], ctx)).toContain('```\nS\n```')

@@ -1,4 +1,4 @@
-// Ode Agent CLI entry (bin/ode.mjs). Local only: the server listens on 127.0.0.1 with a random token, and the
+// Open Ode Agent CLI entry (bin/ode.mjs). Local only: the server listens on 127.0.0.1 with a random token, and the
 // enterprise policy (outbound allowlist, masking, local encryption) is applied to this process before it starts.
 import os from 'node:os'
 import path from 'node:path'

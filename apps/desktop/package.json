@@ -2,9 +2,9 @@
   "name": "@ode/desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "Ode Agent desktop app (Electron + React) on @ode/core",
+  "description": "Open Ode Agent desktop app (Electron + React) on @ode/core",
   "author": {
-    "name": "Ode Agent contributors"
+    "name": "Open Ode Agent contributors"
   },
   "license": "MIT",
   "type": "module",

@@ -154,7 +154,7 @@ export const EXPERIENCE_IMPORT_ACCEPT = '.json,application/json'
 export const EXPERIENCE_IMPORT_MAX_BYTES = 1_000_000
 
 export const experienceImportFormatLabel = (f: ExperienceImportResponse['format']) =>
-  f === 'ode-agent' ? t('A Ode Agent lesson export') : f === 'store' ? t('An experience.json file') : t('JSON list')
+  f === 'ode-agent' ? t('An Open Ode Agent lesson export') : f === 'store' ? t('An experience.json file') : t('JSON list')
 
 const SKIP: Record<string, string> = {
   have: 'Already here',

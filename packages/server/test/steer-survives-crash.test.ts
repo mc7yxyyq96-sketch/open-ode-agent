@@ -1,4 +1,4 @@
-// A message sent to steer the running turn ("tell it now") is not lost when Ode Agent crashes, is force-quit or the
+// A message sent to steer the running turn ("tell it now") is not lost when Open Ode Agent crashes, is force-quit or the
 // computer loses power before the turn gets it: it comes back as a queued message, like after a normal quit
 import fs from 'node:fs'
 import os from 'node:os'

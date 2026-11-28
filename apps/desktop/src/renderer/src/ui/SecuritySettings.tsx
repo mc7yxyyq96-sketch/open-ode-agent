@@ -112,7 +112,7 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
     try {
       const r = await client.setEnterprise(body)
       setData(r)
-      setNote(r.restartNeeded ? t('Saved. Restart Ode Agent for this to take effect.') : t('Saved'))
+      setNote(r.restartNeeded ? t('Saved. Restart Open Ode Agent for this to take effect.') : t('Saved'))
     } catch (e: any) {
       setError(serverError(e?.message ?? String(e)))
     } finally {
@@ -134,7 +134,7 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
             <span className={`ext-title-icon sec-title-icon tone-${eg?.tone ?? 'off'}`}>{TONE_ICON[eg?.tone ?? 'off']}</span>
             <div>
               <h2>{t('Security & privacy')}</h2>
-              <div className="faint xsmall">{t('Ode Agent sends no telemetry and never updates itself. These settings decide what may leave this computer when the agent talks to a model or a tool reaches the network.')}</div>
+              <div className="faint xsmall">{t('Open Ode Agent sends no telemetry and never updates itself. These settings decide what may leave this computer when the agent talks to a model or a tool reaches the network.')}</div>
             </div>
           </div>
           <span className="grow" />

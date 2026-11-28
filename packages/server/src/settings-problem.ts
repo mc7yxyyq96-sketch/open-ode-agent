@@ -3,7 +3,7 @@ import { type AgentSettings, loadSettings } from '@ode/core'
  * A hand-edited ~/.ode/settings.json (or a project's .ode/settings.json) with a JSON mistake made almost every
  * desktop and phone request fail with a 500 and the raw parser text, e.g. starting a new chat showed
  * "Invalid JSON in /home/me/.ode/settings.json: Expected double-quoted property name in JSON at position 18
- * (line 3 column 1)", which reads like a crash in Ode Agent. Those requests now answer 409 with one plain sentence
+ * (line 3 column 1)", which reads like a crash in Open Ode Agent. Those requests now answer 409 with one plain sentence
  * naming the file, where the mistake is and the usual cause (code settings_invalid), and the file is left as it was.
  */
 const INVALID = /^Invalid JSON in (.+?): ([\s\S]*)$/
@@ -28,9 +28,9 @@ export function settingsProblem(e: unknown, locale?: string): SettingsProblem | 
   const tw = locale === 'zh-TW'
   const error = zh
     ? tw
-      ? `Ode Agent 讀不了 ${file}：它不是有效的 JSON（${where}）。`
-      : `Ode Agent 读不了 ${file}：它不是有效的 JSON（${where}）。`
-    : `Ode Agent can't read ${file}: it is not valid JSON (${where}).`
+      ? `Open Ode Agent 讀不了 ${file}：它不是有效的 JSON（${where}）。`
+      : `Open Ode Agent 读不了 ${file}：它不是有效的 JSON（${where}）。`
+    : `Open Ode Agent can't read ${file}: it is not valid JSON (${where}).`
   const hint = zh
     ? tw
       ? '最常見的原因是最後一項後面多了逗號，或少了引號。改好後再試一次；這個檔案沒有被改動。'

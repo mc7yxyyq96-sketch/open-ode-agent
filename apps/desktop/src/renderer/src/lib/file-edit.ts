@@ -24,7 +24,7 @@ export function editCounts(before: string, after: string): { added: number; remo
 
 /** why the panel won't edit a file: a title and a sentence, English keys (translated where shown) */
 export const EDIT_REFUSAL: Record<EditRefusal | 'no-chat' | 'conflict', { title: string; why: string }> = {
-  secret: { title: "Secret files aren't edited here", why: 'It looks like a key, token or .env file. Ode Agent never opens those for editing, so a typo or a screenshot can’t leak them.' },
+  secret: { title: "Secret files aren't edited here", why: 'It looks like a key, token or .env file. Open Ode Agent never opens those for editing, so a typo or a screenshot can’t leak them.' },
   outside: { title: 'Outside this project', why: 'Only files inside the chat’s folder can be edited — not through “..”, an absolute path or a link that points elsewhere.' },
   denied: { title: 'Blocked by a deny rule', why: 'A Read deny rule in your settings covers this file.' },
   'edit-denied': { title: 'Blocked by a deny rule', why: 'An Edit deny rule in your settings covers this file.' },

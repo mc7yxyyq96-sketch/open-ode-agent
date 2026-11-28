@@ -357,7 +357,7 @@ export function PermRules({ client, sid, refreshKey, outside }: { client?: Agent
         <div className="perm-outside" role="status" data-testid="perm-outside">
           <FilePen size={12} />
           <span className="perm-outside-text">{edited.text}</span>
-          <span className="perm-undo-note">{tr('Edited outside Ode Agent. Open chats already use it.')}</span>
+          <span className="perm-undo-note">{tr('Edited outside Open Ode Agent. Open chats already use it.')}</span>
           <button type="button" className="icon-btn sm" aria-label={tr('Dismiss')} onClick={() => setEdited(undefined)}>
             <X size={12} />
           </button>

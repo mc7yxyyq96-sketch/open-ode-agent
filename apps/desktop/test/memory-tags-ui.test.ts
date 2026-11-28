@@ -49,7 +49,7 @@ function fakeClient() {
     deleteMemory: vi.fn(async (id: string) => ((list = list.filter((x) => x.id !== id)), { ok: true })),
     restoreMemory: vi.fn(async (x: MemoryEntry) => ((list = [...list, x]), { memory: x, duplicate: false })),
     exportMemories: vi.fn(async () => ({ exportedAt: 'x', memories: list, candidates: [] })),
-    exportMemoriesMarkdown: vi.fn(async () => ({ markdown: '# Ode Agent memories\n', count: list.length })),
+    exportMemoriesMarkdown: vi.fn(async () => ({ markdown: '# Open Ode Agent memories\n', count: list.length })),
   }
   return c
 }
@@ -136,7 +136,7 @@ describe('Memory page tags, export menu and undo', () => {
     await p.click(p.$('.mem-export'))
     await p.click(p.$('.mem-export-md'))
     expect(p.client.exportMemoriesMarkdown).toHaveBeenCalled()
-    expect(p.saveFile).toHaveBeenCalledWith(expect.objectContaining({ kind: 'markdown', content: '# Ode Agent memories\n', name: expect.stringMatching(/^agent-memory-.*\.md$/) }))
+    expect(p.saveFile).toHaveBeenCalledWith(expect.objectContaining({ kind: 'markdown', content: '# Open Ode Agent memories\n', name: expect.stringMatching(/^agent-memory-.*\.md$/) }))
     expect(p.$('.ext-note')!.textContent).toMatch(/Exported to \/home\/me\/agent-memory-.*\.md/)
     await p.click(p.$('.mem-export'))
     await p.click(p.$('.mem-export-json'))

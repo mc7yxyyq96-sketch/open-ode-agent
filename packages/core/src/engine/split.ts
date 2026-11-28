@@ -94,7 +94,7 @@ export async function* runSplit(toolCallId: string, input: SplitInput, cwd: stri
               runGit(wt.path, ['config', 'user.email']).catch(() => ''),
             ])
             const ident = [
-              ...(uName.trim() ? [] : ['-c', 'user.name=Ode Agent']),
+              ...(uName.trim() ? [] : ['-c', 'user.name=Open Ode Agent']),
               ...(uEmail.trim() ? [] : ['-c', 'user.email=agent@local']),
             ]
             await runGit(wt.path, [...ident, 'commit', '-m', `Split: ${state.description}`])

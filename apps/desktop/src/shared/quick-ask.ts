@@ -15,14 +15,14 @@ export type QuickAskDrop = {
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.heic', '.tif', '.tiff'])
 
 const ZH: Record<string, string> = {
-  'Ask Ode Agent…': '问 Ode Agent…',
+  'Ask Open Ode Agent…': '问 Open Ode Agent…',
   'New assistant chat': '新建助手对话',
   'Keyboard shortcuts': '键盘快捷键',
   'Ask from anywhere': '随处提问',
-  'Ask Ode Agent': '问 Ode Agent',
+  'Ask Open Ode Agent': '问 Open Ode Agent',
   'Type a question…': '输入问题…',
   Send: '发送',
-  'Open in Ode Agent': '在 Ode Agent 中打开',
+  'Open in Open Ode Agent': '在 Open Ode Agent 中打开',
   'Drop files or folders here': '拖入文件或文件夹',
   'Waiting for an answer…': '正在回答…',
   'Needs approval in the app': '需要在应用中批准',
@@ -119,7 +119,7 @@ export interface QuickTrayItem {
 /** Extra tray actions for (inserted after Open). */
 export function quickTrayItems(locale: NativeLocale): QuickTrayItem[] {
   return [
-    { id: 'ask', label: bt(locale, 'Ask Ode Agent…'), enabled: true },
+    { id: 'ask', label: bt(locale, 'Ask Open Ode Agent…'), enabled: true },
     { id: 'new-chat', label: bt(locale, 'New assistant chat'), enabled: true },
     { id: 'shortcuts', label: bt(locale, 'Keyboard shortcuts'), enabled: true },
   ]
@@ -132,7 +132,7 @@ export function quickAskChrome(locale: NativeLocale, registered: boolean, platfo
     title: bt(locale, 'Quick ask'),
     placeholder: bt(locale, 'Type a question…'),
     send: bt(locale, 'Send'),
-    open: bt(locale, 'Open in Ode Agent'),
+    open: bt(locale, 'Open in Open Ode Agent'),
     drop: bt(locale, 'Drop files or folders here'),
     waiting: bt(locale, 'Waiting for an answer…'),
     approval: bt(locale, 'Needs approval in the app'),

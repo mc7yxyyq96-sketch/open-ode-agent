@@ -31,7 +31,7 @@ function makeProviders(unlocked: boolean): ProviderInfo[] {
   return [
     {
       id: 'conn:c_5ab5c0',
-      label: 'Ode Agent 订阅',
+      label: 'Open Ode Agent 订阅',
       available: unlocked,
       keySource: unlocked ? 'stored' : 'missing',
       models: ['qwen3.8-flash-next'],

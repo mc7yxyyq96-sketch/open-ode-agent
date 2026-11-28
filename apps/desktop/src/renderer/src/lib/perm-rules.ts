@@ -128,7 +128,7 @@ export function callWhat(c: CheckCall): { icon: 'edit' | 'read' | 'web' | 'mcp' 
   if (c.path) return { icon: c.kind === 'edit' ? 'edit' : 'read', text: c.kind === 'edit' ? t('changes') : t('reads'), target: c.relPath ?? c.path }
   if (c.host) return { icon: 'web', text: t('reads a web page on'), target: c.host }
   if (c.tool.startsWith('mcp__')) return { icon: 'mcp', text: t('an MCP tool') }
-  if (!c.known) return { icon: 'tool', text: t('not a tool Ode Agent knows; checked by its name') }
+  if (!c.known) return { icon: 'tool', text: t('not a tool Open Ode Agent knows; checked by its name') }
   return { icon: c.kind === 'edit' ? 'edit' : 'read', text: c.kind === 'edit' ? t('changes things') : t('only reads') }
 }
 

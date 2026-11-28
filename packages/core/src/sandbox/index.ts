@@ -289,7 +289,7 @@ export function detectSandbox(o: { env?: NodeJS.ProcessEnv; platform?: NodeJS.Pl
       available: false,
       backend: 'none',
       reason: 'Windows has no OS sandbox for the agent yet',
-      fix: 'Keep the sandbox Off (/sandbox full): approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.',
+      fix: 'Keep the sandbox Off (/sandbox full): approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Open Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.',
     }
   return { available: false, backend: 'none', reason: `no OS sandbox on ${platform} yet`, fix: 'Keep the sandbox Off (/sandbox full): approvals still apply.' }
 }

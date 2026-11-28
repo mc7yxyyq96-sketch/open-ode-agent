@@ -219,7 +219,7 @@ export function parseFeedbackLog(text: string): FeedbackEntry[] {
 /** Plain text for "Copy": what the user pastes into an email or an issue themselves. */
 export function feedbackText(f: FeedbackEntry, tr: (s: string, v?: Record<string, string | number>) => string = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => String(v?.[k] ?? m))): string {
   const kind = f.kind === 'bug' ? tr('Something broke') : f.kind === 'idea' ? tr('Idea') : tr('Other')
-  const lines = [`Ode Agent ${f.version} · ${f.platform} · ${f.at}`, `${tr('Feedback')}: ${kind}`, '', f.text]
+  const lines = [`Open Ode Agent ${f.version} · ${f.platform} · ${f.at}`, `${tr('Feedback')}: ${kind}`, '', f.text]
   if (f.crashes?.length) {
     lines.push('', tr('Recent crash reports ({n})', { n: f.crashes.length }))
     for (const c of f.crashes) lines.push(`- ${c.at} [${c.source}] ${c.kind}: ${c.message}`)
@@ -229,7 +229,7 @@ export function feedbackText(f: FeedbackEntry, tr: (s: string, v?: Record<string
 
 /** Markdown for "Save all as a file…": every crash report with its stack. */
 export function crashReportMarkdown(list: CrashReport[], meta: { version: string; platform: string }): string {
-  const out = [`# Ode Agent crash reports`, '', `Version ${meta.version} · ${meta.platform} · ${list.length} report(s). Secrets and your home folder were hidden before saving.`, '']
+  const out = [`# Open Ode Agent crash reports`, '', `Version ${meta.version} · ${meta.platform} · ${list.length} report(s). Secrets and your home folder were hidden before saving.`, '']
   for (const c of [...list].reverse()) {
     out.push(`## ${c.at} · ${c.source} · ${c.kind}`, '', c.message, '')
     if (c.stack) out.push('```', c.stack, '```', '')

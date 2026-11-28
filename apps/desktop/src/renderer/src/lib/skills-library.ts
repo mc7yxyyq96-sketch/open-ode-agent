@@ -14,10 +14,10 @@ export const LAYER_LABEL: Record<SkillLayer, string> = {
 
 export const LAYER_HINT: Record<SkillLayer, string> = {
   project: 'In this folder’s .ode/skills — shared with the team when the project is in git',
-  'claude-project': 'Claude Code project skills, read in place (never written by Ode Agent)',
+  'claude-project': 'Claude Code project skills, read in place (never written by Open Ode Agent)',
   user: 'In ~/.ode/skills — yours on every project',
   'claude-user': 'Claude Code user skills, read in place',
-  builtin: 'Shipped with Ode Agent; switch one off if you don’t need it',
+  builtin: 'Shipped with Open Ode Agent; switch one off if you don’t need it',
   plugin: 'Comes with an installed plugin',
 }
 

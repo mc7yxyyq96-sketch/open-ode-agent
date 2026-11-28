@@ -2635,7 +2635,7 @@ button.usage:hover:not(:disabled) {
   max-width: 520px;
 }
 .hero-mark {
-  /* the Ode Agent mark in white on the brand tile; the letters are holes, so the gradient shows through */
+  /* the Open Ode Agent mark in white on the brand tile; the letters are holes, so the gradient shows through */
   display: grid;
   place-items: center;
   color: var(--logo-ink);
@@ -16416,7 +16416,7 @@ button.ext-row:disabled {
   flex-basis: 100%;
   margin-top: 2px;
 }
-/* why a helper stopped when Ode Agent closed / that it is from an earlier run */
+/* why a helper stopped when Open Ode Agent closed / that it is from an earlier run */
 .hl-endnote {
   display: flex;
   align-items: flex-start;

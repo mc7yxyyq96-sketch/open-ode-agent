@@ -52,8 +52,8 @@ export function timedOut(e: any): 'quiet' | 'total' | undefined {
 export function timeoutMessage(server: string, tool: string, kind: 'quiet' | 'total', timeout: number, rawTimeout?: unknown): string {
   const head =
     kind === 'quiet'
-      ? `MCP server "${server}" did not answer "${tool}" within ${fmtWait(timeout)}, so Ode Agent stopped waiting and told the server to cancel it.`
-      : `"${tool}" on MCP server "${server}" was still working after ${fmtWait(maxTotalMs(timeout))} (it kept reporting progress), so Ode Agent stopped waiting and told the server to cancel it.`
+      ? `MCP server "${server}" did not answer "${tool}" within ${fmtWait(timeout)}, so Open Ode Agent stopped waiting and told the server to cancel it.`
+      : `"${tool}" on MCP server "${server}" was still working after ${fmtWait(maxTotalMs(timeout))} (it kept reporting progress), so Open Ode Agent stopped waiting and told the server to cancel it.`
   const rawDesc =
     rawTimeout !== undefined && rawTimeout !== null && String(rawTimeout).trim() !== '' && Number(rawTimeout) !== timeout
       ? `configured ${String(rawTimeout)} → ${timeout} ms`

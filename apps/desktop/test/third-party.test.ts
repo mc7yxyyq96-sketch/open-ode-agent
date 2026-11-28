@@ -74,7 +74,7 @@ const sample: ThirdPartyPackage[] = [
 describe('the notices file', () => {
   it('NOTICE before its license, every package listed, Apache fallback names the package license', () => {
     const t = noticesText(sample, { version: '0.2.0' })
-    expect(t.startsWith('Ode Agent 0.2.0: third-party software notices')).toBe(true)
+    expect(t.startsWith('Open Ode Agent 0.2.0: third-party software notices')).toBe(true)
     expect(t).toContain('Packages: 7. By license: Apache-2.0 2, MIT 2, 0BSD 1, ISC 1, Python-2.0 1.')
     const ob = t.indexOf('acme-noticed 0.1.11')
     expect(t.indexOf('--- NOTICE ---', ob)).toBeLessThan(t.indexOf('Version 2.0, January 2004', ob))

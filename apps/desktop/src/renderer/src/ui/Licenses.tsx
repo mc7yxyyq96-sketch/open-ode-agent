@@ -33,10 +33,10 @@ export function LicensesSection({ startOpen = false }: { startOpen?: boolean }) 
             {!state
               ? t('Loading…')
               : state.available
-                ? t('Ode Agent is built on {n} open-source packages. Their licenses and notices ship with the app.', { n: state.count })
+                ? t('Open Ode Agent is built on {n} open-source packages. Their licenses and notices ship with the app.', { n: state.count })
                 : state.reason === 'dev'
                   ? t('Not generated in this development build. Run pnpm --filter @ode/desktop notices to create them.')
-                  : t('The notices file is missing from this installation. Reinstall Ode Agent to restore it.')}
+                  : t('The notices file is missing from this installation. Reinstall Open Ode Agent to restore it.')}
           </div>
         </div>
       </div>

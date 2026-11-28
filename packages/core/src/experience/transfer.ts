@@ -182,7 +182,7 @@ export function parseExperienceImport(input: string | unknown): { format: Experi
   } else if (raw && typeof raw === 'object' && Array.isArray((raw as { items?: unknown }).items)) {
     format = 'store'
     list = (raw as { items: unknown[] }).items
-  } else throw new ExperienceImportError('No lessons found: expected a Ode Agent lesson export, an experience.json, or a JSON list of { title, text }.', 'nothing-found')
+  } else throw new ExperienceImportError('No lessons found: expected an Open Ode Agent lesson export, an experience.json, or a JSON list of { title, text }.', 'nothing-found')
   const lessons = (list as unknown[]).map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as RawLesson) : ({} as RawLesson)))
   if (!lessons.length) throw new ExperienceImportError('No lessons found in the file.', 'nothing-found')
   return { format, lessons }

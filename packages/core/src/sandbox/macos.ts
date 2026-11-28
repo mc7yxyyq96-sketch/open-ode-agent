@@ -78,7 +78,7 @@ export function seatbeltProfile(
     lines.push(`(allow file-write* ${Array.from({ length: writableCount }, (_, i) => `(subpath (param "WRITABLE_ROOT_${i}"))`).join(' ')})`)
     if (protectCount) lines.push(`(deny file-write* ${Array.from({ length: protectCount }, (_, i) => `(subpath (param "PROTECTED_${i}"))`).join(' ')})`)
   }
-  // Always deny writes to Ode Agent's userData and self-updater cache after any writable roots so even `$HOME` writable roots cannot tamper with updates or app-lock
+  // Always deny writes to Open Ode Agent's userData and self-updater cache after any writable roots so even `$HOME` writable roots cannot tamper with updates or app-lock
   lines.push(
     '(deny file-write* (regex #"^/Users/[^/]+/Library/Application Support/Ode Agent(/|$)") (regex #"^/Users/[^/]+/Library/Caches/ode-agent-updater(/|$)"))',
   )

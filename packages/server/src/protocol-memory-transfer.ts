@@ -10,7 +10,7 @@ export interface MemoryMarkdownExport {
   profile?: boolean
 }
 
-/** POST /api/memory/import — a Ode Agent export, a JSON list, or Markdown/plain notes (one memory per bullet/line) */
+/** POST /api/memory/import — an Open Ode Agent export, a JSON list, or Markdown/plain notes (one memory per bullet/line) */
 export interface MemoryImportBody {
   text: string
   /** force every memory to one scope (project uses cwd) */

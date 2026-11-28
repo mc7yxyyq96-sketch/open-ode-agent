@@ -16,5 +16,5 @@ export function appVersionInfo(): AppVersion {
   return cached
 }
 
-/** Ode Agent's own version (never Electron's in dev runs). */
+/** Open Ode Agent's own version (never Electron's in dev runs). */
 export const appVersion = (): string => appVersionInfo().version

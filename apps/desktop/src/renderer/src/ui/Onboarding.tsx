@@ -61,7 +61,7 @@ export function OnboardingTour({ step, config, diag, theme, lang, onStep, onClos
   }, [onClose])
   useEffect(() => box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus(), [step])
   const titles: Record<(typeof TOUR_STEPS)[number], string> = {
-    welcome: t('Welcome to Ode Agent'),
+    welcome: t('Welcome to Open Ode Agent'),
     connect: t('Connect a model'),
     control: t('You stay in control'),
     privacy: t('Your data stays here'),
@@ -73,7 +73,7 @@ export function OnboardingTour({ step, config, diag, theme, lang, onStep, onClos
           <span className="onb-mark">
             <OdeMark size={30} tone="solid" />
           </span>
-          <div className="onb-rail-name">Ode Agent</div>
+          <div className="onb-rail-name">Open Ode Agent</div>
           <div className="onb-rail-tag">{t('A coding agent that asks first and remembers what you teach it.')}</div>
           <ol className="onb-rail-steps">
             {TOUR_STEPS.map((s, i) => (
@@ -153,7 +153,7 @@ function Choice<T extends string>({ value, options, onPick, label }: { value: T;
 function WelcomeStep({ theme, lang }: Pick<TourProps, 'theme' | 'lang'>) {
   return (
     <>
-      <p className="onb-lead">{t('Open a project and say what you want. Ode Agent reads the code, shows every change as a diff and asks before it edits a file or runs a command.')}</p>
+      <p className="onb-lead">{t('Open a project and say what you want. Open Ode Agent reads the code, shows every change as a diff and asks before it edits a file or runs a command.')}</p>
       <div className="onb-field">
         <div className="onb-label">
           <Languages size={14} /> {t('Language')}
@@ -184,7 +184,7 @@ function ConnectStep({ config, onConnect }: { config?: ConfigResponse; onConnect
   const s = connectStatus(config)
   return (
     <>
-      <p className="onb-lead">{t('Ode Agent works with DeepSeek, OpenAI, Anthropic, Gemini, Qwen, Kimi, GLM, OpenRouter or a local Ollama. Bring your own key; you pay the provider directly.')}</p>
+      <p className="onb-lead">{t('Open Ode Agent works with DeepSeek, OpenAI, Anthropic, Gemini, Qwen, Kimi, GLM, OpenRouter or a local Ollama. Bring your own key; you pay the provider directly.')}</p>
       <div className={`onb-status tone-${s.tone}`} data-testid="onb-connect-status">
         <span className="onb-status-icon">{s.tone === 'ok' ? <CircleCheck size={16} /> : <KeyRound size={16} />}</span>
         <div className="grow">
@@ -227,7 +227,7 @@ function PrivacyStep({ diag }: { diag?: DiagState }) {
   const on = diag?.crashReports ?? false
   return (
     <>
-      <p className="onb-lead">{t('Ode Agent sends no usage data. It only talks to the model providers you connect (and an update feed, if this build has one).')}</p>
+      <p className="onb-lead">{t('Open Ode Agent sends no usage data. It only talks to the model providers you connect (and an update feed, if this build has one).')}</p>
       <div className={`onb-status ${on ? 'tone-ok' : ''}`}>
         <span className="onb-status-icon">
           <Bug size={16} />
@@ -530,7 +530,7 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
               autoFocus
               maxLength={4000}
               rows={6}
-              placeholder={kind === 'bug' ? t('What happened, and what did you expect?') : kind === 'idea' ? t('What would make Ode Agent better for you?') : t('Tell us anything')}
+              placeholder={kind === 'bug' ? t('What happened, and what did you expect?') : kind === 'idea' ? t('What would make Open Ode Agent better for you?') : t('Tell us anything')}
               onChange={(e) => setText(e.target.value)}
               aria-label={t('Your feedback')}
               onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && void save()}

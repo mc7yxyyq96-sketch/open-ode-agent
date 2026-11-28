@@ -1,4 +1,4 @@
-// dev/unpacked runs show Ode Agent's version, not Electron's; the version is the same everywhere
+// dev/unpacked runs show Open Ode Agent's version, not Electron's; the version is the same everywhere
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'

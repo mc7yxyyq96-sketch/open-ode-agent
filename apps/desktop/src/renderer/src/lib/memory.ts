@@ -225,7 +225,7 @@ const IMPORT_SKIP: Record<MemoryImportResponse['skipped'][number]['code'], strin
 export const importSkipReason = (code: MemoryImportResponse['skipped'][number]['code']) => t(IMPORT_SKIP[code])
 
 export function importFormatLabel(f: MemoryImportResponse['format']): string {
-  return f === 'ode-agent' ? t('A Ode Agent memory export') : f === 'json-list' ? t('A JSON list') : t('Notes — one memory per line or bullet')
+  return f === 'ode-agent' ? t('An Open Ode Agent memory export') : f === 'json-list' ? t('A JSON list') : t('Notes — one memory per line or bullet')
 }
 
 /** what the import does with the file's profile document: merge (default), replace, or leave yours */

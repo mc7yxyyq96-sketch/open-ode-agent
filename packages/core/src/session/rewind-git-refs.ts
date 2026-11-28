@@ -14,7 +14,7 @@ import type { Checkpoint, CheckpointStore } from './checkpoints'
 
 export const REWIND_REF_PREFIX = 'refs/agent/rewind'
 
-const ident = { GIT_AUTHOR_NAME: 'Ode Agent', GIT_AUTHOR_EMAIL: 'agent@localhost', GIT_COMMITTER_NAME: 'Ode Agent', GIT_COMMITTER_EMAIL: 'agent@localhost' }
+const ident = { GIT_AUTHOR_NAME: 'Open Ode Agent', GIT_AUTHOR_EMAIL: 'agent@localhost', GIT_COMMITTER_NAME: 'Open Ode Agent', GIT_COMMITTER_EMAIL: 'agent@localhost' }
 function git(cwd: string, args: string[], o: { env?: Record<string, string>; input?: Buffer } = {}): string {
   return execFileSync('git', args, { cwd, env: { ...process.env, ...o.env }, input: o.input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'], timeout: 15_000 }).trim()
 }

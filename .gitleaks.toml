@@ -6,7 +6,7 @@
 # Note: entries are value-only on purpose. In gitleaks 8.30.1 a `paths` + `regexes` AND entry makes `gitleaks dir`
 # skip the whole file (the path check runs first), which would hide real leaks in those files.
 
-title = "Ode Agent gitleaks config"
+title = "Open Ode Agent gitleaks config"
 
 [extend]
 useDefault = true

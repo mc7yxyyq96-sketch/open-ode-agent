@@ -334,7 +334,7 @@ describe('provider requests carry the image', () => {
     // Protocol detection across model factories
     const baseConn: ResolvedConnection = {
       id: 'c_5ab5c0',
-      name: 'Ode Agent 订阅',
+      name: 'Open Ode Agent 订阅',
       preset: 'custom',
       protocol: 'openai-chat',
       baseURL: 'https://relay.example.test/v1',

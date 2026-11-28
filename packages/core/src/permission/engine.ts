@@ -56,7 +56,7 @@ export interface CommandExplanation {
 export interface CallExplanation {
   tool: string
   kind: 'read' | 'edit' | 'exec'
-  /** false: not a tool Ode Agent knows (checked as a call without a target) */
+  /** false: not a tool Open Ode Agent knows (checked as a call without a target) */
   known: boolean
   /** absolute file path checked (file tools) */
   path?: string

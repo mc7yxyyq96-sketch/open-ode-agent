@@ -123,5 +123,5 @@ export function ChatAutoReview({ client }: { client: Pick<AgentClient, 'autoRevi
 /** "since the app started: 3 let through · 1 handed to you", or '' before it reviewed anything */
 export function reviewStatsText(r?: { allowed: number; asked: number }): string {
   if (!r || r.allowed + r.asked === 0) return ''
-  return tr('Since Ode Agent started: {n} let through · {m} handed to you', { n: r.allowed, m: r.asked })
+  return tr('Since Open Ode Agent started: {n} let through · {m} handed to you', { n: r.allowed, m: r.asked })
 }

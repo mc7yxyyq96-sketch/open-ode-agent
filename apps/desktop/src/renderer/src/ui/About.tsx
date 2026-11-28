@@ -19,7 +19,7 @@ export function dataKeyText(note: string | null | undefined): string {
   return t('Local data is not encrypted: {why}', { why: note.replace(/^unavailable:\s*/, '') })
 }
 
-/** About: which version runs here. Ode Agent has no updater: update by installing or building a newer version yourself. */
+/** About: which version runs here. Open Ode Agent has no updater: update by installing or building a newer version yourself. */
 export function AboutPage({ version, onClose, children }: Props) {
   const [keyNote, setKeyNote] = useState<string | null>()
   useEffect(() => {
@@ -40,7 +40,7 @@ export function AboutPage({ version, onClose, children }: Props) {
   const v = window.agent?.versions
   return (
     <div className="overlay ext-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ext-page about-page pop-in" role="dialog" aria-label={t('About Ode Agent')} aria-modal="true">
+      <div className="ext-page about-page pop-in" role="dialog" aria-label={t('About Open Ode Agent')} aria-modal="true">
         <header className="ext-head">
           <div className="ext-title">
             <span className="ext-title-icon">
@@ -62,7 +62,7 @@ export function AboutPage({ version, onClose, children }: Props) {
               <OdeMark size={34} />
             </span>
             <div className="about-hero-text">
-              <div className="about-name">Ode Agent</div>
+              <div className="about-name">Open Ode Agent</div>
               <div className="about-version">
                 {t('Version')} <span className="mono" data-testid="about-version">{version ?? ''}</span>
               </div>
@@ -88,7 +88,7 @@ export function AboutPage({ version, onClose, children }: Props) {
           {window.agent?.appLock && <AppLockSection />}
           {children}
           <div className="rm-foot faint xsmall" data-testid="about-foot">
-            {t('To update, install or build a newer version of Ode Agent yourself.')}
+            {t('To update, install or build a newer version of Open Ode Agent yourself.')}
           </div>
         </div>
       </div>

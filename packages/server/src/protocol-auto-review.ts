@@ -10,7 +10,7 @@ export interface AutoReviewResponse {
   autoReview: boolean
   /** `provider/model` when a separate reviewer is set; omitted = this chat's or the bot's own model */
   autoReviewModel?: string
-  /** steps let through / still handed to you since Ode Agent started (omitted before any) */
+  /** steps let through / still handed to you since Open Ode Agent started (omitted before any) */
   reviewed?: AutoReviewCounts
   settingsFile: string
 }

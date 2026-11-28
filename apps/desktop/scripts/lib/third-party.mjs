@@ -117,7 +117,7 @@ export function licenseCounts(packages) {
 const RULE = '='.repeat(78)
 
 /** The plain-text notices file: header, then every package with its license text. */
-export function noticesText(packages, { product = 'Ode Agent', version = '' } = {}) {
+export function noticesText(packages, { product = 'Open Ode Agent', version = '' } = {}) {
   const out = [
     `${product}${version ? ` ${version}` : ''}: third-party software notices`,
     '',

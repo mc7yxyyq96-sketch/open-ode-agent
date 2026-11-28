@@ -46,7 +46,7 @@ const NAMES: Record<string, string> = { deepseek: 'DeepSeek', openai: 'OpenAI', 
 
 /** The "Crash reports & feedback" section's status line. */
 export function diagSummary(d: DiagState | undefined): { on: boolean; title: string; detail: string } {
-  if (!d) return { on: false, title: t('Crash reports aren’t available here'), detail: t('Open Ode Agent on your computer to manage them.') }
+  if (!d) return { on: false, title: t('Crash reports aren’t available here'), detail: t('Launch Open Ode Agent on your computer to manage them.') }
   if (!d.crashReports)
     return { on: false, title: t('Off: nothing is recorded'), detail: d.crashes.length ? tn(d.crashes.length, '{n} older report is still saved. Clear it any time.', '{n} older reports are still saved. Clear them any time.') : t('Turn it on to keep a short report on this computer when something breaks.') }
   return {
@@ -75,7 +75,7 @@ export function dumpSummary(d: DiagState | undefined): { show: boolean; tone: 'o
   const saved = tn(dumps.length, '{n} dump saved ({size})', '{n} dumps saved ({size})', { size: total })
   if (mode === 'off') return { show: true, tone: 'off', title: saved, detail: t('Crash reports are off, so no new dumps are kept. Delete these any time.') }
   if (mode === 'restart')
-    return { show: true, tone: 'warn', title: dumps.length ? saved : t('Watching for hard crashes'), detail: t('Restart Ode Agent once so windows that were already open are covered too.') }
+    return { show: true, tone: 'warn', title: dumps.length ? saved : t('Watching for hard crashes'), detail: t('Restart Open Ode Agent once so windows that were already open are covered too.') }
   return { show: true, tone: 'ok', title: dumps.length ? saved : t('Watching for hard crashes: none so far'), detail: t('If the app, a window or graphics crashes outright, a dump is saved here.') }
 }
 

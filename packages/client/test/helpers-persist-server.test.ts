@@ -41,7 +41,7 @@ const boot = async () => {
 }
 
 describe('background helpers survive a restart of the server', () => {
-  it('closing Ode Agent stops a running helper as "closed"; after a restart the chat shows it and the model is told once', async () => {
+  it('closing Open Ode Agent stops a running helper as "closed"; after a restart the chat shows it and the model is told once', async () => {
     const a = await boot()
     const { id } = (await a.c.createSession({ cwd: dir, provider: 'mock' })).meta
     await a.c.setHelperAutoContinue(true)
@@ -77,7 +77,7 @@ describe('background helpers survive a restart of the server', () => {
     sub2.close()
   })
 
-  it('a chat whose helper was still running when Ode Agent ended unexpectedly shows it as cut off, with its text so far; deleting the chat removes the record', async () => {
+  it('a chat whose helper was still running when Open Ode Agent ended unexpectedly shows it as cut off, with its text so far; deleting the chat removes the record', async () => {
     const a = await boot()
     const { id } = (await a.c.createSession({ cwd: dir, provider: 'mock' })).meta
     await a.s.close()

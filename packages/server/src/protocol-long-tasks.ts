@@ -6,7 +6,7 @@ export interface LongTasksView {
   botMs: number
   /** an idle chat continues on its own when such a command ends */
   wake: boolean
-  /** a bot message cut off by a restart of Ode Agent continues on its own */
+  /** a bot message cut off by a restart of Open Ode Agent continues on its own */
   resumeAfterRestart: boolean
   chatChoices: number[]
   botChoices: number[]

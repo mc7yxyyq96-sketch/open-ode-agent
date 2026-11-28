@@ -32,7 +32,7 @@ describe('settings.json with a JSON mistake', () => {
     const j = (await res.json()) as { error: string; code: string; hint: string; file: string }
     expect(j.code).toBe('settings_invalid')
     expect(j.file).toBe(file)
-    expect(j.error).toBe(`Ode Agent can't read ${file}: it is not valid JSON (line 3 column 1). ${j.hint}`)
+    expect(j.error).toBe(`Open Ode Agent can't read ${file}: it is not valid JSON (line 3 column 1). ${j.hint}`)
     expect(j.hint).toMatch(/comma after the last item or a missing quote/)
     expect(j.error).not.toMatch(/Expected double-quoted|position \d+/)
     expect(fs.readFileSync(file, 'utf8')).toBe(BROKEN)
@@ -50,7 +50,7 @@ describe('settings.json with a JSON mistake', () => {
   it('in Chinese when the app runs in Chinese', async () => {
     const { home, file, call } = boot('zh-CN')
     const j = (await (await call('POST', '/api/sessions', { cwd: home })).json()) as { error: string; hint: string }
-    expect(j.error).toBe(`Ode Agent 读不了 ${file}：它不是有效的 JSON（第 3 行第 1 列）。${j.hint}`)
+    expect(j.error).toBe(`Open Ode Agent 读不了 ${file}：它不是有效的 JSON（第 3 行第 1 列）。${j.hint}`)
     expect(j.hint).toMatch(/多了逗号/)
   })
 

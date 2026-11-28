@@ -30,10 +30,10 @@ const UUID = (n: number) => `5d2af010-7fb9-41ed-b4f9-${String(n).padStart(12, '0
 
 describe('minidump annotations', () => {
   it('reads values with and without padding (renderer fills 8 bytes, browser is padded)', () => {
-    const b = fakeDump([['prod', 'Electron'], ['ptype', 'renderer'], ['platform', 'linux'], ['_productName', 'Ode Agent']])
+    const b = fakeDump([['prod', 'Electron'], ['ptype', 'renderer'], ['platform', 'linux'], ['_productName', 'Open Ode Agent']])
     expect(minidumpAnnotation(b, 'ptype')).toBe('renderer')
     expect(minidumpAnnotation(b, 'platform')).toBe('linux')
-    expect(minidumpAnnotation(b, '_productName')).toBe('Ode Agent')
+    expect(minidumpAnnotation(b, '_productName')).toBe('Open Ode Agent')
     expect(minidumpAnnotation(fakeDump([['ptype', 'browser']], 3), 'ptype')).toBe('browser')
   })
   it('ignores a missing key, a key inside a longer word, bad lengths and binary values', () => {
@@ -153,7 +153,7 @@ describe('About → native crash dumps', () => {
     expect(dumpSummary(undefined).show).toBe(false)
     expect(dumpSummary({ ...base, crashReports: false, native: 'off', dumps: [] }).show).toBe(false)
     expect(dumpSummary({ ...base, native: 'on', dumps: [] })).toMatchObject({ show: true, tone: 'ok', title: 'Watching for hard crashes: none so far' })
-    expect(dumpSummary({ ...base, native: 'restart', dumps: [] })).toMatchObject({ tone: 'warn', detail: expect.stringContaining('Restart Ode Agent') })
+    expect(dumpSummary({ ...base, native: 'restart', dumps: [] })).toMatchObject({ tone: 'warn', detail: expect.stringContaining('Restart Open Ode Agent') })
     expect(dumpSummary({ ...base, native: 'on', dumps }).title).toBe('2 dumps saved (534 KB)')
     expect(dumpSummary({ ...base, crashReports: false, native: 'off', dumps: dumps.slice(0, 1) })).toMatchObject({ tone: 'off', title: '1 dump saved (409 KB)' })
     expect(dumpLine(dumps[1])).toMatchObject({ process: 'Window', size: '125 KB' })
@@ -178,7 +178,7 @@ describe('About → native crash dumps', () => {
     expect(s).toContain('已保存 2 个转储（534 KB）')
     expect(s).toContain('删除转储')
     expect(s).toContain('窗口')
-    for (const k of ['{n} dump saved ({size})', '{n} dumps saved ({size})', '{n} more in the folder', 'Restart Ode Agent once so windows that were already open are covered too.', 'Helper', 'Delete all crash dumps?']) expect((ZH_CN as Record<string, string>)[k], k).toBeTruthy()
+    for (const k of ['{n} dump saved ({size})', '{n} dumps saved ({size})', '{n} more in the folder', 'Restart Open Ode Agent once so windows that were already open are covered too.', 'Helper', 'Delete all crash dumps?']) expect((ZH_CN as Record<string, string>)[k], k).toBeTruthy()
   })
 })
 

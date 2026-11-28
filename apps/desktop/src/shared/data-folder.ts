@@ -67,7 +67,7 @@ export function logsDirFor(platform: string, home: string, userData: string): st
   return `${trimSlash(userData)}${sep}logs`
 }
 
-/** Files only Ode Agent writes in its data folder; a generic 'Electron' folder is only taken when it has one. */
+/** Files only Open Ode Agent writes in its data folder; a generic 'Electron' folder is only taken when it has one. */
 export const OWN_FILES = ['connection-keys.json', 'update.json', 'editor.json', 'browser-history.json', 'browser-downloads.json', 'diagnostics', 'held-downloads']
 
 export const tilde = (p: string, home: string) => (home && (p === home || p.startsWith(home + '/') || p.startsWith(home + '\\')) ? '~' + p.slice(home.length) : p)

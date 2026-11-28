@@ -1287,7 +1287,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
                   e.target.value = ''
                   void pickImport(f)
                 }} />
-                <button className="btn sm mem-import-open" disabled={busy || !!imp} onClick={() => fileRef.current?.click()} title={t('Add memories from a Ode Agent export, a JSON list or Markdown notes')}>
+                <button className="btn sm mem-import-open" disabled={busy || !!imp} onClick={() => fileRef.current?.click()} title={t('Add memories from an Open Ode Agent export, a JSON list or Markdown notes')}>
                   <Upload size={13} /> {t('Import')}
                 </button>
                 <button className="btn sm mem-add-open" disabled={adding} onClick={() => setAdding(true)}>

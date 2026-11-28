@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Ode Agent CLI launcher. A bundled build (dist/ode.mjs, `pnpm build:cli`) runs as is; from a source checkout the
+// Open Ode Agent CLI launcher. A bundled build (dist/ode.mjs, `pnpm build:cli`) runs as is; from a source checkout the
 // TypeScript entry runs through tsx (a dev dependency of the workspace). Nothing here touches the network.
 import { existsSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'

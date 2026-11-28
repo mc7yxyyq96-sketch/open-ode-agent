@@ -55,7 +55,7 @@ const api = {
     state: (): Promise<LicensesState> => ipcRenderer.invoke('licenses:state'),
     open: (): Promise<boolean> => ipcRenderer.invoke('licenses:open'),
   },
-  /** where the app keeps its data ("Ode Agent", copied once from the old "@ode/desktop" folder) */
+  /** where the app keeps its data ("Open Ode Agent", copied once from the old "@ode/desktop" folder) */
   dataFolder: {
     state: (): Promise<DataFolderState> => ipcRenderer.invoke('datafolder:state'),
     open: (which: 'current' | 'old'): Promise<boolean> => ipcRenderer.invoke('datafolder:open', which),

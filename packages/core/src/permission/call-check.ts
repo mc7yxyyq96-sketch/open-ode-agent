@@ -25,7 +25,7 @@ export interface CallTool {
   target: CallTarget
   /** the target can be left out (read tools that default to the project folder) */
   optional?: boolean
-  /** false: not a tool Ode Agent knows (a plugin's or a typo); checked as a call with no target */
+  /** false: not a tool Open Ode Agent knows (a plugin's or a typo); checked as a call with no target */
   known: boolean
 }
 
