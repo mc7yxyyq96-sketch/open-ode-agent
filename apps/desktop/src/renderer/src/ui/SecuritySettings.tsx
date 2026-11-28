@@ -5,6 +5,7 @@ import type { EnterprisePutBody, EnterpriseResponse } from '@ode/server'
 import { Check, CircleAlert, Lock, ShieldAlert, ShieldCheck, ShieldOff, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { t } from '../i18n'
+import { dataKeyText } from './About'
 import { serverError } from '../lib/core-text'
 import { badAllowEntry, editableBody, egressSummary, isLocked, listText, MASK_KIND_LABEL, MASK_KINDS, maskedTotal, parseList, storageSummary, type MaskKind, type Tone } from '../lib/security-settings'
 import { Spinner } from './Tool'
@@ -161,7 +162,7 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
             <>
               <div className={`sec-status tone-${eg.tone}`} data-testid="security-status">
                 <span className="sec-status-icon">{TONE_ICON[eg.tone]}</span>
-                <div className="small">{t(eg.text)}</div>
+                <div className="small">{t(eg.text, eg.vars)}</div>
               </div>
               {!data.applied && <div className="small sec-warn">{t('This app started without the policy; changes apply after a restart.')}</div>}
 
@@ -247,8 +248,8 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
               <div className={`sec-status tone-${st.tone}`} data-testid="security-storage">
                 <span className="sec-status-icon">{TONE_ICON[st.tone]}</span>
                 <div className="small">
-                  {t(st.text)}
-                  {keyNote && <div className="faint xsmall">{keyNote}</div>}
+                  {t(st.text, st.vars)}
+                  {keyNote && <div className="faint xsmall">{dataKeyText(keyNote)}</div>}
                 </div>
               </div>
               <Row title={t('Encrypt chats, memory and audit lines on disk')} sub={t('Settings, logs and files in your projects are not encrypted. Takes effect after a restart.')} locked={lk('storage.encrypt')}>

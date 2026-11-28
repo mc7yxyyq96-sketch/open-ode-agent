@@ -38,6 +38,7 @@ import { doneText, durationLabel, KIND_TITLE, kindTitle } from '../src/renderer/
 import { attentionText } from '../src/renderer/src/lib/attention'
 import { fmtTokens, usageTitle } from '../src/renderer/src/lib/composer-bar'
 import { pluginError } from '../src/renderer/src/lib/plugin-errors'
+import { MASK_KIND_LABEL, SECURITY_SUMMARY_KEYS } from '../src/renderer/src/lib/security-settings'
 import { pickChip, pickNotice, pickRows, pluginFacts, reasonLabel } from '../src/renderer/src/lib/session-plugins'
 import { markWords } from '../src/renderer/src/ui/FilePeek'
 import { FIND_ROLE } from '../src/renderer/src/ui/FindBar'
@@ -158,6 +159,8 @@ const DYNAMIC = [
   ...PLAN_STATE_COUNT_KEYS,
   'smallest', 'cheapest', 'fastest',
   ...PLAN_MODES.flatMap((m) => [m.label, m.hint]),
+  ...Object.values(MASK_KIND_LABEL),
+  ...SECURITY_SUMMARY_KEYS,
 ]
 
 describe('locale resolution', () => {

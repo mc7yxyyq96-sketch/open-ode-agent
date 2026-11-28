@@ -37,24 +37,57 @@ export function badAllowEntry(entry: string): boolean {
 }
 
 export type Tone = 'ok' | 'warn' | 'off'
+export type Summary = { tone: Tone; text: string; vars?: Record<string, string | number> }
+
+/** English UI strings for status lines (kept here so the zh-CN catalogue test can cover them). */
+export const SECURITY_SUMMARY_KEYS = [
+  'Intranet mode is off. The agent can reach any address the model or a tool asks for.',
+  'Intranet mode is on, but outbound connections are not limited (egress mode: open).',
+  'Outbound connections are limited to {n} allowlisted destinations, private networks and configured model hosts.',
+  'Outbound connections are limited to {n} allowlisted destinations and private networks.',
+  'Outbound connections are limited to {n} allowlisted destinations and configured model hosts.',
+  'Outbound connections are limited to {n} allowlisted destinations.',
+  'Outbound connections are limited to private networks and configured model hosts.',
+  'Outbound connections are limited to private networks.',
+  'Outbound connections are limited to configured model hosts.',
+  'Outbound connections are limited to this computer only.',
+  'Chat content, memory and audit lines are encrypted on disk; the data key is protected by the system keychain.',
+  'Chat content, memory and audit lines are encrypted on disk.',
+  'Encryption on disk is on in the policy but not active: {reason}',
+  'Encryption on disk is off. Chats and memory are stored as plain files in your data folder.',
+] as const
 
 /** the one-line state at the top of the page */
-export function egressSummary(r: EnterpriseResponse): { tone: Tone; text: string } {
+export function egressSummary(r: EnterpriseResponse): Summary {
   const p = r.policy
   if (!p.enabled) return { tone: 'off', text: 'Intranet mode is off. The agent can reach any address the model or a tool asks for.' }
   if (p.egress.mode === 'open') return { tone: 'warn', text: 'Intranet mode is on, but outbound connections are not limited (egress mode: open).' }
   const n = p.egress.allow.length
-  return {
-    tone: 'ok',
-    text: n
-      ? `Outbound connections are limited to ${n} allowlisted ${n === 1 ? 'entry' : 'entries'}${p.egress.allowPrivateNetworks ? ', private networks' : ''}${p.egress.allowModelHosts ? ' and configured model hosts' : ''}.`
-      : `Outbound connections are limited to ${[p.egress.allowPrivateNetworks && 'private networks', p.egress.allowModelHosts && 'configured model hosts'].filter(Boolean).join(' and ') || 'this computer only'}.`,
+  const priv = p.egress.allowPrivateNetworks
+  const models = p.egress.allowModelHosts
+  if (n) {
+    const text = priv && models
+      ? 'Outbound connections are limited to {n} allowlisted destinations, private networks and configured model hosts.'
+      : priv
+        ? 'Outbound connections are limited to {n} allowlisted destinations and private networks.'
+        : models
+          ? 'Outbound connections are limited to {n} allowlisted destinations and configured model hosts.'
+          : 'Outbound connections are limited to {n} allowlisted destinations.'
+    return { tone: 'ok', text, vars: { n } }
   }
+  const text = priv && models
+    ? 'Outbound connections are limited to private networks and configured model hosts.'
+    : priv
+      ? 'Outbound connections are limited to private networks.'
+      : models
+        ? 'Outbound connections are limited to configured model hosts.'
+        : 'Outbound connections are limited to this computer only.'
+  return { tone: 'ok', text }
 }
 
-export function storageSummary(s: EnterpriseResponse['storage']): { tone: Tone; text: string } {
+export function storageSummary(s: EnterpriseResponse['storage']): Summary {
   if (s.state === 'on') return { tone: 'ok', text: s.wrapped ? 'Chat content, memory and audit lines are encrypted on disk; the data key is protected by the system keychain.' : 'Chat content, memory and audit lines are encrypted on disk.' }
-  if (s.state === 'unavailable') return { tone: 'warn', text: `Encryption on disk is on in the policy but not active: ${s.reason}` }
+  if (s.state === 'unavailable') return { tone: 'warn', text: 'Encryption on disk is on in the policy but not active: {reason}', vars: { reason: s.reason } }
   return { tone: 'off', text: 'Encryption on disk is off. Chats and memory are stored as plain files in your data folder.' }
 }
 
