@@ -1,4 +1,4 @@
-// BL-203e: About → Open-source licenses. Installed builds read resources/third-party-licenses.json (electron-builder
+// About → Open-source licenses. Installed builds read resources/third-party-licenses.json (electron-builder
 // extraResources); dev runs read apps/desktop/build/third-party/ when `pnpm --filter @ode/desktop notices` made it.
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync, readFileSync } from 'node:fs'

@@ -1,8 +1,8 @@
 import { t, tn } from '../i18n'
 import type { JobInfo } from '@ode/server'
-import { maskCommand } from './mask' // INV-7h
+import { maskCommand } from './mask'
 import { findLocalUrls } from '../../../shared/local-urls'
-/** Pure helpers for the background-jobs chip, popover and Bash cards (BL-023). */
+/** Pure helpers for the background-jobs chip, popover and Bash cards. */
 
 export type JobLike = Pick<JobInfo, 'id' | 'command' | 'status' | 'startedAt'> & Partial<Pick<JobInfo, 'description' | 'endedAt' | 'exitCode' | 'signal' | 'tail'>>
 
@@ -86,7 +86,7 @@ export function parseBackgroundResult(output: string | undefined): { id?: string
   return { id: (started ?? ended)![1], pid: started?.[2] ? Number(started[2]) : undefined, ended: !!ended, body: body === '(no output yet)' || body === '(no output)' ? '' : body }
 }
 
-/** Local dev-server addresses printed by background jobs (BL-060a), newest running jobs first. */
+/** Local dev-server addresses printed by background jobs, newest running jobs first. */
 export function jobServers(jobs: JobLike[]): { url: string; jobId: string; title: string; running: boolean }[] {
   const out: { url: string; jobId: string; title: string; running: boolean }[] = []
   const seen = new Set<string>()

@@ -1,4 +1,4 @@
-// BL-214: the Permissions panel's "Rules & test" view — rules in force with their source, and a dry-run command check
+// the Permissions panel's "Rules & test" view — rules in force with their source, and a dry-run command check
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -95,7 +95,7 @@ describe('permission rules over the API', () => {
     const ask = await c.permissionCheck(id, { command: 'npm publish', shell: 'bash' })
     expect(ask.explanation.result.decision).toBe('ask')
 
-    // PowerShell aliases match rules written with the full cmdlet name (BL-213)
+    // PowerShell aliases match rules written with the full cmdlet name
     const ps = await c.permissionCheck(id, { command: 'del -r -fo .\\dist', shell: 'powershell' })
     expect(ps.explanation.shell).toBe('powershell')
     expect(ps.explanation.result.decision).toBe('deny')

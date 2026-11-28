@@ -1,5 +1,5 @@
 /**
- * BL-166: bring memories in from a file, and write them out as Markdown.
+ * bring memories in from a file, and write them out as Markdown.
  *
  * Accepted input (auto-detected):
  *  - Ode Agent's own export (`{ exportedAt, memories: [...], candidates: [...] }`) or the raw `~/.ode/memory.json`
@@ -12,10 +12,10 @@
  * scope, case-insensitive) are skipped, the 200-memory cap is respected, and nothing is written on a dry run.
  * The file is written once, atomically, at the end.
  *
- * BL-352e: a Ode Agent export (JSON `profile`, or the Markdown `## Your profile` block) also brings the profile document
+ * a Ode Agent export (JSON `profile`, or the Markdown `## Your profile` block) also brings the profile document
  * back — merged into yours by default (`profile-transfer.ts`); `profile: 'replace' | 'skip'` changes that.
  *
- * BL-MODE-7: a memory kept to Assistant or Coding chats stays that way through a file: JSON carries `space`, Markdown puts
+ * a memory kept to Assistant or Coding chats stays that way through a file: JSON carries `space`, Markdown puts
  * it under `## Assistant chats` / `## Coding chats` (zh 助手对话 / 编程对话 read too). Older files without it import as before.
  */
 import path from 'node:path'
@@ -42,7 +42,7 @@ export interface MemoryImportEntry {
   text: string
   scope?: MemoryScope
   project?: string
-  /** BL-MODE-7: only Assistant / only Coding chats (kept only for a memory for every project) */
+  /** only Assistant / only Coding chats (kept only for a memory for every project) */
   space?: MemorySpace
   pinned?: boolean
   tags?: string[]
@@ -73,7 +73,7 @@ export interface MemoryImportReport {
   /** memories saved after the import (or that would be) */
   total: number
   max: number
-  /** BL-352e: only when the file carries a profile document */
+  /** only when the file carries a profile document */
   profile?: ProfileImportResult
 }
 
@@ -84,7 +84,7 @@ export interface MemoryImportOptions {
   cwd?: string
   dryRun?: boolean
   now?: Date
-  /** BL-352e: what to do with a profile in the file (default merge) */
+  /** what to do with a profile in the file (default merge) */
   profile?: ProfileImportMode
 }
 
@@ -133,7 +133,7 @@ function sectionScope(line: string): Section | undefined {
   if (!m) return undefined
   const h = m[1]!
   if (/^(?:everywhere|all projects|所有项目|全部项目|所有地方)$/i.test(h)) return { scope: 'user' }
-  // BL-MODE-7: what memoriesMarkdown writes for memories kept to one kind of chat
+  // what memoriesMarkdown writes for memories kept to one kind of chat
   if (/^(?:(?:only )?assistant chats|(?:仅|只在)?助手对话)$/i.test(h)) return { scope: 'user', space: 'assistant' }
   if (/^(?:(?:only )?coding chats|(?:仅|只在)?编程对话)$/i.test(h)) return { scope: 'user', space: 'coding' }
   const p = /^(?:project|this project|项目)\s*[:：]\s*(.+)$/i.exec(h)
@@ -278,7 +278,7 @@ export function importMemories(home: string, input: string, o: MemoryImportOptio
       text,
       scope,
       ...(project ? { project } : {}),
-      // BL-MODE-7: still only Assistant / only Coding chats (a memory made project-wide by the import has none)
+      // still only Assistant / only Coding chats (a memory made project-wide by the import has none)
       ...(scope === 'user' && e.space ? { space: e.space } : {}),
       source: 'user',
       ...(tags ? { tags } : {}),
@@ -297,7 +297,7 @@ export function importMemories(home: string, input: string, o: MemoryImportOptio
 
 /**
  * Memories as Markdown: "Everywhere" first, then one section per project folder. Re-importable by `importMemories`.
- * BL-352e: `profile` (your profile document) goes first in its own `## Your profile` block.
+ * `profile` (your profile document) goes first in its own `## Your profile` block.
  */
 export function memoriesMarkdown(items: MemoryItem[], o: { title?: string; now?: Date; profile?: string } = {}): string {
   const line = (m: MemoryItem) => `- ${m.text.replace(/\s*\n\s*/g, ' ')}${m.pinned ? ' 📌' : ''}${m.tags?.length ? ' ' + m.tags.map((t) => '#' + t).join(' ') : ''}`
@@ -305,7 +305,7 @@ export function memoriesMarkdown(items: MemoryItem[], o: { title?: string; now?:
   const out = [`# ${o.title ?? 'Ode Agent memories'}`, '', `<!-- exported ${(o.now ?? new Date()).toISOString()} · ${items.length} memories${prof ? ' + your profile' : ''} · import with: agent memory import <file> -->`]
   if (prof) out.push('', prof)
   const user = items.filter((m) => m.scope === 'user')
-  // BL-MODE-7: memories kept to one kind of chat get their own section, so an import keeps them there
+  // memories kept to one kind of chat get their own section, so an import keeps them there
   const spaced = (s?: MemorySpace) => user.filter((m) => (isMemorySpace(m.space) ? m.space : undefined) === s)
   for (const [title, s] of [['Everywhere', undefined], ['Assistant chats', 'assistant'], ['Coding chats', 'coding']] as const) {
     const list = spaced(s)

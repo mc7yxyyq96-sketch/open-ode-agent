@@ -1,4 +1,4 @@
-// Slice 4 (WF-a): Interactive multi-stage gated Workflow Board component.
+// Interactive multi-stage gated Workflow Board component.
 import type { WorkflowActionBody, WorkflowStage, WorkflowState, WorkflowTask, WorkflowTaskStatus } from '@ode/client'
 import {
   AlertTriangle,

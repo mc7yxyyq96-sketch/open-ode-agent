@@ -6,7 +6,7 @@ import { LspPool, type LspServerSpec } from '@ode/core'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient, ApiError } from '../src'
 
-// BL-072c: GET /api/lsp, POST /api/lsp/start|restart|stop, PUT /api/lsp/settings
+// GET /api/lsp, POST /api/lsp/start|restart|stop, PUT /api/lsp/settings
 
 const SERVER = path.resolve(__dirname, '../../core/test/fixtures/fake-lsp/server.mjs')
 const spec: LspServerSpec = {
@@ -43,7 +43,7 @@ async function boot(home: string, env: NodeJS.ProcessEnv = {}) {
   return new AgentClient(s.url, s.token)
 }
 
-describe('language servers over the API (BL-072c)', () => {
+describe('language servers over the API', () => {
   it('status → start → restart → stop, and the auto-diagnostics switch', async () => {
     const home = tmp('lsp-api-home-')
     const dir = tmp('lsp-api-repo-')
@@ -70,7 +70,7 @@ describe('language servers over the API (BL-072c)', () => {
     expect(JSON.parse(fs.readFileSync(path.join(home, '.ode', 'settings.json'), 'utf8')).autoDiagnostics).toBe(true)
     const off = await c.setAutoDiagnostics(false)
     expect(off.autoDiagnostics).toMatchObject({ on: false, source: 'user', user: false })
-    // BL-072e: errors only / errors and warnings
+    // errors only / errors and warnings
     const lv = await c.setAutoDiagnosticsLevel('warnings', dir)
     expect(lv.autoDiagnostics).toMatchObject({ on: false, level: 'warnings', levelSource: 'user', userLevel: 'warnings' })
     expect(JSON.parse(fs.readFileSync(path.join(home, '.ode', 'settings.json'), 'utf8'))).toMatchObject({ autoDiagnostics: false, autoDiagnosticsLevel: 'warnings' })

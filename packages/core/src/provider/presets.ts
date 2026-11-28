@@ -1,5 +1,5 @@
 /**
- * BL-050a: provider presets for the Connections page. Pure data + helpers (no node imports), so the
+ * provider presets for the Connections page. Pure data + helpers (no node imports), so the
  * desktop renderer can use them too. Base URLs are the vendors' documented public endpoints.
  */
 import { isDeprecatedListEntry, retiredChatModel } from './retired'
@@ -53,7 +53,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
 
 
 /**
- * BL-MINIMAX-M3: MiniMax retired the M2 family (error 2069 "model is no longer available").
+ * MiniMax retired the M2 family (error 2069 "model is no longer available").
  * Current OpenAI-compatible LLMs (platform.minimax.io / platform.minimaxi.com, 2026-11):
  * MiniMax-M3.1-Flash (default) and MiniMax-M3. Map saved picks so old chats keep working.
  */
@@ -115,7 +115,7 @@ export function rewriteModelId(id: string, preset?: string, baseURL?: string): s
 /** the vendor retired this id and named no successor */
 export const isRetiredChatModel = (preset: string | undefined, id: string, baseURL?: string) =>
   (baseURL === undefined || isOfficialVendorURL(preset, baseURL)) && retiredChatModel(preset, id) === null
-/** t186u: a model list as the vendor serves it today: retired ids dropped, renamed ones rewritten (vendor-scoped; relays keep theirs) */
+/** a model list as the vendor serves it today: retired ids dropped, renamed ones rewritten (vendor-scoped; relays keep theirs) */
 export const currentChatModels = (preset: string | undefined, ids: readonly string[], baseURL?: string): string[] => [
   ...new Set(ids.filter((id) => !isRetiredChatModel(preset, id, baseURL)).map((id) => rewriteModelId(id, preset, baseURL))),
 ]
@@ -259,7 +259,7 @@ export function keyHint(key: string): string {
   return `••••${k.slice(-4)}`
 }
 
-/* BL-282: which connections are served by a local model server (pure: the renderer imports this file) */
+/* which connections are served by a local model server (pure: the renderer imports this file) */
 const PRIVATE_HOST = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|\[?f[cd][0-9a-f]{2}:[0-9a-f:]*\]?|\[?fe80:[0-9a-f:]*\]?|[\w.-]+\.(local|lan|home|internal|intranet|localdomain|home\.arpa)|[a-z0-9-]+|host\.docker\.internal)$/i
 
 /** a connection served by a model server on this machine or the LAN: the Ollama / LM Studio presets, a private or .local/.lan address, a bare host name */
@@ -286,7 +286,7 @@ export function isLoopbackURL(url: string | undefined): boolean {
 }
 
 /**
- * BL-282b: how a connection is deployed. 'self-hosted' = the user's own model server (Ollama, vLLM, SGLang,
+ * how a connection is deployed. 'self-hosted' = the user's own model server (Ollama, vLLM, SGLang,
  * LM Studio, llama.cpp, Xinference… on this machine, the LAN or a server on the internet, also behind a
  * one-api/new-api relay); 'cloud' = an official vendor API. Saved per connection; absent = decide automatically.
  */
@@ -304,7 +304,7 @@ export interface DeployInfo {
 }
 
 /**
- * BL-282b: is this connection (for this model) a self-hosted model server?
+ * is this connection (for this model) a self-hosted model server?
  * The saved `deploy` choice wins; otherwise: Ollama / LM Studio presets, LAN / localhost addresses,
  * plain-HTTP public IP literals, and servers probed as Ollama/vLLM/SGLang/LM Studio/llama.cpp/Xinference are;
  * public `https://` internet domains (including third-party OpenAI-compatible API relays) stay cloud unless
@@ -351,7 +351,7 @@ export const isSelfHosted = (c: Parameters<typeof deployInfo>[0], model?: string
 export function isOllamaConnection(c: { preset?: string; baseURL?: string; protocol?: string; serverKind?: string }): boolean {
   if (c.preset === 'ollama') return true
   if (c.protocol && c.protocol !== 'openai-chat') return false
-  // BL-282b: detected from the server itself (any host or port)
+  // detected from the server itself (any host or port)
   if (c.serverKind) return c.serverKind === 'ollama' 
   if (c.protocol && c.protocol !== 'openai-chat') return false
   if (c.preset && c.preset !== 'custom') return false

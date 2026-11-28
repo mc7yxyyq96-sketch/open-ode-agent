@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, ApiError } from '../src'
 
-// NS-b 可对话的子会话 over the API: message an ended sub-agent (wakes up, shows running while the parent is idle, the
+// 可对话的子会话 over the API: message an ended sub-agent (wakes up, shows running while the parent is idle, the
 // next parent turn sees the update), steer / stop a running one; errors; not on the phone
 let dir: string
 let home: string
@@ -46,7 +46,7 @@ async function turn(c: AgentClient, id: string, text: string, on?: (e: WireEvent
   await d
 }
 
-describe('NS-b talk to a sub-agent over the API', () => {
+describe('talk to a sub-agent over the API', () => {
   it('wakes an ended sub-agent up; it shows running while the parent is idle; the next turn sees the update', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id

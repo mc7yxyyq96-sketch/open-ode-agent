@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AuditTail, appendPermissionAudit, auditEntryKey, rotatedAuditPath, type PermissionAuditEntry } from '../src'
 
-// BL-228: AuditTail follows the permission audit log as it grows (agent permissions log --follow)
+// AuditTail follows the permission audit log as it grows (agent permissions log --follow)
 const entry = (id: string, extra: Partial<PermissionAuditEntry> = {}): PermissionAuditEntry => ({
   at: new Date(2026, 10, 1, 12, 0, Number(id) % 60).toISOString(),
   sessionId: 's1',
@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
 const ids = (es: PermissionAuditEntry[]) => es.map((e) => e.toolCallId)
 
-describe('AuditTail (BL-228)', () => {
+describe('AuditTail', () => {
   it('starts at the end, returns only what is appended, and waits for a half-written line', () => {
     appendPermissionAudit({ file }, entry('1'))
     const tail = new AuditTail(file)

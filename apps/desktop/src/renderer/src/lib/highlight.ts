@@ -1,4 +1,4 @@
-// Lazy highlighting front-end. BL-011: tokens are computed in a Web Worker (highlight.worker.ts)
+// Lazy highlighting front-end. tokens are computed in a Web Worker (highlight.worker.ts)
 // and cached here; if the worker can't start the same code runs in-thread.
 import type { DiffLine } from '@ode/client'
 import { LANGS, type Tok } from './shiki'

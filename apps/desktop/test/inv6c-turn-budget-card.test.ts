@@ -1,4 +1,4 @@
-// INV-6c: the per-turn budget card in the transcript — paused asks continue / stop; answered states are one line.
+// the per-turn budget card in the transcript — paused asks continue / stop; answered states are one line.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ afterEach(() => setLangPref('en'))
 const item = (o: Partial<TurnBudgetItem> = {}): TurnBudgetItem => ({ kind: 'turn-budget', id: 'tb1', action: 'paused', spentCny: 0.041, budgetCny: 0.04, limitCny: 0.04, continued: 0, ...o })
 const html = (it: TurnBudgetItem) => renderToStaticMarkup(createElement(TurnBudgetCard, { item: it, sessionId: 's1', onOpenUsage: () => {} }))
 
-describe('TurnBudgetCard (INV-6c)', () => {
+describe('TurnBudgetCard', () => {
   it('paused: the amount against the budget, continue (another budget) and stop', () => {
     const h = html(item())
     expect(h).toContain('data-testid="turn-budget-card"')

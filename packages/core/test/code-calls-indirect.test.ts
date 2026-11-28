@@ -1,4 +1,4 @@
-/** BL-071c: indirect calls (callbacks / handlers / bound methods), possible-call noise, subclass / interface dispatch. */
+/** indirect calls (callbacks / handlers / bound methods), possible-call noise, subclass / interface dispatch. */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'

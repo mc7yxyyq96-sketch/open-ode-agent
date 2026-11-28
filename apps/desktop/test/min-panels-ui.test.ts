@@ -1,4 +1,4 @@
-// BL-212: the minimum window (900×560) with the sidebar footer / rail / side panels
+// the minimum window (900×560) with the sidebar footer / rail / side panels
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'

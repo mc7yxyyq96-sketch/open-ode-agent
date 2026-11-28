@@ -26,13 +26,13 @@ export interface FileSnapshot {
 export interface CheckpointAction {
   tool: string
   summary: string
-  /** INV-2b: how many edit steps of this checkpoint came before it (orders it against the steps) */
+  /** how many edit steps of this checkpoint came before it (orders it against the steps) */
   seq?: number
-  /** INV-2d: a state-only command (`cd` / `export` / `unset`): the agent shell before and after it (a rewind reverses it) */
+  /** a state-only command (`cd` / `export` / `unset`): the agent shell before and after it (a rewind reverses it) */
   shell?: { before: ShellSnapshot; after: ShellSnapshot }
 }
 
-/** INV-2b: one file-changing tool call inside a checkpoint (a step you can rewind to) */
+/** one file-changing tool call inside a checkpoint (a step you can rewind to) */
 export interface EditStep {
   /** the tool call id */
   id: string
@@ -49,28 +49,28 @@ export interface Checkpoint {
   /** absolute path → snapshot */
   files: Record<string, FileSnapshot>
   actions: CheckpointAction[]
-  /** INV-2b: the edit tool calls in order (checkpoints recorded before INV-2b have none) */
+  /** the edit tool calls in order (checkpoints recorded before have none) */
   steps?: EditStep[]
-  /** INV-2a: a restore point (negative `index`): `before` = each file just before a rewind, `after` = what the rewind left */
+  /** a restore point (negative `index`): `before` = each file just before a rewind, `after` = what the rewind left */
   restore?: RestorePointInfo
 }
 
-/** INV-2a: what a restore point was saved for */
+/** what a restore point was saved for */
 export interface RestorePointInfo {
-  /** INV-2b: 'step' = a rewind to before one tool call (`toolCallId`; `prompt` is the step's label); INV-2c: 'undo' = undoing it (applying an 'undo' point = redo) */
+  /** 'step' = a rewind to before one tool call (`toolCallId`; `prompt` is the step's label); 'undo' = undoing it (applying an 'undo' point = redo) */
   kind: 'rewind' | 'step' | 'undo' | 'edit'
-  /** INV-2c: for 'undo' points, what redo re-applies (FE-a: 'edit' = a hand edit saved from the file panel) */
+  /** for 'undo' points, what redo re-applies ('edit' = a hand edit saved from the file panel) */
   undoes?: 'rewind' | 'step' | 'edit'
-  /** INV-2c: the conversation to put back (messages cut by the rewind, or re-cut by a redo) */
+  /** the conversation to put back (messages cut by the rewind, or re-cut by a redo) */
   chat?: ChatSnapshot
   toolCallId?: string
   /** the user message the rewind went back to, and its start */
   toIndex: number
   prompt: string
   conversation: boolean
-  /** INV-2d: the agent shell just before the rewind (undo puts its folder and non-secret variables back) */
+  /** the agent shell just before the rewind (undo puts its folder and non-secret variables back) */
   shell?: ShellSnapshot
-  /** INV-2f: the step records (checkpoints from `toIndex` on) as they were before; applying the point puts them back
+  /** the step records (checkpoints from `toIndex` on) as they were before; applying the point puts them back
    * when they still are exactly as the rewind left them (`recordsSig`), so the step buttons come back after an undo */
   records?: Checkpoint[]
   recordsSig?: string
@@ -87,7 +87,7 @@ export interface CheckpointStore {
   save(sessionId: string, cp: Checkpoint): void
   /** drop checkpoints with index >= `index` (never restore points: their index is negative); returns how many were dropped */
   dropFrom(sessionId: string, index: number): number
-  /** INV-2a: drop one checkpoint (a restore point once it is undone or too old) */
+  /** drop one checkpoint (a restore point once it is undone or too old) */
   remove(sessionId: string, index: number): void
 }
 
@@ -122,7 +122,7 @@ export class MemoryCheckpointStore implements CheckpointStore {
     this.cps.set(sessionId, keep)
     return list.length - keep.length
   }
-  /** INV-2g: chats that have records */
+  /** chats that have records */
   checkpointSessions() {
     return [...this.cps.keys()].filter((id) => this.cps.get(id)?.length)
   }
@@ -162,7 +162,7 @@ function snapshotFile(store: CheckpointStore, file: string, maxBytes: number, on
   }
 }
 
-/** INV-2a: the file as it is now, stored (null = missing) */
+/** the file as it is now, stored (null = missing) */
 function snapshotNow(store: CheckpointStore, file: string): string | null | 'too-large' | 'unreadable' {
   return snapshotFile(store, file, CHECKPOINT_MAX_FILE_BYTES)
 }
@@ -209,7 +209,7 @@ export class CheckpointRecorder {
   private load(index: number): Checkpoint {
     return this.store.list(this.sessionId).find((c) => c.index === index) ?? { index, createdAt: new Date().toISOString(), files: {}, actions: [] }
   }
-  /** `step` (INV-2b): the tool call id, so the call can be rewound on its own */
+  /** `step`: the tool call id, so the call can be rewound on its own */
   beforeEdit(index: number, paths: string[], step?: string, tool = '') {
     const failKey = `${index}:${step ?? ''}`
     const markFail = (p: string) => {
@@ -296,7 +296,7 @@ export class CheckpointRecorder {
       this.noteError('action', index, e)
     }
   }
-  /** INV-2d: the agent shell changed: noted on that command's action (recorded just before it ran); `shown` = the command without secret values */
+  /** the agent shell changed: noted on that command's action (recorded just before it ran); `shown` = the command without secret values */
   shell(index: number, command: string, shown: string, before: ShellSnapshot, after: ShellSnapshot) {
     const cp = this.load(index)
     const a = [...cp.actions].reverse().find((x) => (x.summary === command || x.summary === command.slice(0, 200)) && !x.shell)
@@ -324,16 +324,16 @@ export interface RewindPlan {
   irreversible: Array<CheckpointAction & { index: number }>
   /** stored messages a conversation rewind removes */
   messagesRemoved: number
-  /** INV-2d: what a code rewind changes in the agent shell (folder, variables; no secret values) */
+  /** what a code rewind changes in the agent shell (folder, variables; no secret values) */
   shell?: ShellChange
 }
 
 export interface RewindOptions {
   code: boolean
   conversation: boolean
-  /** INV-2a: also overwrite files changed after the agent's last edit (default: kept as they are; deleted ones are recreated) */
+  /** also overwrite files changed after the agent's last edit (default: kept as they are; deleted ones are recreated) */
   overwriteChanged?: boolean
-  /** INV-2b: rewind the code to just before this tool call (its id) instead of the whole message; code only */
+  /** rewind the code to just before this tool call (its id) instead of the whole message; code only */
   step?: string
 }
 
@@ -342,17 +342,17 @@ export interface RewindResult extends RewindPlan, Omit<RewindOptions, 'step'> {
   restored: string[]
   /** files that could not be restored, with the reason */
   failed: Array<{ path: string; error: string }>
-  /** INV-2a: files changed after the agent's last edit that were left as they are (overwriteChanged was off) */
+  /** files changed after the agent's last edit that were left as they are (overwriteChanged was off) */
   kept: string[]
-  /** INV-2a: the restore point holding every file as it was just before this rewind (undo with `undoRewind`) */
+  /** the restore point holding every file as it was just before this rewind (undo with `undoRewind`) */
   restorePoint?: number
-  /** INV-2b: set for a rewind to before one tool call */
+  /** set for a rewind to before one tool call */
   step?: StepInfo
-  /** INV-2c: a step + conversation rewind cut the chat mid-turn at stored message `at` (`widened`: sibling calls of the same reply went too) */
+  /** a step + conversation rewind cut the chat mid-turn at stored message `at` (`widened`: sibling calls of the same reply went too) */
   chat?: { at: number; widened: boolean }
 }
 
-/** INV-2b: a step as the rewind dialog / notice shows it */
+/** a step as the rewind dialog / notice shows it */
 export interface StepInfo {
   toolCallId: string
   tool: string
@@ -388,7 +388,7 @@ export function rewindTargets(messages: ModelMessage[]): number[] {
   return messages.flatMap((m, i) => (m.role === 'user' ? [i] : []))
 }
 
-/** For each file: what putting it back to its `first` snapshot would do (`last` = the agent's last write; INV-2b shares this). */
+/** For each file: what putting it back to its `first` snapshot would do (`last` = the agent's last write; shares this). */
 export function fileActions(first: Map<string, FileSnapshot>, last: Map<string, FileSnapshot>, tooLarge: Set<string>): RewindFile[] {
   const files: RewindFile[] = []
   for (const [p, f] of first) {
@@ -434,7 +434,7 @@ export function planRewind({ store, checkpoints, sessionId, index }: RewindInput
 /**
  * Rewind to the user message at `index`: `code` puts every file the agent edited since then back the way
  * it was before that message; `conversation` drops that message and everything after it. Shell commands
- * are not undone (they are listed in the plan); INV-2d: a code rewind puts the agent shell's folder / variables back.
+ * are not undone (they are listed in the plan); a code rewind puts the agent shell's folder / variables back.
  */
 export function applyRewind(o: RewindInput & RewindOptions): RewindResult {
   if (o.step) return applyStepRewind({ ...o, step: o.step })
@@ -453,10 +453,10 @@ export function applyRewind(o: RewindInput & RewindOptions): RewindResult {
   }
   const sh = o.code ? rewindShell(o.store, o.sessionId, shellTarget(o.checkpoints, o.sessionId, o.index)) : {}
   const s = o.store.get(o.sessionId)!
-  // INV-2c: the cut-off messages (and their notes) go in the restore point, so undo can bring them back; saved
+  // the cut-off messages (and their notes) go in the restore point, so undo can bring them back; saved
   // before any checkpoint is dropped, so the overwritten files' blobs are referenced (not pruned)
   const chat: ChatSnapshot | undefined = o.conversation ? cutChat(o.store, o.sessionId, o.index) : undefined
-  const records = recordsFrom(o.checkpoints, o.sessionId, o.index) // INV-2f
+  const records = recordsFrom(o.checkpoints, o.sessionId, o.index)
   if (Object.keys(saved).length || chat || sh.saved)
     restorePoint = saveRestorePoint(o.checkpoints, o.sessionId, saved, { kind: 'rewind', toIndex: o.index, prompt: plan.prompt.slice(0, 300), conversation: o.conversation, records, ...(chat ? { chat } : {}), ...(sh.saved ? { shell: sh.saved } : {}) })
   if (o.conversation) {
@@ -464,7 +464,7 @@ export function applyRewind(o: RewindInput & RewindOptions): RewindResult {
     const dropped = o.checkpoints.list(o.sessionId).filter((c) => c.index >= o.index && c.index >= 0)
     o.checkpoints.dropFrom(o.sessionId, o.index)
     // conversation only: the agent's edits stay on disk, so keep them undoable from the previous message
-    // (INV-2a: so do the files a code rewind kept because you changed them)
+    // (so do the files a code rewind kept because you changed them)
     const prevUser = rewindTargets(s.messages.slice(0, o.index)).at(-1)
     const fold = (p: string) => !o.code || kept.includes(p)
     if (dropped.some((cp) => Object.keys(cp.files).some(fold) || (!o.code && cp.actions.length)) && prevUser !== undefined) {
@@ -482,7 +482,7 @@ export function applyRewind(o: RewindInput & RewindOptions): RewindResult {
     const prev = o.store.get(o.sessionId)!.meta.rewindNote
     const note = `The user rewound the code to how it was before message ${o.index} ("${plan.prompt.slice(0, 80)}"). These files were restored and may differ from what this conversation shows: ${list}. Read them again before editing.`
     o.store.updateMeta(o.sessionId, { rewindNote: prev ? `${prev}\n${note}` : note })
-    // later edits now start from the restored state (INV-2a: the kept files keep their history)
+    // later edits now start from the restored state (the kept files keep their history)
     if (!kept.length) o.checkpoints.dropFrom(o.sessionId, o.index)
     else
       for (const cp of o.checkpoints.list(o.sessionId).filter((c) => c.index >= o.index && c.index >= 0)) {
@@ -504,7 +504,7 @@ export function addRewindNote(store: SessionStore, id: string, note: string) {
   store.updateMeta(id, { rewindNote: prev ? `${prev}\n${note}` : note })
 }
 
-/** Put each planned file back to its `first` snapshot; files changed since are kept unless `overwrite` (INV-2a); what is overwritten goes in `out.saved`. */
+/** Put each planned file back to its `first` snapshot; files changed since are kept unless `overwrite`; what is overwritten goes in `out.saved`. */
 export function restoreFiles(
   cps: CheckpointStore,
   files: RewindFile[],
@@ -519,7 +519,7 @@ export function restoreFiles(
       failed.push({ path: f.path, error: 'too large to snapshot' })
       continue
     }
-    // INV-2a: someone changed it after the agent's last edit — never thrown away unless asked
+    // someone changed it after the agent's last edit — never thrown away unless asked
     // (a file deleted since is recreated: nothing on disk is lost, and undo deletes it again)
     if (f.changedOutside && f.action !== 'recreate' && !overwrite) {
       kept.push(f.path)
@@ -527,7 +527,7 @@ export function restoreFiles(
     }
     const snap = first.get(f.path)!
     try {
-      // INV-2a: keep what is there now (deduplicated blob) before touching it, so the rewind can be undone
+      // keep what is there now (deduplicated blob) before touching it, so the rewind can be undone
       const now = snapshotNow(cps, f.path)
       if (now === 'too-large') throw new Error('changed to over 5 MB since; not overwritten')
       if (now === 'unreadable') throw new Error('could not read current file before restore')

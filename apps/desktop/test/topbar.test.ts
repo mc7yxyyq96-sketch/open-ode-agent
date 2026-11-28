@@ -33,7 +33,7 @@ describe('planTopbar', () => {
     expect(q.overflow).toEqual(['plan', 'agents', 'skills', 'hooks', 'browser'])
   })
 
-  it('degrades in order: project name (BL-210), then the remaining strip tabs into More, then the branch name', () => {
+  it('degrades in order: project name, then the remaining strip tabs into More, then the branch name', () => {
     const seen: string[] = []
     let last: string | null = null
     for (let w = 1400; w >= 200; w -= 10) {

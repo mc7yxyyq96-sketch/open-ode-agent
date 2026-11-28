@@ -1,5 +1,5 @@
 /**
- * BL-115a: word matching for memories (Recall ranking, suggestion dedupe). Latin words (lowercased, simple plural
+ * word matching for memories (Recall ranking, suggestion dedupe). Latin words (lowercased, simple plural
  * stripping, stop words dropped) plus CJK character bigrams, so Chinese text matches without a segmenter.
  */
 const STOP = new Set(

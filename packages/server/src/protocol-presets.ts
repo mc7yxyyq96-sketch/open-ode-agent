@@ -1,4 +1,4 @@
-// PS-a 预设: wire types (protocol.ts is at its cap). A preset never carries a dangerous switch (see core chat-presets.ts).
+// 预设: wire types (protocol.ts is at its cap). A preset never carries a dangerous switch (see core chat-presets.ts).
 import type { ChatPreset, ChatSettingsNow, DroppedKey, PresetBlocked, PresetCeiling, PresetChange, PresetToolGroup, SessionPreset } from '@ode/core'
 
 export type { ChatPreset, ChatSettingsNow, DroppedKey, PresetBlocked, PresetCeiling, PresetChange, PresetToolGroup, SessionPreset }

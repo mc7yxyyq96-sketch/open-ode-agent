@@ -18,7 +18,7 @@ const notices: SavedLessonNotice[] = [
   { index: 3, type: 'refreshed', items: [] },
 ]
 
-describe('BL-242: computer', () => {
+describe('computer', () => {
   it('rows go where they happened, after a chip at the same point; later or empty ones are ignored; changes fold latest-wins', () => {
     const { items } = historyToItems(msgs as any, [], undefined, [], [chip], notices)
     expect(items.map((i) => i.kind)).toEqual(['user', 'assistant', 'experience', 'experience-retired', 'user', 'assistant', 'experience-refreshed'])

@@ -6,7 +6,7 @@ import { loadSettings, MemorySessionStore } from '@ode/core'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient, ApiError } from '../src'
 
-// BL-182: what the agent finds when it looks back at earlier chats, and the switch for it
+// what the agent finds when it looks back at earlier chats, and the switch for it
 let home: string
 const servers: RunningServer[] = []
 beforeEach(() => {
@@ -35,7 +35,7 @@ describe('past chats API', () => {
     const r = await c.pastChats('jitter', { cwd: proj })
     expect(r.enabled).toBe(true)
     expect(r.hits.map((h) => h.id)).toEqual(['aaaa1111-0000'])
-    // BL-183: what the agent can see from here (the memory-off chat stays private; sub-agent transcripts never count)
+    // what the agent can see from here (the memory-off chat stays private; sub-agent transcripts never count)
     expect(r.counts).toEqual({ searchable: 2, here: 1, private: 1, memoryOff: 1, keptOut: 0 })
     expect(r.keptOut).toEqual([])
     expect((await c.setMemoryPastChats(false)).pastChats).toBe(false)
@@ -45,7 +45,7 @@ describe('past chats API', () => {
     expect(bad.status).toBe(400)
     await expect(c.pastChats('x', { cwd: 'relative/dir' })).rejects.toBeInstanceOf(ApiError)
   })
-  it('BL-184: keeps one chat out of past chats and lets it back in', async () => {
+  it('keeps one chat out of past chats and lets it back in', async () => {
     const store = new MemorySessionStore()
     const proj = path.join(home, 'proj')
     fs.mkdirSync(proj)
@@ -57,7 +57,7 @@ describe('past chats API', () => {
     servers.push(s)
     const c = new AgentClient(s.url, s.token)
     expect((await c.pastChats('jitter', { cwd: proj })).hits.map((h) => h.id).sort()).toEqual(['aaaa1111-0000', 'bbbb2222-0000'])
-    // BL-188: the Memory preview leaves the open chat out of the hits and the counts
+    // the Memory preview leaves the open chat out of the hits and the counts
     const ex = await c.pastChats('jitter', { cwd: proj, exclude: 'bbbb2222-0000' })
     expect(ex.hits.map((h) => h.id)).toEqual(['aaaa1111-0000'])
     expect(ex.counts.searchable).toBe(1)
@@ -79,7 +79,7 @@ describe('past chats API', () => {
     expect((await c.pastChats('jitter', { cwd: proj })).counts.keptOut).toBe(0)
     expect(store.get('bbbb2222-0000')!.meta.keepOutOfPastChats).toBeUndefined()
   })
-  it('BL-188: a file changed by a shell command counts, and says so', async () => {
+  it('a file changed by a shell command counts, and says so', async () => {
     const store = new MemorySessionStore()
     const proj = path.join(home, 'proj')
     fs.mkdirSync(proj)
@@ -97,7 +97,7 @@ describe('past chats API', () => {
     const f = await c.recentPastChats({ cwd: proj, file: 'package.json' })
     expect(f.chats.map((x) => [x.id, x.edits, x.commandEdits])).toEqual([['cccc3333-0000', 1, 1]])
   })
-  it('BL-186: lists the latest chats with a recap and the chats that changed a file', async () => {
+  it('lists the latest chats with a recap and the chats that changed a file', async () => {
     const store = new MemorySessionStore()
     const proj = path.join(home, 'proj')
     fs.mkdirSync(proj)
@@ -122,7 +122,7 @@ describe('past chats API', () => {
     expect(f.file).toBe('src/upload.ts')
     expect(f.chats.map((x) => [x.id, x.edits])).toEqual([['aaaa1111-0000', 1]])
     expect((await c.recentPastChats({ cwd: proj, file: 'src/other.ts' })).chats).toEqual([])
-    // BL-187: the preview leaves out the chat it is shown from
+    // the preview leaves out the chat it is shown from
     expect((await c.recentPastChats({ cwd: proj, exclude: 'aaaa1111-0000' })).chats.map((x) => x.id)).not.toContain('aaaa1111-0000')
     expect((await c.recentPastChats({ cwd: proj, file: 'src/upload.ts', exclude: 'aaaa1111-0000' })).chats).toEqual([])
     const get = (q: string) => fetch(`${s.url}/api/memory/past-chats/recent?${q}`, { headers: { authorization: `Bearer ${s.token}` } })

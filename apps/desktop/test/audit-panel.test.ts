@@ -27,7 +27,7 @@ const log: AuditEntry[] = [
   e({ toolCallId: '8', subject: 'sleep 100', outcome: 'interrupted', asked: true }),
 ]
 
-describe('permission audit panel logic (BL-097b)', () => {
+describe('permission audit panel logic', () => {
   it('filters newest first and counts each filter', () => {
     expect(filterAudit(log, 'all').map((x) => x.toolCallId)).toEqual(['8', '7', '6', '5', '4', '3', '2', '1'])
     expect(filterAudit(log, 'denied').map((x) => x.toolCallId)).toEqual(['8', '7', '5', '4'])

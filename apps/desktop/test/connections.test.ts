@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ConnectionSummary } from '@ode/server'
 import { addModelId, connMonogram, connStatus, filterPresets, keyLine, keyProblem, modelCount, presetGroups, refreshNote, setAll, testNote, toggleModel } from '../src/renderer/src/lib/connections'
 
-// BL-050a: pure helpers behind the Connections page.
+// pure helpers behind the Connections page.
 
 const conn = (over: Partial<ConnectionSummary> = {}): ConnectionSummary =>
   ({ id: 'c_0123456789', name: 'DeepSeek', preset: 'deepseek', protocol: 'openai-chat', baseURL: 'https://api.deepseek.com/v1', enabled: true, models: [{ id: 'deepseek-chat', enabled: true }], key: 'stored', keyHint: '••••abcd', keyEnv: 'DEEPSEEK_API_KEY', builtin: true, usable: true, createdAt: '', updatedAt: '', ...over }) as ConnectionSummary
@@ -65,7 +65,7 @@ describe('notes', () => {
   it('test and refresh results read well', () => {
     expect(testNote({ ok: true, latencyMs: 42, models: ['a', 'b'] } as any).text).toBe('Connected in 42 ms · 2 models listed')
     expect(testNote({ ok: false, error: 'the key was rejected (401)', models: [] } as any)).toEqual({ ok: false, text: 'the key was rejected (401)' })
-    // BL-273c: kinds are told in plain words and the worth-a-health-check ones offer it
+    // kinds are told in plain words and the worth-a-health-check ones offer it
     expect(testNote({ ok: false, kind: 'html', error: 'raw', models: [] } as any)).toMatchObject({ ok: false, text: expect.stringMatching(/web page, not an API/) })
     expect(testNote({ ok: false, kind: 'auth', models: [] } as any)).toEqual({ ok: false, text: 'The key was rejected. Check that it is a key for this service and has not expired.' })
     expect(testNote({ ok: true, kind: 'empty', latencyMs: 9, models: [] } as any)).toMatchObject({ ok: true, warn: true, text: expect.stringMatching(/lists no models/) })

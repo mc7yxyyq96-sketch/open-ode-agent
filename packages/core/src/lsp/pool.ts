@@ -1,4 +1,4 @@
-/** BL-072: one language server per (workspace, language), started on first use and stopped when idle. */
+/** one language server per (workspace, language), started on first use and stopped when idle. */
 import path from 'node:path'
 import { LspClient } from './client'
 import { LSP_SERVERS, resolveServer, specForFile, type LspServerSpec } from './servers'
@@ -12,12 +12,12 @@ export interface LspPoolOptions {
   idleMs?: number
 }
 
-/** BL-072c: the pool's live state (ms timestamps) */
+/** the pool's live state (ms timestamps) */
 export interface LspPoolDetails {
   running: Array<{ id: string; name: string; root: string; pid?: number; startedAt: number; lastUsed: number; openFiles: number; errors: number; warnings: number }>
   starting: Array<{ id: string; name: string; root: string; since: number }>
   /** start failures from the last minute (they are not retried before then, except by start()) */
-  failed: Array<{ id: string; root: string; error: string; at: number; /** BL-256: what the server wrote to stderr */ log?: string }>
+  failed: Array<{ id: string; root: string; error: string; at: number; /** what the server wrote to stderr */ log?: string }>
   idleMs: number
 }
 
@@ -41,7 +41,7 @@ export class LspPool {
     return this.forSpec(spec, root)
   }
 
-  /** BL-072c: the running (or newly started) server `spec` for `root` */
+  /** the running (or newly started) server `spec` for `root` */
   async forSpec(spec: LspServerSpec, root: string): Promise<LspHandle> {
     const key = `${path.resolve(root)}\0${spec.id}`
     const have = this.clients.get(key)
@@ -59,7 +59,7 @@ export class LspPool {
       return { error, spec, missing: true }
     }
     const client = new LspClient({ command: r.command, args: r.args, root, name: spec.name, env: this.o.env, initializationOptions: spec.initializationOptions })
-    // BL-072c: visible as "starting" on the Language servers page while initialize runs; concurrent callers share one startup
+    // visible as "starting" on the Language servers page while initialize runs; concurrent callers share one startup
     const entry: { spec: LspServerSpec; root: string; at: number; promise: Promise<LspHandle>; cancelled?: boolean } = {
       spec,
       root: path.resolve(root),
@@ -90,7 +90,7 @@ export class LspPool {
     return entry.promise
   }
 
-  /** BL-072c: start `id` for `root` now (the Language servers page's Start button); a recent failure is retried */
+  /** start `id` for `root` now (the Language servers page's Start button); a recent failure is retried */
   async start(id: string, root: string): Promise<LspHandle> {
     const spec = this.specs.find((s) => s.id === id)
     if (!spec) return { error: `No language server called ${id}.` }
@@ -100,7 +100,7 @@ export class LspPool {
     return this.forSpec(spec, root)
   }
 
-  /** BL-072c: stop the servers matching `filter` (all when empty); returns how many were stopped. Failures are forgotten too. */
+  /** stop the servers matching `filter` (all when empty); returns how many were stopped. Failures are forgotten too. */
   async stop(filter: { id?: string; root?: string } = {}): Promise<number> {
     const root = filter.root ? path.resolve(filter.root) : undefined
     for (const [k, s] of this.starting) {
@@ -120,13 +120,13 @@ export class LspPool {
     return hits.length
   }
 
-  /** BL-072c: stop then start `id` for `root` (fresh project state, e.g. after installing packages) */
+  /** stop then start `id` for `root` (fresh project state, e.g. after installing packages) */
   async restart(id: string, root: string): Promise<LspHandle> {
     await this.stop({ id, root })
     return this.start(id, root)
   }
 
-  /** BL-072c: what runs, what is starting and what failed lately (for the Language servers page) */
+  /** what runs, what is starting and what failed lately (for the Language servers page) */
   details(now = Date.now()): LspPoolDetails {
     const running: LspPoolDetails['running'] = []
     const failed: LspPoolDetails['failed'] = []

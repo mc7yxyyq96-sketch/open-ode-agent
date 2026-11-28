@@ -1,4 +1,4 @@
-// INV-6d3: the Connections page's 「你的价格」 card — rows ⇄ the table the server keeps (Connection.prices), the
+// the Connections page's 「你的价格」 card — rows ⇄ the table the server keeps (Connection.prices), the
 // checks before saving, which connections show it, and the ring card's "your prices" note. English and Chinese.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -30,7 +30,7 @@ const conn = (over: Partial<ConnectionSummary> = {}): ConnectionSummary =>
   }) as ConnectionSummary
 const row = (model: string, pin: string, out: string, cachedIn = '') => ({ model, in: pin, cachedIn, out })
 
-describe('INV-6d3 price rows', () => {
+describe('price rows', () => {
   it('table → rows: * first, then A–Z; and back unchanged', () => {
     const prices = { 'gpt-4o': { in: 18, out: 72, cachedIn: 9 }, '*': { in: 4, out: 16 }, 'a-model': { in: 1, out: 2 } }
     const rows = pricesToRows(prices)
@@ -71,7 +71,7 @@ describe('INV-6d3 price rows', () => {
   })
 })
 
-describe('INV-6d3 「你的价格」 card', () => {
+describe('「你的价格」 card', () => {
   const render = (c: ConnectionSummary) => renderToStaticMarkup(createElement(ConnectionPrices, { client: { updateConnection: vi.fn() } as any, conn: c, onChanged: async () => {} }))
   it('shows the saved rows, the priced count and the note (zh)', () => {
     setLangPref('zh-CN')

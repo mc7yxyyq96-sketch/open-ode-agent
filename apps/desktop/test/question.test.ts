@@ -8,7 +8,7 @@ const single: AskedQuestion = { question: 'Format?', header: 'Format', options: 
 const multi: AskedQuestion = { question: 'Scope?', options: [{ label: 'Orders' }, { label: 'Refunds' }], multiSelect: true }
 const open: AskedQuestion = { question: 'Name?' }
 
-describe('question card drafts (BL-021)', () => {
+describe('question card drafts', () => {
   it('single choice behaves like a radio group', () => {
     let d = pick(single, emptyDraft(), 'CSV')
     expect(d.selected).toEqual(['CSV'])

@@ -1,5 +1,5 @@
 /**
- * BL-291: Smart privacy-preserving session affinity & sticky cache engine.
+ * Smart privacy-preserving session affinity & sticky cache engine.
  *
  * - Derives non-reversible per-endpoint `aff_<32 hex>` keys (`SHA-256(scope + ":" + sessionId)`) so
  *   relays can pin a conversation to one upstream account/cache pool without ever seeing raw local

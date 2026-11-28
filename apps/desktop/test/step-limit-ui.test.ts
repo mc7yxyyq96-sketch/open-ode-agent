@@ -17,7 +17,7 @@ describe('step limit copy', () => {
     expect(stepLimitContinueText()).toBe('从步数上限停下的地方继续同一个任务。')
   })
 
-  it('BL-277a: sub-agents at once row and the waiting activity have Chinese text', () => {
+  it('sub-agents at once row and the waiting activity have Chinese text', () => {
     _resetLocale({ pref: 'zh-CN' })
     expect(t('Sub-agents at once')).toBe('同时运行的子代理')
     expect(t('Automatic')).toBe('自动')

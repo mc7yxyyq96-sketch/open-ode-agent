@@ -1,4 +1,4 @@
-/** BL-387: what a plugin brings, shown before it is installed */
+/** what a plugin brings, shown before it is installed */
 import { t as tr } from '../i18n'
 
 export interface CapsInput {

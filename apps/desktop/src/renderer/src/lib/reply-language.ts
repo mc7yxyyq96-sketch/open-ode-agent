@@ -1,4 +1,4 @@
-// BL-112: which language the agent replies in (sidebar language menu + palette). Pure, no React.
+// which language the agent replies in (sidebar language menu + palette). Pure, no React.
 // The setting lives in ~/.ode/settings.json (`replyLanguage`): `auto` follows the interface language,
 // `match` adds no hint (the model mirrors the user's messages), or a fixed tag.
 import type { ReplyLanguageResponse } from '@ode/server'

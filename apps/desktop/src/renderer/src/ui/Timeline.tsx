@@ -8,7 +8,7 @@ import { relTime } from '../lib/dates'
 import { RewindDiff } from './RewindDiff'
 import type { ShellChange } from '@ode/core'
 
-/** INV-2f: the chat header's 「时间线」 button */
+/** the chat header's 「时间线」 button */
 export function TimelineButton(props: { onClick(): void }) {
   return (
     <button className="icon-btn sm timeline-btn" data-timeline-btn onClick={props.onClick} aria-label={t('Timeline')} title={t('Timeline: every message and step you can go back to, and the restore points')}>
@@ -23,10 +23,10 @@ const shellText = (c: ShellChange) =>
     what: [c.cwd ? t('working directory {dir}', { dir: c.cwd.to || t('(project folder)') }) : '', ...c.env.map((e) => (e.secret ? `${e.name} ${t('secret (value hidden)')}` : e.to === undefined ? `${e.name} ${t('unset')}` : `${e.name}=${e.to}`))].filter(Boolean).join(' · '),
   })
 
-const POINT_LABEL = { rewind: 'Rewind', step: 'Step rewind', undo: 'Undone rewind', edit: 'Hand edit' } as const // FE-a: a save from the file panel
+const POINT_LABEL = { rewind: 'Rewind', step: 'Step rewind', undo: 'Undone rewind', edit: 'Hand edit' } as const // a save from the file panel
 
 /**
- * INV-2f 「时光倒流」 slice 6: the chat's timeline — every message (newest first) with the files its turn changed, its edit
+ * 「时光倒流」 the chat's timeline — every message (newest first) with the files its turn changed, its edit
  * steps and what it did in the terminal, each with 「回退…」 / 「回到这一步之前」 (the usual dialog), and the restore
  * points: undo a rewind, or redo an undone one. File rows open a diff preview.
  */

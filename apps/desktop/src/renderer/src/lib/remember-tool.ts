@@ -1,6 +1,6 @@
-// BL-251: the agent's Remember calls in words. The tool answers the model ("Remembered (mem_…, this project): … The user can review or delete it in
+// the agent's Remember calls in words. The tool answers the model ("Remembered (mem_…, this project): … The user can review or delete it in
 // Settings → Memory."); the row reads "Remembered · <the fact>" with what came of it (saved · this project / already
-// saved / why it wasn't), and opening it shows the fact, where it applies and what happens next. Mirrors the CLI (BL-249).
+// saved / why it wasn't), and opening it shows the fact, where it applies and what happens next. Mirrors the CLI.
 import { t } from '../i18n'
 import { SECRET_REASONS } from './propose-tool'
 
@@ -12,7 +12,7 @@ export interface RememberView {
   id?: string
   /** where a new memory applies (unknown for an existing match) */
   scope?: 'project' | 'user'
-  /** BL-MODE-7: a user memory kept to Assistant (life memory) or Coding chats */
+  /** a user memory kept to Assistant (life memory) or Coding chats */
   space?: 'assistant' | 'coding'
   /** the fact as stored */
   text?: string
@@ -72,7 +72,7 @@ export function rememberNote(v: RememberView): string {
   }
 }
 
-/** Remember rows put the fact on its own line (≤2 lines), like lesson suggestions (BL-247) */
+/** Remember rows put the fact on its own line (≤2 lines), like lesson suggestions */
 export const rememberRowWraps = (name: string | undefined) => name === 'Remember'
 
 /** red when it wasn't saved */

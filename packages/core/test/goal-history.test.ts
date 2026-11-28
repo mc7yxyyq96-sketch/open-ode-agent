@@ -26,7 +26,7 @@ describe('goal history', () => {
     expect(meta.pastGoals).toHaveLength(1)
     expect(meta.pastGoals![0]).toMatchObject({ id: first.id, objective: 'first', status: 'passed' })
     expect(meta.pastGoals![0].rounds).toHaveLength(1)
-    // BL-029f: the session API returns a copy of the history (oldest first)
+    // the session API returns a copy of the history (oldest first)
     const past = s.pastGoals()
     expect(past.map((g) => g.objective)).toEqual(['first'])
     past.pop()

@@ -1,4 +1,4 @@
-// BL-242: "lesson retired automatically" and "lessons changed while it worked" rows are saved with the chat (meta.lessonNotices)
+// "lesson retired automatically" and "lessons changed while it worked" rows are saved with the chat (meta.lessonNotices)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -57,7 +57,7 @@ const probe = (fn: () => void) =>
   })
 const refreshed = (index: number, ...items: Array<{ id: string; change: 'retired' | 'edited' }>): LessonNoticeEntry => ({ index, at: 'x', type: 'refreshed', items: items.map((i) => ({ ...i, title: i.id })) })
 
-describe('BL-242: retired / changed-lesson rows saved with the chat', () => {
+describe('retired / changed-lesson rows saved with the chat', () => {
   it('helpers: newest 50 kept, refreshed rows at the same point join, filter up to a message', () => {
     let list: LessonNoticeEntry[] | undefined
     for (let i = 0; i < LESSON_NOTICES_MAX + 3; i++) list = withLessonNotice(list, refreshed(i, { id: `e${i}`, change: 'edited' }))

@@ -1,4 +1,4 @@
-// BL-166: the Memory page's import preview (pure helpers)
+// the Memory page's import preview (pure helpers)
 import type { MemoryImportResponse } from '@ode/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
@@ -18,7 +18,7 @@ const rep = (over: Partial<MemoryImportResponse> = {}): MemoryImportResponse => 
   ...over,
 })
 
-describe('memory import preview (BL-166)', () => {
+describe('memory import preview', () => {
   it('summarises what would be added', () => {
     expect(importSummary(rep())).toEqual({ title: '2 new memories to add', action: 'Add 2 memories', parts: ['4 found', '1 already remembered', '1 left out'], canImport: true })
     const none = importSummary(rep({ added: [], found: 1, duplicates: [{ text: 'x', at: 1 }], skipped: [], candidatesIgnored: 2 }))
@@ -40,7 +40,7 @@ describe('memory import preview (BL-166)', () => {
   })
 })
 
-describe('memory import preview with a profile (BL-352e)', () => {
+describe('memory import preview with a profile', () => {
   const prof = (action: NonNullable<MemoryImportResponse['profile']>['action'], o: Partial<NonNullable<MemoryImportResponse['profile']>> = {}) => ({ action, lines: 2, chars: 40, max: 4000, ...o })
   it('says what happens to your profile, and a profile-only change can be imported', () => {
     expect(importProfileText(undefined)).toBeUndefined()

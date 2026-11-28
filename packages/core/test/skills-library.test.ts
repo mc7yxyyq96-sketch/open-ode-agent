@@ -10,7 +10,7 @@ function put(root: string, dir: string, fm: string, body = 'steps') {
   fs.writeFileSync(path.join(root, dir, 'SKILL.md'), `---\n${fm}\n---\n${body}\n`)
 }
 
-describe('built-in skills layer (BL-382a)', () => {
+describe('built-in skills layer', () => {
   it('writes the shipped skills, keeps them last in precedence, and a same-named user skill wins', () => {
     const home = tmp('lib-home-')
     const cwd = tmp('lib-cwd-')
@@ -77,7 +77,7 @@ describe('built-in skills layer (BL-382a)', () => {
   })
 })
 
-describe('create / remove (BL-382a)', () => {
+describe('create / remove', () => {
   it('creates a user and a project skill, loads them, refuses overwrite, junk names and secrets', () => {
     const home = tmp('lib-home-')
     const cwd = tmp('lib-cwd-')
@@ -118,7 +118,7 @@ describe('create / remove (BL-382a)', () => {
   })
 })
 
-describe('import / export (BL-382a)', () => {
+describe('import / export', () => {
   it('previews size, scripts and clashes before copying; import copies files, skips .git and symlinks', () => {
     const home = tmp('lib-home-')
     const cwd = tmp('lib-cwd-')
@@ -191,14 +191,14 @@ describe('import / export (BL-382a)', () => {
 })
 
 
-describe('built-in starters (BL-382b / BL-MODE-7b / BL-387)', () => {
+describe('built-in starters', () => {
   it('ships the coding starters', () => {
     const names = BUILTIN_SKILLS.map((b) => b.name)
     for (const n of ['code-review', 'ui-critique', 'write-agents-md', 'git-commit', 'write-tests', 'refactor-safely', 'fix-ci', 'brainstorm', 'checklist', 'git-conflict', 'pr-checklist', 'regex-cookbook']) expect(names).toContain(n)
   })
 })
 
-describe('edit / version / from-chat (BL-386)', () => {
+describe('edit / version / from-chat', () => {
   it('creates with v1 + updatedAt, edits bump version, rename moves the folder', () => {
     const home = tmp('lib386-home-')
     const cwd = tmp('lib386-cwd-')
@@ -242,7 +242,7 @@ describe('edit / version / from-chat (BL-386)', () => {
 })
 
 
-describe('BL-395 from-chat names for non-ASCII headings', () => {
+describe('from-chat names for non-ASCII headings', () => {
   it('a Chinese heading takes ASCII words from the text instead of the shared name "skill"', () => {
     const d = draftSkillFromChat('## 每周账单整理\n\n1. 打开 `bills/` 文件夹，列出本周新增的 PDF。\n2. 写进 `bills/本周.md` 的表格，再发 summary。')
     expect(d.name).toBe('bills-summary')

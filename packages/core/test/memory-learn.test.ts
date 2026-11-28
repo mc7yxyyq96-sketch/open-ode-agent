@@ -1,4 +1,4 @@
-// BL-115a: auto-learned memory suggestions, Recall, pinning and the layered prompt (mock model only)
+// auto-learned memory suggestions, Recall, pinning and the layered prompt (mock model only)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

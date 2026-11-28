@@ -1,4 +1,4 @@
-// t180u: the API key is checked while typed (debounced), saved when good, and never logged
+// the API key is checked while typed (debounced), saved when good, and never logged
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'

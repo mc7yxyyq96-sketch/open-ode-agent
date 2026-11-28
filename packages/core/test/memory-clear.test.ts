@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addMemory, forgetMemories, loadMemories, restoreMemories, updateMemory } from '../src'
 
-// BL-175: forget several memories at once and put them all back (Undo for the Memory page's "Clear…")
+// forget several memories at once and put them all back (Undo for the Memory page's "Clear…")
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
@@ -15,7 +15,7 @@ const tmp = () => {
   return d
 }
 
-describe('bulk forget + restore (BL-175)', () => {
+describe('bulk forget + restore', () => {
   it('forgets only the given ids and restores them exactly, once', () => {
     const home = tmp()
     const a = addMemory(home, { text: 'Prefer pnpm', source: 'user', tags: ['tooling'] }).memory

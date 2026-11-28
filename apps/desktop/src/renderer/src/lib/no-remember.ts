@@ -1,4 +1,4 @@
-// BL-246: the composer's "Don't remember this message" switch and the "Not remembered" tag on user messages
+// the composer's "Don't remember this message" switch and the "Not remembered" tag on user messages
 // (pure logic, tested in test/no-remember.test.ts)
 import type { MemoryChip } from './memory'
 import { t } from '../i18n'

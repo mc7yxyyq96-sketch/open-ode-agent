@@ -3,7 +3,7 @@ import type { Hono } from 'hono'
 import type { LiveSession } from './live-session'
 import type { SnapshotPruneBody, SnapshotPruneResponse, SnapshotStorageResponse } from './protocol'
 
-/** INV-2g: rewind snapshot storage and pruning (records only; blobs still referenced and files on disk are never touched) */
+/** rewind snapshot storage and pruning (records only; blobs still referenced and files on disk are never touched) */
 export function snapshotRoutes(app: Hono, d: { store: SessionStore; busy: () => string[] }): void {
   const { store } = d
   app.get('/api/snapshots', (c) => {
@@ -23,7 +23,7 @@ export function snapshotRoutes(app: Hono, d: { store: SessionStore; busy: () => 
   })
 }
 
-/** INV-2g: with `rewind.gitRefs` on (user settings), a new restore point is also kept as refs/agent/rewind/<chat>/<n> (off: nothing) */
+/** with `rewind.gitRefs` on (user settings), a new restore point is also kept as refs/agent/rewind/<chat>/<n> (off: nothing) */
 export function restorePointGitRef(d: { store: SessionStore; cps: CheckpointStore; home?: string }, l: LiveSession, pointId: number | undefined): { gitRef?: string } {
   const cwd = d.store.get(l.id)?.meta.cwd ?? l.cwd
   let on: boolean | undefined

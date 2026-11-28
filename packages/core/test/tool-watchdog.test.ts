@@ -1,4 +1,4 @@
-// BL-301c: a tool that hangs or ignores "stop" must not freeze the turn.
+// a tool that hangs or ignores "stop" must not freeze the turn.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

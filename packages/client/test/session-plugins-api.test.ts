@@ -36,7 +36,7 @@ async function turn(c: AgentClient, id: string, text: string) {
   return events
 }
 
-describe('BL-080d per-session plugin pick', () => {
+describe('per-session plugin pick', () => {
   it('PATCH plugins narrows, widens and clears the pick; skills?session= follows it', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'spl-home-'))
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'spl-ws-'))

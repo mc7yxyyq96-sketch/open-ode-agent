@@ -1,4 +1,4 @@
-// BL-340c: the tool executor (engine/tool-runner.ts) and one model call (engine/model-step.ts) split out of the loop
+// the tool executor (engine/tool-runner.ts) and one model call (engine/model-step.ts) split out of the loop
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

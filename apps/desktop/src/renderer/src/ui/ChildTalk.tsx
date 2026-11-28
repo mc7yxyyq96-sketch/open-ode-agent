@@ -1,6 +1,6 @@
-// NS-c 可对话的子会话 (desktop): a sub-agent's view becomes a conversation — breadcrumb back to the main chat, a composer that
+// 可对话的子会话 (desktop): a sub-agent's view becomes a conversation — breadcrumb back to the main chat, a composer that
 // steers it while it runs or wakes it up after it ended (same session, history kept), 停止 for just this one, and what one
-// more message costs (INV-3 estimator over its own model and history). Its updated report comes back to the main chat as a
+// more message costs (estimator over its own model and history). Its updated report comes back to the main chat as a
 // follow-up card under the Task card (FollowUpCards) and reaches the main agent on your next message.
 import type { AgentClient } from '@ode/client'
 import type { HelperInfo } from '@ode/server'
@@ -13,7 +13,7 @@ import { roleName } from './Agent'
 import { Md } from './Code'
 import { Spinner } from './Tool'
 
-export type ChildTalkProps = { client: AgentClient; sid: string; onSent(): void; /** NS-d: every sub-agent of the chat (for the breadcrumb) and how to open one */ rows?: AgentRow[]; onOpen?(id: string): void }
+export type ChildTalkProps = { client: AgentClient; sid: string; onSent(): void; /** every sub-agent of the chat (for the breadcrumb) and how to open one */ rows?: AgentRow[]; onOpen?(id: string): void }
 
 const TALK_ERRORS = ['no sub-agent with that id in this chat', 'the message is empty', 'keep the message under 8000 characters', 'the sub-agent is starting; try again in a moment', 'the sub-agent worked in a separate folder that no longer exists']
 /** core's ChildTalkError text in the UI language (else the shared server-error table) */
@@ -27,7 +27,7 @@ export function childTalkError(msg: string): string {
 const clip = (s: string, n = 40) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
 /** 「主对话 › 审查代理 · 审查 pay.ts」 */
-export function ChildCrumbs({ row, onBack, parents = [], onOpen }: { row: AgentRow; onBack(): void; /** NS-d: the sub-agents above this one, outermost first */ parents?: AgentRow[]; onOpen?(id: string): void }) {
+export function ChildCrumbs({ row, onBack, parents = [], onOpen }: { row: AgentRow; onBack(): void; /** the sub-agents above this one, outermost first */ parents?: AgentRow[]; onOpen?(id: string): void }) {
   return (
     <nav className="ns-crumbs" aria-label={t('Where you are')}>
       <button className="ns-crumb" onClick={onBack}>
@@ -127,7 +127,7 @@ export function ChildComposer({ row, talk }: { row: AgentRow; talk: ChildTalkPro
   )
 }
 
-/** NS-c: under the Task card in the main chat — each follow-up you sent the sub-agent and its updated report */
+/** under the Task card in the main chat — each follow-up you sent the sub-agent and its updated report */
 export function FollowUpCards({ list, onOpen }: { list?: Pick<HelperInfo, 'id' | 'agentId' | 'role' | 'description' | 'status' | 'followUp' | 'report' | 'error'>[]; onOpen?(id: string): void }) {
   if (!list?.length) return null
   return (

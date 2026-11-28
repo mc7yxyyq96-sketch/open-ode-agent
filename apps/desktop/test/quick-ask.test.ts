@@ -12,7 +12,7 @@ import {
 import { ZH_CN as zh } from '../src/renderer/src/i18n/zh-CN'
 import { _resetLocale, t } from '../src/renderer/src/i18n'
 
-describe('BL-375 quick ask helpers', () => {
+describe('quick ask helpers', () => {
   it('keeps the global accelerator stable', () => {
     expect(QUICK_ASK_ACCELERATOR).toBe('CommandOrControl+Shift+Space')
     expect(quickAskHotkeyLabel(QUICK_ASK_ACCELERATOR, 'darwin')).toMatch(/⌘/)

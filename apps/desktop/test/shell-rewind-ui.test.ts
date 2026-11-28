@@ -3,10 +3,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ZH_CN as zhCN } from '../src/renderer/src/i18n/zh-CN'
 
-// INV-2d 「时光倒流」 slice 4: the rewind dialog and notice show what changes in the agent shell; App's rewind wiring moved out
+// 「时光倒流」 the rewind dialog and notice show what changes in the agent shell; App's rewind wiring moved out
 const src = (p: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', p), 'utf8')
 
-describe('INV-2d agent shell in the desktop', () => {
+describe('agent shell in the desktop', () => {
   it('the dialog lists the shell change when code is rewound; the notice has a one-line summary with the list on hover', () => {
     const d = src('ui/Rewind.tsx')
     expect(d).toContain('{o.code && plan.shell && (')

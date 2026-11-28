@@ -17,7 +17,7 @@ import {
   type SessionStore,
 } from '../src'
 
-// INV-2b 「时光倒流」 slice 2: rewind the code to just before one tool call; the message and the conversation stay
+// 「时光倒流」 rewind the code to just before one tool call; the message and the conversation stay
 let dir: string
 const f = (n: string) => path.join(dir, n)
 const read = (n: string) => (fs.existsSync(f(n)) ? fs.readFileSync(f(n), 'utf8') : undefined)
@@ -52,7 +52,7 @@ async function run(store: SessionStore = new MemorySessionStore()) {
 }
 const state = () => [read('a.txt'), read('b.txt'), read('c.txt')]
 
-describe('INV-2b step rewind', () => {
+describe('step rewind', () => {
   it('records every edit call as a step with its own before / after', async () => {
     const { steps } = await run()
     expect(state()).toEqual(['three\n', 'BEE 2\n', 'sea\n'])

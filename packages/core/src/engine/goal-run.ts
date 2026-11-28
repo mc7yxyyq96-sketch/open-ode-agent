@@ -1,4 +1,4 @@
-// BL-340b: goal mode (work → checks + verify → repair) moved out of the `createSession` closure. No behavior change.
+// goal mode (work → checks + verify → repair) moved out of the `createSession` closure. No behavior change.
 import type { AgentEvent } from '../events'
 import { deniedCheck, GOAL_DONE_STATUSES, goalBrief, goalCheckToolId, goalDenialMessage, hookBlockedCheck, hookBlockReason, judgeRound, newGoalRecord, nextStep, normalizeGoal, repairMessage, runCheck, verifyMessage, withPastGoal, type CheckResult, type GoalRecord, type GoalSpec, type GoalVerdictInput } from '../goal'
 import type { HookDecision, HookRunner, HookRun } from '../hooks'
@@ -34,7 +34,7 @@ export function createGoalRunner({ o, id, store, permissions, hooks, hookEvents,
     function goalCheckDenials(checks: string[]): Array<{ command: string; reason: string }> {
       const out: Array<{ command: string; reason: string }> = []
       for (const command of checks) {
-        // BL-213: goal checks run in cmd.exe on Windows (goal/index.ts), /bin/sh elsewhere
+        // goal checks run in cmd.exe on Windows (goal/index.ts), /bin/sh elsewhere
         const reason = permissions.denyReason({ tool: 'Bash', kind: 'exec', command }, { shell: process.platform === 'win32' ? 'cmd' : 'bash' })
         if (reason) out.push({ command, reason })
       }
@@ -56,7 +56,7 @@ export function createGoalRunner({ o, id, store, permissions, hooks, hookEvents,
     }
 
     /**
-     * BL-029e: one check as a Bash call: deny rules, then PreToolUse hooks (a block = not run), the command, then
+     * one check as a Bash call: deny rules, then PreToolUse hooks (a block = not run), the command, then
      * PostToolUse hooks with its output (a block can't undo it; its reason goes to the verify turn as feedback).
      */
     async function* goalCheck(command: string, round: number, index: number, signal?: AbortSignal): AsyncGenerator<AgentEvent, CheckResult> {
@@ -92,7 +92,7 @@ export function createGoalRunner({ o, id, store, permissions, hooks, hookEvents,
       return res
     }
 
-    /** BL-029b: work → (checks + verify → repair)×N; inner turns' `done` events are folded into one */
+    /** work → (checks + verify → repair)×N; inner turns' `done` events are folded into one */
     async function* runGoal(spec: GoalSpec, opts: { mode?: PlanExecuteMode; signal?: AbortSignal; hooksChecked?: boolean } = {}): AsyncGenerator<AgentEvent> {
       if (isRunning()) throw new Error('a turn is already running in this session')
       const clean = normalizeGoal(spec)

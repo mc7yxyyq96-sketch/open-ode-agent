@@ -26,7 +26,7 @@ import type { Hono } from 'hono'
 import { SKILL_BUILTIN_BULK_MAX, type SkillBuiltinBulkBody, type SkillRemoveResponse, type SkillTrashResponse, type SkillTrashRestoreBody, type SkillTrashRestoreResponse } from './protocol-skills'
 import type { LibrarySkillSummary, SkillBuiltinBody, SkillCreateBody, SkillEditBody, SkillExportBody, SkillFromChatBody, SkillImportBody, SkillLibraryResponse, SkillViewResponse } from './protocol'
 
-/** Skills library (BL-382a / BL-386 / BL-388): layers, create / edit / view / from-chat / remove, import (preview first) and export, switch built-ins */
+/** Skills library: layers, create / edit / view / from-chat / remove, import (preview first) and export, switch built-ins */
 export interface SkillLibraryRoutesDeps {
   home: string
   /** test / embed override of the skill folders (same meaning as createApp's `skillDirs`) */
@@ -42,7 +42,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
   const expand = (p: string) => (p === '~' ? home : p.startsWith('~/') ? path.join(home, p.slice(2)) : p)
   const cwdOf = (v: unknown): string | undefined => (typeof v === 'string' && path.isAbsolute(v) ? path.resolve(v) : undefined)
   const fail = (c: any, e: unknown) => c.json({ error: String((e as Error)?.message ?? e) }, e instanceof SkillLibraryError ? 400 : 500)
-  // BL-388: treat [] like unset — remote tests pass skillDirs:[] to keep chats bare, but the library still needs built-ins
+  // treat [] like unset — remote tests pass skillDirs:[] to keep chats bare, but the library still needs built-ins
   const dirs = d.dirs?.length ? { dirs: d.dirs } : {}
 
   app.get('/api/skills/library', (c) => {
@@ -79,7 +79,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  /** BL-386: read one editable skill for the edit form */
+  /** read one editable skill for the edit form */
   app.get('/api/skills/library/item', (c) => {
     const cwd = cwdOf(c.req.query('cwd'))
     const scope = scopeOf(c.req.query('scope'))
@@ -92,7 +92,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  /** BL-388: view any layer's body (built-ins work even when switched off) */
+  /** view any layer's body (built-ins work even when switched off) */
   app.get('/api/skills/library/view', (c) => {
     const cwd = cwdOf(c.req.query('cwd'))
     const name = c.req.query('name') ?? ''
@@ -105,7 +105,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  /** BL-386: edit in place (rename / description / body); bumps version */
+  /** edit in place (rename / description / body); bumps version */
   app.put('/api/skills/library', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<SkillEditBody>
     const cwd = cwdOf(b.cwd)
@@ -132,7 +132,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  /** BL-386: draft (and optionally save) a skill from chat selection / last reply */
+  /** draft (and optionally save) a skill from chat selection / last reply */
   app.post('/api/skills/from-chat', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<SkillFromChatBody>
     const cwd = cwdOf(b.cwd)
@@ -167,7 +167,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     const name = c.req.query('name') ?? ''
     if (!cwd || !scope) return c.json({ error: 'cwd (absolute) and scope (user | project) are required' }, 400)
     try {
-      // BL-395j: into the trash, not deleted
+      // into the trash, not deleted
       const t = trashSkill({ scope, name, cwd, home })
       return c.json({ ok: true, ...(t ? { trashed: { id: t.id, name: t.name } } : {}) } satisfies SkillRemoveResponse)
     } catch (e) {
@@ -175,7 +175,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  // BL-395j: removed / replaced skills — list, restore, delete for good
+  // removed / replaced skills — list, restore, delete for good
   app.get('/api/skills/trash', (c) => {
     const cwd = cwdOf(c.req.query('cwd'))
     if (!cwd) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -250,7 +250,7 @@ export function skillLibraryRoutes(app: Hono, d: SkillLibraryRoutesDeps) {
     }
   })
 
-  /** BL-395g: several built-ins on / off in one write (library bulk); unknown name → 400 and nothing changes */
+  /** several built-ins on / off in one write (library bulk); unknown name → 400 and nothing changes */
   app.put('/api/skills/builtin', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<SkillBuiltinBulkBody>
     if (typeof b.enabled !== 'boolean') return c.json({ error: 'enabled must be a boolean' }, 400)

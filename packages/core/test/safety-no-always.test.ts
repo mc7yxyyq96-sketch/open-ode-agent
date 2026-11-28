@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { auditLogPath, formatAuditLine, createSession, MemorySessionStore, readPermissionAudit, ScriptedMockModel, type AgentEvent } from '../src'
 
-// BL-222: built-in safety checks ask every time; "always" can't apply, so the request says so and offers no rule
+// built-in safety checks ask every time; "always" can't apply, so the request says so and offers no rule
 describe('safety-check approvals have no "always"', () => {
   it('marks the request safety, sends no suggested rule, and approve_always only approves this one call', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-safety-'))
@@ -37,7 +37,7 @@ describe('safety-check approvals have no "always"', () => {
     const entries = readPermissionAudit(file, { sessionId: s.id })
     expect(entries[0]).toMatchObject({ subject: 'rm -rf build', outcome: 'allowed', asked: true })
     expect(entries[0]!.rule).toBeUndefined()
-    // BL-224: the audit says what happened: approved once (no rule), tagged as a safety check
+    // the audit says what happened: approved once (no rule), tagged as a safety check
     expect(entries[0]).toMatchObject({ answer: 'once', safety: true })
     expect(entries[1]).toMatchObject({ answer: 'once', safety: true })
     expect(entries[2]).toMatchObject({ answer: 'always' })
@@ -46,7 +46,7 @@ describe('safety-check approvals have no "always"', () => {
     fs.rmSync(dir, { recursive: true, force: true })
     fs.rmSync(home, { recursive: true, force: true })
   })
-  it('BL-224: the readable audit line tags safety checks, and an old "always" on one reads as once', () => {
+  it('the readable audit line tags safety checks, and an old "always" on one reads as once', () => {
     const base = { at: '2026-11-01T19:00:00.000Z', sessionId: 's', toolCallId: 't', tool: 'Bash', kind: 'exec' as const, subject: 'rm -rf build', outcome: 'allowed' as const, by: 'user' as const, reason: 'dangerous command: recursive force delete (rm -rf)', mode: 'default', asked: true }
     expect(formatAuditLine({ ...base, answer: 'once', safety: true })).toBe('19:00:00  allowed     Bash  rm -rf build  — you (once) · dangerous command: recursive force delete (rm -rf) · safety check')
     expect(formatAuditLine({ ...base, answer: 'always', safety: true })).toContain('— you (once) ·')

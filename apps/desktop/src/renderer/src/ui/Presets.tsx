@@ -1,4 +1,4 @@
-// PS-a 预设: pick a preset for a new chat in one click, switch a running chat after seeing exactly what changes, and
+// 预设: pick a preset for a new chat in one click, switch a running chat after seeing exactly what changes, and
 // 「存为预设」 from the chat. Opened from the palette or `/preset`; mounted by the always-on RiskSwitchesHost, so App.tsx
 // gets no new lines. A preset never turns on Full access or Auto-review — the panel says so.
 import type { AgentClient } from '@ode/client'

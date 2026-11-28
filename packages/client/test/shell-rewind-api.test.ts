@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState, type ChatState } from '../src'
 
-// INV-2d 「时光倒流」 slice 4 over the API: the agent shell's folder / variables in the preview, the rewind, the notice and undo
+// 「时光倒流」 over the API: the agent shell's folder / variables in the preview, the rewind, the notice and undo
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -46,7 +46,7 @@ async function turn(c: AgentClient, id: string, text: string) {
   await d
 }
 
-describe('INV-2d agent shell over the API', () => {
+describe('agent shell over the API', () => {
   it('previews, rewinds, streams and undoes the shell change; no secret value ever crosses the wire', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id

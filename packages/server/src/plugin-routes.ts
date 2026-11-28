@@ -28,7 +28,7 @@ import type {
   PluginPreviewResponse,
 } from './protocol'
 
-/** Skills (BL-080) and plugins: list, trust, enable, install / update / remove as polled operations (BL-080b) (BL-342: split out of app.ts, routes unchanged) */
+/** Skills and plugins: list, trust, enable, install / update / remove as polled operations (split out of app.ts, routes unchanged) */
 export interface PluginRoutesDeps {
   home: string
   env: NodeJS.ProcessEnv
@@ -50,7 +50,7 @@ export function pluginRoutes(app: Hono, d: PluginRoutesDeps) {
     return c.json(list.map((s): SkillSummary => ({ name: s.name, description: s.description, path: s.path, root: s.root, ...(s.plugin ? { plugin: s.plugin } : {}) })))
   })
 
-  /** BL-081: one installed plugin as the API shows it (skillInfo includes disabled skills, so the UI can toggle them) */
+  /** one installed plugin as the API shows it (skillInfo includes disabled skills, so the UI can toggle them) */
   function pluginSummary(p: ReturnType<typeof listPlugins>[number]): PluginSummary {
     const m = p.contents?.manifest
     let all = p.contents?.skills ?? []
@@ -96,7 +96,7 @@ export function pluginRoutes(app: Hono, d: PluginRoutesDeps) {
     }
   }
 
-  /** BL-080c: trust a plugin's hooks (pinned to its current files, or the `digest` the client reviewed) or stop trusting them */
+  /** trust a plugin's hooks (pinned to its current files, or the `digest` the client reviewed) or stop trusting them */
   app.post('/api/plugins/:name/trust', async (c) => {
     const name = c.req.param('name')
     const b = (await c.req.json().catch(() => ({}))) as Partial<PluginTrustBody>
@@ -113,7 +113,7 @@ export function pluginRoutes(app: Hono, d: PluginRoutesDeps) {
     return c.json({ plugin: plugin && pluginSummary(plugin) })
   })
 
-  /** BL-081: turn an installed plugin, or one of its skills, on or off. Idle sessions pick it up on their next turn; MCP servers on restart. */
+  /** turn an installed plugin, or one of its skills, on or off. Idle sessions pick it up on their next turn; MCP servers on restart. */
   app.post('/api/plugins/:name/enabled', async (c) => {
     const name = c.req.param('name')
     const b = (await c.req.json().catch(() => ({}))) as Partial<PluginEnabledBody>
@@ -131,7 +131,7 @@ export function pluginRoutes(app: Hono, d: PluginRoutesDeps) {
   })
 
   // ------------------------------------------------------------------------------------------------------------
-  // BL-080b: install (preview, then a polled op with progress), update, remove
+  // install (preview, then a polled op with progress), update, remove
 
   const pluginOps = new Map<string, PluginOp>()
   const PLUGIN_OPS_KEPT = 20

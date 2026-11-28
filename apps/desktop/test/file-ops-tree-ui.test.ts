@@ -1,4 +1,4 @@
-// BL-258: the MoveFile / RenameSymbol card — files grouped by folder, each marked moved / edited / new / deleted, with
+// the MoveFile / RenameSymbol card — files grouped by folder, each marked moved / edited / new / deleted, with
 // its diff one click away; the approval card shows the same tree for the preview
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -59,7 +59,7 @@ const NO_SERVER =
   renderPlannedFiles(ctx, [{ abs: '/p/src/shop/cart.ts', from: '/p/src/cart.ts', before: null, after: CART, edits: 0 }]) +
   '\n\nCheck what imported cart (Grep for the old path) and fix those imports with Edit.'
 
-describe('BL-258 parse', () => {
+describe('parse', () => {
   it('reads a file move: head, imports and each file with its diff', () => {
     const v = parseFileOpsOutput('MoveFile', MOVE)!
     expect(v).toMatchObject({ tool: 'MoveFile', done: true, from: 'src/cart.ts', to: 'src/shop/cart.ts', edits: 3, editedFiles: 3, server: 'typescript-language-server', imports: 'updated', movedAlong: 0, notes: [] })
@@ -118,7 +118,7 @@ describe('BL-258 parse', () => {
   })
 })
 
-describe('BL-258 tree', () => {
+describe('tree', () => {
   it('groups by folder, folders first, joins single-folder chains', () => {
     const t = fileOpsTree(parseFileOpsOutput('MoveFile', MOVE)!)
     expect(t).toHaveLength(1)
@@ -157,7 +157,7 @@ async function mount(el: any) {
 }
 const click = (el: Element | null) => act(async () => (el as HTMLElement).click())
 
-describe('BL-258 card', () => {
+describe('card', () => {
   it('shows counts, the server, a tree with op badges and open diffs', () => {
     const v = parseFileOpsOutput('MoveFile', MOVE)!
     const h = renderToStaticMarkup(peek(createElement(FileOpsCard, { v, raw: MOVE })))
@@ -252,7 +252,7 @@ describe('BL-258 card', () => {
   })
 })
 
-describe('BL-258 integration', () => {
+describe('integration', () => {
   it('a done row opens as the tree; errors and unknown text stay plain', async () => {
     const t = (over: any) => ({ kind: 'tool', id: 'm', name: 'MoveFile', input: { from: 'src/cart.ts', to: 'src/shop/cart.ts' }, status: 'done', output: MOVE, ...over })
     const { host, unmount } = await mount(createElement(ToolRow, { t: t({}) as any }))

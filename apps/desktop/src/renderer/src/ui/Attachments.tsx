@@ -63,7 +63,7 @@ export async function readAttachment(file: File, n: number): Promise<Attachment>
 }
 
 /** Thumbnails of the images waiting to be sent, each removable and previewable. */
-export function AttachmentChips({ list, vision, relay, relayName, onRemove, disabled }: { list: Attachment[]; vision?: boolean; relay?: string; relayName?: (id: string) => string; onRemove(id: string): void; /** BL-101a: open the image on the sketch board */ onAnnotate?(id: string): void; disabled?: boolean }) {
+export function AttachmentChips({ list, vision, relay, relayName, onRemove, disabled }: { list: Attachment[]; vision?: boolean; relay?: string; relayName?: (id: string) => string; onRemove(id: string): void; /** open the image on the sketch board */ onAnnotate?(id: string): void; disabled?: boolean }) {
   const [big, setBig] = useState<Attachment>()
   useEffect(() => {
     if (!big) return

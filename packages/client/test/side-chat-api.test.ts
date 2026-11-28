@@ -6,7 +6,7 @@ import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { usageLogPath, type MockStep } from '@ode/core'
 import { AgentClient, ApiError } from '../src'
 
-// BL-114: side chat — a question about the chat that is not added to it (mock provider; DeepSeek over a fake fetch)
+// side chat — a question about the chat that is not added to it (mock provider; DeepSeek over a fake fetch)
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -49,7 +49,7 @@ const questions = [{ question: 'Which format?', options: [{ label: 'CSV' }, { la
 // the question holds the turn open, so the side chat runs while the agent is busy
 const held: MockStep[] = [{ text: 'Reading first.', toolCalls: [{ name: 'AskUserQuestion', input: { questions } }] }, { text: 'Done.' }]
 
-describe('BL-114 side chat API', () => {
+describe('side chat API', () => {
   it('answers while a turn runs, streams, and leaves the chat untouched', async () => {
     const c = await boot({ mockScript: held })
     const id = (await c.createSession({ cwd: dir, provider: 'mock' })).meta.id

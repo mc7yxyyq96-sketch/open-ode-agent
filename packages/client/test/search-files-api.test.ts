@@ -29,7 +29,7 @@ function project() {
   return dir
 }
 
-describe('BL-106d searchFiles', () => {
+describe('searchFiles', () => {
   it('finds literal matches grouped by file with line numbers and character ranges', async () => {
     const dir = project()
     const r = await searchFiles(dir, { query: 'sendMail' })
@@ -110,7 +110,7 @@ describe('BL-106d searchFiles', () => {
   })
 })
 
-describe('BL-106d GET /api/search/files', () => {
+describe('GET /api/search/files', () => {
   it('searches with flags, applies the workspace deny rules and needs the token', async () => {
     const dir = project()
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'search-home-'))

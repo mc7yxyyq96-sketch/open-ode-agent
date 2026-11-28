@@ -1,4 +1,4 @@
-// BL-341a: stress tests for the turn loop — abort at every event, abandoned streams, retry storms, tool output extremes.
+// stress tests for the turn loop — abort at every event, abandoned streams, retry storms, tool output extremes.
 // The invariant under test: whatever happens, the stored history never keeps a tool call without a result (every
 // provider answers that with a 400), the run marker is cleared, the turn ends with exactly one `done`, and the chat
 // still works on the next message.
@@ -227,7 +227,7 @@ describe('retry storms', () => {
     expect(events[events.length - 1]).toMatchObject({ type: 'done', reason: 'error' })
     expect(model.requests).toBe(3)
     expect(assertPaired(store.get('s')!.messages)).toBe(true)
-    // BL-301b: a retryable give-up keeps a `model` marker so the chat offers "Continue"; the next turn clears it
+    // a retryable give-up keeps a `model` marker so the chat offers "Continue"; the next turn clears it
     expect(store.get('s')!.meta.run).toMatchObject({ cause: 'model', pending: [] })
     const next = await drain(s.send('again')) // the plan is exhausted: requests succeed now
     expect(next[next.length - 1]).toMatchObject({ type: 'done' })

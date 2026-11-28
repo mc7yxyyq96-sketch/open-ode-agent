@@ -1,4 +1,4 @@
-// DR-g2f: line diff for the 短剧工作台's "look before you save" view. Our own Myers (greedy, O((N+M)·D)) on interned
+// Line diff for the 短剧工作台's "look before you save" view. Our own Myers (greedy, O((N+M)·D)) on interned
 // lines after trimming the common head and tail; when a region needs more than MYERS_MAX_D edits it is split on lines
 // that occur exactly once on both sides (longest increasing run of those = anchors) and each gap is diffed again, and a
 // gap with no anchor at all becomes delete-all + add-all. So a 10 000-line text with a few edits is exact and fast,

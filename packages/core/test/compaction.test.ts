@@ -95,7 +95,7 @@ describe('compaction helpers', () => {
     expect(loadSettings(dir, dir).compaction).toEqual({ threshold: 0.6, contextWindow: 64000, auto: false })
   })
 
-  it('merges stream and loopGuard settings; loopGuard false wins (BL-030)', () => {
+  it('merges stream and loopGuard settings; loopGuard false wins', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-set-home-'))
     fs.mkdirSync(path.join(home, '.ode'), { recursive: true })
     fs.mkdirSync(path.join(dir, '.ode'), { recursive: true })

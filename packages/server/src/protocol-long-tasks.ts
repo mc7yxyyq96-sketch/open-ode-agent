@@ -1,4 +1,4 @@
-/** SA-03 / SA-04: Usage → Long tasks (GET / PUT /api/long-tasks) */
+/** Usage → Long tasks (GET / PUT /api/long-tasks) */
 export interface LongTasksView {
   /** normal chats: a command still running after this many ms moves to the background (0 = off: killed at its timeout) */
   chatMs: number

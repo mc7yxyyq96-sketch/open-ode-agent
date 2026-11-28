@@ -1,4 +1,4 @@
-// BL-070c: words for the Code index page (Settings → Code index). Pure, so the copy is unit-tested in en and zh.
+// words for the Code index page (Settings → Code index). Pure, so the copy is unit-tested in en and zh.
 import type { CodeIndexClearResponse, CodeIndexResponse } from '@ode/server'
 import { formatBytes } from '../../../shared/data-folder'
 import { t, tn } from '../i18n'
@@ -25,14 +25,14 @@ export function indexHeadline(s: CodeIndexResponse, now = Date.now()): { tone: T
   return { tone: 'ok', title, detail: t('Last loaded {when}, took {ms}.', { when: whenText(b.at, now), ms: msText(b.ms) }) }
 }
 
-/** BL-070c watch: why a background refresh ran */
+/** watch: why a background refresh ran */
 export function reasonText(r: 'edit' | 'command' | 'file-watch'): string {
   return r === 'edit' ? t('after the agent edited files') : r === 'command' ? t('after the agent ran a command') : t('after files changed on disk')
 }
 
 export type WatchView = { tone: Tone; busy: boolean; text: string[]; last?: string; changed: string[]; more: number }
 
-/** BL-070c watch: the "Kept up to date" row (null = server too old to say) */
+/** watch: the "Kept up to date" row (null = server too old to say) */
 export function watchView(s: CodeIndexResponse, now = Date.now()): WatchView | null {
   const w = s.watch
   if (!w) return null
@@ -137,7 +137,7 @@ export function workerText(w: CodeIndexResponse['workers']): { tone: Tone; text:
 
 export type ParserView = { tone: Tone; title: string; text: string; note?: string }
 
-/** BL-070c: the "Reading declarations" row: built-in scanner or tree-sitter (null = server too old to say) */
+/** the "Reading declarations" row: built-in scanner or tree-sitter (null = server too old to say) */
 export function parserView(s: CodeIndexResponse): ParserView | null {
   const p = s.parser
   if (!p) return null

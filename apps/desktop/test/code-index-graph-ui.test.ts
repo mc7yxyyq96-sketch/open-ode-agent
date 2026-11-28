@@ -1,4 +1,4 @@
-// BL-070c: big folders are linked (imports + references) and ranked in a background thread. The Code index page says
+// big folders are linked (imports + references) and ranked in a background thread. The Code index page says
 // so in "How it was loaded", counts linked graphs on the background-threads row, and tells how to raise the file cap
 // when a folder was cut off. English and Chinese.
 import { afterEach, describe, expect, it } from 'vitest'
@@ -17,7 +17,7 @@ const s = (over: Partial<NonNullable<CodeIndexResponse['memory']['build']>> = {}
   rebuilding: false,
 })
 
-describe('code graph in a worker: page words (BL-070c)', () => {
+describe('code graph in a worker: page words', () => {
   it('says when the links were built in a background thread', () => {
     expect(buildSource(s({ graph: { ms: 640, worker: true } }))).toBe('2,400 files read in background threads, all of them new or changed. Imports and references were linked in a background thread (640 ms).')
     expect(buildSource(s({ graph: { ms: 40, worker: false } }))).toBe('2,400 files read in background threads, all of them new or changed.')

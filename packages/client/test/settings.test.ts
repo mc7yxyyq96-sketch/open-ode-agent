@@ -4,7 +4,7 @@ import { applyEvent, changedFields, emptyState, mergeChange, providerName, setti
 const upd = (model: string, mode = 'default', extra: Record<string, string> = {}) => ({ type: 'session.updated', mode, model, ...extra }) as any
 const notices = (st: ChatState) => st.items.filter((i) => i.kind === 'notice') as any[]
 
-describe('BL-104 settings helpers', () => {
+describe('settings helpers', () => {
   it('splits provider/model keeping slashes in the model id', () => {
     expect(splitModel('conn:or-1/meta/llama-3')).toEqual({ provider: 'conn:or-1', model: 'meta/llama-3' })
     expect(splitModel('bare')).toEqual({ provider: '', model: 'bare' })
@@ -31,7 +31,7 @@ describe('BL-104 settings helpers', () => {
   })
 })
 
-describe('BL-104 reducer', () => {
+describe('reducer', () => {
   it('no raw conn id in the text; first notice lists everything when nothing was seeded', () => {
     const st = applyEvent(emptyState(), upd('conn:ollama-1/qwen3-coder:30b', 'default', { providerLabel: 'Ollama' }))
     expect(notices(st)[0].text).toBe('Mode: Ask · Model: qwen3-coder:30b · Ollama')

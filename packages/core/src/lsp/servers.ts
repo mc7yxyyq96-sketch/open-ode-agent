@@ -1,4 +1,4 @@
-/** BL-072: which language server handles a file, and where its binary is. */
+/** which language server handles a file, and where its binary is. */
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -17,7 +17,7 @@ export interface LspServerSpec {
   fallback?: string
   initializationOptions?: unknown
   /**
-   * BL-072e: how long auto-diagnostics waits for this server after an edit: `first` when none of the files was open
+   * how long auto-diagnostics waits for this server after an edit: `first` when none of the files was open
    * yet (the server may still be loading the project), `next` afterwards. Default 15 s / 5 s.
    */
   diagnosticsWaitMs?: { first: number; next: number }

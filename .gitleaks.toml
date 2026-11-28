@@ -1,0 +1,68 @@
+# gitleaks configuration.
+# Starts from the default rules. The only exceptions are the deliberately fake credentials that the unit tests of the
+# secret detection and masking code need (fake tokens, a sample JWT, a PEM block with placeholder text).
+# Each exception is an anchored, exact-value regex (no path or prefix wildcards), so a real secret anywhere in the repo,
+# including in the same test files, is still reported.
+# Note: entries are value-only on purpose. In gitleaks 8.30.1 a `paths` + `regexes` AND entry makes `gitleaks dir`
+# skip the whole file (the path check runs first), which would hide real leaks in those files.
+
+title = "Ode Agent gitleaks config"
+
+[extend]
+useDefault = true
+
+# apps/desktop/test/onboarding-diagnostics.test.ts
+[[allowlists]]
+description = "fake test value used by apps/desktop/test/onboarding-diagnostics.test.ts"
+regexes = ['^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\.dozjgNryP4J3jVmNHl0w5N$']
+
+# packages/client/test/experience-api.test.ts
+[[allowlists]]
+description = "fake test value used by packages/client/test/experience-api.test.ts"
+regexes = ['^a8F3kd92Lq0x$']
+
+# packages/client/test/memory-import-api.test.ts
+[[allowlists]]
+description = "fake test value used by packages/client/test/memory-import-api.test.ts"
+regexes = ['^sk\-abcdef123456XYZ$']
+
+# packages/client/test/shell-rewind-api.test.ts
+[[allowlists]]
+description = "fake test value used by packages/client/test/shell-rewind-api.test.ts"
+regexes = ['^tok_0a1b2c3d4e5f6a7b8c9d$']
+
+# packages/client/test/timeline-api.test.ts
+[[allowlists]]
+description = "fake test value used by packages/client/test/timeline-api.test.ts"
+regexes = ['^tok_0a1b2c3d4e5f6a7b8c9d$']
+
+# packages/core/test/agent-shell.test.ts
+[[allowlists]]
+description = "fake test value used by packages/core/test/agent-shell.test.ts"
+regexes = ['^tok_9f8e7d6c5b4a3210zyxw$']
+
+# packages/core/test/compaction.test.ts
+[[allowlists]]
+description = "fake test value used by packages/core/test/compaction.test.ts"
+regexes = ['^sk\-proj\-1234567890abcdefghijklmnop$']
+
+# packages/core/test/memory.test.ts
+[[allowlists]]
+description = "fake test value used by packages/core/test/memory.test.ts"
+regexes = ['^Ab12Cd34Ef56$', '^sk\-proj\-abcdefghijklmnopqrstuvwx1234$']
+
+# packages/core/test/secrets.test.ts
+[[allowlists]]
+description = "fake test value used by packages/core/test/secrets.test.ts"
+regexes = ['^abcdef1234567890abcdef$', '^b3BlbnNzaC1rZXktdjEAAAAA$']
+
+# packages/server/test/approval-diff.test.ts
+[[allowlists]]
+description = "fake test value used by packages/server/test/approval-diff.test.ts"
+regexTarget = "match"
+regexes = ['^[\s\S]*MIIEowIBAAKCAQEAzFAKEFAKEFAKEFAKEFAKEFAKEline1[\s\S]*$']
+
+# packages/server/test/p5-key-unlock-sync.test.ts
+[[allowlists]]
+description = "fake test value used by packages/server/test/p5-key-unlock-sync.test.ts"
+regexes = ['^sk\-proj\-1234567890abcdef$']

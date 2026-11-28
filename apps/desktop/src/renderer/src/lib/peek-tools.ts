@@ -1,4 +1,4 @@
-// BL-106b: code peek tools — find in file, go to line, diff gutter → peek line, live refresh key. Pure helpers.
+// code peek tools — find in file, go to line, diff gutter → peek line, live refresh key. Pure helpers.
 import type { DiffLine } from '@ode/client'
 import { t as tr } from '../i18n'
 import { normPath } from './file-refs'
@@ -133,7 +133,7 @@ export function railMarks(matches: FindMatch[], total: number, cur: number): Arr
   return [...seen.values()]
 }
 
-/* ---------------------------------------------------------------- BL-106c: Git panel / review dialog / outside edits */
+/* ---------------------------------------------------------------- Git panel / review dialog / outside edits */
 
 /**
  * Line `line` of the index (a staged diff's new side) → the same line in the working tree, through the unstaged diff
@@ -223,7 +223,7 @@ export function reviewPeekNote(scope: 'turn' | 'session' | 'tree', shownIndex: n
   return tr('Line numbers are from an earlier turn; the file may have changed since.')
 }
 
-/** BL-106c outside edits: does a polled stat differ from what the peek shows? (missing ↔ present counts too) */
+/** outside edits: does a polled stat differ from what the peek shows? (missing ↔ present counts too) */
 export function statChanged(shown: { mtimeMs: number; size: number } | 'missing' | undefined, now: { ok: true; mtimeMs: number; size: number } | { ok: false; code: string }): boolean {
   if (!shown) return false
   if (shown === 'missing') return now.ok

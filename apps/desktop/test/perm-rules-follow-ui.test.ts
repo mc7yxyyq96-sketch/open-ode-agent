@@ -1,4 +1,4 @@
-// BL-218: the Rules & test view follows settings files edited outside the panel
+// the Rules & test view follows settings files edited outside the panel
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'

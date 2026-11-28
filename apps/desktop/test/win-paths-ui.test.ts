@@ -1,4 +1,4 @@
-// BL-211: Windows paths in the renderer (C:\Users\me\shop). The server sends paths in the machine's own form, so on
+// Windows paths in the renderer (C:\Users\me\shop). The server sends paths in the machine's own form, so on
 // Windows tool cards, folder names and the sandbox page used to show whole C:\… paths or the wrong last segment.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -15,7 +15,7 @@ import { codeToolOutcome } from '../src/renderer/src/lib/code-tools'
 const W = 'C:\\Users\\me\\shop'
 const src = (p: string) => fs.readFileSync(path.resolve(import.meta.dirname, '../src/renderer/src', p), 'utf8')
 
-describe('BL-211 path helpers', () => {
+describe('path helpers', () => {
   it('knows Windows paths', () => {
     expect(isWindowsPath(W)).toBe(true)
     expect(isWindowsPath('c:/x')).toBe(true)
@@ -72,7 +72,7 @@ describe('BL-211 path helpers', () => {
   })
 })
 
-describe('BL-211 tool cards in a Windows folder', () => {
+describe('tool cards in a Windows folder', () => {
   it('shows paths relative to the chat folder', () => {
     expect(rel(W + '\\src\\cart\\total.ts', W)).toBe('src\\cart\\total.ts')
     expect(rel('c:\\users\\me\\shop\\README.md', W)).toBe('README.md')
@@ -98,7 +98,7 @@ describe('BL-211 tool cards in a Windows folder', () => {
   })
 })
 
-describe('BL-211 folder names and short paths on Windows', () => {
+describe('folder names and short paths on Windows', () => {
   it('folder name is the last segment, home reads as ~', () => {
     expect(folderName(W)).toBe('shop')
     expect(folderName(W + '\\')).toBe('shop')

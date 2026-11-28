@@ -1,5 +1,5 @@
 import { SPLIT_TOOL, type SplitInput } from '../agents/split'
-// BL-340c: the tool executor (hooks, permission, checkpoints, result shaping), plan saving and the ask-user round trip
+// the tool executor (hooks, permission, checkpoints, result shaping), plan saving and the ask-user round trip
 // moved out of the `createSession` closure. No behavior change.
 import { randomUUID } from 'node:crypto'
 import { planBrief, SKIPPED_PREFIX, TASK_TOOL, type AgentRole, type PlanNode, type PlanRun, type TaskInput } from '../agents'
@@ -65,7 +65,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
     const parsed = t.inputSchema.safeParse(rawInput)
     if (!parsed.success) return { output: `Invalid input for ${name}: ${parsed.error.message}`, isError: true }
     let input = parsed.data
-    if (o.toolGuard?.(name, input)) return { output: o.toolGuard(name, input) ?? '', isError: true } // SA-40: e.g. the router's no-wait guard (pure, asked twice)
+    if (o.toolGuard?.(name, input)) return { output: o.toolGuard(name, input) ?? '', isError: true } // e.g. the router's no-wait guard (pure, asked twice)
     if (name === ASK_USER_TOOL) return yield* askUser(toolCallId, input as AskUserInput)
     if (name === GOAL_VERDICT_TOOL) {
       goalState.verdict = input as GoalVerdictInput
@@ -100,7 +100,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
       if (d.permission === 'allow' || d.permission === 'ask') hookPermission = d.permission
     }
     const subject = t.subject(input, ctx)
-    // BL-098: a closer look before the check can flag a sensitive action (asks every time); reads never are
+    // a closer look before the check can flag a sensitive action (asks every time); reads never are
     if (t.sensitive && subject.kind !== 'read' && !ctx.signal?.aborted) {
       const flagged = await t.sensitive(input, ctx).catch(() => undefined)
       if (flagged) subject.sensitive = flagged
@@ -109,8 +109,8 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
     // hooks can approve what the mode would ask about (never deny rules, plan mode or safety checks), or force a prompt
     if (hookPermission === 'allow' && verdict.decision === 'ask' && !verdict.safety) verdict = { decision: 'allow', reason: 'approved by a PreToolUse hook' }
     if (hookPermission === 'ask' && verdict.decision === 'allow') verdict = { decision: 'ask', reason: 'a PreToolUse hook asks for approval' }
-    const review = o.autoReview?.() && autoReviewEligible(verdict, subject) && !ctx.signal?.aborted ? yield* reviewStep({ model: o.model, reviewModel: o.reviewModel, toolCallId, tool: name, subject, input, reason: verdict.reason, messages: store.get(id)?.messages, cwd: o.cwd, preview: () => t.preview?.(input, ctx), signal: ctx.signal }) : undefined // BL-270a: Auto-review (permission/auto-review.ts)
-    if (review) o.onAutoReview?.({ allow: !!review.allow }) // BL-270c: ordinary-chat counts
+    const review = o.autoReview?.() && autoReviewEligible(verdict, subject) && !ctx.signal?.aborted ? yield* reviewStep({ model: o.model, reviewModel: o.reviewModel, toolCallId, tool: name, subject, input, reason: verdict.reason, messages: store.get(id)?.messages, cwd: o.cwd, preview: () => t.preview?.(input, ctx), signal: ctx.signal }) : undefined // Auto-review (permission/auto-review.ts)
+    if (review) o.onAutoReview?.({ allow: !!review.allow }) // ordinary-chat counts
     if (review?.allow) verdict = { decision: 'allow', reason: `auto-review: ${review.reason}` }
     const auditBase = () => ({ toolCallId, tool: name, kind: subject.kind, subject: auditSubject(subject, input), ...(verdict.safety ? { safety: true } : {}) })
     if (verdict.decision === 'deny') {
@@ -136,10 +136,10 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
       })
       const preview = review ? review.preview : await t.preview?.(input, ctx)
       // leaving the sandbox is approved one call at a time, unless the engine offers a BashOutsideSandbox rule for
-      // this kind of command (BL-280: never for dangerous commands or sensitive browser actions)
+      // this kind of command (never for dangerous commands or sensitive browser actions)
       const escalation = subject.outsideSandbox !== undefined || subject.sensitive !== undefined
       const outsideRule = subject.outsideSandbox !== undefined && !subject.sensitive ? verdict.alwaysRule : undefined
-      // BL-222: a safety check asks every time whatever the rules say, so an "always" rule would do nothing
+      // a safety check asks every time whatever the rules say, so an "always" rule would do nothing
       const onceOnly = !outsideRule && (escalation || !!verdict.safety)
       const draft = shapeOutboundDraft({ tool: name, command: subject.command, input }, verdict.reason)
       yield {
@@ -157,8 +157,8 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
         ...(draft ? { draft } : {}), ...(review ? { review: review.reason } : {}),
       }
       const { decision, message: typed, scope: asked, aborted, edit } = await answer
-      const message = typed ? redactDisplay(typed).text : typed // INV-7d: a reason is shown (and passed on) masked
-      const next = decision === 'approve' && edit ? applyDraftEdit({ name, input, draft }, edit.body) : undefined // INV-7d: only a draft's text field changes
+      const message = typed ? redactDisplay(typed).text : typed // a reason is shown (and passed on) masked
+      const next = decision === 'approve' && edit ? applyDraftEdit({ name, input, draft }, edit.body) : undefined // only a draft's text field changes
       if (next && t.inputSchema.safeParse(next).success) [input, sentEdit] = [next, edit!.body]
       pending.delete(requestId)
       const waitedMs = Date.now() - askedAt
@@ -167,7 +167,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
         return { output: 'Interrupted by the user before approval.', isError: true }
       }
       const rule = decision === 'approve_always' && !onceOnly ? (outsideRule ?? permissions.reusableRule(subject)) : undefined
-      // BL-280: keep it where the user picked (a settings file), else in this chat
+      // keep it where the user picked (a settings file), else in this chat
       let scope: RuleScope | undefined
       if (rule && asked && asked !== 'session' && o.saveRule) {
         try {
@@ -183,7 +183,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
         by: 'user',
         reason: verdict.reason,
         asked: true,
-        // BL-224: "always" on a one-call-only prompt (safety check, leaving the sandbox) approved once, so say so
+        // "always" on a one-call-only prompt (safety check, leaving the sandbox) approved once, so say so
         answer: decision === 'deny' ? 'deny' : decision === 'approve_always' && !onceOnly ? 'always' : 'once',
         ...(rule ? { rule } : {}),
         ...(message?.trim() ? { message: message.trim() } : {}),
@@ -212,7 +212,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
         recorder.action(cpIndex, { tool: name, summary: subject.command ?? JSON.stringify(input).slice(0, 200) })
       } catch {}
     }
-    // BL-072: multi-file edit tools announce the extra files they touch, so checkpoints cover them too
+    // multi-file edit tools announce the extra files they touch, so checkpoints cover them too
     const extra: string[] = []
     const callCtx: ToolContext = edits && track
       ? { ...ctx, editing: (paths) => {
@@ -238,8 +238,8 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
         if (d.context) output += `\n\n[PostToolUse hook context]\n${d.context}`
         if (edits) refreshWrittenFiles(ctx, [...edits, ...extra])
       }
-      // BL-072b: errors the edit introduced, after any formatter hook has run (a failure here never fails the edit)
-      // BL-072e: in a step with several edits, only the last one checks (all the step's files at once)
+      // errors the edit introduced, after any formatter hook has run (a failure here never fails the edit)
+      // in a step with several edits, only the last one checks (all the step's files at once)
       if (o.autoDiagnostics && edits && typeof output === 'string') {
         const mine = [...edits, ...extra]
         if (diagStep && !diagStep.flush) {
@@ -263,7 +263,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
           recorder.afterEdit(cpIndex, [...edits, ...extra], toolCallId)
         } catch {}
       }
-      // BL-070c watch: re-read what changed in the background so the next code tool call is a stat pass
+      // watch: re-read what changed in the background so the next code tool call is a stat pass
       try {
         if (edits) noteCodeChanges([...edits, ...extra], 'edit')
         else if (t.kind === 'exec') noteCodeChanges([ctx.cwd], 'command')
@@ -272,7 +272,7 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
   }
 
   /**
-   * BL-094c: run a tool that streams output (`progress: true`) and turn what it reports through `ctx.progress` into
+   * run a tool that streams output (`progress: true`) and turn what it reports through `ctx.progress` into
    * `tool.progress` events while it runs. Chunks are coalesced (at most one event per 100 ms).
    */
   async function* executeWithProgress(t: AgentTool, input: unknown, toolCallId: string, name: string, baseCtx: ToolContext = ctx): AsyncGenerator<AgentEvent, Awaited<ReturnType<AgentTool['execute']>>> {

@@ -1,5 +1,5 @@
 /**
- * INV-2d 「时光倒流」 slice 4: the agent shell's state. A Bash command made only of `cd <dir>` / `export NAME=value` /
+ * 「时光倒流」 the agent shell's state. A Bash command made only of `cd <dir>` / `export NAME=value` /
  * `unset NAME` (joined by `&&`, `;` or new lines) changes the working directory / environment of the agent's later
  * commands (any other command runs as before and changes nothing). The state lives in `meta.shell`: the folder
  * relative to the chat's folder (never outside it) and, per variable, a short hash — plus the value only when it is
@@ -34,7 +34,7 @@ export const EMPTY_SHELL: ShellSnapshot = { cwd: '', env: {} }
 export const shellHash = (v: string) => createHash('sha256').update(v).digest('hex').slice(0, 16)
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 
-export { isSecretVar } // INV-3a: lives in secrets/redact-display.ts now
+export { isSecretVar } // lives in secrets/redact-display.ts now
 
 /** words of one simple command, or undefined when it uses anything a static reading can't follow ($, globs, pipes…) */
 function words(seg: string): string[] | undefined {

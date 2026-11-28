@@ -3,7 +3,7 @@ import { syncDetailContext } from './state-context'
 import type { SessionDetail, WireEvent } from '@ode/server'
 
 /**
- * BL-stream-leak: the desktop UI keeps one live ChatState for the open
+ * the desktop UI keeps one live ChatState for the open
  * session. Events from a previous subscribe must not land after the user switches
  * away, and a slower open() must not overwrite a newer one.
  *

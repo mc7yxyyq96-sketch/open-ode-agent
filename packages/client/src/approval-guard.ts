@@ -1,4 +1,4 @@
-// BL-220: double-press guard for approvals and questions (desktop).
+// double-press guard for approvals and questions (desktop).
 // A quick second press used to land on the NEXT approval (it appears where the first one was, or takes the keyboard
 // focus), approving a command nobody had read. Two rules:
 //  1. a card ignores presses for APPROVAL_ARM_MS after it appears, and

@@ -1,4 +1,4 @@
-// BL-227: GET /api/permissions — every chat's permission decisions (the desktop panel's "All chats" view), with titles.
+// GET /api/permissions — every chat's permission decisions (the desktop panel's "All chats" view), with titles.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -27,7 +27,7 @@ const entry = (sessionId: string, at: string, subject: string, o: Record<string,
   ...o,
 })
 
-describe('all-chats permission audit API (BL-227)', () => {
+describe('all-chats permission audit API', () => {
   it('returns every chat’s decisions oldest first, with chat titles, a deleted chat marked missing, and a limit', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'paa-home-'))
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paa-proj-'))

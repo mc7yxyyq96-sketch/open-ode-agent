@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addMemory, exportMemories, importMemories, loadMemories, memoriesFor, memoriesMarkdown, parseMemoryImport } from '../src/memory'
 
-// BL-MODE-7 + BL-166: a memory kept to Assistant (life memory) or Coding chats stays kept there after export → import
+// a memory kept to Assistant (life memory) or Coding chats stays kept there after export → import
 // (moving to a new computer, restoring a backup). Before, `space` was dropped and every such memory reached every chat.
 let from: string
 let to: string

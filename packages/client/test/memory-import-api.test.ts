@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-166: POST /api/memory/import — preview, import, duplicates, errors
+// POST /api/memory/import — preview, import, duplicates, errors
 
 const servers: RunningServer[] = []
 const dirs: string[] = []
@@ -20,7 +20,7 @@ const tmp = (p: string) => {
 }
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('memory import over the API (BL-166)', () => {
+describe('memory import over the API', () => {
   it('previews, imports into this project, then reports duplicates; errors are clear', async () => {
     const home = tmp('mem-import-home-')
     const dir = tmp('mem-import-proj-')

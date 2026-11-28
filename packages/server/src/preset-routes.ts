@@ -1,5 +1,5 @@
 /**
- * PS-a 预设 routes. A preset sets model + mode + instructions + tool groups off + reasoning effort for a chat. Switching
+ * 预设 routes. A preset sets model + mode + instructions + tool groups off + reasoning effort for a chat. Switching
  * is planned first (`/preview` lists every change and what was refused) and applied only with the plan's `key`, so no
  * app switches a running chat without showing the diff. Mode / model / effort go through the chat's own PATCH (same
  * checks and `session.updated` event); instructions and tool groups are stored on the chat as a

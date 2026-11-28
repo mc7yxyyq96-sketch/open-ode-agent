@@ -1,10 +1,10 @@
-// BL-083b: Settings → Memory → Experience (lessons the agent learned from chats that went well: approve, edit, undo,
+// Settings → Memory → Experience (lessons the agent learned from chats that went well: approve, edit, undo,
 // retire, delete, restore) and the end-of-turn chip in the chat ("New lesson · 1/2 runs", "Ready to approve").
-// BL-181: Export ▾ (in use / in use here / everything) and Import (dry-run preview with ready and skipped lines,
+// Export ▾ (in use / in use here / everything) and Import (dry-run preview with ready and skipped lines,
 // "Approve the ready ones" choice, a folder switch for project lessons) plus an "Imported" badge on rows.
-// BL-197: evidence of harm — "3 of 4 chats got stuck" on in-use lessons, why retired ones were retired, the
+// evidence of harm — "3 of 4 chats got stuck" on in-use lessons, why retired ones were retired, the
 // "Retire lessons that keep going wrong" switch, a reason box on Retire, and the chat row when a turn retires one.
-// BL-199: a reason box on Delete, why each deleted lesson was deleted (+ "Add a reason" / edit / remove), and the chat
+// a reason box on Delete, why each deleted lesson was deleted (+ "Add a reason" / edit / remove), and the chat
 // row when lessons change while the agent works ("Lessons changed while the agent worked", Undo for retires).
 import type { AgentClient, ExperienceRecordedItem, ExperienceRefreshedItem, ExperienceRetiredItem } from '@ode/client'
 import type { ExperienceEntry, ExperienceImportResponse, ExperienceResponse } from '@ode/server'
@@ -89,7 +89,7 @@ type Props = {
   onNote(text: string): void
   /** the Memories tab (memory must be on for experience to work) */
   onMemoryTab(): void
-  /** BL-191: the open chat's lessons (unset = no chat open) and its switch (null = follow the setting) */
+  /** the open chat's lessons (unset = no chat open) and its switch (null = follow the setting) */
   session?: ChatLessonsDetail & { busy: boolean; learningPending?: boolean }
   onSessionLessons?: (v: boolean | null) => Promise<void>
 }
@@ -103,7 +103,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
   const [editing, setEditing] = useState<{ id: string; title: string; text: string; error?: string }>()
   const [confirm, setConfirm] = useState<{ id: string; what: 'delete' | 'force' | 'retire' }>()
   const [reason, setReason] = useState('')
-  /** BL-199: the reason box on a deleted lesson */
+  /** the reason box on a deleted lesson */
   const [tombEdit, setTombEdit] = useState<{ id: string; text: string }>()
   const [exportOpen, setExportOpen] = useState(false)
   const [imp, setImp] = useState<ImportState>()
@@ -151,7 +151,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
     }
   }
 
-  /** BL-181: save the chosen lessons as a 0600 JSON file */
+  /** save the chosen lessons as a 0600 JSON file */
   async function exportLessons(pick: ExperienceExportPick) {
     setExportOpen(false)
     setError(undefined)
@@ -164,7 +164,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
     }
   }
 
-  /** BL-181: dry run first; the switches re-run the preview */
+  /** dry run first; the switches re-run the preview */
   async function previewImport(next: ImportState) {
     setImp({ ...next, report: undefined, error: undefined })
     try {
@@ -769,7 +769,7 @@ type ImportState = { name: string; text: string; into: boolean; approve: boolean
 
 const statusWord = (s: 'candidate' | 'active' | 'retired') => (s === 'active' ? t('in use') : s === 'retired' ? t('retired') : t('collecting evidence'))
 
-/** BL-181: Export ▾ — in use / in use in this folder / everything, each with its count */
+/** Export ▾ — in use / in use in this folder / everything, each with its count */
 function ExportMenu({ choices, onPick, onClose }: { choices: ExperienceExportChoice[]; onPick(p: ExperienceExportPick): void; onClose(): void }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -815,7 +815,7 @@ function ExportMenu({ choices, onPick, onClose }: { choices: ExperienceExportCho
   )
 }
 
-/** BL-181: what an import would add (dry run), with the approve choice and the folder switch */
+/** what an import would add (dry run), with the approve choice and the folder switch */
 function ImportPreview({ imp, busy, minRuns, project, onChange, onApprove, onCancel, onImport }: {
   imp: ImportState
   busy: boolean
@@ -970,7 +970,7 @@ export function ExperienceNote({ items, data, onApprove, onOpen }: { items: Expe
   )
 }
 
-/** BL-197: the chat row when this turn retired lessons automatically — why, Undo, and a link to the lessons. */
+/** the chat row when this turn retired lessons automatically — why, Undo, and a link to the lessons. */
 export function ExperienceRetiredNote({ items, data, onUndo, onOpen }: { items: ExperienceRetiredItem[]; data?: ExperienceResponse; onUndo(id: string): Promise<void>; onOpen(): void }) {
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
@@ -1019,7 +1019,7 @@ export function ExperienceRetiredNote({ items, data, onUndo, onOpen }: { items: 
   )
 }
 
-/** BL-199: the chat row when the lessons in this chat's prompt changed while the agent worked (from another window,
+/** the chat row when the lessons in this chat's prompt changed while the agent worked (from another window,
  *  the terminal, or an automatic retire elsewhere) — the agent follows the new set from its next step. */
 export function ExperienceRefreshedNote({ items, data, onUndo, onOpen }: { items: ExperienceRefreshedItem[]; data?: ExperienceResponse; onUndo(id: string): Promise<void>; onOpen(): void }) {
   const [busy, setBusy] = useState<string>()

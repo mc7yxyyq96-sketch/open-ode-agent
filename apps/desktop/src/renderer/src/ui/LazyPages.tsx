@@ -1,4 +1,4 @@
-// BL-090c: full-window pages and dialogs load on first use, so their code is not parsed before the
+// full-window pages and dialogs load on first use, so their code is not parsed before the
 // first paint. Each export renders like the real component (same props); while its chunk loads
 // (a few ms from the app bundle) it renders nothing. `prefetchPages()` warms them when the app is idle,
 // so the first open is instant too.

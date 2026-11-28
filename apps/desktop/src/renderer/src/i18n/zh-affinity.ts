@@ -1,4 +1,4 @@
-// zh-CN translations for BL-291 Session Affinity & Sticky Cache Engine
+// zh-CN translations for Session Affinity & Sticky Cache Engine
 export const ZH_AFFINITY: Record<string, string> = {
   'Session affinity (sticky cache)': '会话亲和（提高缓存命中）',
   'Sends a hashed per-chat affinity key so relays keep your conversation and sub-agents on the same upstream cache pool; automatically strips unsupported body fields on 400.':

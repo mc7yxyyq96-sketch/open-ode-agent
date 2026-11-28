@@ -1,4 +1,4 @@
-// BL-072d: file operations in workspace edits (create/rename/delete) and the MoveFile tool
+// file operations in workspace edits (create/rename/delete) and the MoveFile tool
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import os from 'node:os'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { barSegments, chartMax, dayLabel, fmtAxisUSD, fmtPct, fmtRate, fmtUSD, folderName, niceMax, ringBreakdown, sessionLabel, showTick, type UsageDay, type UsageSession } from '../src/renderer/src/lib/usage'
 
-// BL-053: pure helpers behind the usage dashboard and the context-ring hover card.
+// pure helpers behind the usage dashboard and the context-ring hover card.
 
 const day = (over: Partial<UsageDay> = {}): UsageDay =>
   ({ day: '2026-10-29', calls: 1, inputTokens: 1000, cacheReadTokens: 600, outputTokens: 200, reasoningTokens: 0, costUSD: 0.02, unpricedCalls: 0, durationMs: 1000, timedOutputTokens: 200, cacheHit: 0.6, tokensPerSec: 200, ...over }) as UsageDay

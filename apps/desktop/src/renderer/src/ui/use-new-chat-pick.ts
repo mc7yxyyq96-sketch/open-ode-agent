@@ -1,4 +1,4 @@
-// BL-MODE-6: new chats start with the saved model pick, else the provider's coding model. The home screen shows it.
+// new chats start with the saved model pick, else the provider's coding model. The home screen shows it.
 import { useEffect } from 'react'
 import { newChatPick, saveLastPick, type SavedPick } from '../lib/effort-memory'
 

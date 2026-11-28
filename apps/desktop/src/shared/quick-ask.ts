@@ -1,5 +1,5 @@
 /**
- * BL-375: quick launcher / floating mini window helpers (pure; no Electron).
+ * quick launcher / floating mini window helpers (pure; no Electron).
  * Clean-room — no Yan Agent code.
  */
 import { nativeText, type NativeLocale } from './native-text'
@@ -116,7 +116,7 @@ export interface QuickTrayItem {
   enabled: boolean
 }
 
-/** Extra tray actions for BL-375 (inserted after Open). */
+/** Extra tray actions for (inserted after Open). */
 export function quickTrayItems(locale: NativeLocale): QuickTrayItem[] {
   return [
     { id: 'ask', label: bt(locale, 'Ask Ode Agent…'), enabled: true },

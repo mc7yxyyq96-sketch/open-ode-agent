@@ -1,4 +1,4 @@
-// BL-208: every `pnpm test` run gets its own temp folder. Tests (and the CLIs/servers they spawn) call
+// every `pnpm test` run gets its own temp folder. Tests (and the CLIs/servers they spawn) call
 // os.tmpdir(), which follows TMPDIR, so their mkdtemp dirs land in /tmp/ode-test-run-*/ and the whole
 // folder is removed when the run ends. Folders left by a run that was killed are swept at the next start.
 import fs from 'node:fs'

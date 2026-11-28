@@ -1,11 +1,11 @@
-// BL-246: the composer's "Don't remember this message" switch and the "Not remembered" tag
+// the composer's "Don't remember this message" switch and the "Not remembered" tag
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLangPref } from '../src/renderer/src/i18n'
 import { noRememberArmed, noRememberTitle, notRememberedTag, offerNoRemember } from '../src/renderer/src/lib/no-remember'
 
 afterEach(() => setLangPref('en'))
 
-describe('BL-246 no-remember', () => {
+describe('no-remember', () => {
   it('is offered only while the chat uses memory, and only for the chat it was turned on in', () => {
     expect(offerNoRemember(undefined)).toBe(false)
     expect(offerNoRemember({ on: false } as any)).toBe(false)

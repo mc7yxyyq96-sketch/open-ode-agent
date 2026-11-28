@@ -1,4 +1,4 @@
-// BL-110: the Ode Agent mark. One shared shape (src/shared/brand-mark.ts) drives the sidebar/rail/welcome/About marks
+// the Ode Agent mark. One shared shape (src/shared/brand-mark.ts) drives the sidebar/rail/welcome/About marks
 // and the packaged-app icons; the generated files must not drift from it.
 import { describe, expect, it } from 'vitest'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -23,7 +23,7 @@ function pngSize(file: string) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)]
 }
 
-describe('Ode Agent mark (BL-110)', () => {
+describe('Ode Agent mark', () => {
   it('geometry: the ring sits inside the bubble body with room to spare and stays thick enough for 16px', () => {
     expect(MARK_PATH).toBe(MARK_BUBBLE + MARK_O_OUTER + MARK_O_INNER)
     const body = { x0: 2.5, x1: 21.5, y0: 3, y1: 18.5 }

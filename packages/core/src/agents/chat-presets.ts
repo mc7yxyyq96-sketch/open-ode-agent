@@ -1,9 +1,9 @@
 /**
- * PS-a 预设: a named set of chat settings — model, permission mode, custom instructions, which tool groups are on and
+ * 预设: a named set of chat settings — model, permission mode, custom instructions, which tool groups are on and
  * the reasoning effort — that a new chat picks in one click and a running chat switches to after seeing what changes.
  *
  * Safety (stricter than the agents / modes / profiles of the tools we compare with):
- * - a preset never carries a dangerous switch: Full access, Auto-review (BL-270c), the sandbox,
+ * - a preset never carries a dangerous switch: Full access, Auto-review, the sandbox,
  *   permission rules, external agents… are dropped on save, on load and on apply; only you turn them on, separately;
  * - tool groups can only switch tools OFF: a preset never adds a tool the chat does not already have;
  * - a project file (`<project>/.ode/presets.json`) only tightens: its presets can't ask for a looser mode than
@@ -12,7 +12,7 @@
  * - switching is planned first (`planPreset`): the plan lists every change (tighter / looser) and what was refused,
  *   and the server only applies a plan the client has shown (its `key`).
  *
- * Built-ins reuse the sub-agent briefs of roles.ts (review / build) and the coding model of BL-MODE-6.
+ * Built-ins reuse the sub-agent briefs of roles.ts (review / build) and the coding model of.
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -56,7 +56,7 @@ export interface ChatPreset {
   description?: string
   /** "provider/model"; unset = keep the chat's model */
   model?: string
-  /** BL-MODE-6: use the provider's strong coding model (when it has one) instead of a fixed model */
+  /** use the provider's strong coding model (when it has one) instead of a fixed model */
   codingModel?: boolean
   mode?: PresetMode
   thinking?: ThinkingLevel
@@ -95,7 +95,7 @@ export interface DroppedKey {
 /** keys that turn on something dangerous: never part of a preset, whoever wrote it */
 export const PRESET_FORBIDDEN_KEYS: Record<string, string> = {
   autoReview: 'Auto-review is turned on only by you, in your own settings (~/.ode/settings.json)',
-  autoReviewModel: 'the Auto-review model is picked only by you, in your own settings (~/.ode/settings.json)', // BL-270e
+  autoReviewModel: 'the Auto-review model is picked only by you, in your own settings (~/.ode/settings.json)',
   fullAccess: 'Full access is turned on only by you, with its own risk switch',
   sandbox: 'the sandbox is set only in your own settings',
   permissions: 'permission rules are set only in the Permissions panel',
@@ -403,7 +403,7 @@ export interface PresetPlanCtx {
   ceiling?: PresetCeiling
   /** is "provider/model" usable here */
   hasModel?: (model: string) => boolean
-  /** BL-MODE-6: the provider's coding model */
+  /** the provider's coding model */
   codingModel?: (provider: string) => string | undefined
   /** effort levels the model accepts (unset = any) */
   levels?: (model: string) => readonly ThinkingLevel[] | undefined

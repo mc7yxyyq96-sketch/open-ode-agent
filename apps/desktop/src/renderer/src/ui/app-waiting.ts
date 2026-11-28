@@ -1,4 +1,4 @@
-// INV-7g: the bell's 待处理 group loads GET /api/waiting (the phone's list) whenever the App's activity stream moves —
+// the bell's 待处理 group loads GET /api/waiting (the phone's list) whenever the App's activity stream moves —
 // the App's own debounced list refresh calls `loadWaiting` — so both show the same number. No polling of its own.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AgentClient } from '@ode/client'

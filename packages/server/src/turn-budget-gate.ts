@@ -1,5 +1,5 @@
 /**
- * BL-111 + INV-6c: what runTurn checks after every priced model call.
+ * what runTurn checks after every priced model call.
  * - the daily limit note / hard stop (moved here from app.ts unchanged), and
  * - the per-turn budget (`spendLimit.turnCny`): once the turn's spend reaches it, the server stops pulling events from
  *   the core turn at its next `step.start` (the async generator stays suspended there, before the next model call;

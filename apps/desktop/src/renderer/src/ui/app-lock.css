@@ -1,5 +1,5 @@
 /*
- * AL-a 应用锁. While locked, #root (and every portal in <body>) is hidden (not just covered): screen shares, window thumbnails and the OS
+ * 应用锁. While locked, #root (and every portal in <body>) is hidden (not just covered): screen shares, window thumbnails and the OS
  * switcher see only the lock screen. Theme tokens only.
  */
 html[data-app-locked] body > :not(#app-lock-root) {

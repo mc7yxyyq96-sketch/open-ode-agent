@@ -3,7 +3,7 @@ import { isValidModelId } from '../provider/presets'
 import { USD_TO_CNY } from './spend-day'
 
 /**
- * INV-6d2 花钱心里有数: a relay or other OpenAI-compatible connection has no list price we know, so the user writes
+ * 花钱心里有数: a relay or other OpenAI-compatible connection has no list price we know, so the user writes
  * its price on the connection (`prices` in connections.json: ¥ per 1M tokens in / cached in / out, per model or `*`
  * for all its models). With a price the forecast, the live spend, the per-turn budget and the daily limit treat that
  * connection like DeepSeek. Without one it stays unpriced (cost unknown, not zero). Pure: no file or network access.
@@ -67,7 +67,7 @@ export function connCostUSD(p: ConnPrice, u: { inputTokens: number; cacheReadTok
 
 /**
  * One call's estimated cost in USD for the usage ledger: DeepSeek's list price, or the connection's own price table
- * (INV-6d2); undefined when no price is known.
+ * ; undefined when no price is known.
  */
 export function usageCostUSD(
   provider: string,

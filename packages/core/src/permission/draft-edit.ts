@@ -1,4 +1,4 @@
-// INV-7d: what a person may add or change when they answer an approval — a reason with a "deny" (passed back to the
+// what a person may add or change when they answer an approval — a reason with a "deny" (passed back to the
 // model / bot as feedback) and, for an outbound draft from an MCP send / post tool (WeCom, Feishu, Slack…), the text
 // that goes out. One rule for the computer and the phone: the server checks answers with `answerProblem`, the engine
 // applies an edit with `applyDraftEdit`, the 待批准 page only offers what `draftEditField` allows. Pure (no I/O,

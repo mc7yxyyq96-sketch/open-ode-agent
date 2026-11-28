@@ -1,5 +1,5 @@
 /**
- * BL-358: SaveSkill — a bot (or any host that registers it) writes a reusable SKILL.md how-to into the skills library.
+ * SaveSkill — a bot (or any host that registers it) writes a reusable SKILL.md how-to into the skills library.
  * Default destination is the user library (`~/.ode/skills`) so every chat and bot can load it; `mine: true` puts it in
  * the current folder's `.ode/skills` instead. Clean-room: uses createSkill, never writes under `.claude`.
  */

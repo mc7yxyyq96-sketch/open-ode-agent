@@ -7,11 +7,11 @@ export interface MockStep {
   /** chain-of-thought streamed as reasoning parts before the text */
   reasoning?: string
   toolCalls?: Array<{ name: string; input: Record<string, unknown> }>
-  /** BL-301b: the first N requests for this step fail with a dropped connection (ECONNRESET), to show retries / resume waits */
+  /** the first N requests for this step fail with a dropped connection (ECONNRESET), to show retries / resume waits */
   dropConnection?: number
-  /** BL-357d: the model says nothing for this long before the step (a hung provider call, for a bot that looks stuck); Stop ends it */
+  /** the model says nothing for this long before the step (a hung provider call, for a bot that looks stuck); Stop ends it */
   hangMs?: number
-  /** BL-357g: the first `times` requests for this step fail with this HTTP status (429 rate limit, 5xx server error) */
+  /** the first `times` requests for this step fail with this HTTP status (429 rate limit, 5xx server error) */
   httpError?: { status: number; times: number; message?: string }
 }
 
@@ -37,23 +37,23 @@ export type MockScript =
       subagents?: Array<{ match: string; steps: MockStep[] }>
       /** reply to commit-message draft requests (default: generated from the file list) */
       commitMessage?: string
-      /** BL-054b: reply to vision-relay requests (default: generated from the image's name, type and size) */
+      /** reply to vision-relay requests (default: generated from the image's name, type and size) */
       imageDescription?: string
       /**
-       * BL-114: replies to side-chat questions: one text for all, or the first entry whose `match` occurs in the
+       * replies to side-chat questions: one text for all, or the first entry whose `match` occurs in the
        * question (default: a short generated answer naming the question and the chat's latest user message)
        */
       sideChat?: string | Array<{ match: string; text: string }>
       /**
-       * BL-270a: Auto-review answers: one JSON text for all, or the first entry whose `match` occurs in the reviewed
+       * Auto-review answers: one JSON text for all, or the first entry whose `match` occurs in the reviewed
        * action (default: {"decision":"ask"} — a mock never waves a step through unless the script says so)
        */
       autoReview?: string | Array<{ match: string; text: string }>
-      /** BL-044: per-model turns (key = model id), so best-of-N runs on different "models" can differ */
+      /** per-model turns (key = model id), so best-of-N runs on different "models" can differ */
       models?: Record<string, MockStep[][]>
-      /** INV-3c (tests / demos): steps for the latest user message when it contains `match` (first hit wins), e.g. one per attempt approach */
+      /** (tests / demos): steps for the latest user message when it contains `match` (first hit wins), e.g. one per attempt approach */
       byPrompt?: Array<{ match: string; steps: MockStep[] }>
-      /** BL-281 (tests): every request any model built from this script gets is also pushed here (system prompt, tools) */
+      /** (tests): every request any model built from this script gets is also pushed here (system prompt, tools) */
       record?: LanguageModelV4CallOptions[]
     }
 
@@ -130,7 +130,7 @@ export class ScriptedMockModel implements LanguageModelV4 {
       return { text: `${subject}\n\n${files.map((l) => `- ${l}`).join('\n')}` }
     }
     if (sys && textOf(sys).startsWith('You are writing a GitHub pull request')) {
-      // BL-043a: title from the branch, bullets from the commits and chat notes
+      // title from the branch, bullets from the commits and chat notes
       const u = textOf(prompt[prompt.length - 1])
       const branch = /^Branch: (\S+)/m.exec(u)?.[1] ?? 'branch'
       const commits = /Commits:\n([\s\S]*?)\n\n/.exec(u)?.[1]?.split('\n').filter(Boolean) ?? []
@@ -139,7 +139,7 @@ export class ScriptedMockModel implements LanguageModelV4 {
       return { text: `${words[0]?.toUpperCase() ?? ''}${words.slice(1)}\n\n## Summary\n${[...commits, ...notes].join('\n')}\n\n## Testing\n- (mock) pnpm test` }
     }
     if (sys && textOf(sys).startsWith('You are answering a side question')) {
-      // BL-114: the question is the tail of the last user message; the reference block is the first one
+      // the question is the tail of the last user message; the reference block is the first one
       const lastMsg = prompt[prompt.length - 1]
       const q = (textOf(lastMsg).split('\n\n').pop() ?? '').trim()
       if (typeof this.sideChat === 'string') return { text: this.sideChat }

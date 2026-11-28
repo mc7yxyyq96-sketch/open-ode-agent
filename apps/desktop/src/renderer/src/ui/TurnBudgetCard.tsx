@@ -1,4 +1,4 @@
-// INV-6c: the turn reached its per-turn budget — it waits (before its next model call) until you say continue or stop.
+// the turn reached its per-turn budget — it waits (before its next model call) until you say continue or stop.
 import type { AgentClient, TurnBudgetItem } from '@ode/client'
 import { Hourglass, Loader2, OctagonX, Play, Square, Wallet } from 'lucide-react'
 import { useState } from 'react'

@@ -7,7 +7,7 @@ import type { FileEditResponse, FileSaveBody, FileSaveResponse } from './protoco
 const SAVE_FIELDS = new Set(['path', 'text', 'baseHash', 'overwrite'])
 const HASH_RE = /^[0-9a-f]{64}$/
 
-/** FE-a: is this a well-formed save body? (whitelist; `text` ≤ 4 × the byte limit in UTF-16 units; hashes are sha256 hex) */
+/** is this a well-formed save body? (whitelist; `text` ≤ 4 × the byte limit in UTF-16 units; hashes are sha256 hex) */
 export function saveBodyError(b: unknown): string | undefined {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return 'body must be an object'
   const o = b as Record<string, unknown>
@@ -22,7 +22,7 @@ export function saveBodyError(b: unknown): string | undefined {
 }
 
 /**
- * FE-a: the editable file panel. Both routes work only in the chat's own folder and run every check on this side
+ * the editable file panel. Both routes work only in the chat's own folder and run every check on this side
  * (core `openForEdit` / `editFileWithPoint`: folder, symlinks, secrets, deny rules, .git, binary, size); the renderer's
  * checks are only there to explain. Not on the phone allow-list (remote.ts), so a paired phone gets 403.
  */

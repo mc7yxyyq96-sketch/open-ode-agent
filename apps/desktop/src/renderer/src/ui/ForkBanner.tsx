@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import type { ForkOrigin } from '../lib/fork'
 import { relTime } from '../lib/dates'
 
-/** the note on top of a forked chat (moved out of App.tsx); INV-2e: a new attempt also says which folder / branch it works in */
+/** the note on top of a forked chat (moved out of App.tsx); a new attempt also says which folder / branch it works in */
 export function ForkBanner(props: { origin: ForkOrigin; onOpen(id: string): void }) {
   const { origin } = props
   const a = origin.attempt

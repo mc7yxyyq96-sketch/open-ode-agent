@@ -1,4 +1,4 @@
-// BL-080d: which installed plugins one session loads (pure, tested). The server keeps the pick in the
+// which installed plugins one session loads (pure, tested). The server keeps the pick in the
 // session meta: `undefined` = every enabled plugin (also ones installed later), `[]` = none, else those names.
 import type { PluginSummary, PluginsResponse } from '@ode/server'
 import { t as tr, tn } from '../i18n'

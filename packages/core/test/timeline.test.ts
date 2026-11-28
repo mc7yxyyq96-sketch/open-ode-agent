@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyRewind, applyStepRewind, chatTimeline, createSession, fileDiffPreview, MemorySessionStore, redactForPreview, rewindableSteps, rewindTarget, ScriptedMockModel, SqliteSessionStore, undoRewind, unregisterSecret, type MockScript, type SessionStore } from '../src'
 
-// INV-2f 「时光倒流」 slice 6: timeline, per-file diff preview (capped, redacted), step buttons back after undo
+// 「时光倒流」 timeline, per-file diff preview (capped, redacted), step buttons back after undo
 let dir: string
 const FAKE_KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123456789'
 beforeEach(() => {
@@ -27,7 +27,7 @@ async function run(store: SessionStore = new MemorySessionStore()) {
   return { s, store, cps: store.checkpoints!, users: s.messages().flatMap((m, i) => (m.role === 'user' ? [i] : [])) }
 }
 
-describe('INV-2f timeline', () => {
+describe('timeline', () => {
   it('lists messages with files, steps, shell changes and the restore points', async () => {
     const { s, store, cps, users } = await run()
     let tl = chatTimeline(store, cps, s.id)
@@ -44,7 +44,7 @@ describe('INV-2f timeline', () => {
   })
 })
 
-describe('INV-2f diff preview', () => {
+describe('diff preview', () => {
   it('shows now → then for text, summarizes binary files, hides secret-looking values', async () => {
     const { s, cps, users } = await run()
     const a = path.join(dir, 'a.txt')
@@ -74,7 +74,7 @@ describe('INV-2f diff preview', () => {
   })
 })
 
-describe('INV-2f step buttons after undo', () => {
+describe('step buttons after undo', () => {
   it('a step rewind then undo brings the step records back (also with SQLite pruning); redo takes them away again', async () => {
     const file = path.join(dir, 'sessions.db')
     const { s, store, cps, users } = await run(new SqliteSessionStore(file))

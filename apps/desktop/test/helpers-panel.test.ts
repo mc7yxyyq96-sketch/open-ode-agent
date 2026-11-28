@@ -1,4 +1,4 @@
-// BL-115c slice 2: the background helpers chip/popover (desktop)
+// the background helpers chip/popover (desktop)
 import { afterEach, describe, expect, it } from 'vitest'
 import { approvalLine, autoContinueLine, autoContinueNote, helperActivity, helperApprovals, helperElapsed, helperFacts, helperIds, helpersChip, helperState, helpersSub, reportPreview, sortHelpers } from '../src/renderer/src/lib/helpers'
 import { setLangPref } from '../src/renderer/src/i18n'
@@ -8,7 +8,7 @@ const h = (id: string, o: Record<string, unknown> = {}) =>
   ({ id, agentId: `a-${id}`, toolCallId: `tc-${id}`, role: 'explore', description: `Job ${id}`, status: 'running', startedAt: iso(1000), steps: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0, steers: 0, ...o }) as any
 afterEach(() => setLangPref('en'))
 
-describe('BL-115c helpers view logic', () => {
+describe('helpers view logic', () => {
   it('state: approval waits beat running; stopped reads as interrupted', () => {
     expect(helperState(h('h-1'))).toBe('running')
     expect(helperState(h('h-1'), 1)).toBe('awaiting')
@@ -78,7 +78,7 @@ describe('BL-115c helpers view logic', () => {
   })
 })
 
-describe('BL-115c helper card render', () => {
+describe('helper card render', () => {
   it('shows status, activity, approval, steer box and stop for a live helper; report for a finished one', async () => {
     const { renderToStaticMarkup } = await import('react-dom/server')
     const { createElement } = await import('react')
@@ -106,7 +106,7 @@ describe('BL-115c helper card render', () => {
     expect(zh).toContain('引导 h-1')
   })
 
-  it('BL-115c slice 3: auto-continue line and switch note, also in Chinese', () => {
+  it('auto-continue line and switch note, also in Chinese', () => {
     expect(autoContinueLine({ helpers: ['h-1'] })).toEqual({ tone: 'auto', text: 'Continued on its own after helper h-1 finished' })
     expect(autoContinueLine({ helpers: ['h-1', 'h-2'] }).text).toBe('Continued on its own after helpers h-1, h-2 finished')
     expect(autoContinueLine({ helpers: ['h-3'], skipped: 'limit' })).toMatchObject({ tone: 'skip', text: expect.stringMatching(/^Helper h-3 finished — not continuing on its own after 3 automatic turns in a row\. Send a message to use its report\.$/) })

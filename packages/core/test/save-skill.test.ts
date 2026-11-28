@@ -14,7 +14,7 @@ const tmp = () => {
   return h
 }
 
-describe('BL-358 SaveSkill + per-bot off filter', () => {
+describe('SaveSkill + per-bot off filter', () => {
   it('skillsWithoutOff drops named skills and leaves the rest', () => {
     const all = [{ name: 'a' }, { name: 'b' }, { name: 'c' }]
     expect(skillsWithoutOff(all, undefined).map((s) => s.name)).toEqual(['a', 'b', 'c'])

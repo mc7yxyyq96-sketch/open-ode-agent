@@ -1,5 +1,5 @@
 /**
- * BL-270a: Auto-review. Before a bot's step that would wait for the owner's OK, a quick second look by the model in a
+ * Auto-review. Before a bot's step that would wait for the owner's OK, a quick second look by the model in a
  * fresh context (no chat history, the action and the owner's request only): clearly safe, reversible work inside the
  * bot's folder that serves the request goes ahead without a card; anything else — or no clear answer, an error, a
  * timeout — still asks, with the reviewer's one-line reason on the card. It can only turn an ask into an allow, never
@@ -92,7 +92,7 @@ export async function autoReview(model: LanguageModel, i: AutoReviewInput, signa
   }
 }
 
-/** BL-270a: what was asked in this turn (the latest user message with text) */
+/** what was asked in this turn (the latest user message with text) */
 export function lastUserText(ms: readonly { role: string; content: unknown }[] | undefined): string | undefined {
   for (let i = (ms?.length ?? 0) - 1; i >= 0; i--) {
     const m = ms![i]!
@@ -106,7 +106,7 @@ export function lastUserText(ms: readonly { role: string; content: unknown }[] |
 
 export interface ReviewStepInput {
   model: LanguageModel
-  /** BL-270e: when this returns a model, use it; throw → ask (fail closed); undefined = `model` */
+  /** when this returns a model, use it; throw → ask (fail closed); undefined = `model` */
   reviewModel?: () => LanguageModel | undefined
   toolCallId: string
   tool: string
@@ -121,7 +121,7 @@ export interface ReviewStepInput {
 
 type ReviewEvent = { type: 'usage'; inputTokens: number; outputTokens: number; durationMs: number } | { type: 'permission.result'; requestId: string; toolCallId: string; decision: 'allow'; review: string }
 
-/** BL-270a: one Auto-review of an ask inside the tool runner — yields its token use and (when it lets the step through) a
+/** one Auto-review of an ask inside the tool runner — yields its token use and (when it lets the step through) a
  *  permission.result carrying the reason; returns the decision plus the preview it computed so the card can reuse it */
 export async function* reviewStep(s: ReviewStepInput): AsyncGenerator<ReviewEvent, { allow: boolean; reason: string; preview?: string }> {
   const preview = await s.preview()

@@ -1,4 +1,4 @@
-// BL-282b: self-hosted model servers (LAN or a public URL) — detection, thinking switches, server probe, compact images
+// self-hosted model servers (LAN or a public URL) — detection, thinking switches, server probe, compact images
 import { generateText } from 'ai'
 import { beforeEach, describe, expect, it } from 'vitest'
 import fs from 'node:fs'
@@ -36,7 +36,7 @@ beforeEach(() => {
   clearThinkingKnobMemory()
 })
 
-describe('BL-282b which connections are self-hosted', () => {
+describe('which connections are self-hosted', () => {
   const custom = (baseURL: string, extra: Record<string, unknown> = {}) => ({ preset: 'custom', protocol: 'openai-chat' as const, baseURL, ...extra })
   it('LAN addresses, local hostnames, plain-HTTP IPs and probed engines are self-hosted; public HTTPS relays are not', () => {
     for (const u of ['http://192.168.1.20:8000/v1', 'http://10.0.0.5/v1', 'http://100.101.1.2:8000/v1', 'http://[fd00::5]:8000/v1', 'http://gpu-box:8000/v1', 'http://gpu.lan:8000/v1', 'http://ai.home.arpa/v1', 'http://srv.intranet/v1'])
@@ -114,7 +114,7 @@ function fakeServer(routes: Record<string, unknown>) {
   return { fetch, hits }
 }
 
-describe('BL-282b server probe', () => {
+describe('server probe', () => {
   it('parses /v1/models of the common servers', () => {
     expect(kindFromModels({ data: [{ id: 'q', owned_by: 'vllm', max_model_len: 40960 }] })).toBe('vllm')
     expect(kindFromModels({ data: [{ id: 'q', owned_by: 'sglang' }] })).toBe('sglang')
@@ -167,7 +167,7 @@ describe('BL-282b server probe', () => {
   })
 })
 
-describe('BL-282b thinking switches', () => {
+describe('thinking switches', () => {
   const off = { model: 'qwen3-32b', messages: [{ role: 'user', content: 'look' }], chat_template_kwargs: { enable_thinking: false } }
   it('per server kind', () => {
     expect(withKnobsFor('ollama', off)).toMatchObject({ reasoning_effort: 'none', think: false })
@@ -284,7 +284,7 @@ describe('BL-282b thinking switches', () => {
   })
 })
 
-describe('BL-282b context length from the server', () => {
+describe('context length from the server', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'self-hosted-'))
   const sse = (text: string) =>
     new Response(
@@ -319,7 +319,7 @@ describe('BL-282b context length from the server', () => {
   })
 })
 
-describe('BL-282b JPEG for images sent over the network', () => {
+describe('JPEG for images sent over the network', () => {
   /** a photo-like RGB picture: smooth gradients plus noise (PNG compresses it badly) */
   const photo = (w: number, h: number) => {
     const px = new Uint8Array(w * h * 3)

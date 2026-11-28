@@ -2,7 +2,7 @@ import { McpManager, type McpServerStatus } from './manager'
 import type { McpServerConfig } from './config'
 
 /**
- * BL-383: "Test" for one MCP server. Starts only that server (a fresh connection, nothing shared with sessions),
+ * "Test" for one MCP server. Starts only that server (a fresh connection, nothing shared with sessions),
  * lists its tools and closes it again. Never throws: a failure comes back as `ok: false` with the reason.
  * The first start of an npx / uvx server downloads the pinned package, so the default timeout is generous.
  */

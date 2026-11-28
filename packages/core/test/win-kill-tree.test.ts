@@ -1,4 +1,4 @@
-// BL-211: Windows leftovers that don't need a Windows machine — killing a whole process tree, and a Bash tool
+// Windows leftovers that don't need a Windows machine — killing a whole process tree, and a Bash tool
 // description that names the shell commands really run in (Git Bash or PowerShell).
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -12,7 +12,7 @@ const PS = { kind: 'powershell' as const, file: 'powershell.exe', args: ['-NoLog
 const GITBASH = { kind: 'bash' as const, file: 'C:\\Program Files\\Git\\bin\\bash.exe', args: ['-c'] }
 const BASH = { kind: 'bash' as const, file: 'bash', args: ['-c'] }
 
-describe('BL-211 killProcessTree', () => {
+describe('killProcessTree', () => {
   it('Windows: taskkill /T /F on the pid, never process.kill(-pid)', () => {
     const calls: [string, string[]][] = []
     const kills: [number, string][] = []
@@ -72,7 +72,7 @@ describe('BL-211 killProcessTree', () => {
   })
 })
 
-describe('BL-211 Bash tool description names the real shell', () => {
+describe('Bash tool description names the real shell', () => {
   afterEach(() => setShellForTests(undefined))
   it('Linux / macOS: bash, as before', () => {
     expect(bashShellSentence(BASH, 'linux')).toBe('Run a shell command in the workspace with bash.')

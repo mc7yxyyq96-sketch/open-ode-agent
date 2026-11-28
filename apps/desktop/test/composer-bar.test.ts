@@ -31,7 +31,7 @@ const key = (p: ReturnType<typeof planComposerBar>) =>
     .filter(Boolean)
     .join('+')
 
-describe('planComposerBar (BL-102b)', () => {
+describe('planComposerBar', () => {
   it('shows everything when the row is wide or not measured yet', () => {
     const full = {
       usage: true,
@@ -50,7 +50,7 @@ describe('planComposerBar (BL-102b)', () => {
     expect(planComposerBar(input(0))).toEqual(full)
   })
 
-  it('degrades in order: token readout, mode label, bare ring, effort label (t246u: the 「model · level」 pill keeps its words longest), model name ellipsis, model name', () => {
+  it('degrades in order: token readout, mode label, bare ring, effort label (the 「model · level」 pill keeps its words longest), model name ellipsis, model name', () => {
     const seen: string[] = []
     for (let w = 900; w >= 120; w -= 4) {
       const k = key(planComposerBar(input(w)))
@@ -76,7 +76,7 @@ describe('planComposerBar (BL-102b)', () => {
     expect(seen.slice(0, 4)).toEqual(['', 'nousage', 'nousage+nokeys', 'nousage+nokeys+mode'])
   })
 
-  it('keeps the model chip inside a ~320px row (the clipped case from BL-102)', () => {
+  it('keeps the model chip inside a ~320px row (the clipped case from)', () => {
     const p = planComposerBar(input(323, { model: 'scripted', think: '', mode: 'Ask', usage: '1.1k tokens' }))
     expect(p.usage).toBe(false)
     expect(p.modelName).toBe(true)
@@ -129,7 +129,7 @@ describe('planComposerBar (BL-102b)', () => {
   })
 })
 
-describe('composer toolbar at narrow widths (t189u)', () => {
+describe('composer toolbar at narrow widths', () => {
   const owner = (w: number) => input(w, { model: shortModelName('Qwen3.8-Flash-Next-Vision'), think: 'High', mode: 'Auto', ring: '12%', usage: '', mic: true, effortChip: true, screen: 'Screen', noRemember: true })
   it('short display names drop the vendor prefix and variant tail', () => {
     expect(shortModelName('Qwen3.8-Flash-Next-Vision')).toBe('Qwen3.8 Flash')
@@ -158,7 +158,7 @@ describe('composer toolbar at narrow widths (t189u)', () => {
   })
 })
 
-describe('side panel vs the chat minimum (BL-102b)', () => {
+describe('side panel vs the chat minimum', () => {
   const SIDEBAR = 264
   it('leaves the chat column 440px whenever a 320px panel fits beside it', () => {
     for (const win of [1024, 1100, 1180, 1280, 1440, 1920]) {

@@ -1,5 +1,5 @@
 /**
- * BL-104: session settings notices. `session.updated` carries the whole state (mode, provider/model,
+ * session settings notices. `session.updated` carries the whole state (mode, provider/model,
  * thinking); the transcript should say what changed, by the names people know (connection name, not
  * `conn:<id>`). Pure, shared by the desktop and any other client.
  */
@@ -12,9 +12,9 @@ export interface SessionSettings {
   /** saved connection name for `conn:` (or connection-backed built-in) providers */
   providerLabel?: string
   thinking?: string
-  /** BL-194: memory on for this chat (unset: the server didn't say) */
+  /** memory on for this chat (unset: the server didn't say) */
   memory?: boolean
-  /** BL-194: lessons on for this chat (effective: off whenever memory is off) */
+  /** lessons on for this chat (effective: off whenever memory is off) */
   experience?: boolean
 }
 
@@ -48,7 +48,7 @@ export function settingsFromEvent(e: { mode: string; model: string; providerLabe
   }
 }
 
-/** BL-194: both sides know the switch and it differs */
+/** both sides know the switch and it differs */
 const flipped = (a: boolean | undefined, b: boolean | undefined) => typeof a === 'boolean' && typeof b === 'boolean' && a !== b
 
 const sameModel = (a: SessionSettings, b: SessionSettings) => a.provider === b.provider && a.model === b.model
@@ -59,7 +59,7 @@ export function changedFields(now: SessionSettings, from?: SessionSettings): Set
   if (now.mode !== from.mode) out.push('mode')
   if (!sameModel(now, from)) out.push('model')
   if ((now.thinking ?? '') !== (from.thinking ?? '')) out.push('thinking')
-  // BL-194: memory / lessons only when they changed (never on the first notice). Lessons going off (or back) together
+  // memory / lessons only when they changed (never on the first notice). Lessons going off (or back) together
   // with memory is said by the memory line alone.
   if (flipped(now.memory, from.memory)) out.push('memory')
   else if (flipped(now.experience, from.experience)) out.push('experience')
@@ -77,7 +77,7 @@ export function providerName(s: Pick<SessionSettings, 'provider' | 'providerLabe
 
 export const modelLabel = (s: SessionSettings) => `${s.model} · ${providerName(s)}`
 export const thinkingLabel = (t?: string) => (!t ? 'Default' : t === 'xhigh' ? 'Extra high' : t[0]!.toUpperCase() + t.slice(1))
-/** BL-194: memory / lessons switch value */
+/** memory / lessons switch value */
 export const onOffLabel = (on?: boolean) => (on === undefined ? '' : on ? 'On' : 'Off')
 
 /**
@@ -106,6 +106,6 @@ export function mergeChange(prev: SettingsChange, next: SettingsChange): Setting
   return { now: next.now, ...(from ? { from } : {}), changed: from ? changedFields(next.now, from) : changedFields(next.now) }
 }
 
-/** BL-148: two settings notices in a row always fold into one */
+/** two settings notices in a row always fold into one */
 export const canMerge = (_prev: SettingsChange, _next: SettingsChange): boolean => true
 

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addMemory, loadMemories, memoryClearPlan, memoryLastTouched, parseMemoryAge, revertMemoryEdit, saveMemoryUndo, undoMemoryChange, updateMemory, type MemoryItem } from '../src'
 
-// BL-176: which memories `agent memory clear` takes; undo for `agent memory edit`
+// which memories `agent memory clear` takes; undo for `agent memory edit`
 let home: string
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-mem-plan-'))

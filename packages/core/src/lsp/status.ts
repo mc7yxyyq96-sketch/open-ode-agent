@@ -1,5 +1,5 @@
 /**
- * BL-072c: the Language servers page — which servers are known, which one a folder would use (and where it was
+ * the Language servers page — which servers are known, which one a folder would use (and where it was
  * found), what runs right now, recent start failures and the auto-diagnostics switch with where its value comes from.
  * Read only; nothing is started here.
  */
@@ -22,7 +22,7 @@ export interface LspServerInfo {
   state: 'found' | 'missing' | 'off'
   /** the binary (found only) */
   command?: string
-  /** BL-256: its arguments (found only) */
+  /** its arguments (found only) */
   args?: string[]
   from?: LspFoundFrom
   install: string
@@ -52,7 +52,7 @@ export interface AutoDiagnosticsState {
   user?: boolean
   /** the project settings file that decides it (source = project) */
   file?: string
-  /** BL-072e: what it reports — 'errors' (default) or 'warnings' (errors and warnings) */
+  /** what it reports — 'errors' (default) or 'warnings' (errors and warnings) */
   level: 'errors' | 'warnings'
   /** where `level` comes from (same order: env ODE_AUTO_DIAGNOSTICS_LEVEL, project, user, default) */
   levelSource: AutoDiagnosticsSource
@@ -67,7 +67,7 @@ export interface LspStatus {
   servers: LspServerInfo[]
   running: LspRunningInfo[]
   starting: Array<{ id: string; name: string; root: string; since: string }>
-  failed: Array<{ id: string; name: string; root: string; error: string; at: string; /** BL-256: the server's last stderr lines */ log?: string }>
+  failed: Array<{ id: string; name: string; root: string; error: string; at: string; /** the server's last stderr lines */ log?: string }>
   /** a running server stops after this long without requests */
   idleMs: number
   /** ODE_LSP=off turns every server off */
@@ -94,7 +94,7 @@ function readLevel(file: string): 'errors' | 'warnings' | undefined {
   return v === 'errors' || v === 'warnings' ? v : undefined
 }
 
-/** BL-072e: the level and the setting that decides it */
+/** the level and the setting that decides it */
 function levelState(cwd: string | undefined, files: string[], env: NodeJS.ProcessEnv): Pick<AutoDiagnosticsState, 'level' | 'levelSource' | 'userLevel' | 'levelFile'> {
   const userLevel = readLevel(files[0]!)
   const base = userLevel ? { userLevel } : {}
@@ -111,7 +111,7 @@ function levelState(cwd: string | undefined, files: string[], env: NodeJS.Proces
   return { level: 'errors', levelSource: 'default' }
 }
 
-/** BL-072c: whether edits get a language-server check, and which setting decides it (same rules as autoDiagnosticsOn) */
+/** whether edits get a language-server check, and which setting decides it (same rules as autoDiagnosticsOn) */
 export function autoDiagnosticsState(
   cwd: string | undefined,
   home = os.homedir(),
@@ -183,13 +183,13 @@ export function lspStatus(o: { pool: LspPool; cwd?: string; home?: string; env?:
   }
 }
 
-/** BL-072c: save `autoDiagnostics` in the user's ~/.ode/settings.json (other keys kept) */
+/** save `autoDiagnostics` in the user's ~/.ode/settings.json (other keys kept) */
 export function saveAutoDiagnostics(home: string, on: boolean): void {
   if (typeof on !== 'boolean') throw new Error('autoDiagnostics must be true or false')
   saveUserKey(home, 'autoDiagnostics', on)
 }
 
-/** BL-072e: save `autoDiagnosticsLevel` ('errors' | 'warnings') in the user's ~/.ode/settings.json (other keys kept) */
+/** save `autoDiagnosticsLevel` ('errors' | 'warnings') in the user's ~/.ode/settings.json (other keys kept) */
 export function saveAutoDiagnosticsLevel(home: string, level: 'errors' | 'warnings'): void {
   if (level !== 'errors' && level !== 'warnings') throw new Error("autoDiagnosticsLevel must be 'errors' or 'warnings'")
   saveUserKey(home, 'autoDiagnosticsLevel', level)

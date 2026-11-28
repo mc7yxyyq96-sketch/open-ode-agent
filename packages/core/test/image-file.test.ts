@@ -11,7 +11,7 @@ function tmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'agent-imgfile-'))
 }
 
-describe('BL-105 readImageFile', () => {
+describe('readImageFile', () => {
   it('reads a relative path against cwd and a ~/ path against home, sniffing the type from the bytes', () => {
     const dir = tmp()
     fs.mkdirSync(path.join(dir, 'shots'))

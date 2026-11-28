@@ -1,4 +1,4 @@
-// BL-107a: UI language (zh-CN + en). gettext-style: the English text is the key, so untranslated strings
+// UI language (zh-CN + en). gettext-style: the English text is the key, so untranslated strings
 // fall back to English and never show a raw id. The language follows the system (navigator.languages,
 // which Electron takes from the OS) until the user picks one; the choice is saved on this device.
 // Pure module (no React import) so lib/ helpers can translate too; `useLocale()` lives in ./react.

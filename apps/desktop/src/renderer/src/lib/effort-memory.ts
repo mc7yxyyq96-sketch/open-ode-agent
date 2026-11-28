@@ -74,7 +74,7 @@ export function startPick(
 type PresetProvider = Parameters<typeof startPick>[1][number] & { codingModel?: string }
 
 /**
- * BL-MODE-6: the pick a new chat starts with: the saved pick, else the provider's coding model (a strong coder),
+ * the pick a new chat starts with: the saved pick, else the provider's coding model (a strong coder),
  * else its default model.
  */
 export function newChatPick(s: Storage | undefined, providers: PresetProvider[], defaultProvider?: string): SavedPick | undefined {

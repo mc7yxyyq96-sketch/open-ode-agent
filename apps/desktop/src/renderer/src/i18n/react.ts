@@ -9,7 +9,7 @@ export function useLocale(): { locale: Locale; pref: LangPref; system: Locale; s
 }
 
 /**
- * BL-107b: translate a sentence with React nodes in it (a `<code>` path, a bold count): the whole sentence is one
+ * translate a sentence with React nodes in it (a `<code>` path, a bold count): the whole sentence is one
  * catalogue entry, so word order can change per language. `{name}` placeholders take strings, numbers or nodes.
  */
 export function tj(en: string, vars: Record<string, ReactNode>): ReactNode {

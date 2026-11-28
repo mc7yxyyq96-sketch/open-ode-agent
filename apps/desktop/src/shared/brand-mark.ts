@@ -1,4 +1,4 @@
-// BL-110: the Ode Agent mark. One original shape: a rounded speech bubble (the app is a conversation) with a ring —
+// the Ode Agent mark. One original shape: a rounded speech bubble (the app is a conversation) with a ring —
 // the "O" of Ode — cut out of it. The cut-out is a real hole (even-odd fill), so the mark shows whatever sits behind
 // it and reads on light and dark backgrounds. Drawn on a 24-unit grid; the ring is 2.4 units wide, so it stays open at
 // 16px. Used by the sidebar, the welcome screen, About and the packaged-app icons (build/icon.svg → scripts/make-icons.mjs).
@@ -30,7 +30,7 @@ export function appIconSvg(size = 512, { small = false }: { small?: boolean } = 
   const rx = small ? 112 : 104
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`,
-    `  <!-- Ode Agent app icon (BL-110${small ? ', small sizes' : ''}). Generated from apps/desktop/src/shared/brand-mark.ts by scripts/make-icons.mjs; do not edit. -->`,
+    `  <!-- Ode Agent app icon${small ? ' (small sizes)' : ''}. Generated from apps/desktop/src/shared/brand-mark.ts by scripts/make-icons.mjs; do not edit. -->`,
     '  <defs>',
     '    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">',
     `      <stop offset="0" stop-color="${MARK_COLORS.tile[0]}"/>`,

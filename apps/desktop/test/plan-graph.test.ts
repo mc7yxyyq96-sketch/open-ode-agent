@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlanGraphNode } from '@ode/client'
 import { acceptanceMet, nodeTitle } from '../src/renderer/src/lib/plan'
 
-// BL-028: plan graph tooltip + acceptance checklist helpers.
+// plan graph tooltip + acceptance checklist helpers.
 
 const node = (over: Partial<PlanGraphNode>): PlanGraphNode =>
   ({ key: 'k', id: 'fix', hasId: true, role: 'build', description: 'Fix the bug', dependsOn: [], acceptance: [], state: 'done', waitingOn: [], level: 0, row: 0, ...over }) as PlanGraphNode

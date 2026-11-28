@@ -1,4 +1,4 @@
-// INV-7a: one list of every approval and question waiting on you across chats (the bell's 待处理 group). Answers still
+// one list of every approval and question waiting on you across chats (the bell's 待处理 group). Answers still
 // go through POST /api/sessions/:id/permissions/:requestId (one answer per request; a second one is 409 already_answered).
 import path from 'node:path'
 import { alwaysOffer, alwaysRuleParts, answerProblem, DENY_REASON_MAX, DRAFT_EDIT_MAX, draftEditText, type AlwaysOffer, type AnswerProblem, type DisplayKind, redactDisplay, redactDisplayDeep, type RespondOptions, type SessionStore } from '@ode/core'
@@ -10,8 +10,8 @@ import type { PermissionAnswerBody } from './protocol-sessions'
 import { secretHints } from './secret-hints'
 
 /**
- * INV-7a: the one place approval text is masked before the waiting list sees it — a thin call into core's shared
- * display masking (INV-3a `redactDisplay` / `redactDisplayDeep`: key formats, registered key-vault values, `NAME=value`
+ * the one place approval text is masked before the waiting list sees it — a thin call into core's shared
+ * display masking (`redactDisplay` / `redactDisplayDeep`: key formats, registered key-vault values, `NAME=value`
  * lines; for a command also inline `TOKEN=…` and `--password …`; a diff keeps its +/-/space prefixes).
  */
 export const hideSecrets = (text: string, kind: DisplayKind = 'text'): string => redactDisplay(text, { kind }).text
@@ -22,7 +22,7 @@ const DIFF_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 export const previewKind = (name: string): DisplayKind => (COMMAND_TOOLS.has(name) ? 'command' : DIFF_TOOLS.has(name) ? 'diff' : 'text')
 
 const MAX_PREVIEW = 12_000
-/** INV-7f: tools whose preview is a diff the viewer can open whole (Edit / Write; RenameSymbol / MoveFile: one block per file) */
+/** tools whose preview is a diff the viewer can open whole (Edit / Write; RenameSymbol / MoveFile: one block per file) */
 const FULL_DIFF_TOOLS = new Set([...DIFF_TOOLS, 'RenameSymbol', 'MoveFile'])
 const MAX_STRING = 2_000
 const MAX_KNOWN = 50
@@ -49,7 +49,7 @@ export function inboxInput(name: string, input: unknown, depth = 0, key = ''): u
 }
 
 /**
- * INV-7c: the "Always allow" the waiting list offers for this request — the same offer the chat's card makes
+ * the "Always allow" the waiting list offers for this request — the same offer the chat's card makes
  * (core `alwaysOffer`: a rule core suggested; never for safety checks, sensitive website actions, outbound drafts or
  * outside the sandbox without a rule).
  */
@@ -59,7 +59,7 @@ export function alwaysOfferFor(l: LiveSession, requestId: string): AlwaysOffer |
 }
 
 /**
- * INV-7d: the draft text a person may change before it goes out — core's `draftEditText` (an MCP send / post tool's
+ * the draft text a person may change before it goes out — core's `draftEditText` (an MCP send / post tool's
  * text field), and only when nothing in it would be masked (else the answer would send `[REDACTED]` back out)
  */
 export function draftEditable(e: { name?: string; input?: unknown; draft?: { kind: string; body: string } | null }): string | undefined {
@@ -68,7 +68,7 @@ export function draftEditable(e: { name?: string; input?: unknown; draft?: { kin
 }
 
 /**
- * INV-7c/7d: what is wrong with an answer to this request (the route says 400 with it): core `answerProblem` (a deny
+ * what is wrong with an answer to this request (the route says 400 with it): core `answerProblem` (a deny
  * reason's length; only an outbound draft's text may change, within a length cap); and never a draft that holds a key
  */
 export function answerCheck(l: LiveSession, requestId: string, b: PermissionAnswerBody): AnswerProblem | { error: string; code: 'edit_not_allowed' } | undefined {
@@ -98,11 +98,11 @@ export function openApprovals(d: ApprovalsRouteDeps): InboxApproval[] {
       if (e.type !== 'permission.request') continue
       const asked = l.answered.askedAt(e.requestId) ?? now
       const preview = typeof e.preview === 'string' ? hideSecrets(e.preview, previewKind(e.name)) : undefined
-      // INV-7c: the 待批准 page offers the plain card's "Always allow" (this chat); BL-280's outside-the-sandbox kind stays in the chat
+      // the 待批准 page offers the plain card's "Always allow" (this chat); 's outside-the-sandbox kind stays in the chat
       const always = alwaysOfferFor(l, e.requestId)
       const rule = always?.kind === 'rule' ? hideSecrets(always.rule, 'command') : undefined
-      const editText = draftEditable(e) // INV-7d: the text the page may change before 批准并发送
-      // INV-7f: a diff the card can't show whole opens in the full viewer
+      const editText = draftEditable(e) // the text the page may change before 批准并发送
+      // a diff the card can't show whole opens in the full viewer
       const full = FULL_DIFF_TOOLS.has(e.name) ? fullDiffSummary(fullDiffOf(e.requestId, e.preview), !!preview && preview.length > MAX_PREVIEW) : undefined
       out.push({
         sessionId: l.id,
@@ -116,7 +116,7 @@ export function openApprovals(d: ApprovalsRouteDeps): InboxApproval[] {
         ...(full ? { fullDiff: full } : {}),
         ...(e.draft ? { draft: hideSecretsDeep(e.draft) } : {}),
         ...(e.safety ? { safety: true as const } : {}),
-        ...(typeof e.review === 'string' ? { review: hideSecrets(e.review) } : {}), // BL-270b: Auto-review looked and still asks
+        ...(typeof e.review === 'string' ? { review: hideSecrets(e.review) } : {}), // Auto-review looked and still asks
         ...(e.sensitive ? { sensitive: e.sensitive } : {}),
         ...(e.outsideSandbox !== undefined ? { outsideSandbox: hideSecrets(String(e.outsideSandbox)) } : {}),
         ...(e.agent ? { agent: { role: String(e.agent.role ?? '') } } : {}),
@@ -129,7 +129,7 @@ export function openApprovals(d: ApprovalsRouteDeps): InboxApproval[] {
   return out.sort((a, b) => a.askedAt.localeCompare(b.askedAt))
 }
 
-/** INV-7e: the questions (AskUserQuestion) every live chat waits on, oldest first — masked like the approvals */
+/** the questions (AskUserQuestion) every live chat waits on, oldest first — masked like the approvals */
 export function openQuestions(d: ApprovalsRouteDeps): InboxQuestion[] {
   const now = (d.clock ?? Date.now)()
   const out: InboxQuestion[] = []
@@ -159,13 +159,13 @@ export function openQuestions(d: ApprovalsRouteDeps): InboxQuestion[] {
 }
 
 
-/** INV-7e: approvals and questions in one list, oldest first */
+/** approvals and questions in one list, oldest first */
 export function openItems(d: ApprovalsRouteDeps): InboxItem[] {
   const all: InboxItem[] = [...openApprovals(d).map((a) => ({ kind: 'approval' as const, ...a })), ...openQuestions(d)]
   return all.sort((a, b) => a.askedAt.localeCompare(b.askedAt))
 }
 
-/** INV-7e: what became of questions the client still shows (answered here / there, skipped, gone) */
+/** what became of questions the client still shows (answered here / there, skipped, gone) */
 export function closedQuestions(d: ApprovalsRouteDeps, known: string[], open: Set<string>): InboxClosed[] {
   const out: InboxClosed[] = []
   for (const rid of known) {
@@ -206,8 +206,8 @@ const knownIds = (q: string | undefined) =>
 
 
 export function approvalsRoutes(app: Hono, d: ApprovalsRouteDeps): void {
-  app.get('/api/secret-hints', (c) => c.json(secretHints())) // INV-7i: hashes only
-  // INV-7e: the 待处理 list (GET /api/waiting) — approvals and questions (`kind`), the closed ones it still shows
+  app.get('/api/secret-hints', (c) => c.json(secretHints())) // hashes only
+  // the 待处理 list (GET /api/waiting) — approvals and questions (`kind`), the closed ones it still shows
   app.get('/api/waiting', (c) => {
     const items = openItems(d)
     const open = new Set(items.map((a) => a.requestId))
@@ -217,7 +217,7 @@ export function approvalsRoutes(app: Hono, d: ApprovalsRouteDeps): void {
     const res: InboxResponse = { items, closed, now: new Date((d.clock ?? Date.now)()).toISOString(), reasonMax: DENY_REASON_MAX }
     return c.json(res)
   })
-  // INV-7f: the whole diff of a waiting approval, a page at a time (masked first; whole rows per page)
+  // the whole diff of a waiting approval, a page at a time (masked first; whole rows per page)
   app.get('/api/waiting/:requestId/diff', (c) => {
     const rid = c.req.param('requestId')
     for (const l of d.live.values()) {

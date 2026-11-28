@@ -5,8 +5,8 @@ import type { Hono } from 'hono'
 import type { CodeIndexClearResponse, CodeIndexResponse, CodeIndexWarmResponse } from './protocol'
 
 /**
- * BL-070c: Code index — the RepoMap / code-tools index of a folder (status, rebuild, clear its cache).
- * BL-MODE-6: `POST /api/code-index/warm` starts loading it in the background when a coding chat opens a project.
+ * Code index — the RepoMap / code-tools index of a folder (status, rebuild, clear its cache).
+ * `POST /api/code-index/warm` starts loading it in the background when a coding chat opens a project.
  * (Split out of app.ts, routes unchanged.)
  */
 /** an absolute, existing folder from a query / body value, or the error to answer with (400) */

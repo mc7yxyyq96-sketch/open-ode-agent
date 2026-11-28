@@ -1,4 +1,4 @@
-// BL-220: a quick second Enter / click no longer approves the NEXT approval. Fresh cards ignore presses for a moment,
+// a quick second Enter / click no longer approves the NEXT approval. Fresh cards ignore presses for a moment,
 // an answered card locks until the server confirms, and "already answered" from the server is not an error.
 // @vitest-environment jsdom
 import fs from 'node:fs'
@@ -42,7 +42,7 @@ async function mount(onAnswer: (d: string, m?: string) => unknown = vi.fn()) {
   return { show, $, btn, click, key, wait, act }
 }
 
-describe('BL-220 approval double press', () => {
+describe('approval double press', () => {
   it('a fresh card ignores presses for a moment, says so, then answers once and locks', async () => {
     const onAnswer = vi.fn(() => new Promise(() => {}))
     const m = await mount(onAnswer)

@@ -1,4 +1,4 @@
-// BL-217: the Rules & test box checks file / web / MCP tool calls (Edit(src/app.ts), Read(.env), a URL, mcp__x__y)
+// the Rules & test box checks file / web / MCP tool calls (Edit(src/app.ts), Read(.env), a URL, mcp__x__y)
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'

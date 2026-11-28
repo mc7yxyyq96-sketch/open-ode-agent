@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { addMemory, createSession, defineTool, deleteMemory, promoteExperience, recordSuccessfulRun, retireExperience, ScriptedMockModel, updateMemory, type AgentEvent } from '../src'
 
-// BL-200: memories the user changes while a turn runs reach the agent at its next step
+// memories the user changes while a turn runs reach the agent at its next step
 
 let home: string
 let proj: string
@@ -39,7 +39,7 @@ const userTool = (fn: () => void) =>
 const twoSteps = () => new ScriptedMockModel({ turns: [[{ toolCalls: [{ name: 'Probe', input: {} }] }, { text: 'finished' }]] })
 const refreshedOf = (ev: AgentEvent[]) => ev.filter((e) => e.type === 'memory.refreshed') as Array<Extract<AgentEvent, { type: 'memory.refreshed' }>>
 
-describe('BL-200 memory changes reach a working chat', () => {
+describe('memory changes reach a working chat', () => {
   it('a memory added mid-turn is in the prompt of the next step, with a memory.refreshed event', async () => {
     const model = twoSteps()
     let added = ''

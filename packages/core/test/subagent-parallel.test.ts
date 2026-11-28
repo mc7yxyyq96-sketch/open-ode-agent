@@ -1,4 +1,4 @@
-// BL-277a: the user picks how many sub-agents run at once (1–10, 0 = automatic), like Yan Agent's setting.
+// the user picks how many sub-agents run at once (1–10, 0 = automatic), like Yan Agent's setting.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -25,7 +25,7 @@ async function peak(n: number, setting: number | undefined, roles: string[] = ['
   return { top, done, refused }
 }
 
-describe('BL-277a sub-agents at once', () => {
+describe('sub-agents at once', () => {
   it('cleans the setting and maps it to task limits (writers stay ≤ 3, a turn may start at least that many)', () => {
     expect([0, 1, 10, '5', 11, -1, 2.5, 'x', null].map(cleanSubagentParallel)).toEqual([0, 1, 10, 5, undefined, undefined, undefined, undefined, undefined])
     expect(subagentTaskLimits(undefined)).toBeUndefined()

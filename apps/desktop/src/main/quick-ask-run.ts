@@ -1,5 +1,5 @@
 /**
- * BL-375: one Quick Ask question against the app's own server (create the chat if needed, subscribe, send, stream
+ * one Quick Ask question against the app's own server (create the chat if needed, subscribe, send, stream
  * the answer into the mini window). No Electron here, so it runs against a real server in tests.
  */
 

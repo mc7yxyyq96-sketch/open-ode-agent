@@ -1,4 +1,4 @@
-// BL-270e: Auto-review can use a cheaper / separate model (user file only). Default is still
+// Auto-review can use a cheaper / separate model (user file only). Default is still
 // this chat's (or the bot's) own model. A project file cannot pick it. If the chosen model
 // cannot run, the step still asks, with that reason.
 import fs from 'node:fs'
@@ -54,7 +54,7 @@ const api = async (s: RunningServer, method: string, body?: unknown) => {
   return { status: r.status, body: (await r.json().catch(() => ({}))) as any }
 }
 
-describe('BL-270e Auto-review reviewer model', () => {
+describe('Auto-review reviewer model', () => {
   it('GET has no model by default; PUT sets / clears only a provider/model in the user file; a project file cannot pick it; junk is 400', async () => {
     const made: string[] = []
     const s = await startServer({

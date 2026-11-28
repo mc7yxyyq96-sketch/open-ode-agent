@@ -1,4 +1,4 @@
-// BL-183: Settings → Memory "Look back at earlier chats" — how many earlier chats the agent can search from this
+// Settings → Memory "Look back at earlier chats" — how many earlier chats the agent can search from this
 // folder, which stay private, and a search box that shows exactly what the PastChats tool would find.
 import type { AgentClient } from '@ode/client'
 import type { PastChatRecapEntry, PastChatsRecentResponse, PastChatsResponse } from '@ode/server'
@@ -17,24 +17,24 @@ const folder = baseName
 export function pastChatsCountsText(c: (Omit<PastChatsResponse['counts'], 'memoryOff' | 'keptOut'> & { memoryOff?: number; keptOut?: number }) | undefined): { line: string; private?: string } | undefined {
   if (!c) return
   const line = c.searchable ? tn(c.searchable, '{n} earlier chat can be searched ({here} in this folder).', '{n} earlier chats can be searched ({here} in this folder).', { here: c.here }) : t('No earlier chats to search yet.')
-  // BL-184: memory-off chats and chats the user kept out are told apart (older servers only sent `private`)
+  // memory-off chats and chats the user kept out are told apart (older servers only sent `private`)
   const off = c.memoryOff ?? c.private
   const kept = c.keptOut ?? 0
   const parts = [...(off ? [tn(off, '{n} chat had memory off and stays private.', '{n} chats had memory off and stay private.')] : []), ...(kept ? [tn(kept, '{n} chat you kept out of past chats stays private.', '{n} chats you kept out of past chats stay private.')] : [])]
   return { line, ...(parts.length ? { private: parts.join(' ') } : {}) }
 }
 
-/** BL-185: "shop · kept out yesterday" for a row of the kept-out list */
+/** "shop · kept out yesterday" for a row of the kept-out list */
 export function keptOutMeta(k: { cwd: string; keptOutAt: string }, cwd: string | undefined, today = localDay(new Date())): string {
   const where = cwd && k.cwd === cwd ? t('this folder') : folder(k.cwd)
   const d = localDay(new Date(k.keptOutAt))
   return [where, d === today ? t('kept out today') : t('kept out {day}', { day: dayLabel(d, today) })].join(' · ')
 }
 
-/** BL-187: a server recap → the files/commands chips the transcript rows use */
+/** a server recap → the files/commands chips the transcript rows use */
 export const recapDone = (r: PastChatRecapEntry | undefined) => (r ? { changed: r.changed, more: Math.max(0, r.changedCount - r.changed.length), commands: r.commands } : undefined)
 
-/** BL-187: the note over a Recent / Changed this file list */
+/** the note over a Recent / Changed this file list */
 export function pastChatsListHead(r: Pick<PastChatsRecentResponse, 'chats' | 'scope' | 'widened' | 'scanned' | 'file'>, kind: 'recent' | 'file'): string {
   const n = r.chats.length
   if (kind === 'file') {
@@ -48,7 +48,7 @@ export function pastChatsListHead(r: Pick<PastChatsRecentResponse, 'chats' | 'sc
   return r.scope === 'here' ? t('What the agent sees when you say “continue where we left off” here:') : t('The latest chats in every folder:')
 }
 
-/** BL-187: one earlier chat as a recap card — what was asked, what changed, how it ended */
+/** one earlier chat as a recap card — what was asked, what changed, how it ended */
 export function PastChatRecapCard({ c, today, onOpen }: { c: PastChatsRecentResponse['chats'][number]; today: string; onOpen?: (id: string) => void }) {
   const done = recapDone(c.recap)
   return (
@@ -72,7 +72,7 @@ export function PastChatRecapCard({ c, today, onOpen }: { c: PastChatsRecentResp
   )
 }
 
-/** BL-189: a card's title, with "Open" on the right when the page can open chats */
+/** a card's title, with "Open" on the right when the page can open chats */
 function PastHitHead({ id, title, onOpen }: { id: string; title?: string; onOpen?: ((id: string) => void) | undefined }) {
   return (
     <div className="mem-past-hit-head">
@@ -96,20 +96,20 @@ export function PastChatsPreview({
   client: AgentClient
   cwd?: string
   debounceMs?: number
-  /** BL-185: bump to reload counts and the kept-out list (a chat was kept out or let back in elsewhere) */
+  /** bump to reload counts and the kept-out list (a chat was kept out or let back in elsewhere) */
   refreshKey?: number
-  /** the open chat, marked in the kept-out list (BL-187: and left out of Recent / Changed this file, as the agent leaves it out) */
+  /** the open chat, marked in the kept-out list (and left out of Recent / Changed this file, as the agent leaves it out) */
   currentId?: string
-  /** BL-185: "Let back in" on a kept-out chat; unset = the preview asks the server itself */
+  /** "Let back in" on a kept-out chat; unset = the preview asks the server itself */
   onLetIn?: (id: string) => Promise<unknown>
-  /** BL-189: "Open" on each found chat (the app closes the page and opens it); unset = no button */
+  /** "Open" on each found chat (the app closes the page and opens it); unset = no button */
   onOpen?: ((id: string) => void) | undefined
 }) {
   const [bump, setBump] = useState(0)
   const [letting, setLetting] = useState<string>()
   const [q, setQ] = useState('')
   const [scope, setScope] = useState<'here' | 'all'>('here')
-  // BL-187: Search · Recent · Changed this file
+  // Search · Recent · Changed this file
   const [tab, setTab] = useState<PreviewTab>('search')
   const [file, setFile] = useState('')
   const [list, setList] = useState<PastChatsRecentResponse & { kind: 'recent' | 'file' }>()
@@ -126,7 +126,7 @@ export function PastChatsPreview({
     const go = async () => {
       setLoading(true)
       try {
-        // BL-188: the open chat is left out of the hits and counts, as the agent leaves it out
+        // the open chat is left out of the hits and counts, as the agent leaves it out
         const r = await client.pastChats(q.trim(), { ...(cwd ? { cwd } : {}), scope, ...(currentId ? { exclude: currentId } : {}) })
         if (n === seq.current) (setRes(r), setError(undefined))
       } catch (e: any) {
@@ -294,7 +294,7 @@ export function PastChatsPreview({
           )}
         </div>
       )}
-      {/* BL-185: the chats you kept out, each with "Let back in" */}
+      {/* the chats you kept out, each with "Let back in" */}
       {kept.length > 0 && (
         <section className="mem-kept" data-testid="mem-kept" aria-label={t('Kept out of past chats')}>
           <div className="mem-kept-head xsmall">

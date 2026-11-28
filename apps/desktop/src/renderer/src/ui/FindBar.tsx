@@ -4,7 +4,7 @@ import { findLabel } from '../lib/find'
 import { modKey } from './hooks'
 import { t } from '../i18n'
 
-/** English keys; shown through `t` (BL-107b(6)). */
+/** English keys; shown through `t` ((6)). */
 export const FIND_ROLE: Record<string, string> = { user: 'your message', assistant: 'agent reply', tool: 'tool output' }
 
 /** Find-in-session bar (Mod+F, or opened from a sidebar search hit). Enter / Shift+Enter step through matches. */

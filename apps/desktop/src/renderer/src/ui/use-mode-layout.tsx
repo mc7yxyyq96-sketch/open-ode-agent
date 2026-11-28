@@ -22,8 +22,8 @@ interface Deps {
 }
 
 /**
- * BL-MODE-4b: side-by-side workbench or a focused chat.
- * Layout controls feed the composer "+" menu (BL-composer-slim). Lives outside App.tsx.
+ * side-by-side workbench or a focused chat.
+ * Layout controls feed the composer "+" menu. Lives outside App.tsx.
  */
 export type ModeLayoutCtrl = {
   coding: CodingLayout

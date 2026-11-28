@@ -1,4 +1,4 @@
-// BL-234: Permissions → Decisions "Load earlier": the panel gets the newest decisions; the oldest end of the list
+// Permissions → Decisions "Load earlier": the panel gets the newest decisions; the oldest end of the list
 // says how many older ones aren't loaded and loads them a page at a time (or all), search offers to look earlier
 // too, a time range hides it when nothing earlier can be in range, and loaded pages survive the live polls.
 // @vitest-environment jsdom
@@ -80,7 +80,7 @@ async function mount(props: Record<string, unknown> = {}) {
   return { box, click, type, flush, rows, footer, render, unmount: () => act(async () => root.unmount()) }
 }
 
-describe('load-earlier helpers (BL-234)', () => {
+describe('load-earlier helpers', () => {
   it('merges older pages with the newest list once each, oldest first', () => {
     const merged = mergeAudit([e(3), e(4), e(5)], [e(5), e(6), e(1)])
     expect(merged.map((x) => x.toolCallId)).toEqual(['t1', 't3', 't4', 't5', 't6'])
@@ -115,7 +115,7 @@ describe('load-earlier helpers (BL-234)', () => {
   })
 })
 
-describe('AuditPanel "Load earlier" (BL-234)', () => {
+describe('AuditPanel "Load earlier"', () => {
   it('This chat: the oldest end says how many are not loaded, loads a page at a time, then shows where the record begins', async () => {
     const calls: { until?: number; limit?: number }[] = []
     const m = await mount({ loadChat: async (q: { until?: number; limit?: number }) => (calls.push(q), chatResp(q)) })

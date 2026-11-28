@@ -1,5 +1,5 @@
 /**
- * BL-080 plugin bundles: skills + slash commands + sub-agent roles + MCP servers in one folder.
+ * plugin bundles: skills + slash commands + sub-agent roles + MCP servers in one folder.
  * Layout (Claude Code compatible, read as-is):
  *   <root>/.claude-plugin/plugin.json | <root>/.ode-plugin/plugin.json | <root>/plugin.json
  *   <root>/skills/<skill>/SKILL.md   <root>/commands/*.md   <root>/agents/*.md   <root>/.mcp.json
@@ -43,7 +43,7 @@ export interface PluginManifest {
   agents?: string | string[]
   /** inline servers or a path to a JSON file with `mcpServers`; `.mcp.json` at the root is always read */
   mcpServers?: string | Record<string, McpServerConfig>
-  /** inline hooks config or a path to a JSON file (`hooks/hooks.json` is always read); run only once trusted (BL-080c) */
+  /** inline hooks config or a path to a JSON file (`hooks/hooks.json` is always read); run only once trusted */
   hooks?: unknown
   /** ours: example prompts for the extensions page */
   examples?: string[]
@@ -114,11 +114,11 @@ export interface PluginContents {
   /** servers keyed `plugin:server`, with ${CLAUDE_PLUGIN_ROOT} / ${PLUGIN_ROOT} expanded */
   mcpServers: Record<string, McpServerConfig>
   hasHooks: boolean
-  /** BL-080c: every hook command the plugin ships (unsupported events included, flagged) */
+  /** every hook command the plugin ships (unsupported events included, flagged) */
   hookCommands: PluginHookCommand[]
-  /** BL-080c: the plugin's hooks for the runner (each tagged with the plugin and its root in env) */
+  /** the plugin's hooks for the runner (each tagged with the plugin and its root in env) */
   hooks: HooksConfig
-  /** BL-080c: the user trusted these exact files, so the hooks run (`--plugin-dir` folders count as trusted) */
+  /** the user trusted these exact files, so the hooks run (`--plugin-dir` folders count as trusted) */
   hooksTrusted: boolean
   /** required env vars that are not set */
   missingEnv: string[]
@@ -285,9 +285,9 @@ export interface InstalledPlugin {
   enabled: boolean
   /** skill names (without the plugin prefix) turned off */
   disabledSkills: string[]
-  /** BL-080e: installed as `name@<marketplace>` */
+  /** installed as `name@<marketplace>` */
   marketplace?: string
-  /** BL-080c: the user trusted the plugin's hooks for this content digest; any other digest means "changed" */
+  /** the user trusted the plugin's hooks for this content digest; any other digest means "changed" */
   hooksTrust?: { digest: string; at: string }
 }
 
@@ -325,7 +325,7 @@ export interface PluginListing extends InstalledPlugin {
   /** why it is modified / missing / invalid */
   problem?: string
   contents?: PluginContents
-  /** BL-080c: do this plugin's hooks run? */
+  /** do this plugin's hooks run? */
   hooks: PluginHooksState
 }
 
@@ -355,7 +355,7 @@ export function isGitSource(src: string) {
   return /^(https?|ssh|git|file):\/\//.test(src) || /^[\w.-]+@[\w.-]+:/.test(src) || /\.git(#.*)?$/.test(src)
 }
 
-/** BL-080b: install / update progress, in order (git sources add `fetch` + `checkout`). */
+/** install / update progress, in order (git sources add `fetch` + `checkout`). */
 export type InstallStep = 'fetch' | 'checkout' | 'read' | 'copy' | 'verify' | 'save'
 export const INSTALL_STEPS: Array<{ step: InstallStep; label: string }> = [
   { step: 'fetch', label: 'Fetch source' },
@@ -385,11 +385,11 @@ export interface InstallOptions {
   cwd?: string
   /** called as each step starts */
   onProgress?(p: InstallProgress): void
-  /** BL-080e: the marketplace the source was resolved from (recorded; kept by update) */
+  /** the marketplace the source was resolved from (recorded; kept by update) */
   marketplace?: string
-  /** BL-080e: fail unless the manifest's name is this (a marketplace entry must ship the plugin it names) */
+  /** fail unless the manifest's name is this (a marketplace entry must ship the plugin it names) */
   expectName?: string
-  /** BL-080c: trust the hooks of exactly what gets installed (the caller showed the commands, e.g. from previewPlugin) */
+  /** trust the hooks of exactly what gets installed (the caller showed the commands, e.g. from previewPlugin) */
   trustHooks?: boolean
 }
 
@@ -531,7 +531,7 @@ export function pluginHookCommands(root: string, manifest?: PluginManifest): Plu
   return hookCommandsOf(readHookSources(root, manifest).sources)
 }
 
-/** BL-080c: whether an installed plugin's hooks run. `changed` = trusted once, but the files differ now (e.g. after an update). */
+/** whether an installed plugin's hooks run. `changed` = trusted once, but the files differ now (e.g. after an update). */
 export type PluginHooksState = 'none' | 'untrusted' | 'trusted' | 'changed'
 
 export function pluginHooksState(p: Pick<InstalledPlugin, 'digest' | 'hooksTrust'>, contents?: Pick<PluginContents, 'hookCommands'>): PluginHooksState {
@@ -540,7 +540,7 @@ export function pluginHooksState(p: Pick<InstalledPlugin, 'digest' | 'hooksTrust
   return p.hooksTrust.digest === p.digest ? 'trusted' : 'changed'
 }
 
-/** BL-080c: hooks of the plugins whose hooks are trusted, merged for a session's HookRunner. */
+/** hooks of the plugins whose hooks are trusted, merged for a session's HookRunner. */
 export function pluginHooks(ps: PluginContents[]): HooksConfig {
   const out: HooksConfig = {}
   for (const p of ps) {
@@ -563,7 +563,7 @@ export interface PluginPreview {
   installed?: InstalledPlugin
 }
 
-/** BL-080b: fetch and inspect a source without installing it (what the install dialog shows). */
+/** fetch and inspect a source without installing it (what the install dialog shows). */
 export async function previewPlugin(o: InstallOptions): Promise<PluginPreview> {
   const home = o.home ?? os.homedir()
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-plugin-'))
@@ -669,7 +669,7 @@ export function setPluginSkillEnabled(name: string, skill: string, enabled: bool
 }
 
 /**
- * BL-080c: let an installed plugin's hooks run. Trust is pinned to the current content digest, so an update or any
+ * let an installed plugin's hooks run. Trust is pinned to the current content digest, so an update or any
  * change to the files needs a new trust. `digest` (what the user reviewed) must match when given.
  */
 export function trustPluginHooks(name: string, home = os.homedir(), o: { digest?: string } = {}): InstalledPlugin & { hookCommands: PluginHookCommand[] } {
@@ -682,7 +682,7 @@ export function trustPluginHooks(name: string, home = os.homedir(), o: { digest?
   return { ...rec, hookCommands: p.contents.hookCommands }
 }
 
-/** BL-080c: stop running an installed plugin's hooks. */
+/** stop running an installed plugin's hooks. */
 export function untrustPluginHooks(name: string, home = os.homedir()): InstalledPlugin {
   return mutate(home, name, (r) => void delete r.hooksTrust)
 }

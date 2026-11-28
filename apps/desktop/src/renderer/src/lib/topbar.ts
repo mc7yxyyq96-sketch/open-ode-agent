@@ -1,11 +1,11 @@
 /**
- * Responsive chat header (BL-102). The header holds the crumbs (project, branch chip, session title),
+ * Responsive chat header. The header holds the crumbs (project, branch chip, session title),
  * the mode chip, the side-panel tabs, the bell and the palette button. When the chat column is narrow
  * (a wide side panel, a small window) things used to spill out or squeeze the title to one letter.
  *
  * `planTopbar` decides, from the header's inner width, how much chrome to show. It degrades in steps,
  * keeping the title readable: tab labels → palette shortcut text → mode label → a shorter project name
- * (BL-210; the full path is in its tooltip, the sidebar and under the composer) → tabs move into a
+ * (the full path is in its tooltip, the sidebar and under the composer) → tabs move into a
  * "More" menu (least important first; the open panel and tabs with an alert stay) → branch name →
  * the header mode chip (the composer has one too).
  * Widths are estimates in CSS px from the header's type scale; no DOM measuring, so it is stable
@@ -40,7 +40,7 @@ export type TopbarPlan = {
   kbarCompact: boolean
   modeCompact: boolean
   branchCompact: boolean
-  /** BL-210: the project name is cut shorter (TOPBAR.projectCompact) so the session title keeps its room. */
+  /** the project name is cut shorter (TOPBAR.projectCompact) so the session title keeps its room. */
   projectCompact: boolean
   /** Last resort: drop the header mode chip (the composer shows the mode too). */
   modeHidden: boolean
@@ -51,7 +51,7 @@ export type TopbarPlan = {
 }
 
 /** Rough text widths for the header fonts (12–13px Inter, 11.5px mono). */
-/** Rough rendered width; CJK and other full-width glyphs take about twice a Latin character (BL-107a). */
+/** Rough rendered width; CJK and other full-width glyphs take about twice a Latin character. */
 export const textW = (s: string, perChar = 6.6) => Math.ceil([...s].reduce((w, ch) => w + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(ch) ? 2 : 1), 0) * perChar)
 
 export const TOPBAR = {
@@ -65,7 +65,7 @@ export const TOPBAR = {
   kbar: 84,
   kbarCompact: 32,
   modeCompact: 30,
-  /** Session title gets at least this much before tabs start moving into the menu (BL-210: was 120, which showed
+  /** Session title gets at least this much before tabs start moving into the menu (was 120, which showed
    * only ~14 characters at the 900px minimum window). */
   titleMin: 176,
   /** Matches `.topbar .crumbs > .crumb-project` max-width in styles.css (ellipsized beyond). */
@@ -159,7 +159,7 @@ export function moreLabel(tabs: TopbarTab[], overflow: string[]) {
   return names.length ? t('More panels: {names}', { names: names.join(', ') }) : t('More panels')
 }
 
-/** Tooltip for the header's session title (BL-210): the full title, then how to rename it. */
+/** Tooltip for the header's session title: the full title, then how to rename it. */
 export function crumbTitleTip(title: string, canRename: boolean) {
   const full = title.trim()
   if (!canRename) return full || undefined

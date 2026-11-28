@@ -1,5 +1,5 @@
 /**
- * BL-070: declaration scanner. Finds top-level declarations and class/impl/trait members for
+ * declaration scanner. Finds top-level declarations and class/impl/trait members for
  * TS/JS, Python, Go, Rust, Java and C/C++ from masked source (see `maskCode`), with 1-based line
  * ranges and a one-line signature. It is a lexer + brace/indent tracker, not a full parser: good
  * enough to outline a file, rank it and jump to a symbol.

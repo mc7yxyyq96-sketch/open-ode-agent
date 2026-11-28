@@ -1,5 +1,5 @@
 /**
- * SA-15: risk switches. A behaviour that can do real damage (today: Full access) is an opt-in switch, default OFF.
+ * risk switches. A behaviour that can do real damage (today: Full access) is an opt-in switch, default OFF.
  * Turning one on takes a warning the user confirmed on the desktop or the terminal; the consent is kept
  * with when and where it was given and which version of the warning text was shown. When the text changes (a new
  * version), the old consent no longer counts and the switch reads as off until the user confirms again.
@@ -291,7 +291,7 @@ export class SaRiskConsents {
 const RISK_CMD = /risk-consents|\/api\/risk-switches\/[^/\s'"]+\/enable/i
 
 /**
- * SA-16: a tool call (from a model, a bot, or a channel message it acts on) may never turn a risk switch on: writing the
+ * a tool call (from a model, a bot, or a channel message it acts on) may never turn a risk switch on: writing the
  * consent file, calling the enable route, or running `agent risk on` is refused in every mode, Full access included.
  */
 export function saRiskToolTouch(s: { kind: string; paths?: string[]; command?: string }): string | undefined {

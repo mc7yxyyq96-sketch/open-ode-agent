@@ -20,7 +20,7 @@ const user = (text: string) => ({ role: 'user', content: text }) as any
 const agent = (text: string) => ({ role: 'assistant', content: [{ type: 'text', text }] }) as any
 const tool = (out: string) => ({ role: 'tool', content: [{ type: 'tool-result', toolCallId: 't', toolName: 'Bash', output: { type: 'text', value: out } }] }) as any
 
-describe('search query + snippets (BL-096c)', () => {
+describe('search query + snippets', () => {
   it('parses words, "quoted phrases" and -exclusions', () => {
     expect(parseSearchQuery('  retry "rate limit"  -flaky -"fake timers" ')).toEqual({ terms: ['retry', 'rate limit'], exclude: ['flaky', 'fake timers'] })
     expect(parseSearchQuery('-only')).toEqual({ terms: [], exclude: ['only'] })
@@ -76,7 +76,7 @@ function seed(st: SessionStore) {
 }
 
 for (const kind of ['sqlite', 'memory'] as const) {
-  describe(`${kind} store search (BL-096c)`, () => {
+  describe(`${kind} store search`, () => {
     const make = () => (kind === 'sqlite' ? new SqliteSessionStore(path.join(tmp('srch-'), 'sessions.db')) : new MemorySessionStore())
 
     it('ranks, counts matches and points at the best message', () => {

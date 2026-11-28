@@ -21,7 +21,7 @@ import {
   rollbackExperience,
 } from '../src'
 
-// BL-180: share lessons — export (private bits stay home) and import (as candidates, never straight into the prompt)
+// share lessons — export (private bits stay home) and import (as candidates, never straight into the prompt)
 
 let home: string
 let other: string

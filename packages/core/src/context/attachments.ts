@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { imageSize, MAX_IMAGE_BYTES, type ToolImage } from './images'
 
 /**
- * BL-054: images the user attaches to a message (pasted, dropped or picked in the desktop composer).
+ * images the user attaches to a message (pasted, dropped or picked in the desktop composer).
  *
  * They are written once under `<home>/.ode/attachments/<session id>/` (dir 0700, files 0600) and the
  * user message records their paths like tool images do, so the bytes never go into the session store.
@@ -79,7 +79,7 @@ export function saveAttachments(home: string, sessionId: string, list: Array<{ n
 const displayName = (file: string) => path.basename(file).slice(0, 120) || 'image'
 
 /**
- * BL-105: read an image file the user named (CLI `--image` / `/attach`) and check it the same way as pasted
+ * read an image file the user named (CLI `--image` / `/attach`) and check it the same way as pasted
  * images: it must exist, be a regular file within the size cap, and be PNG / JPEG / GIF / WebP by its bytes.
  * `~/` is expanded against `home`; relative paths resolve against `cwd`. Throws AttachmentError.
  */

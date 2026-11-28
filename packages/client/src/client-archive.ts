@@ -1,4 +1,4 @@
-// AR-a 自动归档 (desktop and CLI share these). Kept off client.ts (size cap). Nothing here deletes a chat.
+// 自动归档 (desktop and CLI share these). Kept off client.ts (size cap). Nothing here deletes a chat.
 import type { AutoArchiveBody, AutoArchivePreview, AutoArchiveResponse } from '@ode/server'
 import { RewindClientMethods } from './client-rewind'
 

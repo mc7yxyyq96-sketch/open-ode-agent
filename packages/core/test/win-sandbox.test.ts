@@ -1,4 +1,4 @@
-// BL-209: Windows (no OS sandbox) — fresh installs default to Off, a saved sandboxed mode falls back to Off with
+// Windows (no OS sandbox) — fresh installs default to Off, a saved sandboxed mode falls back to Off with
 // approvals, and commands get a shell that exists on a stock Windows machine.
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -24,7 +24,7 @@ import {
 
 const win = () => detectSandbox({ platform: 'win32' })
 
-describe('BL-209: sandbox on Windows', () => {
+describe('sandbox on Windows', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     setShellForTests(undefined)
@@ -153,7 +153,7 @@ describe('BL-209: sandbox on Windows', () => {
   })
 })
 
-describe('BL-209: finding a shell on Windows', () => {
+describe('finding a shell on Windows', () => {
   const env = { ProgramFiles: 'C:\\Program Files', SystemRoot: 'C:\\Windows', LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local', USERPROFILE: 'C:\\Users\\me' }
   const has = (...files: string[]) => (p: string) => files.includes(p)
 

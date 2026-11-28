@@ -1,4 +1,4 @@
-// t261u (「没连接的模型不要出现在模型选择器里」): a keyless model server that is not running is not connected
+// (「没连接的模型不要出现在模型选择器里」): a keyless model server that is not running is not connected
 import http from 'node:http'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -57,7 +57,7 @@ describe('createLocalReach', () => {
   })
 })
 
-describe('/api/config and /api/model-choices (t261u)', () => {
+describe('/api/config and /api/model-choices', () => {
   const servers: RunningServer[] = []
   const closers: (() => void)[] = []
   afterEach(async () => {

@@ -1,4 +1,4 @@
-// BL-080d: header chip + popover to pick which installed plugins this session loads.
+// header chip + popover to pick which installed plugins this session loads.
 import { Blocks, Check, Puzzle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'

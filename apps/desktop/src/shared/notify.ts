@@ -1,4 +1,4 @@
-// BL-084: the system-notification request the renderer hands to the main process (validated there).
+// the system-notification request the renderer hands to the main process (validated there).
 
 export interface NotifyRequest {
   title: string
@@ -7,7 +7,7 @@ export interface NotifyRequest {
   sessionId?: string
   /** our own chime already played (or sounds are off): keep the OS quiet */
   silent: boolean
-  /** INV-7i: the request it is about — `notify:close` withdraws it once that request is answered (e.g. in another window) */
+  /** the request it is about — `notify:close` withdraws it once that request is answered (e.g. in another window) */
   tag?: string
 }
 
@@ -24,7 +24,7 @@ export function parseNotifyRequest(v: unknown): NotifyRequest | null {
   return { title: clip(o.title.replace(/\s+/g, ' ').trim(), 120), body: clip(body.trim(), 400), ...(sid ? { sessionId: sid } : {}), silent: o.silent !== false, ...(tag ? { tag } : {}) }
 }
 
-/** INV-7i: a notification tag (a request id) from untrusted IPC; undefined when unusable */
+/** a notification tag (a request id) from untrusted IPC; undefined when unusable */
 export const notifyTag = (v: unknown): string | undefined => (typeof v === 'string' && /^[\w.:-]{1,128}$/.test(v) ? v : undefined)
 
 /** dock / taskbar badge: a non-negative integer, capped */

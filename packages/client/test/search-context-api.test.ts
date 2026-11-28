@@ -22,7 +22,7 @@ function project() {
   return dir
 }
 
-describe('BL-106e searchFiles context lines', () => {
+describe('searchFiles context lines', () => {
   it('attaches before/after lines with indentation, no duplicates between close hits', async () => {
     const dir = project()
     const r = await searchFiles(dir, { query: 'hit', context: 2 })
@@ -76,7 +76,7 @@ describe('BL-106e searchFiles context lines', () => {
   })
 })
 
-describe('BL-106e GET /api/search/files?ctx=', () => {
+describe('GET /api/search/files?ctx=', () => {
   it('passes context through, rejects bad values, and the client can abort', async () => {
     const dir = project()
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'search-home-'))

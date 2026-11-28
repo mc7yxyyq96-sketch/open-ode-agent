@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addMemory, exportMemories, importMemories, loadMemories, memoriesMarkdown, parseMemoryImport, planProfileImport, profileFile, profileMarkdownSection, readProfile, saveProfile, splitProfileMarkdown, PROFILE_MAX_CHARS } from '../src/memory'
 
-// BL-352e: memory export / import carry the profile document (~/.ode/profile.md)
+// memory export / import carry the profile document (~/.ode/profile.md)
 let home: string
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-prof-xfer-'))
@@ -13,7 +13,7 @@ afterEach(() => fs.rmSync(home, { recursive: true, force: true }))
 const PROFILE = '# About me\n\n- My name is Yuze; I live in New York\n- Answer in Chinese; code comments in English'
 const now = new Date('2026-11-09T04:00:00Z')
 
-describe('BL-352e planProfileImport', () => {
+describe('planProfileImport', () => {
   it('sets an empty profile, merges missing lines, keeps yours, and says when nothing is new', () => {
     expect(planProfileImport('', PROFILE)).toMatchObject({ result: { action: 'set', lines: 3 }, text: PROFILE })
     const m = planProfileImport('- Works at a bank\n- answer in chinese; code comments in english', PROFILE)
@@ -35,7 +35,7 @@ describe('BL-352e planProfileImport', () => {
   })
 })
 
-describe('BL-352e export / import round trip', () => {
+describe('export / import round trip', () => {
   it('JSON export carries the profile; importing it on a fresh computer brings memories and profile back', () => {
     addMemory(home, { text: 'I use pnpm', scope: 'user', source: 'user' })
     expect(exportMemories(home, now)).not.toHaveProperty('profile')

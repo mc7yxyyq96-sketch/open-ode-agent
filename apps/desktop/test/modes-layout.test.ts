@@ -1,4 +1,4 @@
-// BL-MODE-4b / composer-slim: chat-focused or side-by-side workbench; layout via + menu + palette (no bar chip)
+// / composer-slim: chat-focused or side-by-side workbench; layout via + menu + palette (no bar chip)
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -59,7 +59,7 @@ describe('mode-layout prefs', () => {
   })
 })
 
-describe('BL-MODE-4b wiring', () => {
+describe('wiring', () => {
   const root = path.resolve(import.meta.dirname, '../src/renderer/src')
   const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8')
 
@@ -67,7 +67,7 @@ describe('BL-MODE-4b wiring', () => {
     const app = read('App.tsx')
     expect(app).toContain('useModeLayout')
     expect(app).toContain('modeLayout.commands')
-    // BL-composer-slim: layout prefs feed the composer + menu
+    // layout prefs feed the composer + menu
     expect(app).toContain('layout={modeLayout.layout}')
     expect(read('ui/Composer.tsx')).toContain('setCoding(layout: CodingLayout)')
     expect(read('ui/Composer.tsx')).toContain('layout-workbench')

@@ -1,4 +1,4 @@
-// INV-7f: the whole diff of a waiting approval for the phone's full-screen viewer (GET /api/waiting/:requestId/diff).
+// the whole diff of a waiting approval for the phone's full-screen viewer (GET /api/waiting/:requestId/diff).
 // Core's previews (Edit / Write: `simpleDiff`; RenameSymbol / MoveFile: one block per file) are parsed into files
 // and rows, and every file's rows are masked as ONE unified diff (core `redactDisplay` kind 'diff', which also hides a
 // private key spread over several rows) before anything is cut into pages — so a key on a page boundary, or a key

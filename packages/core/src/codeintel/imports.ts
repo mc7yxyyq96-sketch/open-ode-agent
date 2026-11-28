@@ -1,5 +1,5 @@
 /**
- * BL-070: import specifiers per language and their resolution to files of the same repo.
+ * import specifiers per language and their resolution to files of the same repo.
  * Only edges inside the repo matter for ranking, so packages from registries simply don't resolve.
  */
 import path from 'node:path/posix'

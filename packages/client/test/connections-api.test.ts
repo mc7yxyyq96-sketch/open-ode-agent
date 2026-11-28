@@ -26,7 +26,7 @@ async function fakeEndpoint() {
   return `http://127.0.0.1:${(srv.address() as any).port}/v1`
 }
 
-describe('BL-050a connections API', () => {
+describe('connections API', () => {
   it('CRUD, test, refresh; a stored key makes the built-in provider available and never shows up', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'conn-api-'))
     const keys = new Map<string, string>()

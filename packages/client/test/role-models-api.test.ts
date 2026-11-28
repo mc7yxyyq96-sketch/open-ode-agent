@@ -64,7 +64,7 @@ function collect(c: AgentClient, id: string, until: (e: WireEvent) => boolean, o
 
 const wait = (c: AgentClient, id: string) => collect(c, id, (e) => e.type === 'done')
 
-describe('BL-051 per-session and per-role models over the server', () => {
+describe('per-session and per-role models over the server', () => {
   it('two sessions on two mock models run in parallel; switching one leaves the other alone', async () => {
     const mockScript: MockScript = { turns: [[{ text: 'one' }], [{ text: 'two' }]] }
     // record which model every request of every session goes to

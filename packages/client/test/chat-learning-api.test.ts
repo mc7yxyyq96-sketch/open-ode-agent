@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-190: a chat keeps its own lessons (experience) switch next to its memory switch, over the API
+// a chat keeps its own lessons (experience) switch next to its memory switch, over the API
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -32,7 +32,7 @@ const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 const propose = [{ toolCalls: [{ name: 'ProposeExperience', input: { kind: 'rule', title: 'Typecheck first', text: 'Run pnpm typecheck before pnpm test.' } }] }, { text: 'ok' }]
 
-describe('a chat’s own lessons switch over the API (BL-190)', () => {
+describe('a chat’s own lessons switch over the API', () => {
   it('creates, switches and resets lessons per chat; memory off blocks them; the switch survives a restart', async () => {
     const home = tmp('learn-api-home-')
     const dir = tmp('learn-api-')

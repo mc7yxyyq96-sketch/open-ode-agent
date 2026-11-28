@@ -1,4 +1,4 @@
-// INV-7j: one set of display rules per kind of content, shared by the desktop renderer (lib/mask.ts) and the phone
+// one set of display rules per kind of content, shared by the desktop renderer (lib/mask.ts) and the phone
 // gateway (server remote-phone-redact.ts), so both show the same thing:
 // - a command → command rules (`redactDisplay` kind 'command': `TOKEN=… ./x`, `--password …`, key formats)
 // - a tool's output → output rules (a dotenv line or a quoted config value under a secret-looking name, key formats)

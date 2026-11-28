@@ -1,7 +1,7 @@
 import type { PluginSummary } from '@ode/server'
 import { t, tn } from '../i18n'
 
-/** BL-080c: what the Hooks section of a plugin page says and offers. (BL-107b(3d): copy reads in the UI language) */
+/** what the Hooks section of a plugin page says and offers. ((3d): copy reads in the UI language) */
 export type HookTrustAction = 'trust' | 'untrust'
 export interface HooksView {
   tone: 'ok' | 'warn' | 'off'

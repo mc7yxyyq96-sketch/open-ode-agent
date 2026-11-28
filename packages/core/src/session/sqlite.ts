@@ -12,7 +12,7 @@ import { dataCipher, DataKeyUnavailableError, isSealed, type FieldCipher } from 
 const SCHEMA_VERSION = 3
 /** message rows scanned per search before results are cut (the newest/best are kept) */
 const SEARCH_SCAN = 20_000
-/** BL-307: FTS `text` column stays searchable without holding multi-MB Write bodies twice */
+/** FTS `text` column stays searchable without holding multi-MB Write bodies twice */
 const FTS_TEXT_MAX = 16_000
 
 function ftsText(m: ModelMessage): string {
@@ -37,7 +37,7 @@ function tightenDbFileModes(file: string): boolean {
 /**
  * SQLite session store (node:sqlite, so no native module to rebuild for Electron).
  * One row per session, one row per message; WAL so the CLI and the desktop app can share the file.
- * BL-307: write-through in-memory cache so a long chat's turn does not re-JSON.parse every store.get.
+ * write-through in-memory cache so a long chat's turn does not re-JSON.parse every store.get.
  */
 export class SqliteSessionStore implements SessionStore {
   readonly db: DatabaseSync
@@ -279,14 +279,14 @@ export class SqliteSessionStore implements SessionStore {
       c.messages.push(...messages)
       c.meta = { ...c.meta, updatedAt: at, messageCount: (c.meta.messageCount ?? c.messages.length - messages.length) + messages.length }
     }
-    // AR-a: new activity brings an auto-archived chat back (a cheap text check first: most chats are not archived)
+    // new activity brings an auto-archived chat back (a cheap text check first: most chats are not archived)
     if (extra.includes('"archivedBy":"auto"')) {
       const wake = wakePatch(JSON.parse(extra), at)
       if (wake) this.updateMeta(id, wake)
     }
   }
 
-  /** AR-a: many meta patches in one transaction (an auto-archive sweep of thousands of chats) */
+  /** many meta patches in one transaction (an auto-archive sweep of thousands of chats) */
   updateMetaMany(patches: ReadonlyArray<[string, Partial<SessionMeta>]>) {
     if (!patches.length) return
     this.tx(() => {
@@ -535,7 +535,7 @@ class SqliteCheckpointStore implements CheckpointStore {
       dropFrom: p('DELETE FROM checkpoints WHERE session_id = ? AND msg_index >= ? AND (msg_index >= 0 OR ? < 0)'),
       remove: p('DELETE FROM checkpoints WHERE session_id = ? AND msg_index = ?'),
       prune: p('DELETE FROM blobs WHERE hash NOT IN (SELECT hash FROM checkpoint_blobs)'),
-      // INV-2g: snapshot storage (distinct blobs per chat; all blobs) and the chats that have records
+      // snapshot storage (distinct blobs per chat; all blobs) and the chats that have records
       chatBytes: p('SELECT r.session_id AS id, SUM(b.size) AS n FROM (SELECT DISTINCT session_id, hash FROM checkpoint_blobs) r JOIN blobs b ON b.hash = r.hash GROUP BY r.session_id'),
       allBytes: p('SELECT COALESCE(SUM(size), 0) AS n, COUNT(*) AS c FROM blobs'),
       cpSessions: p('SELECT DISTINCT session_id AS id FROM checkpoints'),
@@ -559,8 +559,8 @@ class SqliteCheckpointStore implements CheckpointStore {
       this.q.save.run(sessionId, cp.index, this.cipher ? this.cipher.seal(JSON.stringify(cp)) : JSON.stringify(cp), cp.createdAt)
       this.q.clearRefs.run(sessionId, cp.index)
       const newHashes = new Set<string>()
-      // INV-2b: the step records point at the in-between states too
-      // INV-2f: and a restore point's saved step records too
+      // the step records point at the in-between states too
+      // and a restore point's saved step records too
       for (const c of [cp, ...(cp.restore?.records ?? [])])
         for (const f of [...Object.values(c.files), ...(c.steps ?? []).flatMap((st) => Object.values(st.files))])
           for (const h of [f.before, f.after])
@@ -579,7 +579,7 @@ class SqliteCheckpointStore implements CheckpointStore {
   remove(sessionId: string, index: number) {
     if (Number(this.q.remove.run(sessionId, index).changes)) this.prune()
   }
-  /** INV-2g: exact snapshot storage */
+  /** exact snapshot storage */
   snapshotUsage() {
     const all = this.q.allBytes.get() as { n: number; c: number }
     const chats: Record<string, number> = {}

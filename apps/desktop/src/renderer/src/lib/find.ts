@@ -1,4 +1,4 @@
-// BL-096c: session search results, find-in-session and agent:// deep links (renderer side).
+// session search results, find-in-session and agent:// deep links (renderer side).
 // The query parser and link format are shared with core (pure module, no node imports).
 import { parseSearchQuery, sessionLink, parseDeepLink, type DeepLink } from '../../../../../../packages/core/src/session/search'
 
@@ -31,7 +31,7 @@ export function hitWhere(h: { matchedIn?: string; match?: { role: string } }): '
 
 /** "3 matches" chip text; nothing for a single match or title/folder-only hits */
 export const matchChip = (n?: number) => (n && n > 1 ? `${n > 99 ? '99+' : n} matches` : undefined)
-/** just the number for the sidebar chip ("4", "99+"): no English word to strip (BL-107b) */
+/** just the number for the sidebar chip ("4", "99+"): no English word to strip */
 export const matchCount = (n?: number) => (n && n > 1 ? (n > 99 ? '99+' : String(n)) : undefined)
 
 /** The turn (user message index) that contains stored message `index`: the last user index ≤ it. */

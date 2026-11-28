@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// WCAG AA check over token pairs (BL-010). Parses theme/tokens.css directly so the test fails if a token regresses.
+// WCAG AA check over token pairs. Parses theme/tokens.css directly so the test fails if a token regresses.
 const css = readFileSync(join(__dirname, '../src/renderer/src/theme/tokens.css'), 'utf8')
 
 function block(selector: string): Record<string, string> {

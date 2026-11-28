@@ -1,7 +1,7 @@
 import type { McpPresetCatalogFields } from './protocol-mcp-catalog'
-// MCP catalog presets (BL-342: split out of protocol.ts; types only, re-exported by protocol.ts)
+// MCP catalog presets (split out of protocol.ts; types only, re-exported by protocol.ts)
 
-/** BL-098 slice 2: GET /api/mcp/presets — optional built-in MCP servers (one-click, saved in ~/.ode/settings.json) */
+/** GET /api/mcp/presets — optional built-in MCP servers (one-click, saved in ~/.ode/settings.json) */
 export interface McpPresetView extends McpPresetCatalogFields {
   id: string
   server: string
@@ -23,7 +23,7 @@ export interface McpPresetsResponse {
   presets: McpPresetView[]
   /** npx (Node.js) found on PATH — presets start through it */
   npx: boolean
-  /** BL-383: uvx (Python uv) found on PATH — the Python presets start through it */
+  /** uvx (Python uv) found on PATH — the Python presets start through it */
   uvx: boolean
 }
 

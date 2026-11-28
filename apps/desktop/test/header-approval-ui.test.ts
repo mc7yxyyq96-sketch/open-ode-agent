@@ -1,4 +1,4 @@
-// BL-210: header title room at the 900px minimum window + the composer's approval strip no longer repeats the card.
+// header title room at the 900px minimum window + the composer's approval strip no longer repeats the card.
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ const composer = read('../src/renderer/src/ui/Composer.tsx')
 const hook = read('../src/renderer/src/ui/pending-card.ts')
 const app = read('../src/renderer/src/App.tsx')
 
-describe('BL-210 cardInView', () => {
+describe('cardInView', () => {
   const view = { top: 50, bottom: 430 } // transcript top → composer box top
   it('is in view when the button row is on screen', () => {
     expect(cardInView({ top: 170, bottom: 375 }, view)).toBe(true)
@@ -39,7 +39,7 @@ describe('BL-210 cardInView', () => {
   })
 })
 
-describe('BL-210 showPendingStrip', () => {
+describe('showPendingStrip', () => {
   it('shows only while something is pending and its card is measured out of view', () => {
     expect(showPendingStrip('approval', false)).toBe(true)
     expect(showPendingStrip('question', false)).toBe(true)
@@ -67,8 +67,8 @@ describe('BL-210 showPendingStrip', () => {
   })
 })
 
-describe('BL-210 header title room', () => {
-  // the BL-207 chat at 900×560: the header is 900 − 263 (sidebar) − 32 (padding) wide
+describe('header title room', () => {
+  // the chat at 900×560: the header is 900 − 263 (sidebar) − 32 (padding) wide
   const tabs: TopbarTab[] = [
     { id: 'plan', label: 'Tasks', count: '' },
     { id: 'questions', label: 'Questions', count: '' },

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { blobHash, decodeForEdit, editFileWithPoint, EDIT_LIMITS, encodeForSave, listRestorePoints, MemorySessionStore, openForEdit, saveEdit, undoRewind } from '../src'
 
-// FE-a: the editable file panel — every check on the server side; never writes over a version you have not seen
+// the editable file panel — every check on the server side; never writes over a version you have not seen
 let dir: string
 let outside: string
 const f = (n: string) => path.join(dir, n)
@@ -31,7 +31,7 @@ beforeEach(() => {
   fs.writeFileSync(path.join(outside, 'outside.txt'), 'outside\n')
 })
 
-describe('FE-a openForEdit', () => {
+describe('openForEdit', () => {
   it('gives the text with \\n line ends, the version hash, line ending style and BOM', () => {
     expect(openForEdit(dir, 'src/a.ts')).toMatchObject({ ok: true, rel: 'src/a.ts', text: 'export const a = 1\nexport const b = 2\n', eol: 'lf', bom: false, hash: hashOf('src/a.ts') })
     expect(openForEdit(dir, 'win.txt')).toMatchObject({ ok: true, text: 'one\ntwo\n', eol: 'crlf' })
@@ -78,7 +78,7 @@ describe('FE-a openForEdit', () => {
   })
 })
 
-describe('FE-a saveEdit', () => {
+describe('saveEdit', () => {
   it('writes the edit, keeping CRLF and the BOM, and leaves no temp file', () => {
     const a = openForEdit(dir, 'win.txt')
     if (!a.ok) throw new Error('open')
@@ -148,7 +148,7 @@ describe('FE-a saveEdit', () => {
   })
 })
 
-describe('FE-a editFileWithPoint: every save is a 时光倒流 restore point', () => {
+describe('editFileWithPoint: every save is a 时光倒流 restore point', () => {
   const chat = () => {
     const store = new MemorySessionStore()
     store.create({ id: 's1', cwd: dir, model: 'mock', createdAt: new Date().toISOString() })

@@ -24,7 +24,7 @@ export function useContentWidth(ref: RefObject<HTMLElement | null>) {
   return w
 }
 
-/** Side-panel tabs that fold into a "More" menu when the header runs out of room (BL-102). */
+/** Side-panel tabs that fold into a "More" menu when the header runs out of room. */
 export function PanelTabs({ tabs, plan, panel, onPanel }: { tabs: PanelTab[]; plan: TopbarPlan; panel: string | null; onPanel: (id: string | null) => void }) {
   const inline = tabs.filter((t) => plan.inline.includes(t.id))
   const hidden = tabs.filter((t) => plan.overflow.includes(t.id))

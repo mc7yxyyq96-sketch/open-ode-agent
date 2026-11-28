@@ -1,4 +1,4 @@
-// BL-216: add / remove / edit permission rules in a settings file (the Permissions panel's Rules & test view).
+// add / remove / edit permission rules in a settings file (the Permissions panel's Rules & test view).
 // Only the file's `permissions.allow|ask|deny` arrays change; every other key and the rest of `permissions` stay.
 import fs from 'node:fs'
 import path from 'node:path'

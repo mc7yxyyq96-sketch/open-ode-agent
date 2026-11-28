@@ -42,7 +42,7 @@ const ended = (s: Session, id: string) =>
 
 const userText = (m: any) => (Array.isArray(m.content) ? m.content.map((p: any) => p.text ?? '').join('') : String(m.content))
 
-describe('background helpers (BL-115c)', () => {
+describe('background helpers', () => {
   it('Task with run_in_background returns at once; the report reaches the next turn once', async () => {
     const { s, model, store } = session({
       turns: [[{ toolCalls: [bg('explore', 'Find the answer constant')] }, { text: 'Started a helper.' }], [{ text: 'Got it.' }], [{ text: 'ok' }]],

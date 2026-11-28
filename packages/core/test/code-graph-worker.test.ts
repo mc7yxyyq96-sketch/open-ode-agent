@@ -37,7 +37,7 @@ afterEach(async () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-describe('code graph in a worker thread (BL-070c)', () => {
+describe('code graph in a worker thread', () => {
   it('pack/unpack round-trips a graph exactly', async () => {
     many(40)
     const r = await loadRepo(dir)

@@ -6,7 +6,7 @@ import { loadSettings, promoteExperience, recordExperienceOutcome, recordSuccess
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-196: harm stats, automatic retires, reasons and the auto-retire switch over the API
+// harm stats, automatic retires, reasons and the auto-retire switch over the API
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -15,7 +15,7 @@ afterEach(async () => {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('experience harm over the API (BL-196)', () => {
+describe('experience harm over the API', () => {
   it('lists outcomes and why; retires with a reason; automatic retires can be undone; switch saved', async () => {
     const home = tmp('exp-harm-home-')
     const proj = tmp('exp-harm-proj-')

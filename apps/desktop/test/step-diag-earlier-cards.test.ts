@@ -1,4 +1,4 @@
-// BL-260: earlier edits of a batched step (BL-072e checks them once, after the last edit) show what that check found in
+// earlier edits of a batched step (checks them once, after the last edit) show what that check found in
 // their own file: diff marks, a one-file problem list, a "Checked" pill when clean, and links both ways
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -28,7 +28,7 @@ const edit = (file: string, output: string, extra: object = {}) => ({ kind: 'too
 const tool = (name: string, extra: object = {}) => ({ kind: 'tool', id: `t${++seq}`, name, input: {}, status: 'done', output: 'ok', ...extra }) as any
 const text = (s: string) => ({ kind: 'assistant', id: `a${++seq}`, text: s, streaming: false }) as any
 
-describe('BL-260 step links', () => {
+describe('step links', () => {
   it('links the earlier edit to the check on the last one, with its own file', () => {
     const a = edit('/ws/src/price.ts', priceDiff)
     const b = edit('/ws/src/cart.ts', cartDiff + CHECK(1, `${CART}\n${PRICE}`))
@@ -62,7 +62,7 @@ describe('BL-260 step links', () => {
     const links3 = stepDiagLinks([old, edit('/ws/c.ts', 'Edited' + CHECK(3, PRICE))] as any, '/ws')
     expect(links3.size).toBe(0)
   })
-  it('MoveFile / RenameSymbol count as edits and (BL-261) get a many-file link; a failed last edit still links ("the earlier edits")', () => {
+  it('MoveFile / RenameSymbol count as edits and get a many-file link; a failed last edit still links ("the earlier edits")', () => {
     const a = edit('/ws/src/price.ts', priceDiff)
     const mv = tool('MoveFile')
     const last = edit('/ws/src/cart.ts', `Edit failed: old_string not found\n\n[Diagnostics after the 2 earlier edits in this step (typescript-language-server): 1 error]\n${PRICE}`, { status: 'error', isError: true })
@@ -106,7 +106,7 @@ async function mount(el: any) {
 const click = (el: Element | null | undefined) => act(async () => (el as HTMLElement).click())
 const card = (t: any, step?: any) => createElement(EditCard, { t, cwd: '/ws', mode: 'unified', setMode: () => {}, ...(step ? { step } : {}) })
 
-describe('BL-260 earlier edit card', () => {
+describe('earlier edit card', () => {
   const a = edit('/ws/src/price.ts', priceDiff)
   const b = edit('/ws/src/cart.ts', cartDiff + CHECK(1, `${CART}\n${PRICE}`))
   const links = stepDiagLinks([a, b], '/ws')

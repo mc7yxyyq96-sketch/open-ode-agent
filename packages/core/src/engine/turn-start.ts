@@ -1,4 +1,4 @@
-// BL-340e (P0 kernel): the start of a turn, moved verbatim out of loop.ts `turn()` (no behavior change).
+// (P0 kernel): the start of a turn, moved verbatim out of loop.ts `turn` (no behavior change).
 // SessionStart (first turn of this session object) and UserPromptSubmit hooks, the hidden reminders for the model
 // (rewind note, cut-off turn, handed-over browser tabs, ended helpers, send context, the don't-remember note), the
 // stored user message with its images, the run marker and the not-remembered tag.
@@ -54,17 +54,17 @@ export function createTurnStart({ o, id, store, hooks, hookEvents, ctx, helpers,
       if (d.context) reminders.push(`UserPromptSubmit hook output:\n${d.context}`)
     }
     if (signal?.aborted) return (yield { type: 'done', reason: 'aborted' }, false)
-    { const cut = repairRun(); if (cut) reminders.push(cut) } // BL-301a/b: a crash or a dead model connection cut the last turn off
+    { const cut = repairRun(); if (cut) reminders.push(cut) } // /b: a crash or a dead model connection cut the last turn off
     const metaNow = store.get(id)!.meta
     const note = metaNow.rewindNote
     if (note || metaNow.stepPause) store.updateMeta(id, { ...(note ? { rewindNote: undefined } : {}), ...(metaNow.stepPause ? { stepPause: undefined } : {}) })
     if (note) reminders.unshift(note)
-    // BL-115c: helpers that finished since the model last heard of them
+    // helpers that finished since the model last heard of them
     for (const h of helpers.takeEnded()) reminders.push(helperNote(h))
-    // SA-02: background jobs that ended on their own since the model last heard of them (an automatic turn, or the user's next message)
+    // background jobs that ended on their own since the model last heard of them (an automatic turn, or the user's next message)
     for (const j of ctx.jobs?.pendingEnded() ?? []) (ctx.jobs!.markNoticed(j.id), reminders.push(jobEndedNote(j)))
     for (const c of opts.context ?? []) if (c.trim()) reminders.push(c)
-    // BL-246: the switch is not in the message's words, so the model is told (it then doesn't save it with Remember)
+    // the switch is not in the message's words, so the model is told (it then doesn't save it with Remember)
     if (opts.dontRemember) reminders.push(DONT_REMEMBER_NOTE)
     const attached = imageMeta(opts.images)
     store.append(id, {
@@ -80,7 +80,7 @@ export function createTurnStart({ o, id, store, hooks, hookEvents, ctx, helpers,
     const userIndex = store.get(id)!.messages.length - 1
     setUserIndex(userIndex)
     runMark(newRunMarker({ runId: `${id}:${Date.now().toString(36)}`, userIndex, prompt: text }))
-    // BL-246: tag a message that asked not to be remembered (the switch, or saying so) so reopened chats show it
+    // tag a message that asked not to be remembered (the switch, or saying so) so reopened chats show it
     const notRemBy = opts.dontRemember ? 'switch' : opts.remember !== false && NO_REMEMBER.test(text) ? 'words' : undefined
     if (notRemBy) {
       try {

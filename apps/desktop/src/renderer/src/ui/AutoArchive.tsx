@@ -1,4 +1,4 @@
-// AR-a 自动归档: the panel (switch + days, a preview before it is turned on, the archived list with one-click restore and
+// 自动归档: the panel (switch + days, a preview before it is turned on, the archived list with one-click restore and
 // "undo this tidy-up", and the idle chats it will never touch, with the reason). Opened from the palette or the sidebar's
 // Archived header; mounted by the always-on RiskSwitchesHost so App.tsx gets no new lines. Nothing here deletes a chat.
 import type { AgentClient } from '@ode/client'

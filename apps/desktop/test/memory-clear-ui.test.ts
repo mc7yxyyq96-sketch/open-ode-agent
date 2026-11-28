@@ -1,4 +1,4 @@
-// BL-175: Memory page — "Clear…": forget many memories at once (every / Everywhere / this project / shown now), keep pinned, backup, Undo
+// Memory page — "Clear…": forget many memories at once (every / Everywhere / this project / shown now), keep pinned, backup, Undo
 // @vitest-environment jsdom
 import type { MemoryEntry, MemoryResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ const items = () => [
   m('mem_e', 'Old repo rule', { scope: 'project', project: '/w/other', active: false }),
 ]
 
-describe('clear helpers (BL-175)', () => {
+describe('clear helpers', () => {
   it('offers only choices that differ, and keeps pinned when asked (en + zh)', () => {
     const all = items()
     expect(memoryClearChoices(all, all, { cwd: CWD }).map((c) => [c.which, c.n])).toEqual([['all', 5], ['user', 3], ['project', 1]])
@@ -86,7 +86,7 @@ async function mount() {
   return { box, client, saveFile, onClose, $, $$, click, key, ids, act }
 }
 
-describe('Memory page — Clear… (BL-175)', () => {
+describe('Memory page — Clear…', () => {
   it('forgets every memory but the pinned one, then Undo brings them all back in one request', async () => {
     const u = await mount()
     await u.click(u.$('.mem-clear-open'))

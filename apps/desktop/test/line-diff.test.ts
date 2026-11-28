@@ -1,4 +1,4 @@
-// DR-g2f: our own line diff (renderer lib/line-diff.ts) — minimal against a plain LCS table on random texts, the
+// Our own line diff (renderer lib/line-diff.ts) — minimal against a plain LCS table on random texts, the
 // rows fold unchanged stretches with line numbers, the changed part of a paired line is marked, and a 10 000-line
 // text diffs fast whether it has a few edits, many, or is rewritten. Pure, no I/O.
 import fs from 'node:fs'
@@ -38,7 +38,7 @@ const time = (fn: () => void) => {
   return performance.now() - t
 }
 
-describe('DR-g2f line diff', () => {
+describe('line diff', () => {
   it('splits keeping line breaks; the last line may have none', () => {
     expect(splitLines('')).toEqual([])
     expect(splitLines('a\nb')).toEqual(['a\n', 'b'])

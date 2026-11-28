@@ -32,7 +32,7 @@ const mem = () => {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }
 }
 
-describe('session plugin picker (BL-080d)', () => {
+describe('session plugin picker', () => {
   it('facts and reasons read well', () => {
     expect(pluginFacts(res.installed[0]!)).toBe('2 skills · 1 command · 1 agent')
     expect(pluginFacts(plug('empty'))).toBe('Nothing to load')

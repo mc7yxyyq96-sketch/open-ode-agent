@@ -1,5 +1,5 @@
 /**
- * BL-282b: a small baseline JPEG encoder (4:4:4, standard Annex K Huffman tables, no dependency).
+ * a small baseline JPEG encoder (4:4:4, standard Annex K Huffman tables, no dependency).
  * Screenshots sent to a self-hosted model on another machine go out as JPEG when that is smaller than
  * PNG: photos and gradients shrink 3–10×; 4:4:4 at quality 90 keeps chart labels and thin lines readable.
  * Transparent pixels are put on white (JPEG has no alpha).

@@ -1,4 +1,4 @@
-// BL-282b: the deploy choice of a connection and /api/connections/:id/server-info
+// the deploy choice of a connection and /api/connections/:id/server-info
 import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
@@ -39,7 +39,7 @@ async function fakeVllm() {
   return { url: `http://127.0.0.1:${(srv.address() as any).port}/v1`, auth }
 }
 
-describe('BL-282b self-hosted connections over the API', () => {
+describe('self-hosted connections over the API', () => {
   it('summaries say whether a connection is self-hosted and why; deploy is saved, reset and validated', async () => {
     const c = await boot()
     const { connection: pub } = await c.addConnection({ preset: 'custom', name: 'GPU', baseURL: 'https://llm.example.com/v1', models: [{ id: 'qwen3-32b', enabled: true }] })

@@ -1,4 +1,4 @@
-// BL-115c slice 3: auto-continue after background helpers finish
+// auto-continue after background helpers finish
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -43,7 +43,7 @@ function setup(o: { enabled?: boolean; idle?: boolean; blocked?: boolean; max?: 
   return { helpers, started, skipped, st, ac }
 }
 
-describe('BL-115c auto-continue', () => {
+describe('auto-continue', () => {
   it('text round-trips; plain messages are not auto turns', () => {
     expect(helperContinueText(['h-1'])).toMatch(/^\[auto-continue\] Background helper h-1 finished\. Use its report/)
     expect(helperContinueText(['h-1', 'h-12'])).toMatch(/helpers h-1, h-12 finished\. Use their reports/)

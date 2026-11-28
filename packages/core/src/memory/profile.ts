@@ -1,5 +1,5 @@
 /**
- * BL-352b: the user's profile — one editable document of facts about the user (`~/.ode/profile.md`), plus the
+ * the user's profile — one editable document of facts about the user (`~/.ode/profile.md`), plus the
  * review of facts the agent saved on its own (the `Remember` tool).
  *
  * - The profile is the user's own words: name, family, work, places, how they like answers. It is plain text (Markdown

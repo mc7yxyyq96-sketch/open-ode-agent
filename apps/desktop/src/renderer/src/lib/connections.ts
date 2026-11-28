@@ -1,4 +1,4 @@
-// BL-050a: pure helpers for the Connections page (no React, no DOM).
+// pure helpers for the Connections page (no React, no DOM).
 import type { ConnectionSummary, ConnectionTestResponse } from '@ode/server'
 import { t, tn } from '../i18n'
 import { isValidModelId, PROVIDER_PRESETS, PROTOCOL_LABELS, presetById, type ProviderPreset } from '../../../../../../packages/core/src/provider/presets'
@@ -23,7 +23,7 @@ export function keyLine(c: ConnectionSummary, weak = false): string {
     case 'stored':
       return `${weak ? t('Stored on this machine (no keyring)') : t('Stored in the OS keychain')} ${c.keyHint ?? ''}`.trim()
     case 'env':
-      // never the variable's name (t186u): only that it comes from the environment
+      // never the variable's name: only that it comes from the environment
       return t('From an environment variable')
     case 'none':
       return t('Not needed for a local server')
@@ -38,7 +38,7 @@ export function filterPresets(q: string, list: ProviderPreset[] = PROVIDER_PRESE
   return list.filter((p) => `${p.label} ${p.id} ${p.blurb} ${t(p.blurb)} ${PROTOCOL_LABELS[p.protocol]}${p.local ? ' local offline' : ''}`.toLowerCase().includes(s))
 }
 
-/** Providers a Chinese-speaking user most likely has a key for go first in zh-CN (BL-107a). */
+/** Providers a Chinese-speaking user most likely has a key for go first in zh-CN. */
 export const ZH_FIRST = ['deepseek', 'qwen', 'glm', 'kimi', 'minimax'] as const
 
 /** Gallery order for the UI language: zh-CN lifts the domestic providers to the top; English keeps the catalogue order. */
@@ -61,7 +61,7 @@ export function presetGroups(list: ProviderPreset[]): Array<{ id: string; label:
   return groups.filter((g) => g.presets.length)
 }
 
-/** BL-273c: what a failed (or empty) test or refresh says, in the UI language. `check` = worth offering the health check. */
+/** what a failed (or empty) test or refresh says, in the UI language. `check` = worth offering the health check. */
 export function testNote(r: ConnectionTestResponse): { ok: boolean; text: string; warn?: boolean } {
   const k = r.kind
   if (!r.ok) {

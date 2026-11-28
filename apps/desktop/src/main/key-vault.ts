@@ -1,5 +1,5 @@
 /**
- * BL-050a: connection keys encrypted with the OS keychain (Electron safeStorage) in one file under
+ * connection keys encrypted with the OS keychain (Electron safeStorage) in one file under
  * userData. The renderer can set or clear a key but never read one back; decrypted keys go only to
  * the agent server process. The cipher is injected so this module is testable without Electron.
  */

@@ -1,4 +1,4 @@
-// BL-197: the desktop shows the evidence of harm behind lessons (BL-196) — harm chips, why a lesson was retired,
+// the desktop shows the evidence of harm behind lessons — harm chips, why a lesson was retired,
 // the auto-retire switch, a reason on Retire and the chat row after a turn retired lessons.
 import { applyEvent, emptyState, type ExperienceRetiredItem } from '@ode/client'
 import type { ExperienceEntry } from '@ode/server'
@@ -152,7 +152,7 @@ describe('wiring', () => {
     expect(app).toContain('rollbackExperience')
   })
   it('styles use tokens and support forced colors', () => {
-    const block = css.slice(css.indexOf('BL-197'))
+    const block = css.slice(css.indexOf('.exp-harm'))
     expect(block).toContain('.exp-harm.harmful')
     expect(block).toContain('forced-colors')
     expect(block).not.toMatch(/#[0-9a-f]{3,6}\b/i)

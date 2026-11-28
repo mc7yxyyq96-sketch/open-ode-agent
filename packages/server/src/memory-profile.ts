@@ -1,5 +1,5 @@
 /**
- * BL-352b: Settings → Memory "Your profile" (one editable document about the user) and the review of facts that chats
+ * Settings → Memory "Your profile" (one editable document about the user) and the review of facts that chats
  * saved on their own. Routes:
  *   GET  /api/memory/profile                 → MemoryProfileResponse
  *   PUT  /api/memory/profile {text}          → MemoryProfileResponse ('' removes it)
@@ -19,7 +19,7 @@ export interface MemoryProfileResponse {
   path: string
   updatedAt?: string
 }
-/** a memory with its review time (BL-352b) */
+/** a memory with its review time */
 export type ReviewedMemoryEntry = MemoryEntry & { reviewedAt?: string }
 export interface LearnedFactEntry {
   memory: ReviewedMemoryEntry

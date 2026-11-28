@@ -56,17 +56,17 @@ function usePairs(lines: DiffLine[], enabled: boolean) {
   return sync ?? big
 }
 
-/** BL-041 review hooks: folded runs that expand on click, and line picking for comments. */
+/** review hooks: folded runs that expand on click, and line picking for comments. */
 export interface DiffInteract {
   /** a fold row (`fold.id`) was clicked */
   onExpand?(id: number): void
   /** the line-number gutter of row `i` (index into `lines`) was clicked */
   onPick?(i: number, e: React.MouseEvent): void
-  /** BL-106b: without comment picking, the gutter of row `i` opens the code peek at that line (BL-106c: with picking, Alt-click) */
+  /** without comment picking, the gutter of row `i` opens the code peek at that line (with picking, Alt-click) */
   onPeek?(i: number): void
   selected?: ReadonlySet<number>
   commented?: ReadonlySet<number>
-  /** BL-259: a language-server problem on this row (edit cards with auto-diagnostics): coloured gutter + tooltip */
+  /** a language-server problem on this row (edit cards with auto-diagnostics): coloured gutter + tooltip */
   problem?(l: DiffLine): { sev: 'error' | 'warning'; title: string } | undefined
 }
 type Fold = { id: number; hidden: number }
@@ -85,7 +85,7 @@ function GapRow({ l, h, split, onExpand }: { l: DiffLine; h?: number; split?: bo
       </button>
     )
   return (
-    // BL-103b: a core hunk gap ("… 12 unchanged lines") between the changes of an Edit/Write card
+    // a core hunk gap ("… 12 unchanged lines") between the changes of an Edit/Write card
     <div className={`${split ? 'sr' : 'dl'} gap${!f && gapCount(l.text) !== undefined ? ' hunk-gap' : ''}`} style={h ? { height: h } : undefined}>
       {!f && gapCount(l.text) !== undefined && (
         <span className="fold-ic" aria-hidden>
@@ -98,7 +98,7 @@ function GapRow({ l, h, split, onExpand }: { l: DiffLine; h?: number; split?: bo
 }
 
 const pickable = (l: DiffLine | undefined) => !!l && l.sign !== '…' && !!l.n
-/** BL-106c: with both comment picking and peeking (review dialog), Alt/⌥-click peeks */
+/** with both comment picking and peeking (review dialog), Alt/⌥-click peeks */
 const pickTitle = (x: DiffInteract) => `Comment on this line (Shift-click to extend${x.onPeek ? `, ${/Mac/.test(globalThis.navigator?.platform ?? '') ? '⌥' : 'Alt'}-click to peek the file` : ''})`
 const pickOrPeek = (x: DiffInteract, i: number, e: React.MouseEvent) => (e.altKey && x.onPeek ? x.onPeek(i) : x.onPick!(i, e))
 
@@ -182,7 +182,7 @@ const SplitRowView = memo(function SplitRowView({
 /**
  * Syntax-highlighted diff with intra-line word marks, unified or side by side. The old and new
  * sides are tokenized as two documents so multi-line constructs (strings, comments) color correctly.
- * BL-011: tokens and (for big diffs) word pairs come from a worker; above VIRTUAL_MIN rows only the
+ * tokens and (for big diffs) word pairs come from a worker; above VIRTUAL_MIN rows only the
  * visible window plus overscan is in the DOM, so a 2,000-line diff mounts and scrolls like a short one.
  */
 export function Diff({
@@ -200,7 +200,7 @@ export function Diff({
   max?: number
   interact?: DiffInteract
   className?: string
-  /** BL-103: n/p (and ]/[) move between changes when the diff has focus, or anywhere (review dialog) */
+  /** n/p (and ]/[) move between changes when the diff has focus, or anywhere (review dialog) */
   navKeys?: 'focus' | 'global'
 }) {
   const [ref, seen] = useInView<HTMLDivElement>()
@@ -270,7 +270,7 @@ export function Diff({
     }
   }, [virtual, count, rowH, ref])
 
-  // BL-103: change blocks + row geometry for the navigator (it owns its scroll state, so the rows don't re-render)
+  // change blocks + row geometry for the navigator (it owns its scroll state, so the rows don't re-render)
   const blocks = useMemo(() => changeBlocks(rows ? splitNavRows(rows) : unifiedNavRows(shown)), [rows, shown])
   const rowTop = useCallback(
     (k: number) => {
@@ -293,7 +293,7 @@ export function Diff({
     [virtual, rowH, count],
   )
 
-  // BL-103c: enclosing class / function per line, and row ↔ line maps for the sticky scope header
+  // enclosing class / function per line, and row ↔ line maps for the sticky scope header
   const scopes = useMemo(() => lineScopes(shown), [shown])
   const { rowLine, lineRow } = useMemo(() => {
     if (!rows) return { rowLine: (k: number) => (k < shown.length ? k : -1), lineRow: (i: number) => i }
@@ -383,7 +383,7 @@ export function Diff({
 type Geo = { top: number; client: number; height: number; sbw: number }
 
 /**
- * BL-103: overview minimap (changes as coloured ticks, the viewport as a thumb; click or drag to
+ * overview minimap (changes as coloured ticks, the viewport as a thumb; click or drag to
  * scroll, click a tick to jump), a "3 of 8" pill with previous/next buttons, n/p and ]/[ keys, and a
  * short highlight on the change you land on. Shown only when the diff scrolls.
  */
@@ -399,7 +399,7 @@ function DiffNav({
   pinnedAbove = () => 0,
 }: {
   scroller: React.RefObject<HTMLDivElement | null>
-  /** BL-103c: sticky scope rows covering the top at a scroll offset / above row k after a jump */
+  /** sticky scope rows covering the top at a scroll offset / above row k after a jump */
   pinnedAt?(scrollTop: number): number
   pinnedAbove?(k: number): number
   blocks: ChangeBlock[]
@@ -565,7 +565,7 @@ function DiffNav({
 }
 
 /**
- * BL-103c: sticky scope header. While you scroll through a long diff, the class / function / test
+ * sticky scope header. While you scroll through a long diff, the class / function / test
  * block the top rows belong to stays pinned above them (up to three levels, innermost last), drawn
  * like the code rows themselves (line number, syntax colours). Click one to scroll to its line.
  */

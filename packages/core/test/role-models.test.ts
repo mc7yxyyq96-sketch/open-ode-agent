@@ -53,7 +53,7 @@ function run(script: MockScript, extra: Partial<Parameters<typeof createSession>
   return { s, resolved }
 }
 
-describe('BL-051 role models', () => {
+describe('role models', () => {
   it('cleans values, applies pins and reports where a model comes from', () => {
     expect(cleanRoleModels({ explore: ' mock/fast ', review: 'main', 'Bad Name': 'x', test: 'has space', build: 3 })).toEqual({ explore: 'mock/fast', review: 'inherit' })
     expect(cleanRoleModels(null)).toEqual({})

@@ -28,7 +28,7 @@ const drain = async (events: AsyncIterable<AgentEvent>) => { const out: AgentEve
 const session = (turns: string[], extra: Partial<SessionOptions> = {}) =>
   createSession({ cwd, home, model: new ScriptedMockModel({ turns: turns.map((text) => [{ text }]) }), memory: true, skillDirs: [], ...extra })
 
-describe('BL-330b memory diff per chat', () => {
+describe('memory diff per chat', () => {
   it('real mock-provider chat: a replaced automatic "next step" note shows up as removed (was invisible before)', async () => {
     const s = session(['完成。', '好的。'])
     await drain(s.send('项目约定：使用 pnpm，不用 npm\n下次继续：补上登录边界测试'))

@@ -1,5 +1,5 @@
 /**
- * BL-050b: model picker groups. One group per provider: built-ins first (named after the saved
+ * model picker groups. One group per provider: built-ins first (named after the saved
  * connection that backs them, if any), then each saved connection with its enabled models.
  * Pure, so it is unit-tested without React.
  */
@@ -12,9 +12,9 @@ export interface PickerProvider {
   connection?: { id: string; preset: string; protocol: string; tint?: string; enabled?: boolean; keySource?: string }
   /** feat/model-picker: display name, one-line description and badge per model (from the provider's model list) */
   modelInfo?: Record<string, { name?: string; description?: string; badge?: string; kind?: 'image' | 'video' }>
-  /** BL-MODE-6: the model this provider recommends for Coding chats */
+  /** the model this provider recommends for Coding chats */
   codingModel?: string
-  /** t261u: a keyless model server (Ollama, LM Studio…) that did not answer just now */
+  /** a keyless model server (Ollama, LM Studio…) that did not answer just now */
   reachable?: false
 }
 
@@ -34,7 +34,7 @@ export interface PickerItem {
   badge?: string
   /** 对话 / 图片 / 视频: an image or video model turns the chat's messages into generation prompts */
   group?: MediaGroup
-  /** t186u: the chat's current model, no longer usable (kept so nothing switches silently) */
+  /** the chat's current model, no longer usable (kept so nothing switches silently) */
   unavailable?: boolean
 }
 
@@ -47,7 +47,7 @@ export function modelGroup(providers: PickerProvider[], current?: string): Media
   return providers.find((x) => x.id === current!.slice(0, bar))?.modelInfo?.[current!.slice(bar + 1)]?.kind ?? 'chat'
 }
 
-/** BL-MODE-6: badge on a provider's coding model in Coding chats (translated where it is shown) */
+/** badge on a provider's coding model in Coding chats (translated where it is shown) */
 export const CODING_PICK = 'Coding pick'
 
 export const isConnectionId = (id: string) => id.startsWith('conn:')
@@ -61,23 +61,23 @@ export function providerLabel(p: Pick<PickerProvider, 'id' | 'label'>): string {
 /** Why a group can't be used yet (shown under its models). */
 export function unavailableHint(p: PickerProvider): string | undefined {
   if (p.available) return undefined
-  // t186u: never an env var name in the UI
+  // never an env var name in the UI
   if (p.connection?.enabled === false) return 'Connection is off'
   if (isConnectionId(p.id) && !p.models.length) return 'No models enabled'
   return 'Add a key on Connections'
 }
 
-/** t186u: a provider the user can use right now (a working key, a reachable local server — t261u: a
+/** a provider the user can use right now (a working key, a reachable local server — a
  * stopped one is left out too) */
 export const providerUsable = (p: PickerProvider) => p.available && p.reachable !== false && p.connection?.enabled !== false && p.models.length > 0
 
 /**
- * Items for the picker: only models the user can use right now (t186u). Providers without a key, turned-off or
+ * Items for the picker: only models the user can use right now. Providers without a key, turned-off or
  * empty connections, and an unrunnable mock are left out entirely. `current` is the session's `provider|model`;
  * when it is no longer usable (key removed, model turned off) it alone stays listed, checked and marked
  * unavailable, so nothing switches silently.
  * `media`: also list image / video models (the chat composer); other pickers (schedules, best-of, roles) list chat models only.
- * `connectedOnly` (t261u, the composer's model menu): never list a model that is not connected, not even the current one
+ * `connectedOnly` (the composer's model menu): never list a model that is not connected, not even the current one
  * (the pill still names it).
  */
 export function modelPickerItems(providers: PickerProvider[], current?: string, o: { coding?: boolean; media?: boolean; connectedOnly?: boolean } = {}): PickerItem[] {
@@ -146,7 +146,7 @@ export function modelChipLabel(providers: PickerProvider[], current?: string): s
   return isConnectionId(prov) ? `${model} · ${p ? providerLabel(p) : 'removed connection'}` : model
 }
 
-/** t187u: the "Default" row: in Coding space prefers a configured coding model, else the first usable provider's default */
+/** the "Default" row: in Coding space prefers a configured coding model, else the first usable provider's default */
 export function defaultPickId(providers: (PickerProvider & { defaultModel?: string })[], o: { coding?: boolean } = {}): string | undefined {
   const usable = providers.filter((p) => providerUsable(p) && p.id !== 'mock')
   if (o.coding) {

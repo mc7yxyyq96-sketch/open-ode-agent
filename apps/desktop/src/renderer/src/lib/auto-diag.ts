@@ -1,4 +1,4 @@
-// BL-259: the problems part of core's auto-diagnostics note ("[Diagnostics after this edit …]" + per-file rows) as
+// the problems part of core's auto-diagnostics note ("[Diagnostics after this edit …]" + per-file rows) as
 // data, so the edit card can show a foldable problem list whose rows jump to the line, and mark those lines in the diff.
 // Pure (no React). Core's text format (packages/core/src/tools/lsp.ts diagnosticsAfterEdit):
 //   src/cart.ts

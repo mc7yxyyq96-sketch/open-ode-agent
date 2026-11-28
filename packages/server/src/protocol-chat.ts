@@ -1,4 +1,4 @@
-// send, config, files, usage and sub-agents (BL-342: split out of protocol.ts; types only, re-exported by protocol.ts)
+// send, config, files, usage and sub-agents (split out of protocol.ts; types only, re-exported by protocol.ts)
 import type { AgentEvent, MessageMatch, HookEntry, UsageDashboard, UsageSessionRow, HookLogEntry, HookStats, JobInfo, HelperInfo, McpServerStatus, PermissionMode, PlanExecuteMode, PlanRecord, GoalRecord, GoalRound, CheckResult, ProviderId, Session, SessionMeta, Starter, ThinkingLevel, WorkspaceProfile, SpendLimitStatus, StepInfo, ShellChange, SessionsDbStartNote } from '@ode/core'
 import type { PermissionRuleListed, PermissionRulesError } from './protocol-sessions'
 import type { AttentionKind } from './protocol-git'
@@ -7,7 +7,7 @@ type ModelMessage = ReturnType<Session['messages']>[number]
 
 export type { PlanExecuteMode, PlanRecord, GoalRecord, GoalRound, CheckResult }
 
-/** POST /api/sessions/:id/goal (BL-029b) */
+/** POST /api/sessions/:id/goal */
 export interface StartGoalBody {
   objective: string
   /** acceptance criteria, one per entry */
@@ -26,7 +26,7 @@ export interface StartGoalResponse {
   rounds: number
 }
 
-/** POST /api/sessions/:id/plan/execute (BL-029a) */
+/** POST /api/sessions/:id/plan/execute */
 export interface ExecutePlanBody {
   /** mode to run the plan in (default `default`: ask before edits) */
   mode?: PlanExecuteMode
@@ -45,33 +45,33 @@ export interface ExecutePlanResponse {
 export type ServerEvent =
   | AgentEvent
   /** `index`: stored index of the turn's user message (rewind target) */
-  /** `images` (BL-054): pictures the user attached to this message (saved files; fetch with GET /api/sessions/:id/image) */
-  /** BL-246: `notRemembered` — the message asked not to be remembered (the composer switch, or saying so) */
+  /** `images`: pictures the user attached to this message (saved files; fetch with GET /api/sessions/:id/image) */
+  /** `notRemembered` — the message asked not to be remembered (the composer switch, or saying so) */
   | { type: 'turn.start'; text: string; index?: number; images?: AttachedImage[]; notRemembered?: 'switch' | 'words' }
-  /** the session was rewound to the user message at `index` (code, conversation or both); INV-2a: `kept` = files left as you changed them, `restorePoint` = what undo puts back; `session.rewind_undone` = it was undone */
-  | { type: 'session.rewound'; index: number; code: boolean; conversation: boolean; prompt: string; restored: string[]; kept?: string[]; restorePoint?: number; /** INV-2b */ step?: StepInfo; /** INV-2c: a step + conversation rewind cut the chat mid-turn at this stored message (reload it) */ at?: number; /** INV-2d: the agent shell's folder / variables put back */ shell?: ShellChange } | { type: 'session.rewind_undone'; id: number; restored: string[]; kept: string[]; conversation: boolean; /** INV-2c: 'undo' = a redo; the chat came back / was cut again / had moved on; the point that reverses this */ kind?: 'rewind' | 'step' | 'undo' | 'edit'; chat?: 'restored' | 'cut' | 'changed'; redo?: number; /** INV-2d */ shell?: ShellChange }
-  /** `providerLabel` (BL-104): the saved connection's name for `conn:` (or connection-backed built-in) providers */
-  | { type: 'session.updated'; mode: PermissionMode; model: string; providerLabel?: string; thinking?: ThinkingLevel; /** BL-194: memory / lessons on for this chat now (effective) */ memory?: boolean; experience?: boolean; /** BL-202: switched mid-turn, not picked up by a step yet */ learningPending?: true; context?: { tokens: number; window: number; threshold: number } }
+  /** the session was rewound to the user message at `index` (code, conversation or both); `kept` = files left as you changed them, `restorePoint` = what undo puts back; `session.rewind_undone` = it was undone */
+  | { type: 'session.rewound'; index: number; code: boolean; conversation: boolean; prompt: string; restored: string[]; kept?: string[]; restorePoint?: number; step?: StepInfo; /** a step + conversation rewind cut the chat mid-turn at this stored message (reload it) */ at?: number; /** the agent shell's folder / variables put back */ shell?: ShellChange } | { type: 'session.rewind_undone'; id: number; restored: string[]; kept: string[]; conversation: boolean; /** 'undo' = a redo; the chat came back / was cut again / had moved on; the point that reverses this */ kind?: 'rewind' | 'step' | 'undo' | 'edit'; chat?: 'restored' | 'cut' | 'changed'; redo?: number; shell?: ShellChange }
+  /** `providerLabel`: the saved connection's name for `conn:` (or connection-backed built-in) providers */
+  | { type: 'session.updated'; mode: PermissionMode; model: string; providerLabel?: string; thinking?: ThinkingLevel; /** memory / lessons on for this chat now (effective) */ memory?: boolean; experience?: boolean; /** switched mid-turn, not picked up by a step yet */ learningPending?: true; context?: { tokens: number; window: number; threshold: number } }
   | { type: 'hello'; busy: boolean }
   /** the pending-message list changed (steers waiting for the next model call, then queued turns) */
   | { type: 'queue.updated'; items: QueueItem[] }
   /** background shell jobs changed (started, printed output, ended); sent live, not replayed */
   | { type: 'jobs.updated'; jobs: JobInfo[] }
-  /** BL-115c: background helpers changed (started, tool call, steered, ended); starts and ends are replayed */
+  /** background helpers changed (started, tool call, steered, ended); starts and ends are replayed */
   | { type: 'helpers.updated'; helpers: HelperInfo[] }
   /**
-   * BL-115c: auto-continue (setting helpers.autoContinue). `started`: the idle chat starts a follow-up turn for these
+   * auto-continue (setting helpers.autoContinue). `started`: the idle chat starts a follow-up turn for these
    * finished helpers (a `turn.start` with the "[auto-continue]" text follows); `limit`: not started because three
    * automatic turns already ran since the last user message; `spend`: not started because the spend hard stop holds
    */
   | { type: 'helpers.continue'; action: 'started' | 'limit' | 'spend'; helpers: string[] }
   /**
-   * BL-111: today's paid spend vs the daily limit. `warned`: near (80%) or over (warn-only); `refused`: hard stop
+   * today's paid spend vs the daily limit. `warned`: near (80%) or over (warn-only); `refused`: hard stop
    * kept queued work from starting; `stopped`: hard stop ended this turn after the call that crossed the limit
    */
-  | { type: 'spend.limit'; action: 'warned' | 'refused' | 'stopped'; status: SpendLimitStatus } | ({ type: 'turn.budget'; action: 'paused' | 'continued' | 'stopped' } & import('@ode/core').TurnBudgetAsk) // INV-6c: the per-turn budget paused / went on / ended this turn
+  | { type: 'spend.limit'; action: 'warned' | 'refused' | 'stopped'; status: SpendLimitStatus } | ({ type: 'turn.budget'; action: 'paused' | 'continued' | 'stopped' } & import('@ode/core').TurnBudgetAsk) // the per-turn budget paused / went on / ended this turn
   /**
-   * BL-218: the chat's permission rules followed a settings file edited outside the Permissions panel (by hand, git,
+   * the chat's permission rules followed a settings file edited outside the Permissions panel (by hand, git,
    * another app). `changed`: the rules in force changed (`added` / `removed` file rules); `error`: a file can't be used
    * (bad JSON or rule) and the rules from before stay in force; neither: a broken file was fixed with no rule change.
    * Live only (a view that connects later reads GET …/permissions/rules).
@@ -93,9 +93,9 @@ export interface QueueItem {
   text: string
   kind: 'queue' | 'steer'
   at: string
-  /** BL-054c: images that go with the message (already saved; thumbnails via GET /api/sessions/:id/image) */
+  /** images that go with the message (already saved; thumbnails via GET /api/sessions/:id/image) */
   images?: AttachedImage[]
-  /** BL-246: sent with the "Don't remember this message" switch on (kept until it runs) */
+  /** sent with the "Don't remember this message" switch on (kept until it runs) */
   remember?: false
 }
 
@@ -106,15 +106,15 @@ export interface SendBody {
   /** when a turn is running: `queue` (default for the desktop) runs it afterwards, `steer` injects it */
   delivery?: 'queue' | 'steer'
   /**
-   * BL-054: images for this message (PNG / JPEG / GIF / WebP, at most 6, 4.5 MB each, base64). BL-054c: also
+   * images for this message (PNG / JPEG / GIF / WebP, at most 6, 4.5 MB each, base64). also
    * allowed with `delivery` while a turn runs (they ride with the queued / steering message).
    */
   attachments?: Array<{ name?: string; mediaType?: string; data: string }>
-  /** BL-115a: false = "don't remember this" (nothing from this message is suggested as a memory) */
+  /** false = "don't remember this" (nothing from this message is suggested as a memory) */
   remember?: boolean
 }
 
-/** BL-054: an image the user attached, as recorded on the message */
+/** an image the user attached, as recorded on the message */
 export interface AttachedImage {
   path: string
   mediaType: string
@@ -135,7 +135,7 @@ export interface UpdateQueueBody {
   text?: string
   /** move between "steer this turn" and "send after this turn" (steer needs a running turn) */
   kind?: 'queue' | 'steer'
-  /** BL-054c: paths of attached images to take off the message (text or at least one image must remain) */
+  /** paths of attached images to take off the message (text or at least one image must remain) */
   removeImages?: string[]
 }
 
@@ -150,11 +150,11 @@ export interface ProviderInfo {
   id: ProviderId
   models: string[]
   defaultModel: string
-  /** BL-MODE-6: the model a Coding chat starts with until the user picks one there (a strong coder; unset = defaultModel) */
+  /** the model a Coding chat starts with until the user picks one there (a strong coder; unset = defaultModel) */
   codingModel?: string
   /** thinking levels this provider accepts (empty = no thinking control) */
   thinking: ThinkingLevel[]
-  /** BL-052b: models whose levels differ from `thinking` (e.g. GLM-5 always thinks, Gemini 3 low/high); a level they lack is sent as the nearest one */
+  /** models whose levels differ from `thinking` (e.g. GLM-5 always thinks, Gemini 3 low/high); a level they lack is sent as the nearest one */
   modelThinking?: Record<string, ThinkingLevel[]>
   /**
    * Picker details per model (relay model lists): display name, one-line description, a badge
@@ -162,11 +162,11 @@ export interface ProviderInfo {
    */
   modelInfo?: Record<string, ModelInfo>
   available: boolean // API key env var present (the value never leaves the server)
-  reachable?: false // t261u: a keyless model server (Ollama, LM Studio…) that did not answer just now; pickers leave it out
+  reachable?: false // a keyless model server (Ollama, LM Studio…) that did not answer just now; pickers leave it out
   keyEnv?: string
   /** display name (a saved connection's name); unset = the provider id */
   label?: string
-  /** BL-050b: the saved connection behind this entry (`conn:<id>` providers, or the one backing a built-in) */
+  /** the saved connection behind this entry (`conn:<id>` providers, or the one backing a built-in) */
   connection?: { id: string; preset: string; protocol: string; tint?: string; enabled?: boolean; keySource?: 'stored' | 'env' | 'none' | 'missing' }
 }
 
@@ -176,14 +176,14 @@ export interface ConfigResponse extends SessionsDbStartNote {
   providers: ProviderInfo[]
   modes: PermissionMode[]
   defaultProvider?: ProviderId
-  /** BL-372: this computer can drive the screen (composer Screen control); false/undefined = grey the toggle out */
+  /** this computer can drive the screen (composer Screen control); false/undefined = grey the toggle out */
   screenAvailable?: boolean
 }
 
 export interface SessionSummary extends SessionMeta {
   updatedAt: string
   busy: boolean
-  /** the running turn waits on the user (an approval or an AskUserQuestion), BL-084 */
+  /** the running turn waits on the user (an approval or an AskUserQuestion),*/
   attention?: AttentionKind
   /** search hit context (GET /api/sessions?q=) */
   snippet?: string
@@ -218,17 +218,17 @@ export interface FilesResponse {
   truncated: boolean
 }
 
-/** BL-106: GET /api/file?cwd=&path= : one workspace file for the read-only code peek (Read limits apply) */
+/** GET /api/file?cwd=&path=: one workspace file for the read-only code peek (Read limits apply) */
 export type FilePeekResponse =
   | { ok: true; path: string; rel: string; text: string; lines: number; size: number; mtimeMs: number; truncated: boolean }
   | { ok: false; code: 'outside' | 'secret' | 'denied' | 'missing' | 'not-a-file' | 'binary'; rel: string; message: string }
 
-/** BL-106c: GET /api/file/stat?cwd=&path= : size + mtime of a peekable file (same refusals as /api/file, nothing read) */
+/** GET /api/file/stat?cwd=&path=: size + mtime of a peekable file (same refusals as /api/file, nothing read) */
 export type FileStatResponse =
   | { ok: true; rel: string; size: number; mtimeMs: number }
   | { ok: false; code: 'outside' | 'secret' | 'denied' | 'missing' | 'not-a-file' | 'binary'; rel: string; message: string }
 
-/** BL-106e: a line around a match (only with `ctx`) */
+/** a line around a match (only with `ctx`) */
 export interface SearchContextLineRes {
   line: number
   text: string
@@ -236,7 +236,7 @@ export interface SearchContextLineRes {
   indent: number
 }
 
-/** BL-106d: GET /api/search/files?cwd=&q=&regex=1&case=1&word=1&include=&exclude=&ctx=0..5 : text search in a workspace (peek limits apply; BL-106e: `ctx` context lines, cancelled when the request is aborted) */
+/** GET /api/search/files?cwd=&q=&regex=1&case=1&word=1&include=&exclude=&ctx=0..5: text search in a workspace (peek limits apply; `ctx` context lines, cancelled when the request is aborted) */
 export interface SearchFilesResponse {
   cwd: string
   files: { path: string; count: number; lines: { line: number; text: string; pre: number; ranges: [number, number][]; indent?: number; before?: SearchContextLineRes[]; after?: SearchContextLineRes[] }[] }[]

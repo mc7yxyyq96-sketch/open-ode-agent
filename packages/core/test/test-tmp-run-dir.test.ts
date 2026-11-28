@@ -1,4 +1,4 @@
-// BL-208: the suite keeps its temp folders inside one per-run folder that is removed when the run ends
+// the suite keeps its temp folders inside one per-run folder that is removed when the run ends
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

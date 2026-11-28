@@ -1,4 +1,4 @@
-// BL-355b: draft-preview card for gated outbound sends (mail / push / post / MCP…)
+// draft-preview card for gated outbound sends (mail / push / post / MCP…)
 import type { OutboundDraft } from '@ode/core'
 import { Mail } from 'lucide-react'
 import { t as tr } from '../i18n'

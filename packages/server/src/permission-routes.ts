@@ -39,7 +39,7 @@ import type {
 import type { LiveSession } from './live-session'
 import { permissionRuleSources } from './permission-helpers'
 
-/** What permission routes need from `createApp` (split out of app.ts, BL-342). */
+/** What permission routes need from `createApp` (split out of app.ts). */
 export interface PermissionRouteDeps {
   home: string
   live: Map<string, LiveSession>
@@ -61,7 +61,7 @@ export type ApplyRuleChange = (
 export type RuleFilesFn = (cwd: string) => PermissionRulesResponse['files']
 
 /**
- * Permission audit + rules panel + check routes (BL-097 / BL-214 / BL-216 / BL-227 / BL-234 / BL-280).
+ * Permission audit + rules panel + check routes.
  * Returns helpers `createApp` still needs for ensureSession / followRules.
  */
 export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
@@ -70,7 +70,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
 } {
   const { home, live, store, getLive, auditFile, env, sandboxSupport } = d
 
-  /** BL-234: `?until=` as ms since epoch (a number or an ISO time); anything unreadable means "the newest" */
+  /** `?until=` as ms since epoch (a number or an ISO time); anything unreadable means "the newest" */
   const auditUntil = (v: string | undefined): number | undefined => {
     if (!v) return undefined
     const t = /^\d+$/.test(v) ? Number(v) : Date.parse(v)
@@ -78,13 +78,13 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
   }
 
   /**
-   * BL-227: who allowed what, when — across every chat (the desktop panel's "All chats" view). Newest `limit` entries
+   * who allowed what, when — across every chat (the desktop panel's "All chats" view). Newest `limit` entries
    * (default 1000, at most 5000), oldest first, with each chat's title; a chat deleted since is marked `missing`.
    */
   app.get('/api/permissions', (c) => {
     const n = Number(c.req.query('limit') ?? 1000)
     const limit = Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 5000) : 1000
-    // BL-234: ?until=<ms> pages back from the oldest decision on screen; `earlier` says how many older ones match
+    // ?until=<ms> pages back from the oldest decision on screen; `earlier` says how many older ones match
     const { entries, earlier }: { entries: PermissionAuditEntry[]; earlier: number } = readPermissionAuditPage(auditFile, { limit, until: auditUntil(c.req.query('until')) })
     const metas = new Map(store.list().map((m) => [m.id, m]))
     const chats: PermissionAuditChat[] = []
@@ -96,7 +96,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     return c.json(res)
   })
 
-  /** BL-097: who allowed what, when — for this session and its sub-agents */
+  /** who allowed what, when — for this session and its sub-agents */
   app.get('/api/sessions/:id/permissions', (c) => {
     const id = c.req.param('id')
     if (!store.get(id)) return c.json({ error: 'not found' }, 404)
@@ -108,12 +108,12 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
   })
 
   /**
-   * BL-214: the permission engine a chat's commands go through now: the live session's own (it has the "don't ask
+   * the permission engine a chat's commands go through now: the live session's own (it has the "don't ask
    * again" rules), or one built the same way from the settings files when the chat hasn't started yet.
    */
   function permEngineFor(l: LiveSession, o: { shell?: CommandShell; mode?: PermissionMode } = {}) {
     const own = l.session?.permissions
-    // BL-218: a chat with its own engine never re-reads the files here (a file broken by hand mustn't break the panel)
+    // a chat with its own engine never re-reads the files here (a file broken by hand mustn't break the panel)
     const settings = own ? undefined : loadSettings(l.cwd, home)
     const rules = own ? own.rules() : (settings!.permissions ?? {})
     const mode = o.mode ?? own?.mode ?? l.mode
@@ -122,7 +122,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     return { engine, rules, mode }
   }
 
-  /** BL-214: the settings files a chat's rules come from, user first */
+  /** the settings files a chat's rules come from, user first */
   function ruleFiles(cwd: string): PermissionRulesResponse['files'] {
     const files = settingsFiles(cwd, home)
     return [
@@ -134,7 +134,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
   const ruleFilePaths = (cwd: string) => ruleFiles(cwd).map((f) => f.path)
 
   function rulesResponse(l: LiveSession): PermissionRulesResponse {
-    // BL-218: a file edited by hand since the last look is picked up first (and a broken one is reported)
+    // a file edited by hand since the last look is picked up first (and a broken one is reported)
     const follower = l.rulesFollower
     follower?.check()
     const problem = follower ? follower.error() : rulesFileProblem(ruleFilePaths(l.cwd))
@@ -154,7 +154,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
   }
 
   /**
-   * BL-216: add and/or remove one rule (the Permissions panel; BL-280 also "always allow" saved to a settings file).
+   * add and/or remove one rule (the Permissions panel; also "always allow" saved to a settings file).
    * Every open chat whose rules come from a changed file gets the new rules at once, keeping its own chat rules.
    */
   function applyRuleChange(
@@ -170,7 +170,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     for (const x of live.values()) {
       if (!x.session) continue
       try {
-        // BL-218: the follower knows them exactly (a rule removed from a file by hand isn't mistaken for the chat's)
+        // the follower knows them exactly (a rule removed from a file by hand isn't mistaken for the chat's)
         x.rulesFollower?.check()
         if (x.rulesFollower) {
           chatOnly.set(x, x.rulesFollower.ownRules())
@@ -211,7 +211,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
       try {
         const base = loadSettings(x.cwd, home).permissions ?? {}
         x.session.permissions.setRules(mergeRules(base, keep))
-        // BL-218: the panel's own write is not an outside change
+        // the panel's own write is not an outside change
         x.rulesFollower?.adopt(base)
       } catch {
         // a settings file another chat reads is broken: that chat keeps its rules until it restarts
@@ -220,7 +220,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     return { changed, plans }
   }
 
-  /** BL-214: the rules in force for this chat, with where each one comes from */
+  /** the rules in force for this chat, with where each one comes from */
   app.get('/api/sessions/:id/permissions/rules', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -232,7 +232,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
   })
 
   /**
-   * BL-216: add, remove or edit (remove + add) one rule from the Permissions panel. Files keep their other keys.
+   * add, remove or edit (remove + add) one rule from the Permissions panel. Files keep their other keys.
    * Every open chat whose rules come from a changed file gets the new rules at once (from its next tool call, even
    * mid-turn), keeping its own "This chat" rules. "session" rules change only this chat's engine.
    */
@@ -269,7 +269,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     }
   })
 
-  /** BL-214: what would happen if the agent ran this command in this chat now — nothing is run */
+  /** what would happen if the agent ran this command in this chat now — nothing is run */
   app.post('/api/sessions/:id/permissions/check', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -278,7 +278,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     if (b.command.length > 4000) return c.json({ error: 'command is too long' }, 400)
     if (b.shell !== undefined && !(['bash', 'powershell', 'cmd'] as string[]).includes(b.shell)) return c.json({ error: 'shell must be bash, powershell or cmd' }, 400)
     if (b.mode !== undefined && !(PERMISSION_MODES as string[]).includes(b.mode)) return c.json({ error: `mode must be one of ${PERMISSION_MODES.join(', ')}` }, 400)
-    l.rulesFollower?.check() // BL-218
+    l.rulesFollower?.check()
     let built: ReturnType<typeof permEngineFor>
     try {
       built = permEngineFor(l, { ...(b.shell ? { shell: b.shell } : {}), ...(b.mode ? { mode: b.mode } : {}) })
@@ -287,7 +287,7 @@ export function permissionRoutes(app: Hono, d: PermissionRouteDeps): {
     }
     const command = b.command.trim()
     if (b.tool !== undefined && (typeof b.tool !== 'string' || !/^[A-Za-z][\w-]*$/.test(b.tool))) return c.json({ error: 'tool must be a tool name' }, 400)
-    // BL-217: a file / web / MCP tool call (`Edit(src/app.ts)`, an address, `mcp__github__…`) or a shell command
+    // a file / web / MCP tool call (`Edit(src/app.ts)`, an address, `mcp__github__…`) or a shell command
     const call = b.tool ? { tool: b.tool, target: command } : parseCallCheck(command)
     let explanation: CommandExplanation
     try {

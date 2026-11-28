@@ -1,4 +1,4 @@
-// BL-203f: Electron wiring for app-version.ts (memoized; read once at startup).
+// Electron wiring for app-version.ts (memoized; read once at startup).
 import { app } from 'electron'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'

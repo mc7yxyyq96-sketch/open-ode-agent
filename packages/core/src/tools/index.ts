@@ -18,7 +18,7 @@ import { goToDefinitionTool, typeInfoTool } from './lsp-nav'
 import { symbolsTool } from './lsp-symbols'
 
 export * from './types'
-export { registerSkillTool } from '../engine/defer-skill-tools' // DR-c
+export { registerSkillTool } from '../engine/defer-skill-tools'
 export * from './ask-user'
 export * from './background'
 export { listWorkspaceFiles, type WorkspaceFiles } from './files'
@@ -39,7 +39,7 @@ export type { TodoItem } from './todo'
 /** Registry of tools available to a session. */
 export class ToolRegistry {
   private tools = new Map<string, AgentTool>()
-  /** SA-39: `allow` = a restricted preset; a tool it does not pass is never registered (so never offered or run) */
+  /** `allow` = a restricted preset; a tool it does not pass is never registered (so never offered or run) */
   constructor(
     tools: AgentTool[] = [],
     private allow?: (name: string) => boolean,
@@ -86,5 +86,5 @@ export const builtinTools = (o: { applyPatch?: boolean } = {}): AgentTool[] => [
   askUserTool,
 ]
 export { peekFile, peekStat, PEEK_LIMITS, type PeekResult, type PeekRefusal, type PeekStat } from './peek'
-export { decodeForEdit, editFileWithPoint, EDIT_LIMITS, encodeForSave, openForEdit, saveEdit, type EditableFile, type EditEol, type EditOpen, type EditRefusal, type EditRefused, type EditWithPointResult, type SaveEditInput, type SaveEditResult } from './file-edit' // FE-a
+export { decodeForEdit, editFileWithPoint, EDIT_LIMITS, encodeForSave, openForEdit, saveEdit, type EditableFile, type EditEol, type EditOpen, type EditRefusal, type EditRefused, type EditWithPointResult, type SaveEditInput, type SaveEditResult } from './file-edit'
 export { searchFiles, splitGlobs, indentWidth, MAX_SEARCH_CONTEXT, type SearchContextLine, type SearchFilesOptions, type SearchFilesResult, type SearchFile, type SearchLine } from './search'

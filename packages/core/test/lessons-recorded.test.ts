@@ -1,4 +1,4 @@
-// BL-238: the "lesson recorded" chip is saved with the chat (meta.lessonsRecorded) so reopening shows it again
+// the "lesson recorded" chip is saved with the chat (meta.lessonsRecorded) so reopening shows it again
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,7 +44,7 @@ async function chat(store: SessionStore) {
   return s
 }
 
-describe('BL-238: lesson chips saved with the chat', () => {
+describe('lesson chips saved with the chat', () => {
   it('helpers: keep the newest 50, filter up to a message', () => {
     let list: ReturnType<typeof withLessonsRecorded> | undefined
     for (let i = 0; i < LESSONS_RECORDED_MAX + 5; i++) list = withLessonsRecorded(list, { index: i, at: 'x', items: [] })

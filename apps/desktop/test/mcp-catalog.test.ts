@@ -27,7 +27,7 @@ const live = (name: string, status: McpResponse['servers'][number]['status'], to
   tools: Array.from({ length: tools }, (_, i) => ({ name: `mcp__${name}__t${i}`, tool: `t${i}`, description: '' })),
 })
 
-describe('MCP catalog helpers (BL-383 / BL-383b / BL-383c)', () => {
+describe('MCP catalog helpers', () => {
   it('filters by category and text', () => {
     const list = [pv({ id: 'a', category: 'browser', name: 'Playwright' }), pv({ id: 'b', category: 'time', description: 'time zones' }), pv({ id: 'c', category: 'web' })]
     expect(filterPresets(list, 'browser', '').map((p) => p.id)).toEqual(['a'])

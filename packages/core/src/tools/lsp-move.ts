@@ -1,5 +1,5 @@
 /**
- * BL-072d: `MoveFile` — move or rename a file or folder and let the language server fix the imports that point at it
+ * `MoveFile` — move or rename a file or folder and let the language server fix the imports that point at it
  * (`workspace/willRenameFiles`, e.g. typescript-language-server). The import edits and the move are planned together,
  * shown in the approval prompt, and written in one go (checkpointed, so a rewind puts everything back). Without a
  * server that supports it the file is still moved and the reply says imports were not updated.

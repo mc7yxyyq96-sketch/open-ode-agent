@@ -1,4 +1,4 @@
-// BL-218: open chats follow permission rules that change in the settings files outside the Permissions panel
+// open chats follow permission rules that change in the settings files outside the Permissions panel
 // (a hand edit, `git pull`, another app). A cheap stat "stamp" of the files is compared before each check; only
 // when it moves are the files read again. The chat's own rules ("Allow always" in this chat) are kept on top.
 import fs from 'node:fs'

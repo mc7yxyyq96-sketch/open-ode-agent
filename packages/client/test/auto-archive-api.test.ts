@@ -1,4 +1,4 @@
-// AR-a 自动归档 over the API, the phone gateway and the phone page: off by default, preview before on, turning on
+// 自动归档 over the API, the phone gateway and the phone page: off by default, preview before on, turning on
 // tidies up at once, protected chats stay with their reason, restore / undo / keep, the phone sees archived chats and
 // can only bring one back, and the computer's list hears about every change. Nothing is ever deleted.
 import fs from 'node:fs'
@@ -43,7 +43,7 @@ async function boot() {
   return { s, store, c: new AgentClient(s.url, s.token), events }
 }
 
-describe('AR-a API', () => {
+describe('API', () => {
   it('off by default; the preview changes nothing; turning on tidies up and says so; undo puts them back', async () => {
     const { c, store, events } = await boot()
     const a = await c.autoArchive()

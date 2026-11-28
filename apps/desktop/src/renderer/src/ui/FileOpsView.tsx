@@ -1,6 +1,6 @@
-// BL-258: an open MoveFile / RenameSymbol row (and its approval card) — the files it touches as a folder tree, each
+// an open MoveFile / RenameSymbol row (and its approval card) — the files it touches as a folder tree, each
 // marked moved / edited / new / replaced / deleted with its diff one click away. The plain text (what the model read)
-// is one click away too. BL-261: the language-server check's problems sit on the tree's files (counts, marked diff rows,
+// is one click away too. the language-server check's problems sit on the tree's files (counts, marked diff rows,
 // peek at the first problem), folders sum them when folded, and the tree can be cut to just the files with problems; an
 // earlier MoveFile / RenameSymbol of a batched step takes them from the step's check.
 import { ChevronRight, CornerRightDown, Filter, Folder, FolderOpen, ScanSearch, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
@@ -61,11 +61,11 @@ export interface FileOpsCardProps {
   cwd?: string
   awaiting?: boolean
   inCard?: boolean
-  /** BL-261: an earlier MoveFile / RenameSymbol of a batched step — the step's check (on its last edit) */
+  /** an earlier MoveFile / RenameSymbol of a batched step — the step's check (on its last edit) */
   step?: StepDiagLink
-  /** BL-261: scroll to another tool card (the step's check, or an earlier edit) */
+  /** scroll to another tool card (the step's check, or an earlier edit) */
   onJump?: (toolId: string, part?: 'diag' | 'card') => void
-  /** BL-261: this card carries the step's check: file → the earlier edit card that changed it */
+  /** this card carries the step's check: file → the earlier edit card that changed it */
   editLinks?: ReadonlyMap<string, string>
 }
 
@@ -76,7 +76,7 @@ export function FileOpsCard({ v, raw, cwd, awaiting, inCard, step, onJump, editL
   const [asText, setAsText] = useState(false)
   const [onlyProbs, setOnlyProbs] = useState(false)
   const { diag } = splitAutoDiagnostics(raw)
-  // BL-261: own check → its files; an earlier op of the step → the step's check, minus files a later edit changed again
+  // own check → its files; an earlier op of the step → the step's check, minus files a later edit changed again
   const probs = useMemo(() => {
     if (diag) return entryProblems(v, parseAutoDiag(diag.text), cwd)
     if (step?.all) return entryProblems(v, step.all, cwd, (p) => !!step.laterPaths?.some((l) => sameFile(l, p, cwd) || sameFile(p, l, cwd)))
@@ -147,7 +147,7 @@ export function FileOpsCard({ v, raw, cwd, awaiting, inCard, step, onJump, editL
   )
 }
 
-/** BL-261: an earlier MoveFile / RenameSymbol of a batched step — what the step's check found in its files */
+/** an earlier MoveFile / RenameSymbol of a batched step — what the step's check found in its files */
 function StepNote({ step, probs, v, cwd, onJump }: { step: StepDiagLink; probs: ReadonlyMap<string, DiagFile>; v: FileOpsView; cwd?: string; onJump?: FileOpsCardProps['onJump'] }) {
   const last = fileName(step.checkPath)
   const later = v.files.some((f) => f.op !== 'deleted' && step.laterPaths?.some((l) => sameFile(l, f.path, cwd) || sameFile(f.path, l, cwd)))
@@ -256,7 +256,7 @@ function FileTree({ v, nodes, open, folded, awaiting, probs, onDiff, onFold }: {
 }
 
 function DirRow({ r, d, folded, probs, onFold }: { r: Row; d: FolderNode; folded: boolean; probs: ReadonlyMap<string, DiagFile>; onFold(p: string): void }) {
-  // BL-261: a folded folder sums its files' problems (open, they're on the files themselves)
+  // a folded folder sums its files' problems (open, they're on the files themselves)
   const fp = folded && probs.size ? folderProblems(d, probs) : undefined
   return (
     <div className={`fo-row dir${d.movedFrom ? ' landed' : ''}`} role="treeitem" aria-level={r.depth + 1} aria-expanded={!folded} data-fo-key={r.key} style={{ ['--d' as string]: r.depth }}>
@@ -293,7 +293,7 @@ function FileRow({ r, e, name, open, awaiting, diag, onDiff }: { r: Row; e: File
   const canPeek = !!ctx && e.op !== 'deleted' && (!awaiting || e.op === 'edited')
   const marks = entryMarks(e)
   const peek = () => ctx?.open({ path: awaiting && e.from ? e.from : e.path, ...(marks[0] ? { line: marks[0] } : {}), marks, markLabel: tr('changed line') })
-  // BL-261: the check's problems in this file — a count that opens the file at the first one, and marks on the diff rows
+  // the check's problems in this file — a count that opens the file at the first one, and marks on the diff rows
   const counts = diag ? sumCounts([diag]) : undefined
   const first = diag?.problems[0]
   const peekProblem = () => diag && ctx?.open({ path: e.path, ...(first ? { line: first.line, col: first.col } : {}), marks: problemLines(diag), markLabel: tr('problem') })

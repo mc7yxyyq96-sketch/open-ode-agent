@@ -1,7 +1,7 @@
 import { isSecretEnv, REDACTED, redactSecrets, SECRET_ENV_NAME, SECRET_PATTERNS, type RedactOptions } from './redact'
 /**
- * INV-3a: one redaction for text a person is shown — a command, a diff, a tool card, a reminder. It builds on the
- * BL-097 rules (`redactSecrets`: registered values, secret env values and well-known key formats) and adds what a
+ * one redaction for text a person is shown — a command, a diff, a tool card, a reminder. It builds on the
+ * rules (`redactSecrets`: registered values, secret env values and well-known key formats) and adds what a
  * line of shell or a diff needs: `NAME=value` / `name: value` lines whose name or value looks secret, inline
  * assignments (`DEPLOY_TOKEN=… ./deploy`, `export X=…`), secret flags (`--token …`, `--password=…`) and private key
  * blocks spread over several lines. Lines are kept (a diff keeps its shape and its +/-/space prefixes).
@@ -57,7 +57,7 @@ export function redactDisplay(text: string, o: DisplayRedactOptions = {}): Displ
   const out = text.split('\n').map((full) => {
     // a diff line keeps its +/-/space prefix; headers and hunk lines only get the plain rules
     const diffBody = kind === 'diff' && /^[+\- ]/.test(full) && !/^(?:\+\+\+|---) /.test(full)
-    // INV-7i: a numbered line (the Read tool's `     3\tAPI_KEY=…`) keeps its number and is redacted as a line of its own
+    // a numbered line (the Read tool's ` 3\tAPI_KEY=…`) keeps its number and is redacted as a line of its own
     const num = kind !== 'diff' ? /^\s*\d+\t/.exec(full)?.[0] : undefined
     const pre = diffBody ? full[0]! : (num ?? '')
     const line = diffBody ? full.slice(1) : num ? full.slice(num.length) : full

@@ -1,4 +1,4 @@
-// BL-082: Settings → Memory & instructions. What the agent remembers across chats (review, edit, forget, add),
+// Settings → Memory & instructions. What the agent remembers across chats (review, edit, forget, add),
 // the memory switches (everywhere / this chat) and the custom instructions every chat gets (~/.ode/AGENTS.md).
 import type { AgentClient } from '@ode/client'
 import type { ExperienceResponse, MemoryCandidateEntry, MemoryEntry, MemoryImportResponse, MemoryResponse, MemoryTagChangeResponse, MemoryUndoSummary } from '@ode/server'
@@ -29,16 +29,16 @@ type Props = {
   /** the open chat: its memory switch (unset = no chat open) */
   session?: { id?: string; memory?: boolean; memoryOverride?: boolean; busy: boolean; learningPending?: boolean; keptOut?: string; experience?: boolean; experienceOverride?: boolean; experienceBlockedByMemory?: boolean }
   onSessionMemory?: (v: boolean | null) => Promise<void>
-  /** BL-191: this chat's lessons switch (null = follow the setting) */
+  /** this chat's lessons switch (null = follow the setting) */
   onSessionLessons?: (v: boolean | null) => Promise<void>
-  /** BL-185: keep a chat out of past chats / let it back in (the app also updates its list); unset = the page calls the server itself */
+  /** keep a chat out of past chats / let it back in (the app also updates its list); unset = the page calls the server itself */
   onKeepOut?: (id: string, keep: boolean) => Promise<void>
   /** the page loaded or saved: keep the composer chip in step */
   onChange?: (r: MemoryResponse) => void
-  /** BL-083b: the experience store as last seen (tab badge) and its changes */
+  /** the experience store as last seen (tab badge) and its changes */
   experience?: ExperienceResponse
   onExperienceChange?: (r: ExperienceResponse) => void
-  /** BL-189: open an earlier chat from a past-chat card (the app closes this page); unset = no Open button */
+  /** open an earlier chat from a past-chat card (the app closes this page); unset = no Open button */
   onOpenSession?: (id: string) => void
   onClose(): void
 }
@@ -60,7 +60,7 @@ export function Switch({ checked, disabled, label, onChange }: { checked: boolea
   )
 }
 
-/** BL-MODE-7: which kinds of chat a user-wide memory reaches (life memory = Assistant only) */
+/** which kinds of chat a user-wide memory reaches (life memory = Assistant only) */
 function SpacePick({ m, busy, onPick, onClose }: { m: MemoryEntry; busy: boolean; onPick(c: 'both' | 'assistant' | 'coding'): void; onClose(): void }) {
   const cur = memorySpaceOf(m)
   return (
@@ -96,7 +96,7 @@ function ScopePick({ value, onChange, canProject, project }: { value: 'user' | '
   )
 }
 
-/** BL-166: what an import would add (nothing is saved until "Add N memories") */
+/** what an import would add (nothing is saved until "Add N memories") */
 function ImportPreview({ imp, busy, canProject, project, onScope, onProfile, onCancel, onImport }: {
   imp: { name: string; scope: MemoryImportScope; profile?: ProfileImportChoice; report?: MemoryImportResponse; error?: string }
   busy: boolean
@@ -202,7 +202,7 @@ function ImportPreview({ imp, busy, canProject, project, onScope, onProfile, onC
 
 type TagEdit = { id: string; tags: string[]; input: string; error?: string }
 
-/** BL-167: edit one memory's tags: chips with ×, a box (Enter or comma adds, Backspace removes the last), tags used elsewhere one click away */
+/** edit one memory's tags: chips with ×, a box (Enter or comma adds, Backspace removes the last), tags used elsewhere one click away */
 function TagEditor({ te, all, busy, onChange, onCancel, onSave }: { te: TagEdit; all: Array<{ tag: string }>; busy: boolean; onChange(te: TagEdit): void; onCancel(): void; onSave(): void }) {
   const sugg = tagSuggestions(all, te.tags, te.input)
   const commit = () => {
@@ -272,7 +272,7 @@ function TagEditor({ te, all, busy, onChange, onCancel, onSave }: { te: TagEdit;
   )
 }
 
-/** BL-167: Export ▾ → a JSON file (backup / import again) or Markdown notes (readable, also re-importable) */
+/** Export ▾ → a JSON file (backup / import again) or Markdown notes (readable, also re-importable) */
 function ExportMenu({ canJson, canMd, onPick, onClose }: { canJson: boolean; canMd: boolean; onPick(k: 'json' | 'md'): void; onClose(): void }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -321,7 +321,7 @@ function ExportMenu({ canJson, canMd, onPick, onClose }: { canJson: boolean; can
 
 type TagMgr = { renaming?: { tag: string; input: string }; removing?: string; error?: string }
 
-/** BL-173: every tag with its count; rename (or merge into a tag in use) or remove it on every memory at once */
+/** every tag with its count; rename (or merge into a tag in use) or remove it on every memory at once */
 function TagManager({ tags, items, mgr, busy, onChange, onRename, onRemove, onDone }: { tags: Array<{ tag: string; n: number }>; items: MemoryEntry[]; mgr: TagMgr; busy: boolean; onChange(m: TagMgr): void; onRename(from: string, to: string, merge: boolean): void; onRemove(tag: string): void; onDone(): void }) {
   const plan = mgr.renaming ? tagRenamePlan(items, mgr.renaming.tag, mgr.renaming.input) : undefined
   const canSave = !!plan && (plan.kind === 'rename' || plan.kind === 'merge')
@@ -437,13 +437,13 @@ function TagManager({ tags, items, mgr, busy, onChange, onRename, onRemove, onDo
   )
 }
 
-/** BL-175: "Clear…" — which memories to forget (every / Everywhere / this project / shown now), keep pinned, backup first */
+/** "Clear…" — which memories to forget (every / Everywhere / this project / shown now), keep pinned, backup first */
 interface ClearState {
   which: MemoryClearWhich
   keepPinned: boolean
-  /** BL-177: only memories not used or changed for this many days (0/undefined = any time) */
+  /** only memories not used or changed for this many days (0/undefined = any time) */
   olderThanDays?: number
-  /** BL-177: only memories Recall never returned */
+  /** only memories Recall never returned */
   unused?: boolean
   backup?: string
   error?: string
@@ -587,8 +587,8 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
   const [filter, setFilter] = useState<MemoryFilter>('all')
   const [spaceEdit, setSpaceEdit] = useState<string>()
   const [candEdit, setCandEdit] = useState<{ id: string; text: string; error?: string }>()
-  // BL-167: tag filter, tag editor, Export ▾ menu, Undo for Forget
-  // BL-173: the tag filter is kept between visits; tag manager; Undo covers tag changes too
+  // tag filter, tag editor, Export ▾ menu, Undo for Forget
+  // the tag filter is kept between visits; tag manager; Undo covers tag changes too
   const [tagFilter, setTagFilterState] = useState<string | undefined>(() => memoryTagFilterPref())
   const [tagKept, setTagKept] = useState(() => !!memoryTagFilterPref())
   const setTagFilter = (v: string | undefined) => {
@@ -602,7 +602,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
   const [undo, setUndo] = useState<{ kind: 'forget'; items: MemoryEntry[] } | { kind: 'tags'; text: string; before: MemoryTagChangeResponse['before'] }>()
   const addRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  // BL-166: a picked file's dry run, shown before anything is saved
+  // a picked file's dry run, shown before anything is saved
   const [imp, setImp] = useState<{ name: string; text: string; scope: MemoryImportScope; profile?: ProfileImportChoice; report?: MemoryImportResponse; error?: string }>()
   const project = folderName(cwd)
 
@@ -617,7 +617,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
     }
   }, [client, cwd, onChange])
   useEffect(() => void load(), [load])
-  // BL-352b: facts chats and bots saved on their own that still wait for a look (badge on the Profile & review tab)
+  // facts chats and bots saved on their own that still wait for a look (badge on the Profile & review tab)
   const [toReview, setToReview] = useState(0)
   const loadReview = useCallback(async () => {
     try {
@@ -748,7 +748,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
     }
   }
 
-  /** BL-175: forget what the Clear panel picked, in one request; Undo puts them all back */
+  /** forget what the Clear panel picked, in one request; Undo puts them all back */
   async function clearSome(items: MemoryEntry[]) {
     if (!items.length) return
     setUndo(undefined)
@@ -770,7 +770,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
     if (await run(f)) setUndo({ kind: 'forget', items })
   }
 
-  /** BL-173: rename / merge / remove a tag on every memory; the note offers Undo for 10 s */
+  /** rename / merge / remove a tag on every memory; the note offers Undo for 10 s */
   async function changeTag(kind: 'rename' | 'merge' | 'remove', from: string, to = '') {
     setUndo(undefined)
     setBusy(true)
@@ -803,7 +803,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
     const items = undo.items
     setUndo(undefined)
     if (items.length === 1) return void (await run(() => client.restoreMemory(items[0]!), t('Back again.')))
-    // BL-175: several (Clear…, Forget all) come back in one request; anything refused is said
+    // several (Clear…, Forget all) come back in one request; anything refused is said
     let msg = ''
     await run(async () => {
       msg = memoryRestoreNote(await client.restoreMemories(items))
@@ -856,7 +856,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
     try {
       const r = await client.importMemories({ text: imp.text, ...(imp.scope !== 'file' ? { scope: imp.scope } : {}), ...(cwd ? { cwd } : {}), profile: imp.profile ?? 'merge' })
       setImp(undefined)
-      // BL-352e: say what happened to the profile too
+      // say what happened to the profile too
       const prof = r.profile && (r.profile.action === 'set' || r.profile.action === 'merged' || r.profile.action === 'replaced') ? importProfileText(r.profile, false)?.text : undefined
       const added = r.added.length ? tn(r.added.length, 'Added {n} memory. Chats use it from their next step, even mid-task.', 'Added {n} memories. Chats use them from their next step, even mid-task.') : ''
       setNote([added, prof].filter(Boolean).join(' ') || t('Nothing new to add'))
@@ -879,7 +879,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
   const file = data && workspacePath(data.file, undefined, home)
   const insFile = data && workspacePath(data.instructions.path, undefined, home)
   const sessionOn = session?.memory ?? data?.enabled ?? true
-  // BL-185: kept-out changes made here reload the past-chats counts and list
+  // kept-out changes made here reload the past-chats counts and list
   const [pastKey, setPastKey] = useState(0)
   const keepOut = async (id: string, keep: boolean) => {
     if (onKeepOut) await onKeepOut(id, keep)
@@ -1150,7 +1150,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
                   <span className="grow" />
                   <Switch checked={data.autoLearn} disabled={busy || !data.enabled} label={t('Suggest memories from chats')} onChange={(v) => void run(() => client.setMemoryAutoLearn(v), v ? t('Suggestions are on.') : t('Suggestions are off.'))} />
                 </div>
-                {/* BL-183: PastChats — the agent may search and read earlier chats (default on) */}
+                {/* PastChats — the agent may search and read earlier chats (default on) */}
                 <div className="mem-switch-row sub mem-past-row" data-testid="mem-pastchats">
                   <div className="mem-switch-text">
                     <div className="mem-switch-title">{t('Look back at earlier chats')}</div>
@@ -1164,7 +1164,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
                   </div>
                   <span className="grow" />
                   <Switch checked={!!(data.enabled && data.pastChats)} disabled={busy || !data.enabled} label={t('Look back at earlier chats')} onChange={(v) => void run(() => client.setMemoryPastChats(v), v ? t('The agent can look back at earlier chats.') : t('The agent won’t look back at earlier chats.'))} />
-                  {/* BL-189: what applies to this chat and the preview span the whole row, not just the text column */}
+                  {/* what applies to this chat and the preview span the whole row, not just the text column */}
                   {data.enabled && data.pastChats && (
                     <div className="mem-past-wide">
                         {data.enabled && data.pastChats && session?.id && (
@@ -1494,7 +1494,7 @@ export function MemoryPage({ client, cwd, home, tab: initialTab = 'memories', se
   )
 }
 
-/** BL-115a: end-of-turn note: what the user said that could be remembered, with Remember / Dismiss */
+/** end-of-turn note: what the user said that could be remembered, with Remember / Dismiss */
 export function MemorySuggestNote({ items, data, client, onChanged, onOpen }: { items: MemorySuggestedItem[]; data?: MemoryResponse; client: AgentClient; onChanged(): void; onOpen(): void }) {
   const [busy, setBusy] = useState<string>()
   const [done, setDone] = useState<Record<string, 'saved' | 'gone'>>({})
@@ -1550,7 +1550,7 @@ export function MemorySuggestNote({ items, data, client, onChanged, onOpen }: { 
   )
 }
 
-/** BL-201: the chat row after saved memories changed while the agent worked (it used the new set from its next step) */
+/** the chat row after saved memories changed while the agent worked (it used the new set from its next step) */
 export function MemoryRefreshedNote({ items, data, client, onChanged, onOpen }: { items: MemoryRefreshedItem[]; data?: MemoryResponse; client?: AgentClient; onChanged(): void; onOpen(): void }) {
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
@@ -1620,7 +1620,7 @@ export function MemoryRefreshedNote({ items, data, client, onChanged, onOpen }: 
   )
 }
 
-/** BL-204: memory / lessons were switched on or off for this chat while the agent worked; it took effect at its next step */
+/** memory / lessons were switched on or off for this chat while the agent worked; it took effect at its next step */
 export function LearningSwitchedNote({
   item,
   now,

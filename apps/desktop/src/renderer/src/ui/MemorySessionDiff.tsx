@@ -1,5 +1,5 @@
 /**
- * BL-330b: "Changes by chat" on the Memory page — for each recent chat, which memories it added, removed (automatic
+ * "Changes by chat" on the Memory page — for each recent chat, which memories it added, removed (automatic
  * project notes replaced or dropped at the cap included) and edited, as a +/−/~ diff. Read-only; the memory list
  * above stays the place to edit, pin and forget.
  */

@@ -1,7 +1,7 @@
 import { loadMemorySessionChanges, memorySessionChangesFor, type SessionStore } from '@ode/core'
 import type { MemorySessionChangeEntry } from './protocol-memory-sessions'
 
-/** BL-330b: per-chat memory diffs for GET /api/memory, with the chat's title (a deleted chat keeps its entry, without a link) */
+/** per-chat memory diffs for GET /api/memory, with the chat's title (a deleted chat keeps its entry, without a link) */
 export function memorySessionsView(home: string, store: SessionStore, cwd: string | undefined): MemorySessionChangeEntry[] {
   const list = memorySessionChangesFor(loadMemorySessionChanges(home), cwd)
   if (!list.length) return []

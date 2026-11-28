@@ -1,5 +1,5 @@
-// INV-6d3: 「你的价格」 on a connection — what a relay or OpenAI-compatible endpoint charges you (¥ per 1M tokens), per
-// model or for every other model. The cost estimate next to the context ring and /cost use it (INV-6d2); nothing is
+// 「你的价格」 on a connection — what a relay or OpenAI-compatible endpoint charges you (¥ per 1M tokens), per
+// model or for every other model. The cost estimate next to the context ring and /cost use it; nothing is
 // sent anywhere, it is saved in ~/.ode/connections.json through the same PATCH as the rest of the connection.
 import type { AgentClient } from '@ode/client'
 import type { ConnectionSummary } from '@ode/server'

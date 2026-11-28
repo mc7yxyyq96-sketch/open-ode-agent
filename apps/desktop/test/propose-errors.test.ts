@@ -1,4 +1,4 @@
-// BL-240: a refused lesson suggestion (too long, a secret, over the per-turn limit, malformed, the old "no name" skill
+// a refused lesson suggestion (too long, a secret, over the per-turn limit, malformed, the old "no name" skill
 // error) says why in words on the row and in the open card; core's lesson store errors read in Chinese in Settings.
 // In step with the messages core really throws.
 import fs from 'node:fs'
@@ -46,7 +46,7 @@ const ERR = {
   legacy: 'A skill needs a name made of letters or digits.',
 }
 
-describe('BL-240: refused suggestions in words', () => {
+describe('refused suggestions in words', () => {
   it('every refusal core gives has words, in English and Chinese, with no English left in Chinese', () => {
     expect(proposeErrorText(ERR.empty)).toBe('It needs a title and text.')
     expect(proposeErrorText(ERR.title)).toBe('The title is longer than 100 characters.')
@@ -90,7 +90,7 @@ describe('BL-240: refused suggestions in words', () => {
 const row = (input: any, output: string) => ({ id: 'p1', name: 'ProposeExperience', input, status: 'error', output, isError: true }) as any
 const LONG = { kind: 'rule', title: 'Long rule', text: 'x'.repeat(640), scope: 'project' }
 
-describe('BL-240: desktop row', () => {
+describe('desktop row', () => {
   it('the hint under the row says why', () => {
     expect(failHint(row(LONG, ERR.rule))).toBe('Too long for a rule: 640 characters (at most 600).')
     zh(() => expect(failHint(row(LONG, ERR.rule))).toBe('作为规则太长：640 个字符（最多 600 个）。'))
@@ -111,7 +111,7 @@ describe('BL-240: desktop row', () => {
   })
 })
 
-describe('BL-240: lesson store errors in Settings', () => {
+describe('lesson store errors in Settings', () => {
   it('read in Chinese; English stays as core wrote it', () => {
     const msgs = [
       'A skill named "deploy" already exists (/p/.ode/skills/deploy/SKILL.md); rename this one first.',

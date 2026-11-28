@@ -1,5 +1,5 @@
 /**
- * BL-072b: language-server navigation — `GoToDefinition` (definition / type definition / implementations, with the
+ * language-server navigation — `GoToDefinition` (definition / type definition / implementations, with the
  * code) and `TypeInfo` (the hover: inferred type, signature, docs). Without a server both fall back to the code
  * index (declarations by name), labelled as such.
  */

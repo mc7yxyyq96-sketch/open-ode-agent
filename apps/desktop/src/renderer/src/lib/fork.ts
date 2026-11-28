@@ -32,7 +32,7 @@ export interface ForkOrigin {
   /** the clipped start of the message it forked before (unset: after the last answer); `first`: that was the first message */
   quote?: string
   first?: boolean
-  /** INV-2e: forked from just before an edit step / into its own folder (a new attempt) */
+  /** forked from just before an edit step / into its own folder (a new attempt) */
   step?: string
   attempt?: NonNullable<SessionMeta['forkedFrom']>['attempt']
 }

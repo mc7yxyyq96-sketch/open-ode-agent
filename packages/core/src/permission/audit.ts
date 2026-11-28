@@ -1,5 +1,5 @@
 /**
- * BL-097: permission audit trail. One JSONL line per permission decision that mattered: every prompt (and how the
+ * permission audit trail. One JSONL line per permission decision that mattered: every prompt (and how the
  * user answered it), every denial, and every edit/command that ran without a prompt (and which rule, mode or hook
  * let it). Read-only tools allowed by default are not recorded. Subjects are clipped and redacted before writing.
  */
@@ -72,11 +72,11 @@ export function auditSubject(s: { command?: string; paths?: string[] }, input: u
 export interface PermissionAuditSink {
   file?: string
   write?: (e: PermissionAuditEntry) => void
-  /** BL-097b: rotate `file` to `<name>.1.jsonl` once it would grow past this many bytes (default {@link AUDIT_MAX_BYTES}) */
+  /** rotate `file` to `<name>.1.jsonl` once it would grow past this many bytes (default {@link AUDIT_MAX_BYTES}) */
   maxBytes?: number
 }
 
-/** BL-097b: size cap of the live audit log; one rotated generation is kept, so the trail uses at most twice this. */
+/** size cap of the live audit log; one rotated generation is kept, so the trail uses at most twice this. */
 export const AUDIT_MAX_BYTES = 4 * 1024 * 1024
 
 /** `permissions.jsonl` → `permissions.1.jsonl` (the previous generation). */
@@ -162,7 +162,7 @@ export function readPermissionAudit(file: string, o: { sessionId?: string; limit
   return out.length > limit ? out.slice(-limit) : out
 }
 
-/** BL-234: one page of the audit log — the newest `limit` entries before `until`, and how many earlier ones match. */
+/** one page of the audit log — the newest `limit` entries before `until`, and how many earlier ones match. */
 export interface PermissionAuditPage {
   entries: PermissionAuditEntry[]
   /** matching entries older than the first one returned (not sent) */
@@ -170,7 +170,7 @@ export interface PermissionAuditPage {
 }
 
 /**
- * BL-234: a page of audit entries, oldest first: the newest `limit` (default 500) of one session's (or every) entry
+ * a page of audit entries, oldest first: the newest `limit` (default 500) of one session's (or every) entry
  * strictly before `until` (ms since epoch; omit for the newest), plus how many matching entries are older still.
  * Reads the live tail and the rotated generation, so "Load earlier" can reach everything still on disk.
  */
@@ -194,7 +194,7 @@ export interface AuditSummary {
   denied: number
   asked: number
   byUser: number
-  /** BL-226: decisions that involved a built-in safety check */
+  /** decisions that involved a built-in safety check */
   safety: number
 }
 
@@ -210,7 +210,7 @@ export function summarizeAudit(entries: PermissionAuditEntry[]): AuditSummary {
   return s
 }
 
-/** BL-226: which audit entries to show (all fields optional; every given one must match). */
+/** which audit entries to show (all fields optional; every given one must match). */
 export interface AuditQuery {
   outcome?: AuditOutcome
   /** only decisions a prompt was shown for */
@@ -223,7 +223,7 @@ export interface AuditQuery {
   session?: string
   /** entries at or after this time (ms since epoch) */
   since?: number
-  /** BL-232: entries strictly before this time (ms since epoch) — pages back from the oldest row shown */
+  /** entries strictly before this time (ms since epoch) — pages back from the oldest row shown */
   until?: number
   /** case-insensitive text in the subject, reason, rule or note */
   text?: string
@@ -253,7 +253,7 @@ export function filterAuditEntries(entries: PermissionAuditEntry[], f: AuditQuer
 }
 
 /**
- * BL-226: `--since` values → ms since epoch. `30m`, `2h`, `3d`, `1w`, `today` (local midnight), `yesterday`, or a
+ * `--since` values → ms since epoch. `30m`, `2h`, `3d`, `1w`, `today` (local midnight), `yesterday`, or a
  * date / date-time (`2026-11-01`, `2026-11-01T09:00`; plain dates are local midnight). Undefined when unreadable.
  */
 export function parseAuditSince(v: string, now: number = Date.now()): number | undefined {
@@ -296,7 +296,7 @@ const ACTOR_TEXT: Record<AuditActor, string> = {
 /** One readable line, e.g. `18:42:07  allowed  Bash  npm test  — you (once) · commands require approval`. */
 export function formatAuditLine(e: PermissionAuditEntry, o: { time?: (iso: string) => string } = {}): string {
   const time = o.time ? o.time(e.at) : e.at.slice(11, 19)
-  // BL-224: "always" on a safety check never added a rule (older logs): it approved once
+  // "always" on a safety check never added a rule (older logs): it approved once
   const always = e.answer === 'always' && !(e.safety && !e.rule)
   const who = e.by === 'user' ? `you (${always ? 'always' : e.answer === 'deny' ? 'denied' : 'once'})` : ACTOR_TEXT[e.by]
   const extra = [e.safety ? 'safety check' : '', e.rule ? `added ${e.rule}` : '', e.message ? `“${e.message}”` : '', e.agent ? `sub-agent ${e.agent}` : ''].filter(Boolean)

@@ -20,7 +20,7 @@ async function boot() {
   return new AgentClient(s.url, s.token)
 }
 
-describe('BL-282 /api/local-models', () => {
+describe('/api/local-models', () => {
   it('reads defaults, saves changes to the user settings file, resets with null and rejects junk', async () => {
     const c = await boot()
     const first = await c.localModels()

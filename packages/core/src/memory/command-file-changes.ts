@@ -1,5 +1,5 @@
 /**
- * BL-188: which files a shell command changed — read from the command text alone (no running, no model call, ¥0), so
+ * which files a shell command changed — read from the command text alone (no running, no model call, ¥0), so
  * past-chat recaps and "which chat changed this file?" also count `sed -i`, `mv`/`cp`/`rm`/`touch`, `> file` and
  * `tee`, `git checkout -- f` / `git restore` / `git rm` / `git mv`, `perl -pi`, `prettier --write` and `patch f`.
  *

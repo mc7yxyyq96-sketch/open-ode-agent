@@ -1,4 +1,4 @@
-// BL-185: keep one chat out of past chats from the desktop app — the chat menu item, the lock mark in the list,
+// keep one chat out of past chats from the desktop app — the chat menu item, the lock mark in the list,
 // "This chat" on Settings → Memory and the kept-out list with "Let back in"
 // @vitest-environment jsdom
 import type { MemoryResponse, PastChatsResponse, SessionSummary } from '@ode/server'
@@ -35,7 +35,7 @@ async function render(el: any) {
   return { box, $, $$, click, act, root }
 }
 
-describe('chat menu: Keep out of past chats (BL-185)', () => {
+describe('chat menu: Keep out of past chats', () => {
   const ids = (x: ReturnType<typeof sessionActions>) => x.map((a) => a.id)
   it('only while looking back is on; flips to "Let back in"; memory-off chats explain why it is off', () => {
     expect(ids(sessionActions(ls()))).not.toContain('keep-out')
@@ -96,7 +96,7 @@ function fakeClient(o: { kept?: Array<{ id: string; title?: string; cwd: string;
   }
 }
 
-describe('Settings → Memory: kept-out chats (BL-185)', () => {
+describe('Settings → Memory: kept-out chats', () => {
   const yesterday = new Date(Date.now() - 86_400_000).toISOString()
   it('lists the chats you kept out and lets one back in; the counts follow', async () => {
     const client = fakeClient({ kept: [{ id: 'b1', title: 'Severance letter', cwd: CWD, keptOutAt: yesterday }, { id: 'c1', cwd: '/w/other', keptOutAt: now }] })

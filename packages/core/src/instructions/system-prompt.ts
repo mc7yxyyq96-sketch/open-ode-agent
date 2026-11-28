@@ -19,7 +19,7 @@ export interface SkillInfo {
   path: string
   /** the skills directory it was found in */
   root?: string
-  /** BL-080: the plugin that provides it (its name is then `plugin:skill`) */
+  /** the plugin that provides it (its name is then `plugin:skill`) */
   plugin?: string
 }
 
@@ -71,9 +71,9 @@ export interface SystemPromptOptions {
   cwd: string
   mode: PermissionMode
   tools: AgentTool[]
-  /** BL-282: the code-navigation tools are hidden (local model): a one-line guideline instead of the long one */
+  /** the code-navigation tools are hidden (local model): a one-line guideline instead of the long one */
   leanTools?: boolean
-  /** BL-309b: code-nav tools are behind LoadCodeTools (guidelines tell the model to unlock them) */
+  /** code-nav tools are behind LoadCodeTools (guidelines tell the model to unlock them) */
   deferCodeTools?: boolean
   skillDirs?: string[]
   /** already-discovered skills (skips scanning skillDirs) */
@@ -81,20 +81,20 @@ export interface SystemPromptOptions {
   home?: string
   now?: Date
   worktree?: { branch: string; root: string; base: string }
-  /** BL-091: Bash runs in an OS sandbox */
+  /** Bash runs in an OS sandbox */
   sandbox?: { policy: SandboxPolicy; support?: SandboxSupport }
-  /** BL-082: long-term memories for this cwd and whether the Remember tool is offered (unset = memory off) */
-  memory?: { items: MemoryItem[]; tool: boolean; recall?: boolean; /** BL-352b: the user's profile document */ profile?: string }
-  /** BL-083: approved experience rules for this cwd and whether ProposeExperience is offered (unset = off) */
-  experience?: { rules: ExperienceItem[]; tool: boolean; /** BL-196: retired rules (with why) the agent must not follow */ retired?: Array<ExperienceItem & { why: ExperienceRetiredWhy }> }
-  /** BL-112: reply in this language (from the replyLanguage setting or the client's interface language) */
+  /** long-term memories for this cwd and whether the Remember tool is offered (unset = memory off) */
+  memory?: { items: MemoryItem[]; tool: boolean; recall?: boolean; /** the user's profile document */ profile?: string }
+  /** approved experience rules for this cwd and whether ProposeExperience is offered (unset = off) */
+  experience?: { rules: ExperienceItem[]; tool: boolean; /** retired rules (with why) the agent must not follow */ retired?: Array<ExperienceItem & { why: ExperienceRetiredWhy }> }
+  /** reply in this language (from the replyLanguage setting or the client's interface language) */
   replyLanguage?: ReplyLanguage
 }
 
 
 /**
- * SA-05 (ideas from dsh-superagent's scope and delivery rules; our own words): how to decide when work is done and how
- * to report it. Fixed text in the stable head (BL-305), so it costs one cache write, not one per turn.
+ * (ideas from dsh-superagent's scope and delivery rules; our own words): how to decide when work is done and how
+ * to report it. Fixed text in the stable head, so it costs one cache write, not one per turn.
  */
 export const DELIVERY_PROMPT = `Finishing and reporting:
 - There is no fixed step budget. Let the impact decide when to stop: a small local fix needs a quick check, a change that many files, users or outside systems depend on needs a wider one. Stop when the result is checked or you are blocked, not earlier and not later.
@@ -108,7 +108,7 @@ export interface BuiltSystemPrompt {
 }
 
 /**
- * BL-305: tools in a fixed name order so the tools payload and the env `tools:` line
+ * tools in a fixed name order so the tools payload and the env `tools:` line
  * are byte-stable across registry insertion quirks (provider prefix caches need that).
  */
 export function stableTools<T extends { name: string }>(tools: readonly T[]): T[] {
@@ -123,7 +123,7 @@ export function defaultSkillDirs(cwd: string, home = os.homedir(), o: { builtin?
     path.join(home, '.ode', 'skills'),
     path.join(home, '.claude', 'skills'),
   ]
-  // BL-382a: Ode Agent's own skills come last, so a project / user / Claude skill of the same name always wins
+  // Ode Agent's own skills come last, so a project / user / Claude skill of the same name always wins
   if (o.builtin ?? builtinSkillsEnabled()) {
     syncBuiltinSkills(home)
     dirs.push(builtinSkillsDir(home))
@@ -131,7 +131,7 @@ export function defaultSkillDirs(cwd: string, home = os.homedir(), o: { builtin?
   return dirs
 }
 
-/** the code-navigation guideline; BL-282 lean / BL-309b deferred shorten this until tools are offered */
+/** the code-navigation guideline; lean / deferred shorten this until tools are offered */
 function codeToolsLine(tools: AgentTool[], lean?: boolean, deferred?: boolean): string {
   const has = (n: string) => tools.some((t) => t.name === n)
   if (lean) {
@@ -159,7 +159,7 @@ ${codeToolsLine(o.tools, o.leanTools, o.deferCodeTools)}
 - Bash already runs in the cwd below: do not prefix commands with \`cd <cwd> &&\`. Use paths relative to the cwd.
 - Some tool calls need user approval; if one is denied, do not retry it unchanged, adjust your approach or ask.`,
   )
-  if (!o.leanTools) parts.push(DELIVERY_PROMPT) // SA-05
+  if (!o.leanTools) parts.push(DELIVERY_PROMPT)
   if (o.tools.some((t) => t.name === 'BashOutput'))
     parts.push(
       `Start dev servers, watchers and other long-running commands with Bash run_in_background, then keep working; check them with BashOutput and stop them with KillBash when they are no longer needed.`,
@@ -180,7 +180,7 @@ ${codeToolsLine(o.tools, o.leanTools, o.deferCodeTools)}
       `When a requirement is ambiguous and a wrong guess would waste work, ask with the AskUserQuestion tool (concrete options, recommended first) instead of guessing; otherwise keep going on your own.`,
     )
   if (o.replyLanguage) parts.push(replyLanguagePrompt(o.replyLanguage))
-  // BL-305: stable head first (intro already pushed), then instructions + skills, then env without
+  // stable head first (intro already pushed), then instructions + skills, then env without
   // the clock; date / memory / experience go last so a day rollover or a new memory still leaves
   // the long fixed prefix intact for provider prompt caches (DeepSeek automatic prefix cache).
   for (const ins of instructions) parts.push(`<instructions source="${ins.path}">\n${ins.content}\n</instructions>`)
@@ -211,7 +211,7 @@ tools: ${toolNames}${o.worktree ? `\nworktree: branch ${o.worktree.branch} (from
     parts.push(
       `You are working in a separate git worktree on branch ${o.worktree.branch}, so your edits do not touch the user's main checkout. Stay inside the cwd. Commit finished work on this branch when the user asks; do not merge, push, or switch branches yourself — the user merges it back from the app.`,
     )
-  // Volatile tail (BL-305): anything that changes across days or turns.
+  // Volatile tail: anything that changes across days or turns.
   parts.push(`date: ${(o.now ?? new Date()).toISOString().slice(0, 10)}`)
   if (o.memory?.profile) {
     const block = profilePrompt(o.memory.profile)

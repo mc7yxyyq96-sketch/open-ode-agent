@@ -1,5 +1,5 @@
 /**
- * BL-174: the last memory change made from the terminal, so `agent memory undo` can take it back.
+ * the last memory change made from the terminal, so `agent memory undo` can take it back.
  *
  * One entry is kept in `~/.ode/memory-undo.json` (0600): the memories a `forget` removed, or every memory's tags
  * before a tag rename / merge / remove. It is good for 24 hours; a newer change replaces it, and undoing removes it.
@@ -14,14 +14,14 @@ import { restoreMemories, restoreMemoryTags, revertMemoryEdit, type MemoryItem, 
 
 export const MEMORY_UNDO_HOURS = 24
 
-/** BL-178: where the change was made (older entries have none = the terminal) */
+/** where the change was made (older entries have none = the terminal) */
 export type MemoryUndoVia = 'terminal' | 'app'
 export const MEMORY_UNDO_VIAS: readonly MemoryUndoVia[] = ['terminal', 'app']
 
 export type MemoryUndoEntry = (
   | { kind: 'forget'; at: string; items: MemoryItem[] }
   | { kind: 'tags'; at: string; action: 'rename' | 'merge' | 'remove'; from: string; to: string; before: MemoryTagsSnapshot[] }
-  /** BL-176: `agent memory edit` — the memory as it was before */
+  /** `agent memory edit` — the memory as it was before */
   | { kind: 'edit'; at: string; before: MemoryItem }
 ) & { via?: MemoryUndoVia }
 
@@ -116,9 +116,9 @@ export function memoryTagChangePlan(items: MemoryItem[], from: string, to: strin
 }
 
 /**
- * BL-176: after the app's own Undo put memories back, drop the terminal undo entry when it is a forget whose
+ * after the app's own Undo put memories back, drop the terminal undo entry when it is a forget whose
  * memories are all there again (so `agent memory undo` doesn't offer to bring back what is already back).
- * BL-178: the same for a tag change whose tags are all back as they were, and an edit that is back as it was.
+ * the same for a tag change whose tags are all back as they were, and an edit that is back as it was.
  */
 export function settleMemoryUndo(home: string, present: readonly MemoryItem[], now = new Date()): boolean {
   const e = readMemoryUndo(home, now)
@@ -139,7 +139,7 @@ export function settleMemoryUndo(home: string, present: readonly MemoryItem[], n
   return true
 }
 
-/** BL-178: what the last change was, in a shape an app or phone can show next to an Undo button (no file paths). */
+/** what the last change was, in a shape an app or phone can show next to an Undo button (no file paths). */
 export interface MemoryUndoSummary {
   kind: MemoryUndoEntry['kind']
   /** tags only */

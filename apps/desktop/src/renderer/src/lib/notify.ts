@@ -1,8 +1,8 @@
 import type { ActivityEvent, AttentionKind, ResumedHow } from '@ode/server'
 import { t as tr } from '../i18n'
-import { maskReply, reloadSecretHints } from './mask' // INV-7i (+ INV-7j: reload on a saved key)
+import { maskReply, reloadSecretHints } from './mask' // (+ reload on a saved key)
 
-/** BL-084: notifications, the in-app inbox and sounds. Pure logic; App wires it to the activity stream. */
+/** notifications, the in-app inbox and sounds. Pure logic; App wires it to the activity stream. */
 
 export type NoticeKind = AttentionKind | 'done' | 'failed'
 
@@ -62,11 +62,11 @@ export interface InboxItem {
   durationMs?: number
   /** a sub-agent asked */
   agent?: string
-  /** BL-357c: the row's own short label instead of the kind's ("May be stuck") */
+  /** the row's own short label instead of the kind's ("May be stuck") */
   head?: string
-  /** INV-7g: how the request was answered */
+  /** how the request was answered */
   how?: ResumedHow
-  /** INV-7g: when it was answered */
+  /** when it was answered */
   doneAt?: string
 }
 
@@ -127,7 +127,7 @@ export function inboxApply(items: InboxItem[], e: ActivityEvent, ctx: ViewContex
   return [item, ...rest].slice(0, INBOX_MAX)
 }
 
-/** INV-7g: a wait ended — its row turns answered (and how) */
+/** a wait ended — its row turns answered (and how) */
 function resumedApply(items: InboxItem[], e: Extract<ActivityEvent, { kind: 'resumed' }>): InboxItem[] {
   const how = { doneAt: e.at, ...(e.how ? { how: e.how } : {}) }
   return items.map((i) => (i.requestId === e.requestId && i.sessionId === e.sessionId ? { ...i, resolved: true, read: true, ...how } : i))
@@ -189,7 +189,7 @@ export interface SystemNotice {
   title: string
   body: string
   kind: NoticeKind
-  /** INV-7i: the request a waiting notice is about (withdrawn once it is answered) */
+  /** the request a waiting notice is about (withdrawn once it is answered) */
   tag?: string
 }
 
@@ -198,7 +198,7 @@ export function systemNotice(e: ActivityEvent, s: NotifySettings, ctx: ViewConte
   const kind = noticeKind(e)
   if (!kind || !s.enabled || !s[kind]) return null
   if (ctx.focused && (s.when === 'background' || ctx.viewing === e.sessionId)) return null
-  const clip = (raw: string) => ((b) => (b.length > 220 ? `${b.slice(0, 219)}…` : b))(maskReply(raw)) // INV-7i: masked before it is cut
+  const clip = (raw: string) => ((b) => (b.length > 220 ? `${b.slice(0, 219)}…` : b))(maskReply(raw)) // masked before it is cut
   const tag = e.kind === 'waiting' && e.requestId ? { tag: e.requestId } : {}
   const where = `${ok(e)} · ${projectName(e.cwd)}`
   const body = e.kind === 'waiting' ? `${e.agent ? `[${e.agent}] ` : ''}${e.text}` : e.kind === 'turn.done' ? `${doneText(e)}${e.reason === 'stop' && e.durationMs >= 1000 ? ` (${durationLabel(e.durationMs)})` : ''}` : ''
@@ -266,7 +266,7 @@ export function playChime(c: Chime, volume: number) {
   }
 }
 
-/** INV-7i: web-API notices by request id (the main-process bridge keeps its own), so an answered request's goes away */
+/** web-API notices by request id (the main-process bridge keeps its own), so an answered request's goes away */
 const webNotices = new Map<string, { close(): void }>()
 export const rememberNotice = <N extends { close(): void }>(tag: string | undefined, n: N): N => (tag && webNotices.set(tag, n), n)
 /** withdraw the OS notification of a request that was answered (here or in another window); no-op when none is up */
@@ -276,11 +276,11 @@ export function closeSystemNotice(tag: string): void {
   webNotices.delete(tag)
 }
 
-/** INV-7i: the activity line's notice, and an answered request's (`resumed`) withdrawn */
+/** the activity line's notice, and an answered request's (`resumed`) withdrawn */
 export function activityNotice(...a: Parameters<typeof systemNotice>): SystemNotice | null {
   const e = a[0]
   if (e.kind === 'resumed' && e.requestId) closeSystemNotice(e.requestId)
-  if (e.kind === 'secrets') return void reloadSecretHints(), null // INV-7j: a key just saved is masked at once
+  if (e.kind === 'secrets') return void reloadSecretHints(), null // a key just saved is masked at once
   return systemNotice(...a)
 }
 export { loadSecretHints } from './mask'

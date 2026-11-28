@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState } from '../src'
 
-// INV-6c: per-turn budget — a turn that passes it pauses and asks continue / stop (no network: DeepSeek over a fake fetch)
+// per-turn budget — a turn that passes it pauses and asks continue / stop (no network: DeepSeek over a fake fetch)
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -97,7 +97,7 @@ async function untilPaused(c: AgentClient, id: string, text: string) {
   return { all, done }
 }
 
-describe('INV-6c per-turn budget', () => {
+describe('per-turn budget', () => {
   it('saves turnCny with the daily limit (0 / null = none) and refuses a bad value', async () => {
     const c = await boot(fakeDeepSeek().fetch)
     let r = await c.setSpendLimit({ turnCny: 0.8 })

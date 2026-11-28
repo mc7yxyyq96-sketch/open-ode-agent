@@ -1,4 +1,4 @@
-// SA-16: risk switches over the API (desktop, CLI)
+// risk switches over the API (desktop, CLI)
 import type { SaRiskSwitchView, SaRiskVia } from '@ode/core'
 
 export interface RiskSwitchEntry extends SaRiskSwitchView {

@@ -1,4 +1,4 @@
-// BL-310c: Split retained-branch merge / discard protocol (split out of protocol-git.ts)
+// Split retained-branch merge / discard protocol (split out of protocol-git.ts)
 /** POST /api/split/merge — merge one retained Split branch into HEAD (--no-ff; never pushes) */
 export interface MergeSplitBranchBody {
   cwd: string
@@ -39,7 +39,7 @@ export interface MergeSplitOrderedResponse {
   conflict?: SplitConflictHelpDto
   remaining: string[]
 }
-/** BL-310c-rerun: POST /api/split/rerun — re-run one Split child in a fresh `agent/split-rerun-*` worktree from HEAD.
+/** POST /api/split/rerun — re-run one Split child in a fresh `agent/split-rerun-*` worktree from HEAD.
  *  The old branch is kept (Discard it separately). Never merges or pushes. Answers when the child finishes. */
 export interface RerunSplitChildBody {
   cwd: string

@@ -59,7 +59,7 @@ export function Palette({ commands, onClose, initial = '' }: { commands: Command
     }
   }, [])
   const results = useMemo(() => {
-    // BL-107a: show labels in the UI language but keep the English label searchable
+    // show labels in the UI language but keep the English label searchable
     const avail = commands.filter((c) => !c.disabled).map((c) => localizeCommand(c))
     if (q.trim()) return rank(avail, q, recent).slice(0, 60)
     // no query: recents first, then each group (sessions capped)

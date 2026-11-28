@@ -6,7 +6,7 @@ import { loadExperience, promoteExperience, recordSuccessfulRun, retiredRulesFor
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-198: why a lesson was deleted, over the API
+// why a lesson was deleted, over the API
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -15,7 +15,7 @@ afterEach(async () => {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('deleted lessons with a reason over the API (BL-198)', () => {
+describe('deleted lessons with a reason over the API', () => {
   it('delete takes a reason; the list shows it; PATCH adds / clears it; bad input is refused', async () => {
     const home = tmp('exp-delwhy-home-')
     const proj = tmp('exp-delwhy-proj-')

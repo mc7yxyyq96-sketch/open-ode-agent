@@ -1,4 +1,4 @@
-// PS-a 预设 on the desktop: one small store (is the panel open, for which chat, on which tab) so the panel opens from
+// 预设 on the desktop: one small store (is the panel open, for which chat, on which tab) so the panel opens from
 // the palette, `/preset` and nothing else in App.tsx, plus the pure helpers the panel and tests use.
 import type { ChatPreset, ChatSettingsNow, PresetChange, PresetToolGroup } from '@ode/server'
 import { t } from '../i18n'

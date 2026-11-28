@@ -1,4 +1,4 @@
-// AL-a 应用锁: wires the AppLock state machine to IPC, the system idle clock and the computer's lock / sleep
+// 应用锁: wires the AppLock state machine to IPC, the system idle clock and the computer's lock / sleep
 // events. Scoped strictly to the main window (never clobbering auxiliary overlay windows); while locked the
 // window title is held at the product name, DevTools / reload are blocked, and notifications carry no chat text.
 import { join } from 'node:path'

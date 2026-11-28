@@ -1,6 +1,6 @@
 import type { ToolItem } from './group'
 import { t as tr, tn } from '../i18n'
-import { maskCommand } from './mask' // INV-7h: no key in a system notification
+import { maskCommand } from './mask' // no key in a system notification
 
 /** "● title" while the agent waits on the user. */
 export const attentionTitle = (base: string, waiting: boolean) => (waiting ? `● ${base}` : base)

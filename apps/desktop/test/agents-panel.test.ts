@@ -3,7 +3,7 @@ import type { ChatItem } from '@ode/client'
 import type { SubagentSummary } from '@ode/server'
 import { agentRows, agentsBadge, agentsSummary, awaitingChildren, childTranscript, elapsedMs, fmtCost, fmtElapsed, fmtTokens, isActive, isExternalRow, liveKey, shortModel } from '../src/renderer/src/lib/agents'
 
-// BL-027: pure helpers behind the Agents side panel and the child transcript viewer.
+// pure helpers behind the Agents side panel and the child transcript viewer.
 
 const child = (id: string, status: string) => ({ kind: 'tool', id, name: 'Read', input: {}, status }) as any
 const task = (tcid: string, agent: Record<string, unknown>): ChatItem =>
@@ -107,7 +107,7 @@ describe('child transcript', () => {
   })
 })
 
-describe('external Task rows (BL-094c)', () => {
+describe('external Task rows', () => {
   it('are awaiting while the run waits for approval, and have no child session to open', () => {
     const items = [
       { kind: 'tool', id: 'T1', name: 'Task', status: 'awaiting', input: { subagent_type: 'external', agent: 'claude', description: 'd', prompt: 'p' }, agent: { id: 'x1', role: 'external', description: 'd', model: 'external/claude', status: 'running', startedAt: 1, items: [] } },

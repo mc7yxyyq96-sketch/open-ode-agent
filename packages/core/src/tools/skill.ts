@@ -48,7 +48,7 @@ export function createSkillTool(skills: SkillInfo[], onLoad?: (name: string) => 
       const { content } = matter(fs.readFileSync(s.path, 'utf8'))
       const dir = path.dirname(s.path)
       const files = skillFiles(dir)
-      const extra = onLoad?.(s.name) // DR-c: unlock the skill's own tools (engine/defer-skill-tools.ts)
+      const extra = onLoad?.(s.name) // unlock the skill's own tools (engine/defer-skill-tools.ts)
       return {
         output: truncate(
           `<skill name="${s.name}" dir="${dir}">\n${content.trim()}\n</skill>` +

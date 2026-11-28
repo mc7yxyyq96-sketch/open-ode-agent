@@ -1,4 +1,4 @@
-// BL-191: lessons (experience) per chat in the desktop app — the composer chip mark, the chat ⋯ menu entry,
+// lessons (experience) per chat in the desktop app — the composer chip mark, the chat ⋯ menu entry,
 // "This chat" under Settings → Memory → Experience, and the palette label
 // @vitest-environment jsdom
 import type { ExperienceResponse, SessionSummary } from '@ode/server'
@@ -21,7 +21,7 @@ const now = new Date().toISOString()
 const ls = (o: Partial<ListSession> = {}): ListSession => ({ id: 'a', title: 'a', createdAt: now, ...o })
 const mem = { enabled: true, autoLearn: true, memories: [], file: '/h/m.json' } as any
 
-describe('chatLessons (BL-191)', () => {
+describe('chatLessons', () => {
   it('memory off wins, then the chat switch, then the setting', () => {
     expect(chatLessons({ memory: true, experience: true }, true)).toMatchObject({ on: true, why: 'setting-on', note: 'Follows the setting above (on).' })
     expect(chatLessons({ memory: true, experience: false }, false)).toMatchObject({ on: false, why: 'setting-off' })
@@ -51,7 +51,7 @@ describe('chatLessons (BL-191)', () => {
   })
 })
 
-describe('chat menu: Turn lessons off/on for this chat (BL-191)', () => {
+describe('chat menu: Turn lessons off/on for this chat', () => {
   const learning = { memory: true, lessons: true }
   it('offers off/on from the chat switch or the setting; memory-off chats show it disabled with why', () => {
     expect(sessionActions(ls()).map((a) => a.id)).not.toContain('lessons-off')
@@ -88,7 +88,7 @@ describe('chat menu: Turn lessons off/on for this chat (BL-191)', () => {
   })
 })
 
-describe('Memory → Experience: "This chat" (BL-191)', () => {
+describe('Memory → Experience: "This chat"', () => {
   async function mount(session: any, data: Partial<ExperienceResponse> = {}) {
     const { createRoot } = await import('react-dom/client')
     const { act } = await import('react')
@@ -133,7 +133,7 @@ describe('Memory → Experience: "This chat" (BL-191)', () => {
     await act(async () => ([...row()!.querySelectorAll('button')].find((b) => b.textContent === 'Open Memories') as HTMLElement).click())
     expect(onMemoryTab).toHaveBeenCalled()
   })
-  it('during a turn the switch still works and lands at the next step (BL-204)', async () => {
+  it('during a turn the switch still works and lands at the next step', async () => {
     const { row, onSessionLessons, act } = await mount({ memory: true, experience: true, busy: true })
     const sw = row()!.querySelector('input[role="switch"]') as HTMLInputElement
     expect(sw.disabled).toBe(false)
@@ -144,7 +144,7 @@ describe('Memory → Experience: "This chat" (BL-191)', () => {
   })
 })
 
-describe('zh (BL-191)', () => {
+describe('zh', () => {
   it('every new string has a translation', () => {
     for (const k of [
       'Off because this chat doesn’t use memory. Lessons need memory; turn memory on for this chat first.',

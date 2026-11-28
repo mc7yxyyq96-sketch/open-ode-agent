@@ -1,5 +1,5 @@
 /**
- * BL-070b: a small pool of worker threads that parse RepoMap files off the main thread. Off until a host
+ * a small pool of worker threads that parse RepoMap files off the main thread. Off until a host
  * configures it with the worker entry (`parse-worker.ts`, or the bundled `repo-map-worker.js`), because how that
  * file is found depends on how the host runs (tsx, Electron bundle). Any worker failure falls back to parsing
  * in-process, so a broken worker never breaks the tools.
@@ -22,7 +22,7 @@ export interface RepoMapWorkerConfig {
   threshold?: number
   /** stop idle threads after this long (default 20 s) */
   idleMs?: number
-  /** BL-070c: build the link graph and run PageRank in a worker when the repo has at least this many files (default 2,000) */
+  /** build the link graph and run PageRank in a worker when the repo has at least this many files (default 2,000) */
   graphThreshold?: number
 }
 
@@ -34,7 +34,7 @@ export interface RepoMapWorkerStatus {
   /** files parsed in workers so far */
   parsedFiles: number
   jobs: number
-  /** BL-070c: graphs built / rankings run in a worker so far */
+  /** graphs built / rankings run in a worker so far */
   graphs?: number
   ranks?: number
 }
@@ -171,7 +171,7 @@ export async function parseInWorkers(root: string, items: ParseJob['items'], sig
   }
 }
 
-/** BL-070c: is a repo of `n` files big enough to link and rank in a worker? */
+/** is a repo of `n` files big enough to link and rank in a worker? */
 export function useGraphWorker(n: number) {
   return !!cfg && !failed && n >= (cfg.graphThreshold ?? 2000)
 }
@@ -214,14 +214,14 @@ async function graphJob<T extends GraphReply>(job: GraphJob, signal?: AbortSigna
   }
 }
 
-/** BL-070c: build the link graph in a worker, packed (`undefined` = unavailable or failed: build it in-process) */
+/** build the link graph in a worker, packed (`undefined` = unavailable or failed: build it in-process) */
 export async function graphInWorker(input: GraphInput, signal?: AbortSignal): Promise<PackedGraph | undefined> {
   const r = await graphJob<Extract<GraphReply, { type: 'graph' }>>({ id: nextId++, type: 'graph', input }, signal)
   if (r) graphs++
   return r?.graph
 }
 
-/** BL-070c: PageRank in a worker; sends only the personalisation vector when the thread still holds this graph */
+/** PageRank in a worker; sends only the personalisation vector when the thread still holds this graph */
 export async function rankInWorker(g: Pick<Graph, 'key' | 'out'>, n: number, personal: Float64Array | undefined, signal?: AbortSignal): Promise<Float64Array | undefined> {
   let r = await graphJob<Extract<GraphReply, { type: 'rank' }>>({ id: nextId++, type: 'rank', key: g.key, n, ...(personal ? { personal } : {}) }, signal)
   // the thread was restarted (idle stop) or built another graph since: send the edges once, flat

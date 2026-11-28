@@ -1,4 +1,4 @@
-// BL-270c: Auto-review for ordinary chats (kept off client.ts, size cap).
+// Auto-review for ordinary chats (kept off client.ts, size cap).
 import type { AutoReviewResponse } from '@ode/server'
 import { ArchiveClientMethods } from './client-archive'
 
@@ -11,7 +11,7 @@ export abstract class AutoReviewClientMethods extends ArchiveClientMethods {
   setAutoReview(autoReview: boolean) {
     return this.req<AutoReviewResponse>('PUT', '/api/auto-review', { autoReview })
   }
-  /** BL-270e: pick the reviewer (`provider/model`), or null to use this chat's or the bot's own model again. */
+  /** pick the reviewer (`provider/model`), or null to use this chat's or the bot's own model again. */
   setAutoReviewModel(autoReviewModel: string | null) {
     return this.req<AutoReviewResponse>('PUT', '/api/auto-review', { autoReviewModel })
   }

@@ -1,5 +1,5 @@
 /**
- * t261u (「没连接的模型不要出现在模型选择器里」): is a keyless model server (Ollama, LM Studio, vLLM … — a connection
+ * (「没连接的模型不要出现在模型选择器里」): is a keyless model server (Ollama, LM Studio, vLLM … — a connection
  * that needs no key) answering right now? A server that is not running is not connected, so the pickers leave its
  * models out (ProviderInfo.reachable = false). Any HTTP answer counts as reachable (even 401/404); a refused
  * connection or a timeout does not. Results are cached per base URL; a stale entry is refreshed in the background

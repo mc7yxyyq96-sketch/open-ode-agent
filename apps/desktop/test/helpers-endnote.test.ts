@@ -15,7 +15,7 @@ afterEach(() => {
 const QUIT = 'Stopped when Ode Agent was closed — it won’t pick up again on its own'
 const CRASH = 'Cut off when Ode Agent ended unexpectedly — it won’t pick up again on its own'
 
-describe('BL-136 helper end note', () => {
+describe('helper end note', () => {
   it('desktop: why it stopped, and that it is from an earlier run', () => {
     expect(helperEndNote(h('h-1', { status: 'running', restored: true }))).toBeUndefined()
     expect(helperEndNote(h('h-1', { status: 'done' }))).toBeUndefined()

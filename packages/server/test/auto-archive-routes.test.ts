@@ -1,4 +1,4 @@
-// AR-a 自动归档: what only the running app knows (running / waiting / queued / open, routines, unread results) and
+// 自动归档: what only the running app knows (running / waiting / queued / open, routines, unread results) and
 // the sweep timer (once at startup, then daily, only while on).
 import fs from 'node:fs'
 import os from 'node:os'
@@ -26,7 +26,7 @@ function seeded() {
   return store
 }
 
-describe('AR-a routes', () => {
+describe('routes', () => {
   it('protected live chats: running / waiting / queued / open come from the app', async () => {
     const store = seeded()
     const app = new Hono()

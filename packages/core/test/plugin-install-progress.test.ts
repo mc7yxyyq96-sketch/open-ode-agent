@@ -24,7 +24,7 @@ function plugin(dir: string, version = '1.0.0') {
 }
 const git = (cwd: string, ...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@e.x', ...a], { cwd, stdio: 'pipe' }).toString().trim()
 
-describe('BL-080b plugin install progress and preview', () => {
+describe('plugin install progress and preview', () => {
   it('reports each step in order for a folder, and preview installs nothing', async () => {
     const src = plugin(path.join(tmp, 'src'))
     const pv = await previewPlugin({ home, source: src })

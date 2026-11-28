@@ -1,4 +1,4 @@
-// BL-310c-rerun: re-run one retained Split child in a fresh worktree from current HEAD.
+// re-run one retained Split child in a fresh worktree from current HEAD.
 // Reuses runSplit (same IsolatedTask path, same snapshot/cleanup/branch retention). Never merges,
 // never pushes, and never deletes the old branch (the user can Discard it).
 import { randomUUID } from 'node:crypto'

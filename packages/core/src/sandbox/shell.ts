@@ -4,7 +4,7 @@ import path from 'node:path'
 import { findOnPath } from '../git/path-lookup'
 
 /**
- * BL-209: the shell the Bash tool (and background jobs) run commands with.
+ * the shell the Bash tool (and background jobs) run commands with.
  * - Linux / macOS: `bash` from PATH, as before.
  * - Windows: there is no `bash` on PATH on a stock install, and `C:\Windows\System32\bash.exe` is the WSL
  *   launcher (runs in a different Linux filesystem), so look for Git for Windows' bash first: `ODE_SHELL`
@@ -91,7 +91,7 @@ export function shellPromptLine(shell: ShellInfo = currentShell(), platform: Nod
 }
 
 /**
- * BL-211: the first sentence of the Bash tool's description, naming the shell commands really run in. On Windows
+ * the first sentence of the Bash tool's description, naming the shell commands really run in. On Windows
  * without Git Bash that is PowerShell, so the model must not write bash syntax (Windows PowerShell 5.1 has no `&&`).
  */
 export function bashShellSentence(shell: ShellInfo = currentShell(), platform: NodeJS.Platform = process.platform): string {
@@ -104,7 +104,7 @@ export function bashShellSentence(shell: ShellInfo = currentShell(), platform: N
 }
 
 /**
- * BL-209: spawn options for a command's process. POSIX: its own process group (so a timeout kills the whole
+ * spawn options for a command's process. POSIX: its own process group (so a timeout kills the whole
  * tree). Windows: `detached` would open a console window per command, so stay attached and hide the window.
  */
 export function commandSpawnOptions(platform: NodeJS.Platform = process.platform): { detached: boolean; windowsHide: boolean } {
@@ -120,7 +120,7 @@ type KillDeps = {
 }
 
 /**
- * BL-211: stop a process and everything it started.
+ * stop a process and everything it started.
  * - POSIX: signal its process group (it must have been spawned with `detached: true`), else just the pid.
  * - Windows: there are no process groups or POSIX signals, and `process.kill(pid)` only ends the top process
  *   (a `pnpm dev` under it keeps running), so use `taskkill /pid <pid> /T /F`. It is always forced: console

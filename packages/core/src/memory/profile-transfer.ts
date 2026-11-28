@@ -1,5 +1,5 @@
 /**
- * BL-352e: carry the profile document (`~/.ode/profile.md`, BL-352b) in memory exports and bring it back on import.
+ * carry the profile document (`~/.ode/profile.md`) in memory exports and bring it back on import.
  *
  * - JSON export: `profile: "<text>"` next to `memories` (only when there is a profile).
  * - Markdown export: a readable `## Your profile` section (first, before the memories) whose text sits between the

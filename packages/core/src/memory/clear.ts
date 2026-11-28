@@ -1,6 +1,6 @@
 /**
- * BL-176: pick which memories a bulk "clear" takes (terminal `agent memory clear`), without changing anything.
- * Choices match the app's Clear… panel (BL-175) plus filters the app doesn't have: a tag, "not used or changed
+ * pick which memories a bulk "clear" takes (terminal `agent memory clear`), without changing anything.
+ * Choices match the app's Clear… panel plus filters the app doesn't have: a tag, "not used or changed
  * in N days", and "never recalled". Pinned memories stay unless asked.
  */
 import path from 'node:path'

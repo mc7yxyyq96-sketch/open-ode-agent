@@ -1,4 +1,4 @@
-// BL-203f: the version Ode Agent reports about itself. Packaged builds read it from app.asar/package.json through
+// the version Ode Agent reports about itself. Packaged builds read it from app.asar/package.json through
 // app.getVersion(). Dev and screenshot runs start Electron on out/main/index.js; Electron then finds no package.json
 // next to the script and reports its own version (e.g. 45.1.0). There we walk up from the script folder to
 // apps/desktop/package.json instead. Pure (fs injected) so it is unit-tested without Electron.

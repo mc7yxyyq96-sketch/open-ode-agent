@@ -1,5 +1,5 @@
 /**
- * BL-070c: the repo map's link graph (import + reference edges) and PageRank, kept free of the rest of core so the
+ * the repo map's link graph (import + reference edges) and PageRank, kept free of the rest of core so the
  * parse worker (`parse-worker.ts`) can build them off the main thread for big repos. The input is a compact,
  * structured-clone-friendly form of the parsed files (one `\0`-joined string per file instead of arrays of names).
  */
@@ -15,9 +15,9 @@ export interface Graph {
   inbound: number[]
   /** per file: symbol name → number of other files that use it */
   refs: Array<Map<string, number>>
-  /** BL-071: import-only out-edges (file → files it imports) */
+  /** import-only out-edges (file → files it imports) */
   imports: number[][]
-  /** BL-071: reference out-edges with the first linking name (file → file it uses a name from) */
+  /** reference out-edges with the first linking name (file → file it uses a name from) */
   refVia: Array<Map<number, string>>
   edges: number
 }
@@ -218,7 +218,7 @@ export function buildGraph(input: GraphInput): Graph {
 }
 
 /** personalised PageRank (damping 0.85); dangling mass goes back through the personalisation vector.
- * `seed` (same length as n) warms a small-edit re-rank so fewer iterations suffice (BL-308). */
+ * `seed` (same length as n) warms a small-edit re-rank so fewer iterations suffice. */
 export function pageRank(n: number, out: Array<Array<[number, number]>>, personal?: Float64Array, iterations = 50, seed?: Float64Array): Float64Array {
   if (!n) return new Float64Array()
   const p = personal ?? new Float64Array(n).fill(1 / n)

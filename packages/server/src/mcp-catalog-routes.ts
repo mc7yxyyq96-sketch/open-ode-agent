@@ -1,8 +1,8 @@
 /**
- * BL-383 / BL-383b / BL-383c: the presets are the MCP catalog (Extensions → MCP catalog); POST /api/mcp/presets/:id/check
+ * the presets are the MCP catalog (Extensions → MCP catalog); POST /api/mcp/presets/:id/check
  * starts one server once to test it; POST /api/mcp/presets/check-all tests every catalog server.
  * Keyed presets (GitHub, Brave Search, Slack) keep keys in the vault / env — settings.json only stores `${ENV}`.
- * BL-383c: multi-secret cards, per-workspace off (`mcp.off` in project settings.local.json), health history under ODE_HOME.
+ * multi-secret cards, per-workspace off (`mcp.off` in project settings.local.json), health history under ODE_HOME.
  * Writes only the user's ~/.ode/settings.json (except workspace off → project settings.local.json). Nothing is
  * downloaded until a server is switched on and a session (or Test) starts it.
  */
@@ -48,7 +48,7 @@ export interface McpCatalogRouteOptions {
   secrets?: McpSecretLookup
   /** an MCP preset changed: reload MCP servers */
   onMcpChanged?(): Promise<void> | void
-  /** BL-383: how a preset is tested (tests pass a fake; default starts it with checkMcpServer) */
+  /** how a preset is tested (tests pass a fake; default starts it with checkMcpServer) */
   checkServer?(name: string, config: McpServerConfig, env: NodeJS.ProcessEnv): Promise<McpCheckResult>
 }
 
@@ -57,7 +57,7 @@ export function hasNpx(env: NodeJS.ProcessEnv): boolean {
   return onPath(env, 'npx')
 }
 
-/** BL-383: is `uvx` (Python uv) on PATH? (no process is started) */
+/** is `uvx` (Python uv) on PATH? (no process is started) */
 export function hasUvx(env: NodeJS.ProcessEnv): boolean {
   return onPath(env, 'uvx')
 }
@@ -184,7 +184,7 @@ export function mcpCatalogRoutes(app: Hono, o: McpCatalogRouteOptions) {
     return c.json(presets())
   })
 
-  /** BL-383c: turn a catalog server off for one project folder without removing the global entry */
+  /** turn a catalog server off for one project folder without removing the global entry */
   app.put('/api/mcp/presets/:id/workspace', async (c) => {
     const p = mcpPreset(c.req.param('id'))
     if (!p) return c.json({ error: `unknown preset "${c.req.param('id')}"` }, 404)
@@ -207,7 +207,7 @@ export function mcpCatalogRoutes(app: Hono, o: McpCatalogRouteOptions) {
     return c.json(await runCheck(p))
   })
 
-  /** BL-383b: Test every catalog server once (keyed ones without a key are skipped as failed-with-reason) */
+  /** Test every catalog server once (keyed ones without a key are skipped as failed-with-reason) */
   app.post('/api/mcp/presets/check-all', async (c) => {
     const t0 = Date.now()
     const results: McpPresetCheckResponse[] = []

@@ -1,5 +1,5 @@
 /**
- * INV-2d: the agent shell in rewinds. The state just before a message (or a step) is the `before` of the first
+ * the agent shell in rewinds. The state just before a message (or a step) is the `before` of the first
  * state-only command recorded from there on; a code rewind (message or step) puts the folder and the non-secret
  * variables back (secret values only while still in memory, `lost` otherwise), and the restore point keeps the state
  * it replaced so undo / redo bring it back the same way.

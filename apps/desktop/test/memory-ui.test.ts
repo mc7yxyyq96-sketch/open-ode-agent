@@ -11,7 +11,7 @@ const items = [
 ]
 const res = (over: Partial<MemoryResponse> = {}): MemoryResponse => ({ enabled: true, memories: items, file: '/h/.ode/memory.json', max: { count: 200, chars: 500 }, instructions: { text: '', path: '/h/.ode/AGENTS.md', chars: 0, max: 20000 }, ...over })
 
-describe('memory settings logic (BL-082)', () => {
+describe('memory settings logic', () => {
   it('groups: this project, everywhere (newest first), other projects', () => {
     const g = groupMemories(items, '/w/shop')
     expect(g.map((x) => [x.key, x.title, x.items.map((i) => i.id)])).toEqual([

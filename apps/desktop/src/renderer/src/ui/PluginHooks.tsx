@@ -1,4 +1,4 @@
-// BL-080c: the Hooks section of a plugin page: what its hooks would run, whether they run, and the trust switch.
+// the Hooks section of a plugin page: what its hooks would run, whether they run, and the trust switch.
 import type { AgentClient } from '@ode/client'
 import type { PluginSummary } from '@ode/server'
 import { ShieldCheck, ShieldOff, Webhook } from 'lucide-react'
@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { hookRows, hooksView, trustNote, trustPrompt } from '../lib/plugin-hooks'
 import { Spinner } from './Tool'
 import { t } from '../i18n'
-import { maskCommand } from '../lib/mask' // INV-7h
+import { maskCommand } from '../lib/mask'
 
 export interface PluginHooksProps {
   client: AgentClient

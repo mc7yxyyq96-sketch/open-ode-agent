@@ -1,5 +1,5 @@
 /**
- * BL-083: experience store — lessons the agent learns from its own successful runs (self-evolution, evidence-gated).
+ * experience store — lessons the agent learns from its own successful runs (self-evolution, evidence-gated).
  *
  * Flow:
  * 1. During a turn the agent may call `ProposeExperience` with a reusable rule ("run tests with `pnpm test -- --run`
@@ -74,13 +74,13 @@ export interface ExperienceHistoryEntry {
   sessionId?: string
   /** for 'rolled-back': index of the history entry it undid */
   undoes?: number
-  /** BL-196: 'retired' — why (the user's words, or the automatic note) */
+  /** 'retired' — why (the user's words, or the automatic note) */
   reason?: string
-  /** BL-196: 'retired' by the harm check: chats since it became active that ended badly / well */
+  /** 'retired' by the harm check: chats since it became active that ended badly / well */
   auto?: { failed: number; ok: number }
 }
 
-/** BL-196: how one chat that had this lesson in its prompt ended (the latest turn there counts) */
+/** how one chat that had this lesson in its prompt ended (the latest turn there counts) */
 export interface ExperienceOutcome {
   sessionId: string
   at: string
@@ -114,11 +114,11 @@ export interface ExperienceItem {
   uses: { count: number; sessions: string[]; lastAt?: string }
   history: ExperienceHistoryEntry[]
   /**
-   * BL-180: brought in from an export (another computer or person). `runs` = successful runs it had there, `status`
+   * brought in from an export (another computer or person). `runs` = successful runs it had there, `status`
    * = what it was there. An imported lesson starts as a candidate; it is ready to approve when it had enough runs there.
    */
   imported?: { at: string; runs: number; status: ExperienceStatus }
-  /** BL-196: chats that used it (active rule in the prompt) and how they ended; one per chat, newest 50 */
+  /** chats that used it (active rule in the prompt) and how they ended; one per chat, newest 50 */
   outcomes?: ExperienceOutcome[]
 }
 
@@ -132,9 +132,9 @@ export interface ExperienceTombstone {
   deletedAt: string
   /** the item as it was, for restore */
   item: ExperienceItem
-  /** BL-198: why it was deleted (the user's words, or the retire reason it had); rules with one are named in the prompt */
+  /** why it was deleted (the user's words, or the retire reason it had); rules with one are named in the prompt */
   reason?: string
-  /** BL-198: whose words `reason` is ('agent' = carried over from an automatic retire) */
+  /** whose words `reason` is ('agent' = carried over from an automatic retire) */
   reasonBy?: 'agent' | 'user'
 }
 
@@ -170,7 +170,7 @@ function similarity(a: string, b: string): number {
 }
 const sigOf = (i: Pick<ExperienceItem, 'kind' | 'title' | 'text'>) => experienceSignature(i.kind, i.title, i.text)
 
-/** BL-180: the stored lesson that counts as the same one as `p` (same kind and place, similar words, or the same skill name) */
+/** the stored lesson that counts as the same one as `p` (same kind and place, similar words, or the same skill name) */
 export function similarExperience(d: ExperienceData, p: { kind: ExperienceKind; title: string; text: string; skillName?: string; scope: ExperienceScope; project?: string }): ExperienceItem | undefined {
   const sig = experienceSignature(p.kind, p.title, p.text)
   return d.items.find((i) => i.kind === p.kind && sameWhere(i, p) && ((p.kind === 'skill' && !!p.skillName && i.skillName === p.skillName) || (i.title === p.title && i.text === p.text) || similarity(sigOf(i), sig) >= EXPERIENCE_SIMILAR))
@@ -179,7 +179,7 @@ export function similarExperience(d: ExperienceData, p: { kind: ExperienceKind; 
 const clean = (s: string) => s.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
 const runs = (i: ExperienceItem) => new Set(i.evidence.map((e) => e.sessionId)).size
 export const experienceRuns = runs
-/** a candidate the user may approve: enough runs here, or (BL-180) enough runs where it was exported from */
+/** a candidate the user may approve: enough runs here, or enough runs where it was exported from */
 export const experienceReady = (i: ExperienceItem) => i.status === 'candidate' && (runs(i) >= EXPERIENCE_MIN_RUNS || (i.imported?.runs ?? 0) >= EXPERIENCE_MIN_RUNS)
 
 function isItem(x: any): x is ExperienceItem {
@@ -246,7 +246,7 @@ const dropsLetters = (s: string) => /\p{L}/u.test(s.normalize('NFKD').replace(/[
 const nameTag = (s: string) => createHash('sha256').update(s.normalize('NFKC').replace(/\s+/g, ' ').trim()).digest('hex')
 
 /**
- * BL-240: the kebab-case name (and folder) of a skill: from `skillName` when it has Latin letters or digits, else
+ * the kebab-case name (and folder) of a skill: from `skillName` when it has Latin letters or digits, else
  * from the title. A title in another script (e.g. all Chinese) would lose its words, so it gets a short tag from
  * the title: "发布前检查" → "skill-1a2b3c4d", "用 pnpm 跑测试" → "pnpm-1a2b3c" (same title, same name; different
  * titles, different names, so two Chinese skills never merge into one).
@@ -457,7 +457,7 @@ export function retireExperience(home: string, id: string, now = new Date(), rea
 }
 
 export const EXPERIENCE_REASON_MAX = 200
-/** BL-196: the user's "why I retired it" (checked like lesson text; '' / undefined = no reason) */
+/** the user's "why I retired it" (checked like lesson text; '' / undefined = no reason) */
 export function retireReason(reason?: string): string | undefined {
   if (reason === undefined || reason === null) return undefined
   if (typeof reason !== 'string') throw new ExperienceError('reason must be text', 'bad-input')
@@ -492,7 +492,7 @@ export function editExperience(home: string, id: string, patch: { title?: string
   )
 }
 
-/** a history entry rollback may undo: a user change, or (BL-196) an automatic retire */
+/** a history entry rollback may undo: a user change, or an automatic retire */
 export const experienceUndoable = (h: ExperienceHistoryEntry) => (h.by === 'user' || (h.action === 'retired' && !!h.auto)) && !!h.prev && h.action !== 'rolled-back'
 
 /** Undo the last user change (promote / edit / retire / restore) or automatic retire. */
@@ -531,7 +531,7 @@ export function rollbackExperience(home: string, id: string, now = new Date()): 
 
 /**
  * Delete a lesson: leaves a tombstone so it is not proposed again (restoreExperience brings it back).
- * BL-198: `reason` (optional, ≤ 200 chars) is kept on the tombstone and shown to the agent; without one, the retire
+ * `reason` (optional, ≤ 200 chars) is kept on the tombstone and shown to the agent; without one, the retire
  * reason the lesson had (the user's or the automatic note) carries over.
  */
 export function deleteExperience(home: string, id: string, now = new Date(), reason?: string): { tombstone: ExperienceTombstone; skillKept: boolean } {
@@ -552,7 +552,7 @@ export function deleteExperience(home: string, id: string, now = new Date(), rea
   return { tombstone: t, skillKept: kept }
 }
 
-/** BL-198: give a deleted lesson a reason (shown to the agent), or clear it (`undefined` / '') */
+/** give a deleted lesson a reason (shown to the agent), or clear it (`undefined` / '') */
 export function setTombstoneReason(home: string, id: string, reason?: string | null): ExperienceTombstone {
   const why = retireReason(reason ?? undefined)
   const d = loadExperience(home)
@@ -567,7 +567,7 @@ export function setTombstoneReason(home: string, id: string, reason?: string | n
   return t
 }
 
-/** BL-198: tombstones for lessons that applied in `cwd` (user-wide + this folder's), newest last */
+/** tombstones for lessons that applied in `cwd` (user-wide + this folder's), newest last */
 export function tombstonesFor(home: string, cwd: string, d = loadExperience(home)): ExperienceTombstone[] {
   return d.tombstones.filter((t) => t.scope === 'user' || (t.project && inProject(t.project, cwd)))
 }
@@ -694,7 +694,7 @@ export function saveExperienceEnabled(home: string, enabled: boolean): boolean {
   return enabled
 }
 
-/** BL-196: write experience settings (`enabled`, `autoRetire`) into ~/.ode/settings.json, keeping the rest */
+/** write experience settings (`enabled`, `autoRetire`) into ~/.ode/settings.json, keeping the rest */
 export function saveExperienceSetting(home: string, patch: { enabled?: boolean; autoRetire?: boolean }): void {
   for (const [k, v] of Object.entries(patch)) if (typeof v !== 'boolean') throw new Error(`${k} must be true or false`)
   const file = path.join(home, '.ode', 'settings.json')

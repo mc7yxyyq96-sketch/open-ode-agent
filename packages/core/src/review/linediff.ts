@@ -1,5 +1,5 @@
 /**
- * Line diff (Myers O(ND)) rendered as a git-style unified diff, used by the review panel (BL-041)
+ * Line diff (Myers O(ND)) rendered as a git-style unified diff, used by the review panel
  * for the "this turn" / "this session" scopes where the old side comes from a checkpoint blob.
  */
 

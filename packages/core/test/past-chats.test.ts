@@ -149,7 +149,7 @@ describe.each([
     expect(t.lines.at(-1)!.index).toBe(59)
     expect(t.skippedMiddle).toBeGreaterThan(0)
   })
-  it('BL-250: not-remembered user messages are skipped in search, open and recap', () => {
+  it('not-remembered user messages are skipped in search, open and recap', () => {
     const store = make() as SessionStore
     // chat A: a normal message about jitter, plus a private one-shot that alone mentions "payroll-secret"
     const a = seed(store, { title: 'Fix the flaky upload test' }, [
@@ -196,7 +196,7 @@ describe.each([
     expect((store.get(a)!.messages[2] as any).content).toMatch(/payroll-secret/)
   })
 
-  it('BL-184: a chat kept out is never searched or opened, counted apart, and can be let back in', () => {
+  it('a chat kept out is never searched or opened, counted apart, and can be let back in', () => {
     const store = make()
     const { a, off } = fill(store)
     const at = new Date('2026-10-31T12:00:00Z')

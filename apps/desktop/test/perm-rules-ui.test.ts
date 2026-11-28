@@ -1,4 +1,4 @@
-// BL-214: Permissions panel → Rules & test (rule lists with sources, the "Test a command" box)
+// Permissions panel → Rules & test (rule lists with sources, the "Test a command" box)
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -37,7 +37,7 @@ describe('rule helpers', () => {
     expect(sampleCommand('Bash(git push*)')).toBe('git push')
     expect(sampleCommand('Bash(npm run lint:*)')).toBe('npm run lint')
     expect(sampleCommand('Bash(*)')).toBeUndefined()
-    expect(sampleCommand('Edit(src/**)')).toBe('Edit(src/file)') // BL-217: file rules can be tried too
+    expect(sampleCommand('Edit(src/**)')).toBe('Edit(src/file)') // file rules can be tried too
   })
   it('explains each part of a command line and the overall verdict', () => {
     const x = check('git status --short && npm test; git push origin main')

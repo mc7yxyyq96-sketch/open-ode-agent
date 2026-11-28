@@ -1,4 +1,4 @@
-// BL-203b: first-run tour + crash reports & feedback that stay on this computer (off until the user turns them on)
+// first-run tour + crash reports & feedback that stay on this computer (off until the user turns them on)
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'

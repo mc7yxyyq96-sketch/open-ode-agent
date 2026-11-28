@@ -1,4 +1,4 @@
-// BL-070c watch mode: the Code index page says how the index keeps itself fresh between tool calls ("Kept up to
+// watch mode: the Code index page says how the index keeps itself fresh between tool calls ("Kept up to
 // date": after the agent's edits/commands, and folders watched for edits made in other apps) and what the last
 // background refresh did. Copy is checked in English and Chinese.
 // @vitest-environment jsdom

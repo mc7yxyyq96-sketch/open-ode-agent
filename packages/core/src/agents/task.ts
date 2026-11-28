@@ -40,7 +40,7 @@ export interface TaskLimits {
   maxWriters: number
   /** Task calls allowed in one user turn (default 8) */
   maxPerTurn: number
-  /** BL-277a: sub-agents running at once, readers included (unset = readers unlimited) */
+  /** sub-agents running at once, readers included (unset = readers unlimited) */
   maxRunning?: number
 }
 

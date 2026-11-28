@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// FE-a: the editable file panel over the API — the server decides (folder, secrets, conflicts), every save is undoable
+// the editable file panel over the API — the server decides (folder, secrets, conflicts), every save is undoable
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -32,7 +32,7 @@ async function boot() {
   return { c, id, s }
 }
 
-describe('FE-a file edit API', () => {
+describe('file edit API', () => {
   it('open → save → restore point → one undo puts it back', async () => {
     const { c, id } = await boot()
     const o = await c.fileForEdit(id, 'src/a.ts')

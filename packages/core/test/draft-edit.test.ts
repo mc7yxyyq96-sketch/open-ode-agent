@@ -1,4 +1,4 @@
-// INV-7d: one rule for what an answer may add or change — a deny reason (length cap) and an MCP draft's text
+// one rule for what an answer may add or change — a deny reason (length cap) and an MCP draft's text
 import { describe, expect, it } from 'vitest'
 import { answerProblem, applyDraftEdit, DENY_REASON_MAX, DRAFT_EDIT_MAX, draftEditField, draftEditText, shapeOutboundDraft } from '../src'
 

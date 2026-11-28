@@ -100,7 +100,7 @@ describe('exports redact secrets', () => {
     const parsed = JSON.parse(json)
     expect(parsed.messages[0].content).toBe(`my key is ${REDACTED}`)
   })
-  it('reports how many secrets each export hid (BL-097b)', () => {
+  it('reports how many secrets each export hid', () => {
     const md = exportSession(meta, messages, 'markdown')
     const json = exportSession(meta, messages, 'json')
     expect(md.redacted).toBe(md.content.split(REDACTED).length - 1)

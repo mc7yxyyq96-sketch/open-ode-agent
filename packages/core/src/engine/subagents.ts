@@ -1,7 +1,7 @@
 import { runSplit } from './split'
 import { splitInput, type SplitInput } from '../agents/split'
 import type { WorktreeInfo } from '../git/worktree'
-// BL-340b: Task / background-helper runners moved out of the `createSession` closure. No behavior change.
+// Task / background-helper runners moved out of the `createSession` closure. No behavior change.
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -124,17 +124,17 @@ export interface SubagentDeps {
 
 export function createSubagents({ o, id, modelId, store, registry, permissions, ctx, agentRoles, taskLimits, writerSlots, helpers, children, jobs, sandboxState, checkpoints, checkpointIndex, hookConfig, followParentRules, createChild, runTool }: SubagentDeps) {
   let tasksThisTurn = 0
-  // NS-d: this session's level (main chat 0); every session below one main chat shares one Task budget per main-chat turn
+  // this session's level (main chat 0); every session below one main chat shares one Task budget per main-chat turn
   const depth = o.agentDepth ?? 0
   const tree: AgentTree = o.agentTree ?? { nested: 0, max: taskLimits.maxPerTurn }
   const maxDepth = () => o.maxAgentDepth ?? userMaxAgentDepth(o.home)
-  /** NS-a: running foreground sub-agents and the switch that stops just that one */
+  /** running foreground sub-agents and the switch that stops just that one */
   const foreground = new Map<string, AbortController>()
-  // BL-277a: every sub-agent (readers too) holds one of these while it runs; unlimited unless the user set a number
+  // every sub-agent (readers too) holds one of these while it runs; unlimited unless the user set a number
   const runSlots = new Slots(taskLimits.maxRunning ?? Number.POSITIVE_INFINITY)
-  /** the options of a Task child (also used to wake a finished child up again for a follow-up, NS-a) */
+  /** the options of a Task child (also used to wake a finished child up again for a follow-up) */
   function childOptions(role: AgentRole, tools: ReturnType<typeof toolsForRole>, childId: string, model: SessionOptions['model'], childModelId: string, worktree?: WorktreeInfo, level = depth + 1, writeScope?: readonly string[]): SessionOptions {
-    // NS-d: below the depth limit a sub-agent gets the Task tool (same roles, one writer slot of its own)
+    // below the depth limit a sub-agent gets the Task tool (same roles, one writer slot of its own)
     const max = Math.max(1, maxDepth())
     const nest = level < max ? agentRoles : []
     const childCwd = worktree?.path ?? o.cwd
@@ -235,7 +235,7 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
       let error: string | undefined
       let reason = 'stop'
       const stats = { steps: 0, toolCalls: 0, inputTokens: 0, outputTokens: 0 }
-      // NS-a: you can stop this one sub-agent (the parent turn goes on); the turn's own stop still stops it too
+      // you can stop this one sub-agent (the parent turn goes on); the turn's own stop still stops it too
       const own = new AbortController()
       const onTurnAbort = () => own.abort()
       ctx.signal?.addEventListener('abort', onTurnAbort, { once: true })
@@ -306,7 +306,7 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
       return { output: truncate(summary, 20_000) + footer, isError: status !== 'done' }
     }
 
-    /** BL-115c: start a background helper for a Task call and return at once */
+    /** start a background helper for a Task call and return at once */
     function startHelper(toolCallId: string, input: TaskInput, role: AgentRole, childId: string, childModelId: string, writer: boolean, makeChild: () => Session): { output: string; isError: boolean } {
       if (input.id || input.depends_on?.length) return { output: 'run_in_background cannot be combined with id / depends_on: start helpers for independent work only.', isError: true }
       let held = false
@@ -360,16 +360,16 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
     try { return yield* runSplit(toolCallId, input, o.cwd, ctx.signal, (callId, task, wt) => runTask(callId, task, wt)) }
     catch (e) { return { output: `Split failed: ${e instanceof Error ? e.message : String(e)}`, isError: true } }
   }
-  /** NS-a: a direct child of this chat that the user may talk to (a Task sub-agent with a stored session) */
+  /** a direct child of this chat that the user may talk to (a Task sub-agent with a stored session) */
   function ownChild(childId: string) {
     const s = store.get(childId)
-    // NS-d: a sub-agent of a sub-agent belongs to this chat too (found through its parents, at most 3 levels)
+    // a sub-agent of a sub-agent belongs to this chat too (found through its parents, at most 3 levels)
     let up = s?.meta.parentId
     for (let i = 0; up && up !== id && i < 3; i++) up = store.get(up)?.meta.parentId
     if (!s || up !== id) throw new ChildTalkError('not-found', 'no sub-agent with that id in this chat')
     return s
   }
-  /** NS-d: the running sub-agent (of this chat) that runs `childId` in its own turn, when it is deeper than a direct child */
+  /** the running sub-agent (of this chat) that runs `childId` in its own turn, when it is deeper than a direct child */
   function runningVia(childId: string): Session | undefined {
     for (const c of children.values()) {
       try {
@@ -379,7 +379,7 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
     return undefined
   }
 
-  /** NS-a: where a child is now: running in the foreground, running as a (background or follow-up) helper, or ended */
+  /** where a child is now: running in the foreground, running as a (background or follow-up) helper, or ended */
   function childState(childId: string): ChildState {
     ownChild(childId)
     if (foreground.has(childId)) return { state: 'running', how: 'foreground' }
@@ -390,7 +390,7 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
   }
 
   /**
-   * NS-a: you send a sub-agent a message. Running → it is steered (read before its next model call). Ended → it wakes up
+   * you send a sub-agent a message. Running → it is steered (read before its next model call). Ended → it wakes up
    * with its whole history as a background helper on the same session; its updated report reaches the main agent the
    * way every helper report does (next tool result or next message), marked as a follow-up from you.
    */
@@ -469,7 +469,7 @@ export function createSubagents({ o, id, modelId, store, registry, permissions, 
     return { kind: 'resumed', helper: h.id }
   }
 
-  /** NS-a: stop one sub-agent (foreground: the parent turn goes on with "stopped by the user"; helper: as StopHelper) */
+  /** stop one sub-agent (foreground: the parent turn goes on with "stopped by the user"; helper: as StopHelper) */
   async function stopChild(childId: string): Promise<boolean> {
     const now = childState(childId)
     if (now.state !== 'running') return false

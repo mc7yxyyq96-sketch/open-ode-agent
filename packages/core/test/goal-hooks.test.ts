@@ -21,7 +21,7 @@ import {
   type HooksConfig,
 } from '../src'
 
-// BL-029e (user decision 2026-10-29 14:53): goal check commands fire PreToolUse/PostToolUse hooks as a Bash call.
+// (user decision 2026-10-29 14:53): goal check commands fire PreToolUse/PostToolUse hooks as a Bash call.
 
 let dir: string
 beforeEach(() => {

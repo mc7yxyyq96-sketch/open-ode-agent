@@ -1,6 +1,6 @@
 import type { DiffLine } from './diff'
 
-/** Pure helpers for the review panel (BL-041): file tree, folding unchanged lines, comments → agent message. */
+/** Pure helpers for the review panel: file tree, folding unchanged lines, comments → agent message. */
 
 export interface TreeNode<F extends { path: string } = { path: string }> {
   /** label: one segment, or several joined with `/` when a folder holds only one folder */

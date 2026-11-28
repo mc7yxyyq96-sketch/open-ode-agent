@@ -348,7 +348,7 @@ button.chip:hover:not(:disabled) {
   font-weight: var(--fw-medium, 500);
   color: var(--text-1);
 }
-/* BL-102b: the composer row folds its chrome at narrow chat widths (lib/composer-bar.ts) */
+/* the composer row folds its chrome at narrow chat widths (lib/composer-bar.ts) */
 .composer-bar > * {
   flex: none;
 }
@@ -575,7 +575,7 @@ button.chip:hover:not(:disabled) {
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 0;
   height: 100%;
   transition: grid-template-columns var(--dur-slow) var(--ease-out);
-  /* BL-102b: the panel never squeezes the chat below 440px; in windows too small for 320 + 440
+  /* the panel never squeezes the chat below 440px; in windows too small for 320 + 440
      the two share the room (chat >= 340, panel >= 280). Mirrors panelRoom() in lib/panel-width.ts. */
   --panel-fit: min(
     var(--panel-w),
@@ -585,7 +585,7 @@ button.chip:hover:not(:disabled) {
 .app.with-panel {
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--panel-fit);
 }
-/* BL-102d: icon rail (lib/sidebar.ts SIDEBAR_RAIL); --panel-fit above follows it */
+/* icon rail (lib/sidebar.ts SIDEBAR_RAIL); --panel-fit above follows it */
 .app.sidebar-rail {
   --sidebar-w: 56px;
 }
@@ -924,7 +924,7 @@ button.chip:hover:not(:disabled) {
   left: 0;
   right: 0;
   bottom: 0;
-  /* BL-207: above the thread's floating chips (Branch from here, z-index 2), which used to paint over the composer */
+  /* above the thread's floating chips (Branch from here, z-index 2), which used to paint over the composer */
   z-index: 4;
   padding: var(--sp-6) var(--sp-6) var(--sp-3);
   background: linear-gradient(to bottom, transparent, var(--bg) 28%);
@@ -944,7 +944,7 @@ button.chip:hover:not(:disabled) {
   color: var(--text-3);
   opacity: 0.72;
 }
-/* BL-MODE-4a: one chat shell per mode. Assistant = conversation (roomy type, rounder composer, no path);
+/* one chat shell per mode. Assistant = conversation (roomy type, rounder composer, no path);
    Coding = workbench (status line under the composer: folder · branch · changes). */
 .dock-project {
   display: inline-flex;
@@ -986,7 +986,7 @@ button.chip:hover:not(:disabled) {
   }
 }
 
-/* BL-composer-character: + · mode · sandbox · memory · screen · ring · model · mic · send; skills/layout in + */
+/* + · mode · sandbox · memory · screen · ring · model · mic · send; skills/layout in + */
 .composer-bar.slim {
   gap: 6px;
 }
@@ -1018,7 +1018,7 @@ button.chip:hover:not(:disabled) {
 .ctx-ring.bare svg {
   display: block;
 }
-/* BL-composer-align: keep the dock under the chat column (same right inset as .transcript) */
+/* keep the dock under the chat column (same right inset as.transcript) */
 .mode-coding.layout-workbench.with-panel .dock-meta {
   justify-content: flex-start;
   padding-left: 4px;
@@ -1140,7 +1140,7 @@ button.usage:hover:not(:disabled) {
 .approval-strip .kbd {
   margin-left: 6px;
 }
-/* BL-210: the strip only shows while the card is out of view; this brings the card back */
+/* the strip only shows while the card is out of view; this brings the card back */
 .approval-strip .strip-jump {
   display: inline-flex;
   align-items: center;
@@ -1365,7 +1365,7 @@ button.usage:hover:not(:disabled) {
   border-bottom: 0;
 }
 .md th {
-  /* BL-207: a short header ("Crowds") never splits mid-word in a narrow chat; the table scrolls instead */
+  /* a short header ("Crowds") never splits mid-word in a narrow chat; the table scrolls instead */
   white-space: nowrap;
   overflow-wrap: normal;
   background: var(--surface-1);
@@ -1519,7 +1519,7 @@ button.usage:hover:not(:disabled) {
   font-size: var(--fs-13);
   color: var(--text-2);
 }
-/* BL-247: ProposeExperience — title on its own line (≤2), verb + outcome stay on the first line (always, not only when narrow) */
+/* ProposeExperience — title on its own line (≤2), verb + outcome stay on the first line (always, not only when narrow) */
 .trow.wrap2 .trow-head {
   flex-wrap: wrap;
   row-gap: 2px;
@@ -1559,7 +1559,7 @@ button.usage:hover:not(:disabled) {
 .trow.tone-bad .trow-icon {
   color: var(--danger);
 }
-/* BL-239: an open ProposeExperience row shows the lesson, not the text written for the model */
+/* an open ProposeExperience row shows the lesson, not the text written for the model */
 .propose-card {
   padding: 10px 12px;
   border-radius: var(--r-md);
@@ -1596,7 +1596,7 @@ button.usage:hover:not(:disabled) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* BL-240: a suggestion the agent made that wasn't taken (too long, a secret, over the per-turn limit…) */
+/* a suggestion the agent made that wasn't taken (too long, a secret, over the per-turn limit…) */
 .propose-card.failed {
   border-left-color: var(--danger);
 }
@@ -1811,7 +1811,7 @@ button.usage:hover:not(:disabled) {
   max-height: 420px;
   overflow: auto;
 }
-/* BL-103: the frame hosts the change minimap and the "3 of 8" pill over the scroller */
+/* the frame hosts the change minimap and the "3 of 8" pill over the scroller */
 .diff-frame {
   position: relative;
   isolation: isolate;
@@ -1940,7 +1940,7 @@ button.usage:hover:not(:disabled) {
   opacity: 0.35;
   cursor: default;
 }
-/* BL-103c: the enclosing class / function stays pinned above the rows while a diff scrolls */
+/* the enclosing class / function stays pinned above the rows while a diff scrolls */
 .diff-sticky {
   position: absolute;
   top: 0;
@@ -2047,7 +2047,7 @@ button.usage:hover:not(:disabled) {
     }
   }
 }
-/* BL-011: long diffs are windowed; keep the browser from re-anchoring scroll as rows swap */
+/* long diffs are windowed; keep the browser from re-anchoring scroll as rows swap */
 .diff.virtual {
   overflow-anchor: none;
 }
@@ -2152,7 +2152,7 @@ button.usage:hover:not(:disabled) {
   padding: 10px 10px 10px 14px;
   animation: reveal var(--dur-med) var(--ease-out);
 }
-/* BL-220: a fresh approval ignores presses for a moment (a quick double press can't approve the next one) */
+/* a fresh approval ignores presses for a moment (a quick double press can't approve the next one) */
 .approval.arming .approval-acts .btn:not(.ghost) {
   opacity: 0.55;
   transition: opacity var(--dur-fast) var(--ease-out);
@@ -2231,7 +2231,7 @@ button.usage:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--warn) 55%, var(--border));
 }
 
-/* BL-222: built-in safety check (sudo, rm -rf, secret files, writes outside the project): asked every time, no "always" */
+/* built-in safety check (sudo, rm -rf, secret files, writes outside the project): asked every time, no "always" */
 .approval-safety {
   display: flex;
   flex-direction: column;
@@ -2274,7 +2274,7 @@ button.usage:hover:not(:disabled) {
   min-width: 0;
 }
 
-/* BL-355b: outbound draft preview card */
+/* outbound draft preview card */
 .outbound-draft {
   display: flex;
   flex-direction: column;
@@ -2321,7 +2321,7 @@ button.usage:hover:not(:disabled) {
 .outbound-draft-note { margin-top: 2px; }
 .approval-draft .approval-row { margin-top: 8px; justify-content: flex-end; }
 
-/* BL-091b: approval to run one command outside the OS sandbox */
+/* approval to run one command outside the OS sandbox */
 .card.awaiting.escalation {
   border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
   box-shadow: 0 0 0 3px var(--danger-soft);
@@ -2430,7 +2430,7 @@ button.usage:hover:not(:disabled) {
   height: 100%;
   display: flex;
   flex-direction: column;
-  /* BL-016: the panel content slides in with the column (260ms) instead of being uncovered */
+  /* the panel content slides in with the column (260ms) instead of being uncovered */
   transform: translateX(28px);
   opacity: 0;
   transition:
@@ -2635,7 +2635,7 @@ button.usage:hover:not(:disabled) {
   max-width: 520px;
 }
 .hero-mark {
-  /* BL-110: the Ode Agent mark in white on the brand tile; the letters are holes, so the gradient shows through */
+  /* the Ode Agent mark in white on the brand tile; the letters are holes, so the gradient shows through */
   display: grid;
   place-items: center;
   color: var(--logo-ink);
@@ -2842,7 +2842,7 @@ button.usage:hover:not(:disabled) {
   overflow: hidden;
 }
 
-/* ---------- new-session screen: repo-derived starters (BL-014b) ---------- */
+/* ---------- new-session screen: repo-derived starters ---------- */
 .session-start {
   gap: var(--sp-5);
   padding-top: 5vh;
@@ -3265,7 +3265,7 @@ button.usage:hover:not(:disabled) {
   outline: none;
 }
 
-/* ── context compaction (BL-020) ───────────────────────── */
+/* ── context compaction ───────────────────────── */
 .compaction {
   display: flex;
   flex-direction: column;
@@ -3813,7 +3813,7 @@ button.usage:hover:not(:disabled) {
   outline: none;
 }
 
-/* ---------- thinking level (BL-015b) ---------- */
+/* ---------- thinking level ---------- */
 .effort {
   display: inline-flex;
   align-items: flex-end;
@@ -3894,7 +3894,7 @@ button.usage:hover:not(:disabled) {
   color: var(--accent);
 }
 
-/* ---------- BL-022: steering & queued messages ---------- */
+/* ---------- steering & queued messages ---------- */
 .queue-panel {
   margin: 0 var(--sp-4) -1px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
@@ -4005,7 +4005,7 @@ button.usage:hover:not(:disabled) {
   color: var(--text-3);
   font-style: italic;
 }
-/* BL-054c: images waiting with a queued or steering message */
+/* images waiting with a queued or steering message */
 .queue-imgs {
   flex: none;
   display: inline-flex;
@@ -4156,7 +4156,7 @@ button.usage:hover:not(:disabled) {
   }
 }
 
-/* ---------- BL-023: background jobs ---------- */
+/* ---------- background jobs ---------- */
 .dock-meta {
   position: relative;
   align-items: center;
@@ -4435,7 +4435,7 @@ button.usage:hover:not(:disabled) {
   animation: none;
 }
 
-/* ---------- window chrome (BL-016): data-chrome is set from the main process ---------- */
+/* ---------- window chrome: data-chrome is set from the main process ---------- */
 :root[data-chrome='mac'] .brand {
   padding-left: 84px;
 }
@@ -4464,7 +4464,7 @@ button.usage:hover:not(:disabled) {
   padding-right: calc(var(--sp-2) + var(--wco-right));
 }
 
-/* ---------- rewind (BL-024) ---------- */
+/* ---------- rewind ---------- */
 .msg.user {
   position: relative;
   align-items: center;
@@ -4710,7 +4710,7 @@ button.usage:hover:not(:disabled) {
   }
 }
 
-/* ---------- hooks (BL-025) ---------- */
+/* ---------- hooks ---------- */
 .hook-chips {
   display: flex;
   flex-direction: column;
@@ -5046,7 +5046,7 @@ button.usage:hover:not(:disabled) {
   font-weight: normal;
 }
 
-/* ---- context ring hover card (BL-053) ---- */
+/* ---- context ring hover card ---- */
 .ctx-wrap {
   position: relative;
   display: inline-flex;
@@ -5201,7 +5201,7 @@ button.usage:hover:not(:disabled) {
   justify-content: center;
 }
 
-/* ---- usage dashboard (BL-053) ---- */
+/* ---- usage dashboard ---- */
 .ud-overlay {
   padding-top: 6vh;
 }
@@ -5783,7 +5783,7 @@ button.ud-tr:disabled {
   margin-bottom: 0;
 }
 
-/* ---------- Agents panel + child transcript (BL-027) ---------- */
+/* ---------- Agents panel + child transcript ---------- */
 .app.panel-wide {
   --panel-w: 520px;
 }
@@ -6132,7 +6132,7 @@ button.ud-tr:disabled {
   color: var(--danger);
   font-size: var(--fs-12);
 }
-/* NS-c 可对话的子会话 */
+/* 可对话的子会话 */
 .ns-crumbs {
   display: flex;
   align-items: center;
@@ -6292,7 +6292,7 @@ button.ud-tr:disabled {
   --panel-w: clamp(360px, 38vw, 520px);
 }
 
-/* ---------- fork from any message (BL-096a) ---------- */
+/* ---------- fork from any message ---------- */
 .msg-actions {
   display: inline-flex;
   align-items: center;
@@ -6412,7 +6412,7 @@ button.fork-src:hover {
   }
 }
 
-/* ---------- session context menu, pin / archive, rename (BL-096b) ---------- */
+/* ---------- session context menu, pin / archive, rename ---------- */
 .ctx-menu {
   position: fixed;
   z-index: 60;
@@ -6483,7 +6483,7 @@ button.fork-src:hover {
 .session.menu-open .s-kept {
   visibility: hidden;
 }
-/* BL-185: a chat kept out of past chats */
+/* a chat kept out of past chats */
 .s-kept {
   display: grid;
   place-items: center;
@@ -6601,7 +6601,7 @@ button.fork-src:hover {
   }
 }
 
-/* ---- BL-096c: search hits, find in session ---- */
+/* ---- search hits, find in session ---- */
 .s-snippet mark {
   background: var(--find-hit);
   color: var(--find-hit-text);
@@ -6756,7 +6756,7 @@ button.fork-src:hover {
   word-break: break-word;
 }
 
-/* ---------- delegation plan (BL-028) ---------- */
+/* ---------- delegation plan ---------- */
 .agent-pid {
   font-size: 11px;
   padding: 0 5px;
@@ -7101,7 +7101,7 @@ button.fork-src:hover {
   text-overflow: ellipsis;
 }
 
-/* ---------- Git panel + branch chip (BL-040) ---------- */
+/* ---------- Git panel + branch chip ---------- */
 .app.panel-git {
   --panel-w: clamp(360px, 32vw, 480px);
 }
@@ -7436,7 +7436,7 @@ button.chip.branch:focus-visible {
 .git-name {
   font-size: var(--fs-13);
   white-space: nowrap;
-  /* BL-212: name and folder both give way (the folder 3× faster) instead of a "…r" stub */
+  /* name and folder both give way (the folder 3× faster) instead of a "…r" stub */
   flex: 0 1 auto;
   min-width: 2.5em;
   overflow: hidden;
@@ -7476,7 +7476,7 @@ button.chip.branch:focus-visible {
 .git-toggle:focus-visible {
   opacity: 1;
 }
-/* BL-106c: open the file in the code peek */
+/* open the file in the code peek */
 .git-peek {
   flex: none;
   opacity: 0;
@@ -7615,7 +7615,7 @@ button.chip.branch:focus-visible {
   min-width: 4ch;
 }
 
-/* ---- review dialog (BL-041) ---- */
+/* ---- review dialog ---- */
 .review-chip {
   display: inline-flex;
   align-items: center;
@@ -8010,7 +8010,7 @@ button.gap.fold:hover {
 .sr.gap.fold {
   padding-left: 62px;
 }
-/* BL-103b: the unchanged stretch between two hunks of an Edit/Write diff */
+/* the unchanged stretch between two hunks of an Edit/Write diff */
 .dl.gap.hunk-gap,
 .sr.gap.hunk-gap {
   display: flex;
@@ -8108,7 +8108,7 @@ button.gap.fold:hover {
   font-size: 11px;
 }
 
-/* ---- BL-042: task worktrees ---- */
+/* ---- task worktrees ---- */
 .chip.worktree {
   height: 22px;
   padding: 0 8px;
@@ -8365,7 +8365,7 @@ button.gap.fold:hover {
   max-width: 16ch;
 }
 
-/* ---- notifications: bell + inbox popover (BL-084) ---- */
+/* ---- notifications: bell + inbox popover ---- */
 .bell-btn {
   position: relative;
   display: grid;
@@ -8845,7 +8845,7 @@ button.gap.fold:hover {
   }
 }
 
-/* BL-030: retry banner and loop guard */
+/* retry banner and loop guard */
 .retry-card,
 .loop-card {
   position: relative;
@@ -8863,7 +8863,7 @@ button.gap.fold:hover {
 .loop-card {
   padding-bottom: 11px;
 }
-/* BL-301b: a longer wait mid-turn reads calmer (accent, not warning): the work is kept */
+/* a longer wait mid-turn reads calmer (accent, not warning): the work is kept */
 .retry-card.resume {
   border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 75%), var(--surface-1);
@@ -8981,7 +8981,7 @@ button.gap.fold:hover {
   color: var(--warn);
 }
 
-/* ---------- BL-060b: resizable side panel ---------- */
+/* ---------- resizable side panel ---------- */
 .side-panel {
   position: relative;
 }
@@ -9047,7 +9047,7 @@ button.gap.fold:hover {
   background: var(--warn-soft);
 }
 
-/* ---- responsive header (BL-102): lib/topbar.ts plans what fits; the title always keeps room ---- */
+/* ---- responsive header: lib/topbar.ts plans what fits; the title always keeps room ---- */
 .topbar > .grow {
   flex: 1 1 0;
   min-width: 0;
@@ -9057,7 +9057,7 @@ button.gap.fold:hover {
 }
 .topbar .crumbs > .crumb-project {
   /* the planner reserves room for it; only the session title gives way.
-     BL-210: px, not 16ch, so it matches TOPBAR.projectMax in lib/topbar.ts (16ch was ~137px, the plan said 120) */
+     px, not 16ch, so it matches TOPBAR.projectMax in lib/topbar.ts (16ch was ~137px, the plan said 120) */
   flex: none;
   max-width: 120px;
 }
@@ -9132,7 +9132,7 @@ button.gap.fold:hover {
   display: none;
 }
 
-/* BL-061b: images returned by tools (screenshots, image files, MCP pictures) */
+/* images returned by tools (screenshots, image files, MCP pictures) */
 .timgs {
   margin: 4px 0 8px 22px;
   display: flex;
@@ -9256,7 +9256,7 @@ button.gap.fold:hover {
   cursor: pointer;
 }
 
-/* ---------- sidebar rail + peek (BL-102d) ---------- */
+/* ---------- sidebar rail + peek ---------- */
 .brand-row {
   display: flex;
   align-items: center;
@@ -9285,7 +9285,7 @@ button.gap.fold:hover {
 }
 .sidebar.rail {
   align-items: center;
-  /* BL-212: visible so the footer menus (language, More) can open beside the rail */
+  /* visible so the footer menus (language, More) can open beside the rail */
   overflow: visible;
   position: relative;
   z-index: 6;
@@ -9404,7 +9404,7 @@ button.gap.fold:hover {
 .rail-status.sdot.m-failed {
   box-shadow: none;
 }
-/* BL-029f: the latest goal around a rail monogram — one arc per acceptance round */
+/* the latest goal around a rail monogram — one arc per acceptance round */
 .rail-goal-ring {
   position: absolute;
   inset: 0;
@@ -9484,7 +9484,7 @@ button.gap.fold:hover {
 .rail-foot > .faint {
   display: none;
 }
-/* BL-212: the rail's footer menus open to its right, bottom-aligned with their button */
+/* the rail's footer menus open to its right, bottom-aligned with their button */
 .rail-foot .menu.top {
   bottom: 0;
   left: calc(100% + 19px); /* past the 56px rail edge: 13px inset + 30px button + 19px = 62px */
@@ -9536,7 +9536,7 @@ button.gap.fold:hover {
   }
 }
 
-/* ---------- BL-102e: per-session group colours + drag a tab between groups ---------- */
+/* ---------- per-session group colours + drag a tab between groups ---------- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -9546,7 +9546,7 @@ button.gap.fold:hover {
   white-space: nowrap;
 }
 
-/* ---------- BL-029a: plan document card + plan-ready strip ---------- */
+/* ---------- plan document card + plan-ready strip ---------- */
 .plan-card {
   margin: 8px 0;
   overflow: visible;
@@ -9815,7 +9815,7 @@ button.gap.fold:hover {
   }
 }
 
-/* ── BL-029b Goal mode ─────────────────────────────────────────── */
+/* ── Goal mode ─────────────────────────────────────────── */
 .goal-card {
   margin: 8px 0;
   overflow: hidden;
@@ -10104,7 +10104,7 @@ button.gap.fold:hover {
 .gk.failed .gk-detail {
   color: var(--danger);
 }
-/* BL-029e: a check's PreToolUse/PostToolUse hook runs, under its row */
+/* a check's PreToolUse/PostToolUse hook runs, under its row */
 .gk-item {
   list-style: none;
   min-width: 0;
@@ -10509,7 +10509,7 @@ button.gap.fold:hover {
   background: var(--warn-soft);
 }
 
-/* BL-081 Extensions page */
+/* Extensions page */
 .ext-overlay {
   padding-top: 4vh;
 }
@@ -11153,7 +11153,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---- BL-080b: add / update / remove plugins ---- */
+/* ---- add / update / remove plugins ---- */
 .ext-add-btn {
   gap: 6px;
 }
@@ -11491,7 +11491,7 @@ button.ext-row:disabled {
   color: var(--danger);
 }
 
-/* BL-080d: per-session plugin picker (header chip + popover) */
+/* per-session plugin picker (header chip + popover) */
 .plugpick-wrap {
   position: relative;
   flex: none;
@@ -11697,7 +11697,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---- BL-080f: marketplace Browse view ---- */
+/* ---- marketplace Browse view ---- */
 .ext-nav-sep {
   height: 1px;
   margin: var(--sp-2) var(--sp-2);
@@ -11748,7 +11748,7 @@ button.ext-row:disabled {
   margin-top: var(--sp-2);
 }
 
-/* ── BL-050a Connections page ─────────────────────────────────────── */
+/* ── Connections page ─────────────────────────────────────── */
 .connect-actions {
   display: flex;
   flex-wrap: wrap;
@@ -12014,7 +12014,7 @@ button.ext-row:disabled {
   flex: 1;
   min-width: 0;
 }
-/* BL-273: relay health check report */
+/* relay health check report */
 .conn-card {
   padding: var(--sp-4);
   border-radius: var(--r-lg);
@@ -12105,7 +12105,7 @@ button.ext-row:disabled {
 .conn-models li.on {
   color: var(--text-1);
 }
-/* BL-282: local model speed card; BL-282b: self-hosted servers */
+/* local model speed card; self-hosted servers */
 .conn-deploy-why {
   display: block;
   margin-top: 4px;
@@ -12179,7 +12179,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-050b: provider / connection dot in the model picker */
+/* provider / connection dot in the model picker */
 .model-dot {
   display: inline-block;
   width: 8px;
@@ -12193,7 +12193,7 @@ button.ext-row:disabled {
   opacity: 0.55;
 }
 
-/* BL-104: settings-change row in the transcript (mode / model / thinking; only what changed) */
+/* settings-change row in the transcript (mode / model / thinking; only what changed) */
 .settings-notice {
   align-self: center;
   display: flex;
@@ -12289,7 +12289,7 @@ button.ext-row:disabled {
 .sn-seg.mode-fullAccess {
   border-color: color-mix(in srgb, var(--mode-full) 30%, transparent);
 }
-/* BL-194: memory / lessons switched — on reads as the accent, off stays quiet with a dashed edge */
+/* memory / lessons switched — on reads as the accent, off stays quiet with a dashed edge */
 .sn-seg.sn-on .sn-icon,
 .sn-seg.sn-on .sn-val {
   color: var(--accent);
@@ -12321,7 +12321,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---- BL-097b permission audit panel ---- */
+/* ---- permission audit panel ---- */
 .audit-panel {
   display: flex;
   flex-direction: column;
@@ -12543,7 +12543,7 @@ button.ext-row:disabled {
 .audit-facts code {
   font-size: 11px;
 }
-/* BL-224: built-in safety checks are tagged on the row, not only inside it */
+/* built-in safety checks are tagged on the row, not only inside it */
 .audit-icon {
   position: relative;
 }
@@ -12580,7 +12580,7 @@ button.ext-row:disabled {
 .audit-sum-part {
   white-space: pre;
 }
-/* BL-224: five filters (with Safety) can outgrow the narrow panel, so the strip wraps */
+/* five filters (with Safety) can outgrow the narrow panel, so the strip wraps */
 .audit-filters:has(.audit-filter[data-filter='safety']) {
   flex-wrap: wrap;
 }
@@ -12632,7 +12632,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---- BL-227: Decisions panel — this chat / all chats, search, time range, day and chat groups ---- */
+/* ---- Decisions panel — this chat / all chats, search, time range, day and chat groups ---- */
 .audit-scope {
   display: flex;
   gap: 2px;
@@ -12889,7 +12889,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-051 Settings → Sub-agents: model per role */
+/* Settings → Sub-agents: model per role */
 .rm-page {
   width: min(820px, calc(100vw - 40px));
 }
@@ -13020,7 +13020,7 @@ button.ext-row:disabled {
   margin-top: var(--sp-2);
 }
 
-/* ---------- BL-054a: image attachments in the composer ---------- */
+/* ---------- image attachments in the composer ---------- */
 .composer-box {
   position: relative;
 }
@@ -13175,7 +13175,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-054b vision relay */
+/* vision relay */
 .timg-chip.relay {
   color: var(--success);
   border-color: color-mix(in srgb, var(--success) 35%, transparent);
@@ -13263,7 +13263,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-080c plugin hook trust */
+/* plugin hook trust */
 .ext-hooks-sec h3 .grow {
   flex: 1;
 }
@@ -13329,7 +13329,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-094b external agent run card + settings card */
+/* external agent run card + settings card */
 .xa-switch {
   position: relative;
   flex: none;
@@ -13390,7 +13390,7 @@ button.ext-row:disabled {
   flex-shrink: 0;
 }
 
-/* ---------- BL-043b: GitHub in the Git panel ---------- */
+/* ---------- GitHub in the Git panel ---------- */
 .gh {
   display: flex;
   flex-direction: column;
@@ -13398,7 +13398,7 @@ button.ext-row:disabled {
   min-width: 0;
 }
 
-/* ---------- BL-091b: sandbox chip + Settings → Sandbox ---------- */
+/* ---------- sandbox chip + Settings → Sandbox ---------- */
 .chip.sandbox {
   gap: 5px;
   padding: 0 9px;
@@ -13574,7 +13574,7 @@ button.ext-row:disabled {
   color: var(--success);
   background: var(--success-soft);
 }
-/* BL-209: a mode this system can't run (Windows), and the saved-but-unusable notice's fix button */
+/* a mode this system can't run (Windows), and the saved-but-unusable notice's fix button */
 .sbx-unusable {
   font-size: 10.5px;
   font-weight: var(--fw-medium);
@@ -13600,7 +13600,7 @@ button.ext-row:disabled {
 .sbx-radio.on {
   border: 5px solid var(--accent);
 }
-/* BL-091c: default vs your choice, and the "off on this machine" notice */
+/* default vs your choice, and the "off on this machine" notice */
 .sbx-origin {
   font-size: 10.5px;
   font-weight: var(--fw-medium);
@@ -13734,7 +13734,7 @@ button.ext-row:disabled {
   background: var(--danger-soft);
 }
 
-/* ---- BL-082: Memory & instructions ---- */
+/* ---- Memory & instructions ---- */
 .mem-page {
   width: min(760px, calc(100vw - 48px));
 }
@@ -14112,7 +14112,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-100: interactive answers (```widget) ---------- */
+/* ---------- interactive answers (```widget) ---------- */
 .widget {
   margin: 0 0 14px;
   border-radius: var(--r-lg);
@@ -14133,7 +14133,7 @@ button.ext-row:disabled {
 .seg.widget-seg button:disabled {
   opacity: 0.45;
 }
-/* BL-165: fix a broken widget */
+/* fix a broken widget */
 .codeblock.numbered .cb-line {
   position: relative;
   padding-left: calc(var(--ln-w, 2ch) + 16px);
@@ -14183,7 +14183,7 @@ button.ext-row:disabled {
     animation: none;
   }
 }
-/* BL-152: select / hide / crop */
+/* select / hide / crop */
 .att-chip .att-edit {
   display: inline-grid;
   place-items: center;
@@ -14200,7 +14200,7 @@ button.ext-row:disabled {
   color: var(--accent);
 }
 
-/* ---------- BL-106: code peek (file:line links + read-only viewer) ---------- */
+/* ---------- code peek (file:line links + read-only viewer) ---------- */
 .app.panel-file {
   --panel-w: clamp(400px, 38vw, 640px);
 }
@@ -14436,7 +14436,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-072b: language-server errors appended to an edit result */
+/* language-server errors appended to an edit result */
 .pill.err-pill {
   gap: 4px;
   color: var(--danger);
@@ -14466,7 +14466,7 @@ button.ext-row:disabled {
   overflow: auto;
 }
 
-/* BL-072e: only warnings (level "errors and warnings") — amber instead of red */
+/* only warnings (level "errors and warnings") — amber instead of red */
 .pill.warn-pill {
   gap: 4px;
   color: var(--warn);
@@ -14482,7 +14482,7 @@ button.ext-row:disabled {
 .auto-diag.warn-only .auto-diag-body {
   border-top-color: color-mix(in srgb, var(--warn) 22%, var(--border));
 }
-/* BL-259: the auto-diagnostics strip as a foldable problem list (rows jump to the line) */
+/* the auto-diagnostics strip as a foldable problem list (rows jump to the line) */
 .pill.err-pill,
 .pill.warn-pill {
   white-space: nowrap;
@@ -14725,7 +14725,7 @@ button.ext-row:disabled {
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
 }
-/* BL-072e: Language servers page — "Report: Errors | Errors and warnings" */
+/* Language servers page — "Report: Errors | Errors and warnings" */
 .ls-level {
   display: flex;
   flex-wrap: wrap;
@@ -14758,7 +14758,7 @@ button.ext-row:disabled {
   flex-basis: 100%;
 }
 
-/* ---- BL-106b: code peek find / go to line / open in editor / diff gutter links ---- */
+/* ---- code peek find / go to line / open in editor / diff gutter links ---- */
 .peek {
   position: relative;
 }
@@ -14901,7 +14901,7 @@ button.ext-row:disabled {
 .peek-note.err {
   color: var(--danger);
 }
-/* BL-106c: way back to the Git panel / review dialog, and a standing note about the line mapping */
+/* way back to the Git panel / review dialog, and a standing note about the line mapping */
 .peek-head .chip.peek-from {
   flex: none;
   gap: 4px;
@@ -14961,7 +14961,7 @@ button.ext-row:disabled {
   text-decoration: underline;
 }
 
-/* ---- BL-083b: Experience (Settings → Memory → Experience, end-of-turn lesson chip) ---- */
+/* ---- Experience (Settings → Memory → Experience, end-of-turn lesson chip) ---- */
 .exp-panel {
   display: flex;
   flex-direction: column;
@@ -15351,7 +15351,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-106d · Search in files panel */
+/*  · Search in files panel */
 .search-panel {
   flex: 1;
   min-height: 0;
@@ -15563,7 +15563,7 @@ button.ext-row:disabled {
   padding: 2px 6px 4px 58px;
 }
 
-/* ---- BL-106e: context lines + recent searches ---- */
+/* ---- context lines + recent searches ---- */
 .search-ctx-ctl {
   display: inline-flex;
   align-items: center;
@@ -15713,7 +15713,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---- BL-090b: About & updates ---- */
+/* ---- About & updates ---- */
 .about-page {
   width: min(640px, calc(100vw - 48px));
   height: auto;
@@ -15731,7 +15731,7 @@ button.ext-row:disabled {
   padding: 6px 2px 4px;
 }
 .about-logo {
-  /* BL-110: the app icon (brand-gradient Hi mark on the dark tile), the same in both themes */
+  /* the app icon (brand-gradient Hi mark on the dark tile), the same in both themes */
   --brand-a: var(--logo-a);
   --brand-b: var(--logo-b);
   display: grid;
@@ -15777,7 +15777,7 @@ button.ext-row:disabled {
   background: var(--surface-1);
 }
 .about-status-icon {
-  /* BL-255: as tall as the title row (which fits the small button), so the icon sits on the title's line */
+  /* as tall as the title row (which fits the small button), so the icon sits on the title's line */
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -15843,7 +15843,7 @@ button.ext-row:disabled {
   background: var(--accent);
 }
 
-/* ---------- BL-111: daily spend limit ---------- */
+/* ---------- daily spend limit ---------- */
 .spend-note .link {
   font-size: var(--fs-12);
 }
@@ -15936,10 +15936,10 @@ button.ext-row:disabled {
   flex-direction: column;
   gap: 2px;
 }
-/* BL-113d: who runs the tasks, OS set-up text, model picker, sidebar entry */
+/* who runs the tasks, OS set-up text, model picker, sidebar entry */
 .side-sched { display: inline-flex; align-items: center; gap: 4px; }
 
-/* ---------- read aloud (BL-099a) ---------- */
+/* ---------- read aloud ---------- */
 .msg.assistant {
   position: relative;
 }
@@ -15955,7 +15955,7 @@ button.ext-row:disabled {
   opacity: 0.7;
 }
 
-/* ---------- BL-114 side chat (旁聊) ---------- */
+/* ---------- side chat (旁聊) ---------- */
 .side-chat {
   display: flex;
   flex-direction: column;
@@ -16130,7 +16130,7 @@ button.ext-row:disabled {
   color: var(--warn);
 }
 
-/* BL-MODE-8: Bots workbench entry — separated from Coding/Assistant space tabs */
+/* Bots workbench entry — separated from Coding/Assistant space tabs */
 .side-workbench {
   display: flex;
   flex-direction: column;
@@ -16139,7 +16139,7 @@ button.ext-row:disabled {
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
-/* BL-395: "Save as skill" under a finished bot reply — quiet until you point at the reply */
+/* "Save as skill" under a finished bot reply — quiet until you point at the reply */
 .obw-pill {
   display: inline-flex;
   align-items: center;
@@ -16158,7 +16158,7 @@ button.ext-row:disabled {
   background: var(--success-soft);
 }
 
-/* ---------- BL-115c slice 2: background helpers ---------- */
+/* ---------- background helpers ---------- */
 .helpers {
   display: contents;
 }
@@ -16416,7 +16416,7 @@ button.ext-row:disabled {
   flex-basis: 100%;
   margin-top: 2px;
 }
-/* BL-136: why a helper stopped when Ode Agent closed / that it is from an earlier run */
+/* why a helper stopped when Ode Agent closed / that it is from an earlier run */
 .hl-endnote {
   display: flex;
   align-items: flex-start;
@@ -16463,7 +16463,7 @@ button.ext-row:disabled {
   align-items: center;
   gap: 6px;
 }
-/* BL-137: the agent hasn't been given this report yet */
+/* the agent hasn't been given this report yet */
 .hl-unread {
   padding: 0 6px;
   border-radius: 999px;
@@ -16573,7 +16573,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-115a: memory suggestions (inbox + end-of-turn note), pins, filter chips */
+/* memory suggestions (inbox + end-of-turn note), pins, filter chips */
 .mem-src.learned {
   background: var(--warn-soft);
   color: var(--warn);
@@ -16647,7 +16647,7 @@ button.ext-row:disabled {
   opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
-/* BL-MODE-7: memories kept to Assistant (life memory) or Coding chats */
+/* memories kept to Assistant (life memory) or Coding chats */
 .mem-space-badge {
   display: inline-flex;
   align-items: center;
@@ -16722,11 +16722,11 @@ button.ext-row:disabled {
   opacity: 0.6;
 }
 
-/* BL-115b: scheduled-task results (bell → Results, task cards, the "Tell me" choice) */
+/* scheduled-task results (bell → Results, task cards, the "Tell me" choice) */
 .inbox-empty .btn { margin-top: 10px; gap: 5px; }
 .inbox-head .queue-btn { white-space: nowrap; }
 
-/* BL-098 slice 2: trusted sites + Playwright preset */
+/* trusted sites + Playwright preset */
 .approval-trust {
   display: inline-flex;
   align-items: center;
@@ -16743,7 +16743,7 @@ button.ext-row:disabled {
   overflow-wrap: anywhere;
 }
 
-/* BL-115e slice 3: Web search connector + WebSearch results in chat */
+/* Web search connector + WebSearch results in chat */
 .web-results {
   list-style: none;
   margin: 0;
@@ -16802,7 +16802,7 @@ button.ext-row:disabled {
   overflow: hidden;
 }
 
-/* ---------- BL-135: an open page read ---------- */
+/* ---------- an open page read ---------- */
 .web-page {
   display: flex;
   flex-direction: column;
@@ -16861,7 +16861,7 @@ button.ext-row:disabled {
   max-height: 260px;
 }
 
-/* ---------- BL-117: steps that didn't happen ---------- */
+/* ---------- steps that didn't happen ---------- */
 .trow-hint {
   margin: -2px 0 4px 22px;
   font-size: var(--fs-12);
@@ -16890,7 +16890,7 @@ button.ext-row:disabled {
 .card.denied .file-title {
   color: var(--text-3);
 }
-/* BL-115c slice 3: "Continue when helpers finish" switch (helpers popover foot) + the slim auto-continue chat line */
+/* "Continue when helpers finish" switch (helpers popover foot) + the slim auto-continue chat line */
 .hl-auto {
   display: flex; align-items: center; gap: 10px;
   margin: 0 8px 8px; padding: 8px 12px; border-radius: var(--r-md);
@@ -16929,7 +16929,7 @@ button.ext-row:disabled {
   animation: none;
 }
 
-/* BL-154: drag a bell row left to remove it, with an Undo bar */
+/* drag a bell row left to remove it, with an Undo bar */
 .swipe-row {
   position: relative;
   list-style: none;
@@ -17103,7 +17103,7 @@ button.ext-row:disabled {
   padding-top: 2px;
 }
 
-/* BL-166: memory import preview */
+/* memory import preview */
 .mem-import {
   display: flex;
   flex-direction: column;
@@ -17196,7 +17196,7 @@ button.ext-row:disabled {
   max-width: 40%;
   color: var(--text-2);
 }
-/* BL-352e: the import preview's line about the profile in the file */
+/* the import preview's line about the profile in the file */
 .mem-import-profile {
   display: flex;
   align-items: center;
@@ -17227,7 +17227,7 @@ button.ext-row:disabled {
   font-size: var(--fs-12, 12px);
 }
 
-/* BL-167: memory tags (click to filter, edit inline), Export ▾ menu, Forgot · Undo */
+/* memory tags (click to filter, edit inline), Export ▾ menu, Forgot · Undo */
 .mem-tags {
   display: inline-flex;
   flex-wrap: wrap;
@@ -17495,7 +17495,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-173 Memory → Manage tags (rename / merge / remove on every memory), kept tag filter */
+/* Memory → Manage tags (rename / merge / remove on every memory), kept tag filter */
 .mem-tagbar .grow {
   flex: 1;
 }
@@ -17651,7 +17651,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-175: Memory page — Clear… panel (forget many at once, with Undo) */
+/* Memory page — Clear… panel (forget many at once, with Undo) */
 .mem-clear-open svg {
   color: var(--text-3, var(--text-2));
 }
@@ -17746,7 +17746,7 @@ button.ext-row:disabled {
   font-size: var(--fs-13);
   font-weight: var(--fw-medium);
 }
-/* BL-177: age + never-used filters in the Clear… panel */
+/* age + never-used filters in the Clear… panel */
 .mem-clear-filters {
   display: flex;
   flex-wrap: wrap;
@@ -17908,7 +17908,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-181: Experience Export ▾ / Import preview / Imported badge */
+/* Experience Export ▾ / Import preview / Imported badge */
 .exp-export-menu {
   min-width: 320px;
 }
@@ -17974,7 +17974,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-183: PastChats rows (earlier chats found / an earlier chat read) ---------- */
+/* ---------- PastChats rows (earlier chats found / an earlier chat read) ---------- */
 .pc {
   display: flex;
   flex-direction: column;
@@ -18108,7 +18108,7 @@ button.ext-row:disabled {
   border-top: 1px solid var(--border);
 }
 
-/* ---------- BL-183: Settings → Memory "Look back at earlier chats" ---------- */
+/* ---------- Settings → Memory "Look back at earlier chats" ---------- */
 .mem-switch-row.mem-past-row {
   align-items: flex-start;
 }
@@ -18244,7 +18244,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-185: keep chats out of past chats (Memory page) ---------- */
+/* ---------- keep chats out of past chats (Memory page) ---------- */
 .mem-session-past {
   display: flex;
   flex-wrap: wrap;
@@ -18349,7 +18349,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-187: recaps — Memory preview tabs (Recent / Changed this file) and PastChats recent/file rows ---------- */
+/* ---------- recaps — Memory preview tabs (Recent / Changed this file) and PastChats recent/file rows ---------- */
 .mem-past-tabs {
   display: flex;
   gap: 2px;
@@ -18461,7 +18461,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-189: open an earlier chat from its card; wider look-back preview; "by a command" chip ---------- */
+/* ---------- open an earlier chat from its card; wider look-back preview; "by a command" chip ---------- */
 .mem-switch-row.mem-past-row {
   flex-wrap: wrap;
 }
@@ -18550,7 +18550,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-191: lessons off for this chat — a struck-through cap on the memory chip */
+/* lessons off for this chat — a struck-through cap on the memory chip */
 .chip-lessons-off {
   position: relative;
   display: inline-flex;
@@ -18625,7 +18625,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-195: the Memories tab's "This chat" row: what happens to lessons */
+/* the Memories tab's "This chat" row: what happens to lessons */
 .mem-session-lessons {
   display: flex;
   align-items: center;
@@ -18652,7 +18652,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-197: evidence of harm on the Experience page and in the chat ---------- */
+/* ---------- evidence of harm on the Experience page and in the chat ---------- */
 .exp-harm {
   display: inline-flex;
   align-items: center;
@@ -18810,7 +18810,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-199: deleted lessons' reasons and lessons that changed while the agent worked ---------- */
+/* ---------- deleted lessons' reasons and lessons that changed while the agent worked ---------- */
 .exp-item.tomb:has(.exp-tomb-why) {
   align-items: flex-start;
 }
@@ -18938,7 +18938,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-201: memories changed while the agent worked */
+/* memories changed while the agent worked */
 .mem-refreshed-note {
   border-color: color-mix(in srgb, var(--warn) 32%, var(--border));
   background: color-mix(in srgb, var(--warn) 4%, var(--surface-1));
@@ -19001,7 +19001,7 @@ button.ext-row:disabled {
   text-decoration: none;
 }
 
-/* BL-204: per-chat memory / lessons switch works while the agent is working */
+/* per-chat memory / lessons switch works while the agent is working */
 .learn-timing {
   display: flex;
   align-items: center;
@@ -19061,7 +19061,7 @@ button.ext-row:disabled {
   }
 }
 
-/* ---------- BL-203b: first-run tour, crash reports & feedback ---------- */
+/* ---------- first-run tour, crash reports & feedback ---------- */
 .onb-overlay {
   align-items: center;
   padding-top: 0;
@@ -19419,7 +19419,7 @@ button.ext-row:disabled {
   font-size: 12.5px;
 }
 
-/* BL-203i: About → native crash dumps */
+/* About → native crash dumps */
 .diag-dumps {
   display: flex;
   flex-direction: column;
@@ -19589,7 +19589,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-203e: About → Open-source licenses */
+/* About → Open-source licenses */
 .tp-mix {
   display: flex;
   flex-wrap: wrap;
@@ -19784,7 +19784,7 @@ button.ext-row:disabled {
   flex: none;
 }
 
-/* BL-203h: About → Data folder */
+/* About → Data folder */
 .df-path,
 .df-old {
   display: flex;
@@ -19849,7 +19849,7 @@ button.ext-row:disabled {
   color: var(--text-2);
 }
 
-/* ── BL-207 connections dialog in a small window (min 900x560) ─────── */
+/* ── connections dialog in a small window (min 900x560) ─────── */
 .conn-nav-item .ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -19889,7 +19889,7 @@ button.ext-row:disabled {
   }
 }
 
-/* BL-214: Permissions panel → Decisions / Rules & test */
+/* Permissions panel → Decisions / Rules & test */
 .perm-panel {
   display: flex;
   flex-direction: column;
@@ -20278,7 +20278,7 @@ button.perm-rule-text:hover {
   color: var(--text-3);
   opacity: 0.8;
 }
-/* BL-216: add / edit / remove rules in the Rules & test view */
+/* add / edit / remove rules in the Rules & test view */
 .perm-list-head .perm-add {
   text-transform: none;
   color: var(--text-3);
@@ -20486,7 +20486,7 @@ button.perm-rule-text:hover {
   }
 }
 
-/* BL-217: tool calls in the Rules & test box */
+/* tool calls in the Rules & test box */
 .perm-test-examples {
   display: flex;
   flex-wrap: wrap;
@@ -20545,7 +20545,7 @@ button.perm-rule-text:hover {
   overflow-wrap: anywhere;
 }
 
-/* BL-218: rules files edited outside the panel */
+/* rules files edited outside the panel */
 .perm-file-problem {
   display: flex;
   gap: 7px;
@@ -20613,7 +20613,7 @@ button.perm-rule-text:hover {
   color: var(--warn);
 }
 
-/* ---- BL-229: Permissions → Decisions search highlights, "matched in" line, live updates ---- */
+/* ---- Permissions → Decisions search highlights, "matched in" line, live updates ---- */
 mark.audit-hl {
   color: inherit;
   background: color-mix(in srgb, var(--warn) 30%, transparent);
@@ -20727,7 +20727,7 @@ mark.audit-hl {
   }
 }
 
-/* BL-234: "Load earlier" at the oldest end of the decisions list */
+/* "Load earlier" at the oldest end of the decisions list */
 .audit-earlier {
   display: flex;
   flex-direction: column;
@@ -20798,7 +20798,7 @@ mark.audit-hl {
   text-decoration: underline;
 }
 
-/* BL-246: "Don't remember this message" — the composer switch, its armed pill, and the tag on sent messages */
+/* "Don't remember this message" — the composer switch, its armed pill, and the tag on sent messages */
 .chip.no-remember {
   width: 28px;
   padding: 0;
@@ -20861,7 +20861,7 @@ mark.audit-hl {
   cursor: default;
 }
 
-/* BL-070c: Settings → Code index */
+/* Settings → Code index */
 .ci-page {
   width: min(720px, calc(100vw - 48px));
   height: auto;
@@ -21102,7 +21102,7 @@ mark.audit-hl {
   }
 }
 
-/* BL-072c: Language servers page */
+/* Language servers page */
 .ls-section-head {
   display: flex;
   align-items: center;
@@ -21198,7 +21198,7 @@ mark.audit-hl {
   background: var(--danger-soft);
   color: var(--danger);
 }
-/* BL-256: a failed start with its stderr folded under "Show output" */
+/* a failed start with its stderr folded under "Show output" */
 .ci-row.ls-failed {
   align-items: flex-start;
 }
@@ -21273,7 +21273,7 @@ mark.audit-hl {
   }
 }
 
-/* ---------- BL-257: Symbols card — a file's symbol tree / a search grouped by file ---------- */
+/* ---------- Symbols card — a file's symbol tree / a search grouped by file ---------- */
 .sym-card {
   border: 1px solid var(--border);
   border-radius: var(--r-md);
@@ -21527,7 +21527,7 @@ button.sym-open:hover .sym-lines {
   color: var(--text-3);
 }
 
-/* BL-258: MoveFile / RenameSymbol files tree */
+/* MoveFile / RenameSymbol files tree */
 .fo-card {
   border: 1px solid var(--border);
   border-radius: var(--r-md);
@@ -21752,7 +21752,7 @@ button.fo-open:hover {
   }
 }
 
-/* BL-260: an earlier edit of a batched step — the step's check result for its own file */
+/* an earlier edit of a batched step — the step's check result for its own file */
 .pill.ok-pill {
   gap: 4px;
   white-space: nowrap;
@@ -21825,7 +21825,7 @@ button.fo-open:hover {
 .conn-custom .field.invalid { border-color: var(--danger); }
 .conn-custom-err { color: var(--danger); margin-top: 4px; }
 
-/* BL-261: language-server problems on the MoveFile / RenameSymbol tree */
+/* language-server problems on the MoveFile / RenameSymbol tree */
 .fo-probs {
   flex: none;
   display: inline-flex;
@@ -21901,7 +21901,7 @@ button.fo-open:hover {
 .fo-step-later {
   color: var(--text-3);
 }
-/* BL-261: a narrow card (peek open) wraps the header's buttons under the counts instead of squeezing each count */
+/* a narrow card (peek open) wraps the header's buttons under the counts instead of squeezing each count */
 .sym-head.fo-head {
   flex-wrap: wrap;
 }
@@ -21914,7 +21914,7 @@ button.fo-open:hover {
 .fo-head > .grow {
   flex: 0 0 0;
 }
-/* BL-070c: parser name pill on the "Reading declarations" row */
+/* parser name pill on the "Reading declarations" row */
 .ci-parser-name {
   margin-left: 6px;
   padding: 0 6px;
@@ -22140,7 +22140,7 @@ button.fo-open:hover {
   }
 }
 
-/* BL-301b: the "Continue" card above the message box after a crash */
+/* the "Continue" card above the message box after a crash */
 .int-bar {
   display: flex;
   align-items: center;
@@ -22191,7 +22191,7 @@ button.fo-open:hover {
   }
 }
 
-/* BL-352: the journal under a bot's memories */
+/* the journal under a bot's memories */
 .obj {
   display: flex;
   flex-direction: column;
@@ -22202,7 +22202,7 @@ button.fo-open:hover {
   line-height: var(--lh-body);
 }
 
-/* BL-382a skills library */
+/* skills library */
 .skl { display: flex; flex-direction: column; gap: 14px; padding: 4px 2px 24px; }
 .skl-group { display: flex; flex-direction: column; gap: 6px; }
 .skl-group-h { display: flex; align-items: baseline; gap: 10px; padding: 4px 6px; }
@@ -22230,7 +22230,7 @@ button.fo-open:hover {
 .skl-path input { flex: 1; }
 .skl-preview { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 4%, transparent); display: flex; flex-direction: column; gap: 4px; }
 .skl-preview .warn { color: var(--warn); }
-/* BL-MODE-6: code map part of the coding status line */
+/* code map part of the coding status line */
 .dock-project > span.code-map {
   color: var(--text-3);
   cursor: pointer;
@@ -22259,7 +22259,7 @@ button.fo-open:hover {
   cursor: not-allowed;
 }
 
-/* BL-382b: composer Use-a-skill chip */
+/* composer Use-a-skill chip */
 .chip.skill-chip.on {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -22277,7 +22277,7 @@ button.fo-open:hover {
   color: var(--accent);
 }
 
-/* BL-383: Extensions → MCP catalog */
+/* Extensions → MCP catalog */
 .mcpc-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mcpc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .mcpc-chip { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); background: transparent; color: color-mix(in srgb, var(--fg) 78%, transparent); cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; }
@@ -22302,21 +22302,21 @@ button.fo-open:hover {
 .mcpc-key { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px dashed color-mix(in srgb, var(--border) 80%, transparent); }
 .mcpc-key-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mcpc-key-row input { flex: 1; min-width: 140px; font: inherit; font-size: 12px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
-/* BL-383c: workspace off + health history */
+/* workspace off + health history */
 .mcpc-card.workspace-off { opacity: 0.72; filter: grayscale(0.25); }
 .mcpc-health { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .mcpc-health-dot { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; line-height: 1; border: 1px solid transparent; }
 .mcpc-health-dot.ok { color: var(--success); background: color-mix(in srgb, var(--success) 16%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
 .mcpc-health-dot.err { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 
-/* BL-358: bot Skills tab */
+/* bot Skills tab */
 .obs { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 12px; }
 .obs .link-btn { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
 .obs .link-btn:hover { text-decoration: underline; }
-/* BL-376: per-app screen allow-list / experience / trail */
+/* per-app screen allow-list / experience / trail */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
-/* BL-full-access: Codex-style confirm before Full access */
+/* Codex-style confirm before Full access */
 .btn.primary.warn {
   background: var(--mode-full);
   border-color: var(--mode-full);
@@ -22326,7 +22326,7 @@ button.fo-open:hover {
   filter: brightness(1.06);
 }
 
-/* BL-386: skills library polish */
+/* skills library polish */
 .skl-precedence {
   display: flex;
   gap: 8px;
@@ -22343,7 +22343,7 @@ button.fo-open:hover {
 .skl-precedence svg { flex: none; margin-top: 1px; color: var(--accent); }
 .skl-meta { opacity: 0.85; margin-top: 2px; }
 .skl-save-modal { width: min(560px, 94vw); max-height: 90vh; overflow: auto; }
-/* BL-395: the Save-as-skill dialog had no backdrop / card styles, so it sat in the page flow (broke the bot workbench layout) */
+/* the Save-as-skill dialog had no backdrop / card styles, so it sat in the page flow (broke the bot workbench layout) */
 .skl-save-back { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 32px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(3px); }
 .skl-save-back .skl-save-modal { display: flex; flex-direction: column; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface-1); box-shadow: var(--shadow-2); }
 .skl-save-back .modal-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
@@ -22358,11 +22358,11 @@ button.fo-open:hover {
   background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted);
 }
 
-/* BL-330a: reviewable automatic project notes (uses the regular memory rows/Forget). */
+/* reviewable automatic project notes (uses the regular memory rows/Forget). */
 .mem-project-auto { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; }
 .mem-project-auto p { margin: 6px 0 10px; line-height: 1.6; }
 
-/* BL-310b: Parallel run view with per-task file list + capped diff preview. */
+/* Parallel run view with per-task file list + capped diff preview. */
 .split-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 12px 0; }
 .split-card > header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .split-card > header > span, .split-card footer, .split-task small { opacity: .65; font-size: 12px; }
@@ -22406,7 +22406,7 @@ button.fo-open:hover {
   .split-stats b, .split-file-counts b { color: CanvasText; }
 }
 
-/* BL-330b: per-chat memory diff on the Memory page. */
+/* per-chat memory diff on the Memory page. */
 .mem-session-diff { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; }
 .mem-session-head { display: flex; align-items: center; gap: 6px; }
 .mem-session-diff > p { margin: 6px 0 8px; line-height: 1.6; }
@@ -22435,7 +22435,7 @@ button.fo-open:hover {
 .mem-session-kind { padding: 0 6px; border-radius: var(--r-full); border: 1px solid var(--border); font-size: 11px; }
 .mem-session-more { margin-top: 6px; }
 
-/* BL-352b: Settings → Memory → Profile & review; a bot's "what it learned about you" */
+/* Settings → Memory → Profile & review; a bot's "what it learned about you" */
 .mprof-panel {
   display: flex;
   flex-direction: column;
@@ -22562,10 +22562,10 @@ button.fo-open:hover {
 .mrev.compact .mrev-count {
   margin-left: 36px;
 }
-/* BL-395g: skills library — turn the shown built-ins off / on */
+/* skills library — turn the shown built-ins off / on */
 .skl-bulk { display: inline-flex; gap: 4px; margin-left: 4px; }
 .skl-bulk .btn.sm { font-size: 11.5px; padding: 2px 8px; }
-/* BL-395j: skills trash + undo bar */
+/* skills trash + undo bar */
 .skl-trash-toggle { display: inline-flex; align-items: center; gap: 4px; color: inherit; }
 .skl-trash .skl-row.off { opacity: 0.8; }
 .skl-undo { display: flex; align-items: center; gap: 8px; }
@@ -22574,7 +22574,7 @@ button.fo-open:hover {
 /* 博爱 video generation */
 .side-video { color: var(--accent); }
 
-/* SA-17: risk switches — warning dialog, panel, persistent indicator */
+/* risk switches — warning dialog, panel, persistent indicator */
 .risk-dialog,
 .risk-panel {
   width: min(500px, calc(100vw - 48px));
@@ -22760,7 +22760,7 @@ button.fo-open:hover {
   display: inline-flex;
   flex: none;
 }
-/* t186u: only usable models; add more from the footer or the empty state */
+/* only usable models; add more from the footer or the empty state */
 .chip.model.unavailable .chip-model-name {
   color: var(--text-3);
 }
@@ -22785,7 +22785,7 @@ button.fo-open:hover {
 .chip-model-name {
   text-overflow: clip;
 }
-/* t180u: the typed key's live check */
+/* the typed key's live check */
 .conn-key-check {
   display: flex;
   align-items: center;
@@ -22802,7 +22802,7 @@ button.fo-open:hover {
 .conn-key-check.tone-warn {
   color: var(--warn);
 }
-/* INV-2a: rewind notice with its undo button */
+/* rewind notice with its undo button */
 .notice.rewind-notice {
   display: flex;
   align-items: center;
@@ -22834,7 +22834,7 @@ button.fo-open:hover {
   font-size: var(--fs-12);
   color: var(--text-2);
 }
-/* INV-2b: rewind to a step */
+/* rewind to a step */
 .rw-step {
   display: flex;
   align-items: center;
@@ -22847,7 +22847,7 @@ button.fo-open:hover {
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
-/* INV-2d: the agent shell's folder / variables in the rewind dialog and notice */
+/* the agent shell's folder / variables in the rewind dialog and notice */
 .rw-shell {
   list-style: none;
   margin: 4px 0 0;
@@ -22895,7 +22895,7 @@ button.fo-open:hover {
   display: block;
 }
 
-/* INV-2e: 「换个做法重来」 in the rewind dialog, and the attempt line on a forked chat */
+/* 「换个做法重来」 in the rewind dialog, and the attempt line on a forked chat */
 .fork-attempt {
   color: var(--text-3);
 }
@@ -22910,7 +22910,7 @@ button.fo-open:hover {
   text-overflow: clip;
 }
 
-/* INV-2f: rewind timeline, diff previews, step button on tool rows */
+/* rewind timeline, diff previews, step button on tool rows */
 .trow:has(> .trow-step:not(:empty)) {
   position: relative;
 }
@@ -23051,9 +23051,9 @@ button.fo-open:hover {
   margin: 6px 0 0 21px;
 }
 
-/* INV-1b: acceptance card after a finished turn that changed files */
+/* acceptance card after a finished turn that changed files */
 .proof-shots { margin: 0; }
-/* INV-5d 把一次操作变成技能 (FlowSkillDialog) */
+/* 把一次操作变成技能 (FlowSkillDialog) */
 .skl-form textarea[data-fsk-text] { min-height: 180px; font-size: 12px; }
 .rw-note.ok { color: var(--success); }
 
@@ -23100,7 +23100,7 @@ button.fo-open:hover {
 .autostart-note.tone-warn {
   color: var(--warn);
 }
-/* BL-270a: Auto-review — a step it let through (chat row, bot activity) and its reason on a card that still asks */
+/* Auto-review — a step it let through (chat row, bot activity) and its reason on a card that still asks */
 .perm-note.review {
   display: flex;
   align-items: center;

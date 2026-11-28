@@ -1,5 +1,5 @@
 /**
- * BL-072c: `Symbols` — declarations as the language server sees them. With a file `path` (and no `query`): that file's
+ * `Symbols` — declarations as the language server sees them. With a file `path` (and no `query`): that file's
  * symbol tree (kinds, line ranges, the server's detail such as types/signatures). With `query`: a project-wide symbol
  * search (workspace/symbol), optionally limited to a folder or file. Without a server both fall back to the code index,
  * labelled as such. CodeOutline / CodeSymbol stay scanner-based (instant, no server start).

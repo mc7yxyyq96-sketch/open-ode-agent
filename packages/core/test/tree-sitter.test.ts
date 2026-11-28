@@ -1,4 +1,4 @@
-// BL-070c: optional tree-sitter declaration parser (ODE_REPO_MAP_PARSER=tree-sitter). Same CodeSymbol shape as
+// optional tree-sitter declaration parser (ODE_REPO_MAP_PARSER=tree-sitter). Same CodeSymbol shape as
 // the built-in scanner; the scanner stays the default and the fallback (no runtime/grammar, or syntax errors).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import fs from 'node:fs'

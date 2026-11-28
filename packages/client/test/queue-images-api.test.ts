@@ -97,7 +97,7 @@ const questions = [{ question: 'Which format?', options: [{ label: 'CSV' }, { la
 // the AskUserQuestion holds the turn open, so the test can steer and queue deterministically
 const script: MockStep[] = [{ text: 'One thing first.', toolCalls: [{ name: 'AskUserQuestion', input: { questions } }] }, { text: 'Done.' }]
 
-describe('images on queued and steering messages (BL-054c)', () => {
+describe('images on queued and steering messages', () => {
   it('queued images run with their turn, steering images join the running turn, thumbnails are served while pending', async () => {
     const { c } = await boot(script)
     const { id } = (await c.createSession({ cwd: dir, provider: 'mock' })).meta

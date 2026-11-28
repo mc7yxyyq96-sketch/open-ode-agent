@@ -1,5 +1,5 @@
 /**
- * BL-070c watch mode: keep a loaded code index fresh in the background, so the agent's next RepoMap / code-tool call
+ * watch mode: keep a loaded code index fresh in the background, so the agent's next RepoMap / code-tool call
  * is a stat pass instead of a re-parse + graph rebuild.
  *
  * - After the agent edits files (Edit/Write/MoveFile/RenameSymbol…) or runs a command, the folders it has indexed in

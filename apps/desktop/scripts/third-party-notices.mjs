@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BL-203e: writes build/third-party/THIRD_PARTY_NOTICES.txt + third-party-licenses.json; electron-builder copies them
+// writes build/third-party/THIRD_PARTY_NOTICES.txt + third-party-licenses.json; electron-builder copies them
 // into resources/ (extraResources in electron-builder.config.mjs). Every dist:* script runs this before packaging.
 // Fails (exit 1) when a required dependency can't be found.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'

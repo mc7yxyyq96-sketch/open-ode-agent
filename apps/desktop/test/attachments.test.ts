@@ -4,7 +4,7 @@ import { admitFiles, attachSummary, canSend, chipMeta, dragHasFiles, fitWithin, 
 
 const file = (name: string, type: string, size = 1000) => ({ name, type, size })
 
-describe('composer image attachments (BL-054a)', () => {
+describe('composer image attachments', () => {
   it('uses the same limits as the server', () => {
     expect(MAX_ATTACHMENTS).toBe(CORE_MAX)
     expect(MAX_ATTACHMENT_BYTES).toBe(CORE_BYTES)

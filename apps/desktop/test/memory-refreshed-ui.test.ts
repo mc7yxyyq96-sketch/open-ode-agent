@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// BL-201: the chat row when saved memories change while the agent works, and the hint wording that
+// the chat row when saved memories change while the agent works, and the hint wording that
 // now says changes reach a chat from its next step, not only from the next message.
 import { applyEvent, emptyState, foldMemoryRefreshed, type MemoryRefreshedItem } from '@ode/client'
 import type { MemoryResponse } from '@ode/server'

@@ -1,4 +1,4 @@
-// BL-306: independent read-only calls in one step run at once, with the same event order as before
+// independent read-only calls in one step run at once, with the same event order as before
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,7 +44,7 @@ async function events(s: ReturnType<typeof createSession>, ac?: AbortController)
 const trace = (es: AgentEvent[]) =>
   es.filter((e) => e.type === 'tool.call' || e.type === 'tool.result').map((e: any) => (e.type === 'tool.call' ? `call ${e.name}` : `result ${e.output.split('\n')[0]}`))
 
-describe('BL-306 parallel read-only tool calls', () => {
+describe('parallel read-only tool calls', () => {
   const step = (calls: MockStep['toolCalls']): MockStep[] => [{ text: 'reading', toolCalls: calls }, { text: 'done' }]
 
   it('runs listed read calls at once and keeps the one-by-one event order', async () => {

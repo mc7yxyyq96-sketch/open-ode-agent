@@ -1,4 +1,4 @@
-// BL-181: desktop Experience page — Export ▾ / Import preview / Imported badge
+// desktop Experience page — Export ▾ / Import preview / Imported badge
 // @vitest-environment jsdom
 import type { ExperienceEntry, ExperienceImportResponse, ExperienceResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -55,7 +55,7 @@ const report = (o: Partial<ExperienceImportResponse> = {}): ExperienceImportResp
   ...o,
 })
 
-describe('experience transfer helpers (BL-181)', () => {
+describe('experience transfer helpers', () => {
   it('export choices, query and file name', () => {
     const c = experienceExportChoices(items, CWD)
     expect(c.map((x) => [x.pick, x.n])).toEqual([
@@ -93,7 +93,7 @@ describe('experience transfer helpers (BL-181)', () => {
   })
 })
 
-describe('ExperiencePanel export / import (BL-181)', () => {
+describe('ExperiencePanel export / import', () => {
   async function mount() {
     const { createRoot } = await import('react-dom/client')
     const { act } = await import('react')

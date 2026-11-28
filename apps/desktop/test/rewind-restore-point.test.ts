@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { isNoop, rewindSummary, willKeep } from '../src/renderer/src/lib/rewind'
 import { ZH_CN as zhCN } from '../src/renderer/src/i18n/zh-CN'
 
-// INV-2a 「时光倒流」 slice 1: the dialog keeps files you changed unless you tick overwrite; the chat notice can undo
+// 「时光倒流」 the dialog keeps files you changed unless you tick overwrite; the chat notice can undo
 const src = (p: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', p), 'utf8')
 const plan = {
   files: [
@@ -16,7 +16,7 @@ const plan = {
   irreversible: [],
 }
 
-describe('INV-2a rewind dialog + notice', () => {
+describe('rewind dialog + notice', () => {
   it('keeps a file changed outside the agent unless overwriting (a deleted one is recreated)', () => {
     expect(willKeep(plan.files[0]!)).toBe(true)
     expect(willKeep(plan.files[0]!, true)).toBe(false)

@@ -1,5 +1,5 @@
 /**
- * BL-375: global quick-launcher hotkey + always-on-top floating mini window.
+ * global quick-launcher hotkey + always-on-top floating mini window.
  * Ask from any app; the answer streams here. Clean-room — no Yan Agent code.
  */
 import { app, BrowserWindow, globalShortcut, ipcMain } from 'electron'
@@ -232,7 +232,7 @@ export function setupQuickAsk(o: {
   /** Tell the main renderer to open a session / shortcuts / new assistant chat. */
   tellMain(channel: string, payload?: unknown): void
   locale?: () => NativeLocale
-  /** AL-a 应用锁: while locked the mini window stays shut and the main window (its lock screen) comes up instead */
+  /** 应用锁: while locked the mini window stays shut and the main window (its lock screen) comes up instead */
   locked?: () => boolean
 }): QuickAskHost {
   let win: BrowserWindow | undefined

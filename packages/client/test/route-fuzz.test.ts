@@ -1,4 +1,4 @@
-// BL-303: every HTTP route survives garbage input: no 5xx, no crash, the server still answers afterwards
+// every HTTP route survives garbage input: no 5xx, no crash, the server still answers afterwards
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -45,7 +45,7 @@ afterAll(async () => {
   await close?.()
 })
 
-describe('BL-303: route fuzz', () => {
+describe('route fuzz', () => {
   it('covers a meaningful number of routes', () => {
     expect(routes.length).toBeGreaterThan(120)
   })

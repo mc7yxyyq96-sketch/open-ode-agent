@@ -46,7 +46,7 @@ function setup(concurrency = 3, extra: Partial<Parameters<typeof createSession>[
         // Hold started writers until `holdForPeak` have entered (or HOLD_MAX_MS). Under
         // load, git worktree setup + child session start of later children can exceed
         // waitMs — and on a memory-tight box during the full suite even the old 8s cap
-        // (flake: peak 2 ≠ 3, BL-303d / BL-303e). A sibling that fails never arrives;
+        // (flake: peak 2 ≠ 3). A sibling that fails never arrives;
         // the status assertions run before the peak check so that shows as its error.
         if (held) await Promise.race([held, delay(HOLD_MAX_MS, undefined, { signal: ctx.signal })])
         await delay(waitMs, undefined, { signal: ctx.signal }); fs.writeFileSync(path.join(ctx.cwd, input.file), 'new content\n')
@@ -113,7 +113,7 @@ describe('Split isolated Task core', () => {
     expect(parallel.peak()).toBe(3)
     expect(after.ms).toBeLessThan(before.ms * .8)
     if (process.env.BL310_SCREENSHOTS) fs.writeFileSync(process.env.BL310_SCREENSHOTS, JSON.stringify({ serial: before, parallel: after }))
-    console.log(`BL-310a mock 3 tasks: serial ${Math.round(before.ms)} ms; parallel ${Math.round(after.ms)} ms; ${(before.ms / after.ms).toFixed(2)}x`)
+    console.log(`mock 3 tasks: serial ${Math.round(before.ms)} ms; parallel ${Math.round(after.ms)} ms; ${(before.ms / after.ms).toFixed(2)}x`)
   }, HOLD_TEST_MS)
 
   it('honours the shared writer limit even when Split requests 3 slots', async () => {
@@ -201,7 +201,7 @@ describe('Split isolated Task core', () => {
 })
 
 
-describe('BL-310b split change helpers', () => {
+describe('split change helpers', () => {
   it('parses numstat + name-status into capped file changes (biggest first)', () => {
     const num = ['3\t1\tb.txt', '10\t0\ta.txt', '-\t-\tbin.dat', ''].join('\n')
     const names = ['M\tb.txt', 'A\ta.txt', 'A\tbin.dat', ''].join('\n')
@@ -220,7 +220,7 @@ describe('BL-310b split change helpers', () => {
   })
 })
 
-describe('BL-310c Split merge / discard / ordered merge', () => {
+describe('Split merge / discard / ordered merge', () => {
   async function makeSplitBranch(name: string, file: string, content: string) {
     const branch = `agent/split-${name}`
     await runGit(dir, ['checkout', '-q', '-b', branch])
@@ -297,7 +297,7 @@ describe('BL-310c Split merge / discard / ordered merge', () => {
   })
 })
 
-describe('BL-310c-rerun: re-run one Split child', () => {
+describe('re-run one Split child', () => {
   const fakeWrite = (body: string, isError = false) => async function* (_id: string, _task: unknown, wt: { path: string }) {
     fs.writeFileSync(path.join(wt.path, 'search.ts'), body)
     yield { type: 'message.done', text: 'report' } as AgentEvent

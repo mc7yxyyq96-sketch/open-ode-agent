@@ -1,4 +1,4 @@
-// Slice 4 (WF-a): Pure helpers & live session hook for the multi-stage gated Workflow Board & SideChat merge-back.
+// Pure helpers & live session hook for the multi-stage gated Workflow Board & SideChat merge-back.
 import {
   AgentClient,
   type WorkflowActionBody,

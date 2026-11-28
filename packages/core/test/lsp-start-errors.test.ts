@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { LspPool, lspStatus, lspStderrLog, lspStderrSummary, type LspServerSpec } from '../src'
 
-// BL-256: a failed language server start says why in one line (not the runtime footer) and keeps its stderr for "Show output"
+// a failed language server start says why in one line (not the runtime footer) and keeps its stderr for "Show output"
 
 const NODE_MISSING = `node:internal/modules/cjs/loader:1228
   throw err;
@@ -28,7 +28,7 @@ const PY_TRACE = `Traceback (most recent call last):
 ModuleNotFoundError: No module named 'ujson'
 `
 
-describe('lspStderrSummary (BL-256)', () => {
+describe('lspStderrSummary', () => {
   it('picks the Node error line, not "Node.js v24" or "}"', () => {
     expect(lspStderrSummary(NODE_MISSING)).toBe("Error: Cannot find module '/home/u/missing-pyright.mjs'")
   })
@@ -60,7 +60,7 @@ afterEach(async () => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('failed starts keep their stderr (BL-256)', () => {
+describe('failed starts keep their stderr', () => {
   it('a server that dies on start: one-line reason, log in details() and lspStatus, args listed', async () => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-err-')))
     dirs.push(dir)

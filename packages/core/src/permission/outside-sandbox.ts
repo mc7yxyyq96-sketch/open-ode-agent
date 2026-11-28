@@ -1,5 +1,5 @@
 /**
- * BL-280: "always allow" for commands that run outside the OS sandbox.
+ * "always allow" for commands that run outside the OS sandbox.
  *
  * Leaving the sandbox used to be approved one call at a time. The user can now allow a KIND of command for good, with
  * a `BashOutsideSandbox(<pattern>)` rule (e.g. `BashOutsideSandbox(ssh admin@192.0.2.10 *)`). It is its own rule

@@ -1,10 +1,10 @@
 /**
- * SA-01 / SA-03: long foreground commands move to the background instead of being killed.
+ * long foreground commands move to the background instead of being killed.
  *
  * A foreground Bash command that is still running after `ms` is handed over to the session's BackgroundJobs (the
  * process keeps running, nothing restarts) and the tool returns at once with the job id and the output so far. The
  * model can keep working; when the job ends the next tool result says so, and when the chat is idle by then an
- * automatic follow-up turn starts (SA-02, `wake`). Ideas from dsh-superagent's 5-second hand-over; our own code.
+ * automatic follow-up turn starts (`wake`). Ideas from dsh-superagent's 5-second hand-over; our own code.
  *
  * Settings (user file only, `longCommands`): `chatMs` for normal chats (default 60 s), `botMs` for bots and channel
  * sessions (default 10 s), `wake` (default on). `0` = off: the old behaviour, the command is killed at its timeout.

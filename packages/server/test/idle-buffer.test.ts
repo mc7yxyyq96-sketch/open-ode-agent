@@ -3,7 +3,7 @@ import { IDLE_FIELD_MAX, trimIdleBuffer } from '../src/idle-buffer'
 
 const ev = (e: Record<string, unknown>, seq: number) => ({ ...e, seq }) as any
 
-describe('BL-303c: idle replay buffer trim', () => {
+describe('idle replay buffer trim', () => {
   it('shortens huge string fields in tool.call inputs, keeps the head and a note', () => {
     const big = 'x'.repeat(2_000_000)
     const buf = [ev({ type: 'turn.start', text: 'go' }, 1), ev({ type: 'tool.call', toolCallId: 't1', name: 'Write', input: { file_path: 'a.txt', content: big, nested: { edits: [{ new_string: big }] } } }, 2)]

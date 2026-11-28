@@ -34,7 +34,7 @@ import type { LiveSession } from './live-session'
 /** git status / stage / diff / commit and task worktrees (never pushes). Returns the helpers other routes share. */
 export function gitRoutes(app: Hono, d: { live: Map<string, LiveSession> }) {
   const { live } = d
-  // ---- git (BL-040): local status / stage / unstage / diff / commit; there is no push endpoint ----
+  // ---- git: local status / stage / unstage / diff / commit; there is no push endpoint ----
   const dirOf = (q: unknown): string | { error: string } => {
     if (typeof q !== 'string' || !path.isAbsolute(q)) return { error: 'cwd must be an absolute path' }
     const cwd = path.resolve(q)
@@ -100,7 +100,7 @@ export function gitRoutes(app: Hono, d: { live: Map<string, LiveSession> }) {
       return gitFail(c, e)
     }
   })
-  // ---- task worktrees (BL-042): list / create / merge back / remove; never pushes ----
+  // ---- task worktrees: list / create / merge back / remove; never pushes ----
   app.get('/api/worktrees', async (c) => {
     const cwd = dirOf(c.req.query('cwd'))
     if (typeof cwd !== 'string') return c.json(cwd, 400)

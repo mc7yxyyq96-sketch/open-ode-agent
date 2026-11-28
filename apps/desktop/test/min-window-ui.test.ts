@@ -1,4 +1,4 @@
-// BL-207: chat view and connections dialog at the smallest window (900×560).
+// chat view and connections dialog at the smallest window (900×560).
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ const css = read('../src/renderer/src/styles.css')
 const tool = read('../src/renderer/src/ui/Tool.tsx')
 const cwd = '/home/me/work/kyoto-planner'
 
-describe('BL-207 relative paths', () => {
+describe('relative paths', () => {
   it('reads the chat folder itself as "."', () => {
     expect(rel(cwd, cwd)).toBe('.')
     expect(rel(cwd + '/', cwd)).toBe('.')
@@ -25,7 +25,7 @@ describe('BL-207 relative paths', () => {
   })
 })
 
-describe('BL-207 Grep row', () => {
+describe('Grep row', () => {
   it('drops "in …" when searching the chat folder', () => {
     expect(toolArg('Grep', { pattern: 'peak', path: cwd }, cwd)).toBe('peak')
     expect(toolArg('Grep', { pattern: 'peak' }, cwd)).toBe('peak')
@@ -36,9 +36,9 @@ describe('BL-207 Grep row', () => {
   })
 })
 
-describe('BL-207 small-window layout rules', () => {
+describe('small-window layout rules', () => {
   it('approval buttons sit in one no-wrap group on every approval row', () => {
-    expect(tool.match(/className="approval-acts"/g)?.length).toBe(5) // BL-355b: draft branch
+    expect(tool.match(/className="approval-acts"/g)?.length).toBe(5) // draft branch
     expect(css).toMatch(/\.approval-acts\s*\{[^}]*flex-wrap:\s*nowrap/)
     expect(css).toMatch(/\.approval-acts\s*\{[^}]*margin-left:\s*auto/)
   })

@@ -1,5 +1,5 @@
 /**
- * BL-MODE-6: the code map (RepoMap index) of a coding chat's project is loaded in the background as soon as the chat
+ * the code map (RepoMap index) of a coding chat's project is loaded in the background as soon as the chat
  * opens, so the first RepoMap / CodeOutline call is fast. These pure helpers turn the server's answers into the
  * small "Code map" part of the coding status line.
  */

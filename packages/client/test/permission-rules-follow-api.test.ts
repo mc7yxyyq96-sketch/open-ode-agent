@@ -1,4 +1,4 @@
-// BL-218: an open chat follows permission rules edited in its settings files outside the Permissions panel
+// an open chat follows permission rules edited in its settings files outside the Permissions panel
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

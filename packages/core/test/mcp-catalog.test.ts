@@ -21,7 +21,7 @@ import {
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../examples/mcp-inventory/server.mjs')
 const tmpHome = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-catalog-'))
 
-describe('BL-383 MCP catalog presets', () => {
+describe('MCP catalog presets', () => {
   it('every preset is pinned, unique, categorised and says what it can touch', () => {
     expect(MCP_PRESETS.length).toBeGreaterThanOrEqual(11)
     expect(new Set(MCP_PRESETS.map((p) => p.id)).size).toBe(MCP_PRESETS.length)
@@ -51,7 +51,7 @@ describe('BL-383 MCP catalog presets', () => {
         expect(presetConfig(p).type).toBe('http')
       }
     }
-    // the Playwright preset (bots' browser, BL-263) keeps its id and shape
+    // the Playwright preset (bots' browser) keeps its id and shape
     expect(presetConfig(mcpPreset('playwright')!).args?.[1]).toMatch(/^@playwright\/mcp@/)
   })
 
@@ -100,7 +100,7 @@ describe('BL-383 MCP catalog presets', () => {
   })
 })
 
-describe('BL-383b keyed + remote HTTP catalog presets', () => {
+describe('keyed + remote HTTP catalog presets', () => {
   it('GitHub is remote HTTP with ${GITHUB_TOKEN}; Brave Search is stdio with ${BRAVE_API_KEY}; neither writes a value', () => {
     const gh = mcpPreset('github')!
     expect(gh).toMatchObject({ runner: 'http', secret: { env: 'GITHUB_TOKEN', vaultId: 'cx_github' } })
@@ -146,7 +146,7 @@ describe('BL-383b keyed + remote HTTP catalog presets', () => {
 })
 
 
-describe('BL-383c Slack multi-secret + helpers', () => {
+describe('Slack multi-secret + helpers', () => {
   it('Slack needs bot token + team id; settings only store placeholders', () => {
     const slack = mcpPreset('slack')!
     expect(presetSecrets(slack).map((s) => s.env)).toEqual(['SLACK_BOT_TOKEN', 'SLACK_TEAM_ID'])

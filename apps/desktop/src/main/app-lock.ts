@@ -1,4 +1,4 @@
-// AL-a 应用锁: the lock's state machine and password store (main process only). The renderer never sees the
+// 应用锁: the lock's state machine and password store (main process only). The renderer never sees the
 // hash or salt; it gets AppLockState and sends AppLockRequest (shared/app-lock.ts). Kept free of Electron so it
 // can be tested directly; app-lock-ipc.ts wires it to IPC, idle time and the system's lock / sleep events.
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto'

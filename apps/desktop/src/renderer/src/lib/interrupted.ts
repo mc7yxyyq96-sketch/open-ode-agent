@@ -1,5 +1,5 @@
 /**
- * BL-301b: the "Continue" card. When the app or the model connection died in the middle of a turn, the chat is opened later
+ * the "Continue" card. When the app or the model connection died in the middle of a turn, the chat is opened later
  * with an unfinished turn (`SessionDetail.interrupted`). The card says what was cut off and offers Continue / Not now.
  * Pure text helpers (unit-tested); the card is `ui/InterruptedBar.tsx`.
  */
@@ -29,7 +29,7 @@ export function whenText(at: string, now = Date.now(), locale = getLocale()): st
 /** card headline: "The last turn was cut off · 7:40 AM" */
 export function interruptedHead(i: InterruptedInfo, now = Date.now()): string {
   const when = i.updatedAt ? whenText(i.updatedAt, now) : ''
-  // BL-301b: the model connection kept failing (the app was fine)
+  // the model connection kept failing (the app was fine)
   if (i.cause === 'model') return when ? t('The model connection dropped and the turn stopped · {time}', { time: when }) : t('The model connection dropped and the turn stopped')
   return when ? t('The last turn was cut off · {time}', { time: when }) : t('The last turn was cut off')
 }
@@ -45,7 +45,7 @@ export function interruptedDetail(i: InterruptedInfo): string {
   return parts.join(' · ')
 }
 
-/** BL-301b: the last connection error, shown as the card's hover text */
+/** the last connection error, shown as the card's hover text */
 export function interruptedError(i: InterruptedInfo): string | undefined {
   return i.cause === 'model' && i.error ? i.error : undefined
 }

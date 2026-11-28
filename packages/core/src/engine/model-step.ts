@@ -1,4 +1,4 @@
-// BL-340c: one model call of a turn (stream, stall timers, retry with backoff, reactive overflow recovery)
+// one model call of a turn (stream, stall timers, retry with backoff, reactive overflow recovery)
 import { streamText, type ToolSet } from 'ai'
 import type { localModelSettings } from '../context/local-model'
 import type { ImageDescription } from '../context/vision-relay'

@@ -3,7 +3,7 @@ import { canRemoveQueuedImage, queueEditResult, queueRowLabel } from '../src/ren
 
 const img = (n: string) => ({ path: `/h/.ode/attachments/s/${n}`, mediaType: 'image/png', name: n })
 
-describe('queued messages with images (BL-054c)', () => {
+describe('queued messages with images', () => {
   it('labels a row by its text, or by its image count when it has no text', () => {
     expect(queueRowLabel({ text: 'see  this\nplease' })).toEqual({ text: 'see this please', empty: false, images: '' })
     expect(queueRowLabel({ text: 'look', images: [img('a.png')] })).toEqual({ text: 'look', empty: false, images: '1 image' })

@@ -1,4 +1,4 @@
-// BL-MODE-6: a new chat starts on the provider's coding model, the
+// a new chat starts on the provider's coding model, the
 // "Coding pick" badge in coding chats, and the code-map part of the coding status line.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -24,7 +24,7 @@ const providers = [
   { id: 'mock', models: ['scripted', 'vision'], defaultModel: 'scripted', codingModel: 'scripted', available: true, thinking: [] },
 ]
 
-describe('new chat model pick (BL-MODE-6)', () => {
+describe('new chat model pick', () => {
   it('a fresh device starts on the provider\'s coding model', () => {
     expect(newChatPick(localStorage, providers, 'deepseek')).toEqual({ provider: 'deepseek', model: 'deepseek-v4-pro' })
   })
@@ -47,7 +47,7 @@ describe('new chat model pick (BL-MODE-6)', () => {
   })
 })
 
-describe('Coding pick badge (BL-MODE-6)', () => {
+describe('Coding pick badge', () => {
   it('marks the coding model in coding chats only, and never hides a server badge', () => {
     const coding = modelPickerItems(providers, 'deepseek|deepseek-flash', { coding: true })
     expect(coding.filter((i) => i.badge === CODING_PICK).map((i) => i.id)).toEqual(['deepseek|deepseek-v4-pro', 'mock|scripted'])
@@ -58,7 +58,7 @@ describe('Coding pick badge (BL-MODE-6)', () => {
   })
 })
 
-describe('code map status line (BL-MODE-6)', () => {
+describe('code map status line', () => {
   it('pure views', () => {
     expect(viewFromWarm({ state: 'started' })).toBe('poll')
     expect(viewFromWarm({ state: 'running' })).toBe('poll')

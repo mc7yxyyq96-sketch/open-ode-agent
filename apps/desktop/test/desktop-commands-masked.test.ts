@@ -1,4 +1,4 @@
-// INV-7h: the desktop shows commands masked wherever it shows them — the chat's command card and tool line, a
+// the desktop shows commands masked wherever it shows them — the chat's command card and tool line, a
 // system notification, background jobs — with the shared rules (core redactDisplay, renderer subpath); the copy
 // button keeps the real command. The bell's Recent rows for asks that are not a command read in Chinese.
 // @vitest-environment jsdom
@@ -19,7 +19,7 @@ const CMD = `echo 税率检查 DEPLOY_TOKEN=${FAKE} --token ${GH}`
 const pieces = (t: string) => Array.from({ length: t.length - 9 }, (_, i) => t.slice(i, i + 10))
 const leaks = (s: string) => [...pieces(FAKE), ...pieces(GH)].filter((p) => s.includes(p))
 
-describe('INV-7h: desktop command lines masked', () => {
+describe('desktop command lines masked', () => {
   it('chat tool line, command card (copy keeps the real one), notification, background job', () => {
     expect(toolArg('Bash', { command: CMD })).toBe('echo 税率检查 DEPLOY_TOKEN=[REDACTED] --token [REDACTED]')
     const t = { kind: 'tool', id: 't1', name: 'Bash', input: { command: CMD }, status: 'awaiting' } as any

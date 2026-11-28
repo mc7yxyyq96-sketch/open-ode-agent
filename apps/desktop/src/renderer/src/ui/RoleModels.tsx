@@ -1,4 +1,4 @@
-// BL-051 Settings → Sub-agents: choose the model each sub-agent role runs on, or let it follow the main model.
+// Settings → Sub-agents: choose the model each sub-agent role runs on, or let it follow the main model.
 import type { AgentClient } from '@ode/client'
 import type { RoleSummary } from '@ode/server'
 import { Check, CircleAlert, Network, RotateCcw, X } from 'lucide-react'
@@ -21,7 +21,7 @@ export interface RoleModelsProps {
   /** the main session's model, "provider/model" */
   mainModel?: string
   home?: string
-  /** BL-054b: the vision relay changed (the open session's detail is stale) */
+  /** the vision relay changed (the open session's detail is stale) */
   onRelayChange?(): void
   onClose(): void
 }

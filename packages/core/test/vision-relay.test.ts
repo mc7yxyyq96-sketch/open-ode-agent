@@ -39,7 +39,7 @@ function relayModel(text?: string) {
   return { m, calls: () => calls }
 }
 
-describe('vision relay (BL-054b)', () => {
+describe('vision relay', () => {
   it('describes context images newest first, caches by content + model and on disk', async () => {
     const a = path.join(dir, 'a.png')
     const b = path.join(dir, 'b.png')

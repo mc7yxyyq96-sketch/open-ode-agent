@@ -1,11 +1,11 @@
 /**
- * INV-2a 「时光倒流」 slice 1: restore points. Before a rewind writes or deletes a file it keeps the file as it is right
+ * 「时光倒流」 restore points. Before a rewind writes or deletes a file it keeps the file as it is right
  * then (content-addressed, deduplicated blobs shared with the checkpoints), so every rewind can be undone; files you
  * changed after the agent's last edit are kept unless you ask (`overwriteChanged`). A restore point is a checkpoint
  * record at a negative index (`-1, -2, …`, newest = lowest), so its blobs are counted like any other and survive
  * pruning; step checkpoints (index ≥ 0), review and fork ignore it. At most `RESTORE_POINTS_MAX` per chat.
  * Undo puts back only files still exactly as the rewind left them; anything changed since is kept and reported.
- * INV-2c: a point can also hold the conversation it cut, and undoing leaves a point that redoes.
+ * a point can also hold the conversation it cut, and undoing leaves a point that redoes.
  * Clean-room; ideas from Claude Code /rewind (which overwrites and cannot be undone) and Cursor checkpoints.
  */
 import { createHash } from 'node:crypto'
@@ -22,9 +22,9 @@ import type { SessionStore } from './store'
 export const RESTORE_POINTS_MAX = 10
 
 export interface RestorePointView extends Omit<RestorePointInfo, 'chat' | 'shell' | 'records' | 'recordsSig'> {
-  /** INV-2d: the point also puts the agent shell back */
+  /** the point also puts the agent shell back */
   shell?: true
-  /** INV-2c: messages the point puts back (0 = it cuts the conversation again) */
+  /** messages the point puts back (0 = it cuts the conversation again) */
   chatMessages?: number
   id: number
   at: string
@@ -44,10 +44,10 @@ export function saveRestorePoint(cps: CheckpointStore, sessionId: string, files:
   return id
 }
 
-/** INV-2f: the step records from message `from` on (what a rewind changes in the bookkeeping) */
+/** the step records from message `from` on (what a rewind changes in the bookkeeping) */
 export const recordsFrom = (cps: CheckpointStore, sessionId: string, from: number): Checkpoint[] => cps.list(sessionId).filter((c) => c.index >= from && c.index >= 0)
 const recordsSig = (cps: CheckpointStore, sessionId: string, from: number) => createHash('sha256').update(JSON.stringify(recordsFrom(cps, sessionId, from))).digest('hex').slice(0, 16)
-/** INV-2f: once a rewind is done, note how it left the records (applying the point swaps them back only if unchanged) */
+/** once a rewind is done, note how it left the records (applying the point swaps them back only if unchanged) */
 export function sealRecords(cps: CheckpointStore, sessionId: string, id: number): void {
   const rp = cps.list(sessionId).find((c) => c.index === id)
   if (rp?.restore?.records) cps.save(sessionId, { ...rp, restore: { ...rp.restore, recordsSig: recordsSig(cps, sessionId, rp.restore.toIndex) } })
@@ -65,7 +65,7 @@ export function listRestorePoints(cps: CheckpointStore, sessionId: string): Rest
 
 export interface UndoRewindResult {
   id: number
-  /** INV-2c: what was applied: undoing a rewind / step rewind, or ('undo') redoing it */
+  /** what was applied: undoing a rewind / step rewind, or ('undo') redoing it */
   kind: RestorePointInfo['kind']
   /** files put back the way they were just before the rewind (or, for a redo, as the rewind had left them) */
   restored: string[]
@@ -74,16 +74,16 @@ export interface UndoRewindResult {
   failed: Array<{ path: string; error: string }>
   /** the rewind also removed messages */
   conversation: boolean
-  /** INV-2c: the conversation came back ('restored'), was cut again by a redo ('cut'), or was left alone because a message was sent since ('changed') */
+  /** the conversation came back ('restored'), was cut again by a redo ('cut'), or was left alone because a message was sent since ('changed') */
   chat?: 'restored' | 'cut' | 'changed'
-  /** INV-2c: the point that reverses this one (redo after an undo, undo after a redo) */
+  /** the point that reverses this one (redo after an undo, undo after a redo) */
   redo?: number
-  /** INV-2d: what changed back in the agent shell */
+  /** what changed back in the agent shell */
   shell?: ShellChange
 }
 
 /**
- * Undo a rewind (or, given an 'undo' point, redo it): put back the conversation it cut (INV-2c, only while the chat
+ * Undo a rewind (or, given an 'undo' point, redo it): put back the conversation it cut (only while the chat
  * still ends where the rewind left it) and every file still exactly as the rewind left it; files changed since are
  * kept and stay in the point. A new point reverses what was just done (undo ⇄ redo). Default: the newest non-'undo'
  * point. Put-back files go into the newest step checkpoint, so the next rewind can take them back again.
@@ -95,7 +95,7 @@ export function undoRewind(o: { store: SessionStore; checkpoints: CheckpointStor
   const rp: Checkpoint | undefined = o.id === undefined ? all.find((c) => c.restore!.kind !== 'undo') : all.find((c) => c.index === o.id)
   if (!rp?.restore) throw new Error(o.id === undefined ? 'nothing to undo: no rewind has been made in this chat' : `no restore point ${o.id}`)
   const info = rp.restore
-  // INV-2c: the conversation first, so the files land in the right message's checkpoint
+  // the conversation first, so the files land in the right message's checkpoint
   let chatInverse: ChatSnapshot | undefined
   let chat: UndoRewindResult['chat']
   if (info.chat) {
@@ -130,7 +130,7 @@ export function undoRewind(o: { store: SessionStore; checkpoints: CheckpointStor
       failed.push({ path: p, error: e?.message ?? String(e) })
     }
   }
-  // INV-2f: the step records come back as they were (so do the step buttons) when nothing moved since the rewind
+  // the step records come back as they were (so do the step buttons) when nothing moved since the rewind
   const swap = !!info.records && !kept.length && !failed.length && chat !== 'changed' && !!info.recordsSig && recordsSig(o.checkpoints, o.sessionId, info.toIndex) === info.recordsSig
   const prior = swap ? recordsFrom(o.checkpoints, o.sessionId, info.toIndex) : undefined
   if (swap) for (const r of info.records!) o.checkpoints.save(o.sessionId, r)
@@ -141,7 +141,7 @@ export function undoRewind(o: { store: SessionStore; checkpoints: CheckpointStor
     for (const [p, f] of Object.entries(back)) into.files[p] = into.files[p] ? { ...into.files[p], after: f.after } : f
     o.checkpoints.save(o.sessionId, into)
   }
-  // INV-2d: the agent shell goes back too (folder, non-secret variables; a secret only while its value is in memory);
+  // the agent shell goes back too (folder, non-secret variables; a secret only while its value is in memory);
   // noted on the newest message's checkpoint like a command, so a later rewind past it takes it back again
   const sh = info.shell ? rewindShell(o.store, o.sessionId, info.shell) : {}
   if (sh.saved && at !== undefined) {
@@ -149,14 +149,14 @@ export function undoRewind(o: { store: SessionStore; checkpoints: CheckpointStor
     into.actions.push({ tool: 'Rewind', summary: `${info.kind === 'undo' ? 'redo' : 'undo'} rewind (agent shell)`, seq: into.steps?.length ?? 0, shell: { before: sh.saved, after: shellOf(o.store, o.sessionId) } })
     o.checkpoints.save(o.sessionId, into)
   }
-  // INV-2c: what was just done can be reversed (undo ⇄ redo); saved before the old point goes, so blobs stay referenced
+  // what was just done can be reversed (undo ⇄ redo); saved before the old point goes, so blobs stay referenced
   const { chat: _c, shell: _s, records: _r, recordsSig: _g, ...rest } = info
   let redo: number | undefined
   if (restored.length || chatInverse || sh.saved) {
     const flip: RestorePointInfo = info.kind === 'undo' ? { ...rest, kind: info.undoes ?? 'rewind', undoes: undefined } : { ...rest, kind: 'undo', undoes: info.kind }
     redo = saveRestorePoint(o.checkpoints, o.sessionId, back, { ...flip, ...(prior ? { records: prior } : {}), ...(chatInverse ? { chat: chatInverse } : {}), ...(sh.saved ? { shell: sh.saved } : {}) })
   }
-  // INV-2f: records the rewind had left that the put-back ones don't have go only now (their blobs are in the redo point)
+  // records the rewind had left that the put-back ones don't have go only now (their blobs are in the redo point)
   if (prior) for (const c of prior) if (!info.records!.some((r) => r.index === c.index)) o.checkpoints.remove(o.sessionId, c.index)
   if (redo !== undefined && prior) sealRecords(o.checkpoints, o.sessionId, redo)
   // nothing is thrown away: files kept or failed (and a conversation that could not go back) stay in the point

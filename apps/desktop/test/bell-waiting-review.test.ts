@@ -1,4 +1,4 @@
-// BL-270f: the desktop bell's 待处理 list shows why Auto-review still asks, in the same words
+// the desktop bell's 待处理 list shows why Auto-review still asks, in the same words
 // as the phone's 待处理 card and the chat's approval card. A row without a review is unchanged.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -51,7 +51,7 @@ const render = (now: { items: unknown[]; closed: unknown[]; now: string }) =>
     }),
   )
 
-describe('BL-270f Auto-review reason on the desktop 待处理 list', () => {
+describe('Auto-review reason on the desktop 待处理 list', () => {
   it('a waiting approval with a review shows why, escaped; a row without one does not', () => {
     const html = render({
       items: [approval('r1', { review: '看不到 cleanup.py 会做什么，--all 可能删除文件' }), approval('r2'), question('q1')],

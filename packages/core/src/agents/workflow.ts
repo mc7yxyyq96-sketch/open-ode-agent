@@ -1,4 +1,4 @@
-// Slice 4 (WF-a): Multi-stage gated workflow orchestration engine (Node-free for safe @ode/core/workflow subpath).
+// Multi-stage gated workflow orchestration engine (Node-free for safe @ode/core/workflow subpath).
 import type { ModelMessage } from 'ai'
 import type { ChildMessageResult } from './child-talk'
 import { checkPlan, cleanWriteScope, PlanRun, scopesOverlap, SKIPPED_PREFIX, type DepOutcome, type PlanNode, type PriorTask } from './plan'

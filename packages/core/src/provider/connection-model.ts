@@ -1,5 +1,5 @@
 /**
- * BL-050b: language models for saved connections (`conn:<id>/<model>`), one AI SDK provider per
+ * language models for saved connections (`conn:<id>/<model>`), one AI SDK provider per
  * wire protocol, pointed at the connection's base URL with its key. The key is always passed
  * explicitly so no SDK falls back to a vendor env var and sends that key to a custom endpoint.
  */
@@ -39,21 +39,21 @@ export interface ResolvedConnection {
   keySource: 'stored' | 'env' | 'none' | 'missing'
   key?: string
   keyEnv?: string
-  /** BL-282b: saved deploy choice (absent = auto) */
+  /** saved deploy choice (absent = auto) */
   deploy?: DeployMode
   /** optional context window override (tokens) on the connection */
   contextWindow?: number
   /** optional per-model context window overrides (tokens) */
   modelContextWindows?: Record<string, number>
-  /** BL-282b: server kind detected by probing (set by liveConnectionModel) */
+  /** server kind detected by probing (set by liveConnectionModel) */
   serverKind?: ServerKind
-  /** BL-291: sticky session-affinity cache routing (default true when unset) */
+  /** sticky session-affinity cache routing (default true when unset) */
   sessionAffinity?: boolean
 }
 
 export interface ConnectionModelOptions {
   fetch?: typeof globalThis.fetch
-  /** BL-052: thinking level, turned into the vendor's own fields (unset = API default) */
+  /** thinking level, turned into the vendor's own fields (unset = API default) */
   thinking?: ThinkingLevel
 }
 
@@ -76,7 +76,7 @@ export function connectionModel(c: ResolvedConnection, modelId: string, o: Conne
   return out
 }
 
-/** BL-052b: Anthropic prompt-cache breakpoints (system + last two messages) on every call. */
+/** Anthropic prompt-cache breakpoints (system + last two messages) on every call. */
 export function withPromptCache(inner: LanguageModel): LanguageModel {
   return wrapCalls(inner, (opts: any) => (Array.isArray(opts?.prompt) ? { ...opts, prompt: withCacheBreakpoints(opts.prompt) } : opts))
 }
@@ -127,7 +127,7 @@ const ANTHROPIC_BUDGET_BY_LEVEL: Record<Exclude<ThinkingLevel, 'off'>, number> =
 }
 
 /**
- * BL-052: a native-protocol model (Anthropic, Gemini, OpenAI Responses) with the thinking level applied
+ * a native-protocol model (Anthropic, Gemini, OpenAI Responses) with the thinking level applied
  * as the SDK's standard `reasoning` call option (plus Gemini's includeThoughts and OpenAI's `store: false`).
  * Also honours per-call `providerOptions.agent.thinking` overrides and `providerOptions.agent.sessionId` affinity.
  */
@@ -139,7 +139,7 @@ export function withThinking(
   affinity?: SessionAffinityConfig,
   wireProtocol?: ConnectionProtocol,
 ): LanguageModel {
-  // BL-052b: per-model limits (Gemini 3 thinkingLevel, models that always think, …) use the model id
+  // per-model limits (Gemini 3 thinkingLevel, models that always think, …) use the model id
   const model = typeof (inner as any).modelId === 'string' ? ((inner as any).modelId as string) : undefined
   const legacyBudgetClaude = vendor === 'anthropic' && !!model && ANTHROPIC_LEGACY_BUDGET_RE.test(model)
   return wrapCalls(
@@ -192,7 +192,7 @@ function baseConnectionModel(c: ResolvedConnection, modelId: string, o: Connecti
   switch (c.protocol) {
     case 'openai-chat': {
       const vendor = vendorOf(c, modelId)
-      // BL-282b: a self-hosted server gets the thinking switches it understands (refused ones are dropped and remembered)
+      // a self-hosted server gets the thinking switches it understands (refused ones are dropped and remembered)
       const kind = c.serverKind
       const selfHosted = isSelfHosted(c, modelId)
       const rawFetch = selfHosted
@@ -243,10 +243,10 @@ export function liveConnectionModel(
   let remote = false
   let vendor: VendorId = 'generic'
   let connWindow: number | undefined
-  /** BL-282b: what the self-hosted server said about itself (kind, context length) */
+  /** what the self-hosted server said about itself (kind, context length) */
   let info: ServerInfo | undefined
   let probing: Promise<ServerInfo | undefined> = Promise.resolve(undefined)
-  /** BL-282: one model per thinking level a call asked for ('' = the session's own level) */
+  /** one model per thinking level a call asked for ('' = the session's own level) */
   let models = new Map<string, any>()
   const current = (level?: ThinkingLevel) => {
     const c = resolve()
@@ -284,7 +284,7 @@ export function liveConnectionModel(
     return m
   }
   /**
-   * BL-282 / BL-291: a call may ask for another thinking level with providerOptions.agent.thinking,
+   * a call may ask for another thinking level with providerOptions.agent.thinking,
    * and carry providerOptions.agent.sessionId for sticky affinity. Forward sessionId to the inner
    * connectionModel (which strips `agent` completely before the SDK sees it).
    */
@@ -334,22 +334,22 @@ export function liveConnectionModel(
       }
       return connWindow
     },
-    /** BL-282/282b: served by a self-hosted model server (this machine, the LAN or the internet) */
+    /** served by a self-hosted model server (this machine, the LAN or the internet) */
     get localServer() {
       return local
     },
-    /** BL-282b: self-hosted and not on this machine (uploads cross a network: send compact images) */
+    /** self-hosted and not on this machine (uploads cross a network: send compact images) */
     get remoteServer() {
       return remote
     },
-    /** BL-282b: the server's own context length for this model, once probed */
+    /** the server's own context length for this model, once probed */
     get serverContext() {
       return info?.contextWindow
     },
     get serverKind() {
       return info?.kind
     },
-    /** BL-282b: resolves when the server probe finished (at most a few seconds; never rejects) */
+    /** resolves when the server probe finished (at most a few seconds; never rejects) */
     serverReady: () => probing,
     doGenerate: (opts: unknown) => {
       const [m, x] = route(opts)
@@ -362,20 +362,20 @@ export function liveConnectionModel(
   } as unknown as LanguageModel
 }
 
-/** BL-282: providerOptions namespace for per-call agent options ({ thinking }) */
+/** providerOptions namespace for per-call agent options ({ thinking }) */
 export const THINKING_OPTION_NS = 'agent'
 
-/** BL-282: is this session model served by a local model server */
+/** is this session model served by a local model server */
 export function isLocalModel(m: unknown): boolean {
   return !!m && typeof m === 'object' && (m as any).localServer === true
 }
 
-/** BL-282b: self-hosted on another machine (LAN or internet) */
+/** self-hosted on another machine (LAN or internet) */
 export function isRemoteSelfHosted(m: unknown): boolean {
   return !!m && typeof m === 'object' && (m as any).remoteServer === true
 }
 
-/** BL-282b: wait for a self-hosted model's server probe, then its context length (undefined if unknown) */
+/** wait for a self-hosted model's server probe, then its context length (undefined if unknown) */
 export async function serverContextOf(m: unknown): Promise<number | undefined> {
   const x = m as any
   if (!x || typeof x !== 'object' || typeof x.serverReady !== 'function') return undefined

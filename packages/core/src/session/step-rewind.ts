@@ -1,8 +1,8 @@
 /**
- * INV-2b 「时光倒流」 slice 2: a step = one file-changing tool call. The recorder keeps, per checkpoint, each edit call's
+ * 「时光倒流」 a step = one file-changing tool call. The recorder keeps, per checkpoint, each edit call's
  * files just before / after it (`Checkpoint.steps`, same deduplicated blobs), so the code can go back to just before
  * any single call — the message, the conversation and the edits before that call stay. Same safety as a message
- * rewind (INV-2a): files changed since the agent's last edit are kept unless asked, and a restore point makes it undoable.
+ * rewind: files changed since the agent's last edit are kept unless asked, and a restore point makes it undoable.
  */
 import path from 'node:path'
 import type { Checkpoint, EditStep, CheckpointStore, FileSnapshot, RewindFile, RewindPlan, RewindResult, StepInfo } from './checkpoints'
@@ -22,13 +22,13 @@ export interface StepRewindInput {
 
 export interface StepRewindPlan extends RewindPlan {
   step: StepInfo
-  /** INV-2c: also cutting the conversation: where (stored index), and whether calls made together with this one (same
+  /** also cutting the conversation: where (stored index), and whether calls made together with this one (same
    * model reply) go too (`widened`: the code goes back to before the first of them) */
   chat?: { at: number; widened: boolean }
 }
 
 /**
- * INV-2c: where the conversation is cut for a step, so no tool call is left without its result: before the model reply
+ * where the conversation is cut for a step, so no tool call is left without its result: before the model reply
  * that made the call (its sibling calls go too). A reply that is the message's first answer cuts the message itself.
  */
 export function stepChatCut(o: StepRewindInput): { at: number; first: string; whole: boolean; index: number } {
@@ -54,7 +54,7 @@ export function editStepLabel(st: EditStep): string {
   return `${st.tool || 'Edit'} ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` +${names.length - 2}` : ''}`.trim()
 }
 
-/** INV-2e: the checkpoint holding tool call `step` and its position there */
+/** the checkpoint holding tool call `step` and its position there */
 export function locateStep(cps: CheckpointStore, sessionId: string, step: string) {
   const all = cps.list(sessionId).filter((c) => c.index >= 0)
   for (const cp of all) {
@@ -118,7 +118,7 @@ export function planStepRewind(o: StepRewindInput & { conversation?: boolean }):
  * keep their history. Undo with `undoRewind`.
  */
 export function applyStepRewind(o: StepRewindInput & { overwriteChanged?: boolean; conversation?: boolean }): RewindResult {
-  // INV-2c: with the conversation, cut before the reply that made the call (code: before the first call of that reply)
+  // with the conversation, cut before the reply that made the call (code: before the first call of that reply)
   const cut = o.conversation ? stepChatCut(o) : undefined
   const target = o.step
   if (cut?.whole) {
@@ -131,11 +131,11 @@ export function applyStepRewind(o: StepRewindInput & { overwriteChanged?: boolea
   const { all, cp, position } = locateStep(o.checkpoints, o.sessionId, o.step)!
   const out = { restored: [] as string[], failed: [] as RewindResult['failed'], kept: [] as string[], saved: {} as Record<string, FileSnapshot> }
   restoreFiles(o.checkpoints, plan.files, stepScope(all, cp, position).first, o.overwriteChanged === true, out)
-  const sh = rewindShell(o.store, o.sessionId, shellTarget(o.checkpoints, o.sessionId, cp.index, position)) // INV-2d
-  // the restore point (with the cut-off messages, INV-2c) is saved before any record goes, so its blobs stay referenced
+  const sh = rewindShell(o.store, o.sessionId, shellTarget(o.checkpoints, o.sessionId, cp.index, position))
+  // the restore point (with the cut-off messages) is saved before any record goes, so its blobs stay referenced
   const removed = cut ? o.store.get(o.sessionId)!.messages.length - cut.at : 0
   const chat: ChatSnapshot | undefined = cut ? cutChat(o.store, o.sessionId, cut.at) : undefined
-  const records = recordsFrom(o.checkpoints, o.sessionId, cp.index) // INV-2f: so undo brings the step buttons back
+  const records = recordsFrom(o.checkpoints, o.sessionId, cp.index) // so undo brings the step buttons back
   const restorePoint =
     Object.keys(out.saved).length || chat || sh.saved
       ? saveRestorePoint(o.checkpoints, o.sessionId, out.saved, { kind: 'step', toolCallId: o.step, toIndex: cp.index, prompt: plan.step.label, conversation: !!cut, records, ...(chat ? { chat } : {}), ...(sh.saved ? { shell: sh.saved } : {}) })

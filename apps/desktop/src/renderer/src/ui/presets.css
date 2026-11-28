@@ -1,5 +1,5 @@
 /*
- * PS-a 预设 panel. Theme tokens only and few borders: the safety line and the diff are tinted strips, the list is plain
+ * 预设 panel. Theme tokens only and few borders: the safety line and the diff are tinted strips, the list is plain
  * rows, stricter / looser are soft pills (green / amber).
  */
 .sheet.ps-panel {

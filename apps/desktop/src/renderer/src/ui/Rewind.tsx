@@ -9,12 +9,12 @@ import { RewindDiff } from './RewindDiff'
 import { t, tn } from '../i18n'
 import { serverError } from '../lib/core-text'
 
-/** Confirm dialog for rewinding a session to before one of the user's messages (BL-024), or (INV-2b `step`) the code to before one tool call. */
+/** Confirm dialog for rewinding a session to before one of the user's messages, or (`step`) the code to before one tool call. */
 export function RewindDialog(props: {
   client: AgentClient
   sessionId: string
   index: number
-  /** INV-2b: a tool call id: back to just before that call (code only, or INV-2c code + conversation) */
+  /** a tool call id: back to just before that call (code only, or code + conversation) */
   step?: string
   cwd?: string
   onClose(): void
@@ -26,13 +26,13 @@ export function RewindDialog(props: {
   const [mode, setMode] = useState<RewindMode>(step ? 'code' : 'both')
   const modes = step ? STEP_MODES : REWIND_MODES
   const [working, setWorking] = useState(false)
-  // INV-2a: files changed since the agent's last edit are kept unless this is ticked
+  // files changed since the agent's last edit are kept unless this is ticked
   const [overwrite, setOverwrite] = useState(false)
 
   useEffect(() => {
     let live = true
     setError(undefined)
-    // INV-2c: a step's preview depends on the mode (with the conversation the cut can widen to sibling calls)
+    // a step's preview depends on the mode (with the conversation the cut can widen to sibling calls)
     ;(step ? client.stepRewindPreview(sessionId, step, mode === 'both') : client.rewindPreview(sessionId, index)).then(
       (p) => live && (setPlan(p), !step && setMode(defaultMode(p))),
       (e) => live && setError(serverError(String(e?.message ?? e))),

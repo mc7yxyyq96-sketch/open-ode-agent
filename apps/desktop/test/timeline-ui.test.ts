@@ -3,10 +3,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ZH_CN as zhCN } from '../src/renderer/src/i18n/zh-CN'
 
-// INV-2f 「时光倒流」 slice 6: timeline panel (palette + header button), diff previews in the dialogs, step button on tool rows
+// 「时光倒流」 timeline panel (palette + header button), diff previews in the dialogs, step button on tool rows
 const src = (p: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', p), 'utf8')
 
-describe('INV-2f timeline and diff preview in the desktop', () => {
+describe('timeline and diff preview in the desktop', () => {
   it('the timeline opens from the palette and the chat header, and drives the usual dialogs / undo', () => {
     const cmds = src('ui/app-commands.tsx')
     expect(cmds).toContain("id: 'rewind.timeline'")
@@ -31,7 +31,7 @@ describe('INV-2f timeline and diff preview in the desktop', () => {
   })
   it('tool rows (MoveFile / RenameSymbol) get the step rewind button outside the row button', () => {
     const t = src('ui/Tool.tsx')
-    expect(t).toMatch(/<\/button>\n\s+\{\/\* INV-2f[^\n]*\*\/\}\n\s+\{t\.status === 'done' && \(\n\s+<span className="trow-step">\n\s+<StepRewindButton id=\{t\.id\} \/>/)
+    expect(t).toMatch(/<\/button>\n\s+\{\/\*[^\n]*\*\/\}\n\s+\{t\.status === 'done' && \(\n\s+<span className="trow-step">\n\s+<StepRewindButton id=\{t\.id\} \/>/)
   })
   it('every string of the new parts is translated', () => {
     const keys = ['ui/Timeline.tsx', 'ui/RewindDiff.tsx'].flatMap((f) => [...src(f).matchAll(/\bt\('((?:[^'\\]|\\.)+)'/g), ...src(f).matchAll(/\btn\([^,]+, '([^']+)', '([^']+)'/g)].flatMap((m) => m.slice(1)))

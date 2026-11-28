@@ -13,7 +13,7 @@ function parts(composer: HTMLElement | null, pending: PendingKind) {
 }
 
 /**
- * BL-210: is the pending approval/question card on screen? `undefined` until it is measured (or while nothing is
+ * is the pending approval/question card on screen? `undefined` until it is measured (or while nothing is
  * pending). `jump()` scrolls the card into view.
  */
 export function usePendingCard(composer: RefObject<HTMLElement | null>, pending: PendingKind | undefined) {

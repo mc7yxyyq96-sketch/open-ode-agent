@@ -30,29 +30,29 @@ export interface PermissionSubject {
   command?: string
   /** the folder the command starts in when it is not the workspace itself (the agent shell's `cd`), absolute */
   cwd?: string
-  /** BL-091: the call asks to run outside the OS sandbox; the reason the model gave. Always needs the user's approval. */
+  /** the call asks to run outside the OS sandbox; the reason the model gave. Always needs the user's approval. */
   outsideSandbox?: string
   /**
-   * BL-098: a browser action on a real site that pays, sends, signs in, changes an account or deletes something.
+   * a browser action on a real site that pays, sends, signs in, changes an account or deletes something.
    * Always needs the user's approval (one call at a time; rules, modes and hooks can't approve it).
    */
   sensitive?: { category: string; reason: string; site?: string }
-  /** BL-115e slice 3: the site a web tool reads (WebFetch); rules `WebFetch(domain:example.com)` / `(domain:*.example.com)` match it */
+  /** the site a web tool reads (WebFetch); rules `WebFetch(domain:example.com)` / `(domain:*.example.com)` match it */
   host?: string
 }
 
-/** BL-213: `explainCommand` result */
+/** `explainCommand` result */
 export interface CommandExplanation {
   shell: CommandShell
   /** false: the line couldn't be read safely for this shell (the result asks) */
   parsed: boolean
   commands: Array<{ command: string; forms: string[]; rule?: { list: 'deny' | 'ask' | 'allow'; raw: string }; workspaceCd?: boolean; /** plain output filter (head, tail, wc, …) after a real command: no rule of its own */ safeFilter?: boolean }>
   result: PermissionResult
-  /** BL-217: set when a tool call other than a shell command was checked (commands is then empty) */
+  /** set when a tool call other than a shell command was checked (commands is then empty) */
   call?: CallExplanation
 }
 
-/** BL-217: what was checked for a file / web / MCP tool call, and the rule that decided it */
+/** what was checked for a file / web / MCP tool call, and the rule that decided it */
 export interface CallExplanation {
   tool: string
   kind: 'read' | 'edit' | 'exec'
@@ -80,7 +80,7 @@ export interface PermissionResult {
   /** a built-in safety check asked (sudo, rm -rf, …); hooks can't auto-approve these */
   safety?: boolean
   /**
-   * BL-280: a command asked to run outside the sandbox and may be allowed for good with this rule
+   * a command asked to run outside the sandbox and may be allowed for good with this rule
    * (`BashOutsideSandbox(ssh admin@host *)`); unset = this one can only be approved once
    */
   alwaysRule?: string
@@ -92,7 +92,7 @@ const RULE_ALIASES: Record<string, string[]> = {
   Read: READ_PATH_TOOLS,
 }
 
-/** BL-217: the rule names that apply to a tool (its own, plus Edit / Read for file tools; MCP tools also their server) */
+/** the rule names that apply to a tool (its own, plus Edit / Read for file tools; MCP tools also their server) */
 export function ruleNamesFor(tool: string): string[] {
   const names = [tool, ...Object.entries(RULE_ALIASES).filter(([k, v]) => k !== tool && v.includes(tool)).map(([k]) => k)]
   const mcp = /^(mcp__[^_][^]*?)__/.exec(tool)
@@ -113,7 +113,7 @@ const SECRET_FILE = [
 export class PermissionEngine {
   private requested: PermissionMode = 'default'
   /**
-   * SA-20: Full access counts only while its risk switch is on (the host's check, e.g. the consent file). Without
+   * Full access counts only while its risk switch is on (the host's check, e.g. the consent file). Without
    * consent a Full access chat works like Auto; the chat keeps its setting, so confirming again brings it back.
    */
   fullAccessGate?: () => boolean
@@ -141,20 +141,20 @@ export class PermissionEngine {
   private raw: Required<PermissionRules>
 
   /**
-   * BL-209: commands must be approved one by one (auto mode can't skip the question): the sandbox the user picked
+   * commands must be approved one by one (auto mode can't skip the question): the sandbox the user picked
    * can't start here, or this system has no OS sandbox at all (Windows), so commands run without one
    * (`execApprovalFor()`). The reason shown on the approval. An allow rule still answers it.
    */
   execApproval?: string
 
   /**
-   * BL-213: the shell the Bash tool's commands run in, which decides how a command line is split into commands
+   * the shell the Bash tool's commands run in, which decides how a command line is split into commands
    * and matched: bash (Linux, macOS, Git Bash on Windows) or Windows PowerShell (Windows without Git Bash).
    */
   readonly shell: CommandShell
 
   /**
-   * BL-218: runs before every decision (evaluate / denyReason), e.g. a RulesFollower picking up a settings file
+   * runs before every decision (evaluate / denyReason), e.g. a RulesFollower picking up a settings file
    * that was edited by hand. It must be cheap and may call setRules(); an error in it never blocks the check.
    */
   beforeCheck?: () => void
@@ -167,10 +167,10 @@ export class PermissionEngine {
     }
   }
 
-  /** BL-MODE-2: reading outside the workspace asks first (assistant chats); off = reads anywhere are allowed */
+  /** reading outside the workspace asks first (assistant chats); off = reads anywhere are allowed */
   private confineReads: boolean
   /**
-   * BL-355: the outbound gate (bots, assistant chats): a command or MCP tool that sends something out of this computer or
+   * the outbound gate (bots, assistant chats): a command or MCP tool that sends something out of this computer or
    * cannot be undone always asks, in every mode; rules and hooks can't approve it. Sub-agents copy this flag.
    */
   readonly outbound: boolean
@@ -200,7 +200,7 @@ export class PermissionEngine {
   }
 
   /**
-   * BL-216: replace every rule in force (the user edited the rules in the Permissions panel). Mode, shell and the
+   * replace every rule in force (the user edited the rules in the Permissions panel). Mode, shell and the
    * exec-approval reason stay; the next tool call is checked against the new rules, even mid-turn.
    */
   setRules(rules: PermissionRules) {
@@ -258,11 +258,11 @@ export class PermissionEngine {
     // 1. deny rules always win
     const denied = this.find(this.deny, s, seen, 'any')
     if (denied) return { decision: 'deny', reason: `denied by rule ${denied.raw}` }
-    // 1a. SA-16: no tool call may turn a risk switch on (every mode, Full access too)
+    // 1a. no tool call may turn a risk switch on (every mode, Full access too)
     const risk = saRiskToolTouch(s)
     if (risk) return { decision: 'deny', reason: risk }
 
-    // 1b. BL-full-access: true Codex-style Full access — after the confirm dialog, nothing else asks.
+    // 1b. true Codex-style Full access — after the confirm dialog, nothing else asks.
     // Only the user's own deny rules still block (including BashOutsideSandbox deny rules below).
     // Secrets, sudo, outbound, sensitive browser, ask rules, and workspace boundary all auto-allow.
     if (this.mode === 'fullAccess') {
@@ -280,18 +280,18 @@ export class PermissionEngine {
     }
     if (this.mode === 'plan' && s.kind === 'edit') return { decision: 'deny', reason: 'plan mode is read-only' }
 
-    // 2b. leaving the sandbox: asks unless a BashOutsideSandbox rule the user saved covers it (BL-280); modes and
+    // 2b. leaving the sandbox: asks unless a BashOutsideSandbox rule the user saved covers it; modes and
     // hooks can't approve it, and a dangerous command always asks
     if (s.outsideSandbox !== undefined) return this.outsideSandbox(s, subs)
 
-    // 2c. BL-098: paying, sending, signing in… on a real website: always ask
+    // 2c. paying, sending, signing in… on a real website: always ask
     if (s.sensitive) return { decision: 'ask', reason: `sensitive browser action (${s.sensitive.category}): ${s.sensitive.reason}`, safety: true }
 
     // 3. built-in safety checks: always ask
     const safety = this.safetyCheck(s, subs)
     if (safety) return { decision: 'ask', reason: safety, safety: true }
 
-    // 3b. BL-355: sends something out / cannot be undone (bots and assistant chats): always ask, one call at a time
+    // 3b. sends something out / cannot be undone (bots and assistant chats): always ask, one call at a time
     if (this.outbound && this.mode !== 'plan') {
       const why = outboundCheck(s)
       if (why) return { decision: 'ask', reason: `dangerous command: ${why}`, safety: true }
@@ -305,7 +305,7 @@ export class PermissionEngine {
     const allowed = this.find(this.allow, s, subs, 'all')
     if (allowed) return { decision: 'allow', reason: `allowed by rule ${allowed.raw}` }
 
-    // 5b. BL-283b: a scheduled task runs the model by itself at set times (each run costs money) — setting one up or
+    // 5b. a scheduled task runs the model by itself at set times (each run costs money) — setting one up or
     // changing it (and mutating built-in bot ops) is the user's call in Ask, Accept edits and Auto too (an allow rule can still approve it; read-only status stays allowed)
 
     // 6. mode default
@@ -333,7 +333,7 @@ export class PermissionEngine {
   }
 
   /**
-   * BL-213: why a shell command gets its decision, command by command (for `agent permissions check`): how the
+   * why a shell command gets its decision, command by command (for `agent permissions check`): how the
    * line was split for this shell, the spellings rules were matched against, and the rule that matched each one.
    */
   explainCommand(command: string, tool = 'Bash'): CommandExplanation {
@@ -369,7 +369,7 @@ export class PermissionEngine {
   }
 
   /**
-   * BL-217: what would happen if the agent made this tool call (nothing is run): a file tool with a path
+   * what would happen if the agent made this tool call (nothing is run): a file tool with a path
    * (`Edit`, `Write`, `Read`, `Grep`…), `WebFetch` with an address or site, an MCP tool, or another tool by name.
    * Shell commands go to explainCommand. Throws when a file tool has no path or WebFetch no readable site.
    */
@@ -408,7 +408,7 @@ export class PermissionEngine {
   }
 
   /**
-   * BL-280: a command that asks to leave the sandbox. Allowed only when every command of the line is covered by a
+   * a command that asks to leave the sandbox. Allowed only when every command of the line is covered by a
    * `BashOutsideSandbox(...)` allow rule (plain output filters and `cd` into the workspace aside), nothing in it is
    * dangerous (looked at as a whole, so `ssh host 'sudo …'` counts) and no ask rule matches. Otherwise it asks, and
    * says which rule "always" would save when one is safe to offer.
@@ -468,7 +468,7 @@ export class PermissionEngine {
 
   private safetyCheck(s: PermissionSubject, subs: string[] | null | undefined): string | null {
     for (const p of s.paths ?? []) {
-      // BL-full-access: Full access (Codex-like) skips the workspace-boundary ask; Auto still asks.
+      // Full access (Codex-like) skips the workspace-boundary ask; Auto still asks.
       if (s.kind === 'edit' && !this.inside(p) && this.mode !== 'fullAccess') return `writes outside the workspace (${p})`
       if (isSecretFile(p)) return `accesses a possible secret file (${path.basename(p)})`
     }
@@ -516,10 +516,10 @@ export class PermissionEngine {
     if (s.host !== undefined) return applicable.find((r) => matchHost(r.pattern!, s.host!))
     if (s.kind === 'exec') {
       if (!subs || subs.length === 0) return undefined
-      // BL-213: PowerShell/cmd command names are case-insensitive and have aliases; deny/ask rules also see the
+      // PowerShell/cmd command names are case-insensitive and have aliases; deny/ask rules also see the
       // program's base name, allow rules only spellings that run the same program
       const hits = (r: Rule, c: string, narrow: boolean) =>
-        shell === 'bash' ? (narrow ? [c] : bashRuleForms(c)).some((f) => matchCommand(r.pattern!, f)) : commandForms(c, shell, { narrow }).some((f) => matchCommand(r.pattern!, f, { ignoreCase: true })) // SA-64: deny / ask also see /usr/bin/gh as gh
+        shell === 'bash' ? (narrow ? [c] : bashRuleForms(c)).some((f) => matchCommand(r.pattern!, f)) : commandForms(c, shell, { narrow }).some((f) => matchCommand(r.pattern!, f, { ignoreCase: true })) // deny / ask also see /usr/bin/gh as gh
       if (mode === 'any') {
         for (const c of subs) {
           const r = applicable.find((r) => hits(r, c, false))

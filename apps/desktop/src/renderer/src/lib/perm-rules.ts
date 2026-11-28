@@ -1,4 +1,4 @@
-// BL-214: pure helpers for the Permissions panel's Rules view — the rules in force for this chat and the
+// pure helpers for the Permissions panel's Rules view — the rules in force for this chat and the
 // "Test a command" box (what the agent would do with a command line, sub-command by sub-command; nothing is run).
 import type { PermissionCheckResponse, PermissionRuleChangeBody, PermissionRuleEntry, PermissionRuleSource, PermissionRulesResponse, ServerEvent } from '@ode/server'
 import type { CommandShell } from '@ode/core'
@@ -99,7 +99,7 @@ export function verdictNote(x: PermissionCheckResponse): string | undefined {
 }
 
 /**
- * Something to try a rule with in the test box: `Bash(git push*)` → `git push`; BL-217: also file, web and MCP
+ * Something to try a rule with in the test box: `Bash(git push*)` → `git push`; also file, web and MCP
  * rules — `Edit(src/**)` → `Edit(src/file)`, `Read(.env*)` → `Read(.env)`, `WebFetch(domain:docs.rs)` →
  * `https://docs.rs/`, `mcp__github__create_issue` → itself. Rules that cover a whole tool or server have no sample.
  */
@@ -123,7 +123,7 @@ export function sampleCommand(rule: string): string | undefined {
   return `${tool}(${p})`
 }
 
-/** BL-217: what a checked tool call would touch, for the line under the verdict. */
+/** what a checked tool call would touch, for the line under the verdict. */
 export function callWhat(c: CheckCall): { icon: 'edit' | 'read' | 'web' | 'mcp' | 'tool'; text: string; target?: string } {
   if (c.path) return { icon: c.kind === 'edit' ? 'edit' : 'read', text: c.kind === 'edit' ? t('changes') : t('reads'), target: c.relPath ?? c.path }
   if (c.host) return { icon: 'web', text: t('reads a web page on'), target: c.host }
@@ -154,7 +154,7 @@ export function ruleCount(r: PermissionRulesResponse | undefined): number {
   return r?.rules.length ?? 0
 }
 
-// ---- BL-216: add / edit / remove rules from the panel ----
+// ---- add / edit / remove rules from the panel ----
 
 export type RuleHome = 'local' | 'project' | 'user' | 'session'
 /** where a new rule can be saved, the default (only on this computer, only this project) first */
@@ -196,7 +196,7 @@ export function ruleMeaning(raw: string): string | undefined {
   if (!pat && tool === 'BashOutsideSandbox') return t('Every command outside the sandbox (dangerous ones still ask)')
   if (!pat) return /^mcp__/.test(tool) ? t('Every tool of {server}', { server: tool.replace(/^mcp__/, '').split('__')[0]! }) : t('Every {tool} call', { tool })
   if (tool === 'BashOutsideSandbox') {
-    // BL-280: commands allowed to run outside the sandbox without asking (dangerous ones still ask)
+    // commands allowed to run outside the sandbox without asking (dangerous ones still ask)
     const p = pat.replace(/:\*$/, '*')
     if (p === '*') return t('Every command outside the sandbox (dangerous ones still ask)')
     if (p.endsWith('*') && !p.slice(0, -1).includes('*')) return t('Outside the sandbox without asking: commands that start with “{cmd}”', { cmd: p.slice(0, -1).trimEnd() })
@@ -235,7 +235,7 @@ export function changeSummary(c: PermissionRuleChangeBody): string {
   return t('Removed {rule} from {list}', { rule: c.remove!.rule, list: listTitle(c.remove!.list) })
 }
 
-// ---- BL-218: settings files edited outside the panel ----
+// ---- settings files edited outside the panel ----
 
 /** a `permissions.rules` event: rules in an open chat's settings files changed (or broke) outside the panel */
 export type OutsideRulesEvent = Extract<ServerEvent, { type: 'permissions.rules' }>

@@ -1,12 +1,12 @@
 /**
- * BL-382a: the skills library. Layers (first name wins, same order the loader uses):
+ * the skills library. Layers (first name wins, same order the loader uses):
  *   project  <cwd>/.ode/skills            you / the team, in git
  *   claude   <cwd>/.claude/skills           Claude Code project skills, read in place
  *   user     ~/.ode/skills                yours, everywhere
  *   claude   ~/.claude/skills               Claude Code user skills, read in place (never written)
  *   builtin  ~/.ode/skills-builtin        shipped with Ode Agent (builtin.ts), rewritten when the app updates
  * plus plugin skills (`plugin:skill`). This file lists them with their layer, creates / edits / removes your own (version +
- * updatedAt), imports a skill folder (preview first), exports one, and drafts a skill from chat text (BL-386). Nothing here writes outside `.ode/skills`, `~/.ode/skills-builtin` and the
+ * updatedAt), imports a skill folder (preview first), exports one, and drafts a skill from chat text. Nothing here writes outside `.ode/skills`, `~/.ode/skills-builtin` and the
  * export destination you name; `.claude` folders are only ever read.
  */
 import fs from 'node:fs'
@@ -182,7 +182,7 @@ export function editSkill(o: {
 }
 
 /**
- * BL-386: turn selected chat text (or the last assistant reply) into a skill draft.
+ * turn selected chat text (or the last assistant reply) into a skill draft.
  * Pure — does not write. Name is derived from a leading `# heading` or the first few words.
  */
 export function draftSkillFromChat(text: string): { name: string; description: string; body: string } {
@@ -221,7 +221,7 @@ export function createSkillFromChat(o: {
   const home = o.home ?? os.homedir()
   if (o.force) {
     const dir = path.join(scopeDir(o.scope, o.cwd, home), name)
-    // BL-395j: the replaced skill goes to the trash, so it can be restored
+    // the replaced skill goes to the trash, so it can be restored
     if (fs.existsSync(dir)) trashSkill({ scope: o.scope, name, cwd: o.cwd, home, reason: 'replaced' })
   }
   const r = createSkill({ scope: o.scope, name, description, body: draft.body, cwd: o.cwd, home })
@@ -332,7 +332,7 @@ export function previewSkillImport(src: string, o: { cwd: string; home?: string;
 }
 
 const NAME_SKIP = new Set(['md', 'pdf', 'txt', 'json', 'csv', 'png', 'jpg', 'the', 'and', 'for', 'with', 'http', 'https', 'www', 'com'])
-/** BL-395: a heading with no ASCII (e.g. Chinese) gave every draft the same name "skill"; use ASCII words from the text, else "from-chat" */
+/** a heading with no ASCII (e.g. Chinese) gave every draft the same name "skill"; use ASCII words from the text, else "from-chat" */
 function asciiNameFrom(raw: string): string {
   const words: string[] = []
   for (const w of raw.toLowerCase().match(/[a-z][a-z0-9]{2,}/g) ?? []) {
@@ -431,7 +431,7 @@ export function loadSkillsForSession(o: { cwd: string; home?: string; skillDirs?
   return loadSkills(dirs)
 }
 
-/** BL-388: read a skill body for the library viewer (any layer; built-ins from the catalog when off) */
+/** read a skill body for the library viewer (any layer; built-ins from the catalog when off) */
 export function viewSkill(o: {
   name: string
   cwd: string
@@ -450,7 +450,7 @@ export function viewSkill(o: {
   updatedAt?: string
 } {
   const home = o.home ?? os.homedir()
-  // BL-395i: plugin skills are named `plugin:skill`; they are only ever read here (found in the library list), never written
+  // plugin skills are named `plugin:skill`; they are only ever read here (found in the library list), never written
   if (!PLUGIN_SKILL_NAME_RE.test(o.name)) checkName(o.name)
   const hit = listSkillLibrary({ cwd: o.cwd, home, ...(o.dirs ? { dirs: o.dirs } : {}), ...(o.plugins ? { plugins: o.plugins } : {}) }).find((s) => s.name === o.name)
   if (!hit) throw new SkillLibraryError(`No skill named "${o.name}" in the library.`)

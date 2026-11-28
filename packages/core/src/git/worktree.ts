@@ -3,7 +3,7 @@ import path from 'node:path'
 import { GitError, runGit } from './index'
 
 /**
- * Task worktrees (BL-042): give a session its own checkout so the agent can work on a branch without
+ * Task worktrees: give a session its own checkout so the agent can work on a branch without
  * touching the user's working tree. Layout: `<repo>/.ode/worktrees/<id>` on branch `agent/<id>`,
  * with `<repo>/.ode/worktrees/<id>.json` as a small sidecar (base branch, title, merge record).
  * `.ode/worktrees/` goes into the repo's local exclude file, never into .gitignore.
@@ -379,7 +379,7 @@ export async function removeWorktree(cwd: string, id: string, o: { force?: boole
 }
 
 /**
- * Throw a worktree away without losing anything (BL-044 "discard the other tries"): uncommitted files are
+ * Throw a worktree away without losing anything ("discard the other tries"): uncommitted files are
  * first committed to its branch as a snapshot, then the folder is removed. A branch holding commits that
  * were never merged is kept (`keptBranch`), so the work can still be found with `git log <branch>`.
  */

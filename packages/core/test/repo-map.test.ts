@@ -170,7 +170,7 @@ describe('buildRepoMap', () => {
     expect(renderRepoMap(again).text).toContain('friend()')
   })
 
-  it('BL-308: one-file edit keeps the graph (no worker re-link) and still surfaces new symbols', async () => {
+  it('one-file edit keeps the graph (no worker re-link) and still surfaces new symbols', async () => {
     write(tsRepo)
     let loader: string | undefined
     try { loader = import.meta.resolve('tsx') } catch { /* no tsx */ }

@@ -1,5 +1,5 @@
 /**
- * BL-072: a small Language Server Protocol client (JSON-RPC 2.0 over stdio with Content-Length framing).
+ * a small Language Server Protocol client (JSON-RPC 2.0 over stdio with Content-Length framing).
  * Our own implementation — just what the Diagnostics / FindReferences / RenameSymbol tools need.
  */
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -95,7 +95,7 @@ export class LspClient {
   private stderrTail = ''
   capabilities: Record<string, any> = {}
   lastUsed = Date.now()
-  /** BL-072c: when this server was started (ms), for the Language servers page */
+  /** when this server was started (ms), for the Language servers page */
   readonly startedAt = Date.now()
 
   constructor(private o: LspClientOptions) {
@@ -104,13 +104,13 @@ export class LspClient {
   }
 
   get alive() { return !this.exited && !!this.child }
-  /** BL-256: the last lines the server wrote to stderr (for "Show output" on the Language servers page) */
+  /** the last lines the server wrote to stderr (for "Show output" on the Language servers page) */
   get stderrLog(): string { return lspStderrLog(this.stderrTail) }
-  /** BL-072c: OS process id while running */
+  /** OS process id while running */
   get pid(): number | undefined { return this.alive ? this.child?.pid : undefined }
-  /** BL-072c: files this server has open (synced by our tools) */
+  /** files this server has open (synced by our tools) */
   get openFiles(): number { return this.docs.size }
-  /** BL-072c: errors / warnings the server last published for the open files */
+  /** errors / warnings the server last published for the open files */
   diagnosticCounts(): { errors: number; warnings: number } {
     let errors = 0
     let warnings = 0
@@ -138,7 +138,7 @@ export class LspClient {
     })
     child.once('exit', (code, sig) => {
       this.exited = true
-      // BL-256: the line that says what went wrong, not the runtime's footer ("Node.js v24", "}")
+      // the line that says what went wrong, not the runtime's footer ("Node.js v24", "}")
       const why = lspStderrSummary(this.stderrTail)
       this.fail(new Error(`${this.name} exited (${sig ?? code})${why ? `: ${why}` : ''}`))
     })
@@ -278,7 +278,7 @@ export class LspClient {
   }
 
   /**
-   * BL-072d: files were moved, created or deleted on disk. Open documents at old or deleted paths are closed, the
+   * files were moved, created or deleted on disk. Open documents at old or deleted paths are closed, the
    * server hears `workspace/didRenameFiles` (when it registered for it) and watched-file events either way.
    */
   filesMoved(o: { renamed?: Array<{ from: string; to: string }>; created?: string[]; deleted?: string[]; changed?: string[] }) {
@@ -300,7 +300,7 @@ export class LspClient {
     if (o.changed?.length) this.filesChanged(o.changed.filter((f) => fs.existsSync(f)))
   }
 
-  /** BL-072d: import/reference updates the server wants before files are moved (null: it doesn't support this) */
+  /** import/reference updates the server wants before files are moved (null: it doesn't support this) */
   /** the edits a move needs (null: none needed), or false when the server can't tell */
   async willRenameFiles(moves: Array<{ from: string; to: string }>, signal?: AbortSignal, probe?: string): Promise<LspWorkspaceEdit | null | false> {
     await this.start()
@@ -394,21 +394,21 @@ export class LspClient {
     return this.request<LspWorkspaceEdit | null>('textDocument/rename', { textDocument: { uri: toUri(abs) }, position: pos, newName }, undefined, signal)
   }
 
-  /** BL-072b: where the symbol at `pos` is defined (or its type / implementations); LocationLinks become Locations */
+  /** where the symbol at `pos` is defined (or its type / implementations); LocationLinks become Locations */
   async definition(abs: string, pos: LspPosition, kind: 'definition' | 'typeDefinition' | 'implementation' = 'definition', signal?: AbortSignal): Promise<LspLocation[]> {
     await this.ready(abs, signal)
     const r = await this.request<any>(`textDocument/${kind}`, { textDocument: { uri: toUri(abs) }, position: pos }, undefined, signal)
     return normalizeLocations(r)
   }
 
-  /** BL-072b: the server's hover text (type signature + docs) at `pos`, as markdown / plain text; '' when none */
+  /** the server's hover text (type signature + docs) at `pos`, as markdown / plain text; '' when none */
   async hover(abs: string, pos: LspPosition, signal?: AbortSignal): Promise<string> {
     await this.ready(abs, signal)
     const r = await this.request<any>('textDocument/hover', { textDocument: { uri: toUri(abs) }, position: pos }, undefined, signal)
     return hoverText(r?.contents)
   }
 
-  /** BL-072c: the symbols declared in a file (DocumentSymbol tree, or flat SymbolInformation turned into one) */
+  /** the symbols declared in a file (DocumentSymbol tree, or flat SymbolInformation turned into one) */
   async documentSymbols(abs: string, signal?: AbortSignal): Promise<LspSymbol[]> {
     this.sync(abs)
     const r = await this.request<any>('textDocument/documentSymbol', { textDocument: { uri: toUri(abs) } }, undefined, signal)
@@ -416,7 +416,7 @@ export class LspClient {
   }
 
   /**
-   * BL-072c: project-wide symbol search. Some servers (typescript-language-server) only know a project once one of
+   * project-wide symbol search. Some servers (typescript-language-server) only know a project once one of
    * its files is open, so `anchor` (a file of that language) is opened and its project loaded first.
    */
   async workspaceSymbols(query: string, anchor?: string, signal?: AbortSignal): Promise<LspWorkspaceSymbol[]> {
@@ -425,7 +425,7 @@ export class LspClient {
     return normalizeWorkspaceSymbols(r)
   }
 
-  /** BL-072b: the last diagnostics the server published for a file (no waiting; undefined when none yet) */
+  /** the last diagnostics the server published for a file (no waiting; undefined when none yet) */
   cachedDiagnostics(abs: string): LspDiagnostic[] | undefined {
     return this.diags.get(path.resolve(abs))?.diagnostics
   }
@@ -462,7 +462,7 @@ export function normalizeLocations(r: unknown): LspLocation[] {
   return out
 }
 
-/** BL-072c: one declaration as the language server reports it (0-based LSP ranges) */
+/** one declaration as the language server reports it (0-based LSP ranges) */
 export interface LspSymbol {
   name: string
   kind: number
@@ -559,11 +559,11 @@ export function hoverText(c: unknown): string {
   return o.value.trim()
 }
 
-/** BL-256: stderr lines that carry no message: stack frames, the Node footer, bare brackets, caret markers, `throw err;`, indented `key: value` dumps */
+/** stderr lines that carry no message: stack frames, the Node footer, bare brackets, caret markers, `throw err;`, indented `key: value` dumps */
 const NOISE = [/^\s+at\s/, /^Node\.js v\d/, /^[\s{}[\]();,]*$/, /^\s*\^+\s*$/, /^\s*throw\s+\w+;?\s*$/, /^node:internal\//, /^\s+(code|requireStack|errno|syscall|path|spawnargs|cause): /]
 const ERRORISH = /(\b\w*(?:Error|Exception)\b|\b(?:error|cannot|can't|not found|no such|enoent|eacces|eperm|permission denied|failed|panic(?:ked)?|fatal|traceback|exception|unknown option|invalid)\b)/i
 
-/** BL-256: one short line saying why a server died: the first error-looking line, else the last meaningful ones */
+/** one short line saying why a server died: the first error-looking line, else the last meaningful ones */
 export function lspStderrSummary(tail: string, max = 300): string {
   const lines = tail.split(/\r?\n/).map((l) => l.replace(/\s+$/, '')).filter((l) => l && !NOISE.some((r) => r.test(l)))
   if (!lines.length) return ''
@@ -574,7 +574,7 @@ export function lspStderrSummary(tail: string, max = 300): string {
   return one.length > max ? one.slice(0, max - 1) + '…' : one
 }
 
-/** BL-256: the last 40 stderr lines (at most 4,000 characters), trimmed */
+/** the last 40 stderr lines (at most 4,000 characters), trimmed */
 export function lspStderrLog(tail: string): string {
   const lines = tail.replace(/\s+$/, '').split(/\r?\n/)
   const out = lines.slice(-40).join('\n')

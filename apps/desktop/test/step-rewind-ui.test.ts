@@ -3,10 +3,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ZH_CN as zhCN } from '../src/renderer/src/i18n/zh-CN'
 
-// INV-2b 「时光倒流」 slice 2: edit cards can rewind the code to just before their tool call
+// 「时光倒流」 edit cards can rewind the code to just before their tool call
 const src = (p: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', p), 'utf8')
 
-describe('INV-2b step rewind in the desktop', () => {
+describe('step rewind in the desktop', () => {
   it('a finished edit card shows the button only for steps the server still has', () => {
     const tool = src('ui/Tool.tsx')
     expect(tool).toContain("{!awaiting && t.status === 'done' && <StepRewindButton id={t.id} />}")
@@ -18,7 +18,7 @@ describe('INV-2b step rewind in the desktop', () => {
     expect(src('ui/app-rewind.tsx')).toContain('step={o.step}')
     expect(src('App.tsx')).toContain("overlay?.kind === 'rewind' || overlay?.kind === 'timeline') && rewindOverlay(overlay)}")
   })
-  it('the dialog in step mode starts as code only and sends the step (INV-2c: code + conversation on request)', () => {
+  it('the dialog in step mode starts as code only and sends the step (code + conversation on request)', () => {
     const d = src('ui/Rewind.tsx')
     expect(d).toContain("client.stepRewindPreview(sessionId, step, mode === 'both')")
     expect(d).toContain("...(step ? { step, conversation: mode === 'both' } : {})")

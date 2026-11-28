@@ -1,4 +1,4 @@
-// BL-383 / BL-383b / BL-383c: Extensions → MCP catalog. Curated MCP servers (pinned versions) with one-click add / remove,
+// Extensions → MCP catalog. Curated MCP servers (pinned versions) with one-click add / remove,
 // keyed / multi-secret (key in vault, never settings.json), remote HTTP, Test / Test all, per-workspace off, health history.
 import type { AgentClient } from '@ode/client'
 import type { McpPresetCheckResponse, McpPresetsResponse, McpPresetView, McpResponse } from '@ode/server'

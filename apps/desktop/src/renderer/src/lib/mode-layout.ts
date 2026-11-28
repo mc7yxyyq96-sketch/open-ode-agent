@@ -1,5 +1,5 @@
 /**
- * BL-MODE-4b: chat layout prefs (pure helpers).
+ * chat layout prefs (pure helpers).
  * A chat defaults to focused (ui-simple, no side panel until you open one);
  * the IDE-like workbench (chat + side panel) is one click away in the + menu.
  */

@@ -1,4 +1,4 @@
-// BL-395j: skill remove + trash (list / restore / delete for good) HTTP methods, kept out of client.ts (at its size cap).
+// skill remove + trash (list / restore / delete for good) HTTP methods, kept out of client.ts (at its size cap).
 import type { SkillRemoveResponse, SkillTrashResponse, SkillTrashRestoreResponse } from '@ode/server'
 import { MemoryClientMethods } from './client-memory'
 

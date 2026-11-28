@@ -1,4 +1,4 @@
-// BL-258: the MoveFile / RenameSymbol text (what the model reads) → files grouped into a folder tree for the tool card
+// the MoveFile / RenameSymbol text (what the model reads) → files grouped into a folder tree for the tool card
 // and the approval card: each file says what happens to it (moved / edited / created / replaced / deleted) and carries
 // its diff. Pure; anything it can't read returns undefined and the card keeps the plain text.
 import { parseDiff, type DiffLine } from '@ode/client'
@@ -218,7 +218,7 @@ export function entryStat(e: FileOpEntry): { adds: number; dels: number } {
   return { adds, dels }
 }
 
-/** BL-258 decision: open every diff when they are short together (≤ 40 lines), otherwise none */
+/** decision: open every diff when they are short together (≤ 40 lines), otherwise none */
 export const OPEN_DIFFS_MAX_LINES = 40
 export function diffsStartOpen(v: FileOpsView): boolean {
   const n = v.files.reduce((s, f) => s + f.diff.length, 0)
@@ -230,7 +230,7 @@ export function entryMarks(e: FileOpEntry): number[] {
   return [...new Set(e.diff.filter((l) => l.sign === '+' && l.n).map((l) => Number(l.n)))]
 }
 
-// ── BL-261: language-server problems on the tree's files ──────────────────────────────────────────────────────────────
+// ── language-server problems on the tree's files ──────────────────────────────────────────────────────────────
 
 export interface ProblemCounts {
   errors: number

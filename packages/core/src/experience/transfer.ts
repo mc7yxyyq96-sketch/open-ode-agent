@@ -1,5 +1,5 @@
 /**
- * BL-180: share learned lessons — export them to a file and bring them in on another computer (or from a teammate).
+ * share learned lessons — export them to a file and bring them in on another computer (or from a teammate).
  *
  * Export (`exportExperience`): `{ format: 'ode-agent-experience', version: 1, exportedAt, lessons: [...] }`. Each lesson
  * keeps kind, title, text, skill name, place (everywhere / a project folder), status and how many successful runs it
@@ -273,7 +273,7 @@ export function importExperience(home: string, input: string | unknown, o: Exper
 }
 
 /**
- * BL-180: approve the imported lessons that were ready (`--approve` / the app's "Use them now"): each goes through the
+ * approve the imported lessons that were ready (`--approve` / the app's "Use them now"): each goes through the
  * normal promote (a skill gets its SKILL.md, a name clash is reported). Returns what was approved and what wasn't.
  */
 export function approveImportedExperience(home: string, items: ExperienceItem[], o: { now?: Date } = {}): { approved: ExperienceItem[]; failed: Array<{ id: string; title: string; reason: string }> } {

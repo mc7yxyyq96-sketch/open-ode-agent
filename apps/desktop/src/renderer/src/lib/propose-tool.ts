@@ -1,4 +1,4 @@
-// BL-239: the agent's ProposeExperience calls in words. The tool answers the model ("Staged: rule "…" (this project). It
+// the agent's ProposeExperience calls in words. The tool answers the model ("Staged: rule "…" (this project). It
 // matches candidate exp_… (1 run so far) …"); the row reads "Suggested a lesson · <title>" with what came of it, and
 // opening it shows the lesson itself.
 import { t, tn } from '../i18n'
@@ -16,7 +16,7 @@ export interface ProposeView {
   /** why it was retired or deleted, and whose words those are */
   reason?: string
   reasonBy?: 'user' | 'agent'
-  /** BL-240: why a suggestion was refused, in words (state 'failed') */
+  /** why a suggestion was refused, in words (state 'failed') */
   error?: string
 }
 
@@ -105,7 +105,7 @@ export function proposeReason(v: ProposeView): string {
   return v.state === 'deleted' ? t('Your reason: “{reason}”', { reason: v.reason }) : t('You retired it: “{reason}”', { reason: v.reason })
 }
 
-// BL-240: core's experience errors (packages/core/src/experience validateProposal and the store) were written for the
+// core's experience errors (packages/core/src/experience validateProposal and the store) were written for the
 // model or for the CLI. These are the same in words a person reads, in the UI language.
 /** core memorySecretReason texts (packages/core/src/memory) — the "why" inside "Not kept: …" */
 export const SECRET_REASONS = [
@@ -126,7 +126,7 @@ const PROPOSE_ERRORS: ErrRule[] = [
   [/^A skill can be at most (\d+) characters \(this one has (\d+)\)\.$/, (m) => t('Too long for a skill: {n} characters (at most {max}).', { n: m[2]!, max: m[1]! })],
   [/^Not kept: ([\s\S]+)\. Experience never stores secrets\.$/, (m) => t('Not kept because {why}. Lessons never keep secrets.', { why: secretWhy(m[1]!) })],
   [/^At most (\d+) lessons per turn; keep the most useful ones\.$/, (m) => t('Only {n} lessons can be suggested per turn; this one was left out.', { n: m[1]! })],
-  // before BL-240 an all-Chinese skill title failed with this (saved chats still have it)
+  // before an all-Chinese skill title failed with this (saved chats still have it)
   [/^A skill needs a name made of letters or digits\.$/, () => t('The skill had no name in Latin letters or digits (newer versions name it for you).')],
   [/^(?:kind must be "rule" or "skill"|scope must be "user" or "project")$/, () => t('The suggestion was malformed.')],
 ]
@@ -163,12 +163,12 @@ export function experienceErrorText(msg: string | undefined): string | undefined
   return applyErr(PROPOSE_ERRORS, s) ?? applyErr(STORE_ERRORS, s)
 }
 
-/** BL-247: ProposeExperience rows always put the title on its own line (≤2 lines), not only when narrow. */
+/** ProposeExperience rows always put the title on its own line (≤2 lines), not only when narrow. */
 export function proposeRowWraps(name: string | undefined): boolean {
   return name === 'ProposeExperience'
 }
 
-/** BL-247 / BL-245: colour the outcome — yellow for a retired match, red when it was not saved / refused. */
+/** colour the outcome — yellow for a retired match, red when it was not saved / refused. */
 export function proposeRowTone(status: string | undefined, output: string | undefined): '' | 'warn' | 'bad' {
   if (status === 'error') return 'bad'
   if (status !== 'done') return ''

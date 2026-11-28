@@ -41,7 +41,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 const SEND_KEY = isMac ? '⌘↵' : 'Ctrl+Enter'
 
 /**
- * BL-041 review dialog: what the agent changed (this turn / this session / the working tree vs HEAD) as a
+ * review dialog: what the agent changed (this turn / this session / the working tree vs HEAD) as a
  * file tree and folded full-file diffs. Click line numbers (shift-click to extend) to comment; "Send to
  * agent" posts every comment with file:line refs (steering the turn if one is running).
  */
@@ -144,7 +144,7 @@ export function ReviewDialog({
     },
     [shown],
   )
-  // BL-106c: Alt-click a line number (or "Peek file") closes the dialog and opens the file in the code peek;
+  // Alt-click a line number (or "Peek file") closes the dialog and opens the file in the code peek;
   // comments stay with the session and the peek head offers "Back to review"
   const peekCtx = useContext(PeekCtx)
   const canPeek = !!peekCtx && !!path && !!file && file.kind !== 'deleted' && !file.binary

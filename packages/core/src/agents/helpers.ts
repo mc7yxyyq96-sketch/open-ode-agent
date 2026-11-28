@@ -6,7 +6,7 @@ import { defineTool, truncate, type AgentTool } from '../tools/types'
 import { redactDisplay } from '../secrets/redact-display'
 
 /**
- * BL-115c: background helpers. A `Task` call with `run_in_background` starts its sub-agent here instead of waiting
+ * background helpers. A `Task` call with `run_in_background` starts its sub-agent here instead of waiting
  * for it: the helper runs in its own child session with its own stop switch, outlives the turn that started it, and
  * its report goes back to the main agent once (on the next tool result of a running turn, or with the next user
  * message). The main agent checks, steers and stops helpers with HelperStatus / SteerHelper / StopHelper.
@@ -41,19 +41,19 @@ export interface HelperInfo {
   /** why it failed (model error) */
   error?: string
   /**
-   * BL-136: Ode Agent closed while the helper still ran. `quit`: the app (or server/CLI) was closed and stopped it;
+   * Ode Agent closed while the helper still ran. `quit`: the app (or server/CLI) was closed and stopped it;
    * `crash`: found still marked running when the chat was opened again (the app ended without a chance to stop it)
    */
   interrupted?: 'quit' | 'crash'
-  /** BL-136: brought back from the saved list when the chat was opened again (an earlier run of Ode Agent) */
+  /** brought back from the saved list when the chat was opened again (an earlier run of Ode Agent) */
   restored?: boolean
-  /** BL-137: ended, and the main agent has not been given its report yet (set by `list()` / `get()` only) */
+  /** ended, and the main agent has not been given its report yet (set by `list` / `get` only) */
   unread?: boolean
-  /** NS-a: woken up by your message to a sub-agent that had ended (the message, redacted, ≤ 300 chars) */
+  /** woken up by your message to a sub-agent that had ended (the message, redacted, ≤ 300 chars) */
   followUp?: string
 }
 
-/** BL-136: one saved helper (what `BackgroundHelpers.snapshot()` writes and `restore()` reads) */
+/** one saved helper (what `BackgroundHelpers.snapshot` writes and `restore` reads) */
 export interface HelperRecord {
   info: HelperInfo
   /** the model has been given its report */
@@ -62,7 +62,7 @@ export interface HelperRecord {
   lastText?: string
 }
 
-/** BL-136: a session's helpers as saved to disk */
+/** a session's helpers as saved to disk */
 export interface HelperSnapshot {
   version: 1
   savedAt: string
@@ -71,11 +71,11 @@ export interface HelperSnapshot {
   helpers: HelperRecord[]
 }
 
-/** BL-136: at most this many helpers are kept per chat (all running ones plus the latest ended) */
+/** at most this many helpers are kept per chat (all running ones plus the latest ended) */
 export const MAX_SAVED_HELPERS = 50
 const SAVED_TEXT_CHARS = 20_000
 
-/** `read`: the main agent was given the helper's report (BL-137) */
+/** `read`: the main agent was given the helper's report */
 export type HelperChange = { kind: 'start' | 'update' | 'end' | 'read'; helper: HelperInfo }
 
 /** The part of a child session the registry drives (a `Session` fits). */
@@ -100,11 +100,11 @@ export interface HelperStart {
   session: () => HelperSession
   /** runs before the child starts (e.g. wait for a writer slot); resolve false to give up */
   before?: (signal: AbortSignal) => Promise<boolean>
-  /** BL-277a: the activity shown while `before` waits (default "waiting for a writer slot") */
+  /** the activity shown while `before` waits (default "waiting for a writer slot") */
   waiting?: string
   /** always runs once when the helper ended (release slots, annotate the stored session) */
   after?: (h: HelperInfo) => void
-  /** NS-a: your follow-up message to an ended sub-agent (this run continues its session) */
+  /** your follow-up message to an ended sub-agent (this run continues its session) */
   followUp?: string
 }
 
@@ -124,7 +124,7 @@ interface Entry {
   /** the model has been given the report */
   noticed: boolean
   lastText: string
-  /** BL-136: why stopAll stopped it (set before the abort) */
+  /** why stopAll stopped it (set before the abort) */
   interrupt?: 'quit'
 }
 
@@ -162,7 +162,7 @@ export class BackgroundHelpers {
     return this.#maxRunning
   }
 
-  /** BL-354b: change how many helpers may run at once (applies to the next start; running ones stay) */
+  /** change how many helpers may run at once (applies to the next start; running ones stay) */
   setMaxRunning(n: number): void {
     this.#maxRunning = Math.max(1, Math.floor(n))
   }
@@ -183,7 +183,7 @@ export class BackgroundHelpers {
   }
 
   /**
-   * BL-136: something worth saving changed (a helper started, changed or ended, or its report was given to the model);
+   * something worth saving changed (a helper started, changed or ended, or its report was given to the model);
    * returns an unsubscribe function. Callers save `snapshot()` (debounced as they like).
    */
   onSave(fn: () => void): () => void {
@@ -498,7 +498,7 @@ export class BackgroundHelpers {
     await Promise.all([...this.entries.values()].map((e) => e.done))
   }
 
-  /** BL-136: the helpers as they are now, to save (running ones included; the newest MAX_SAVED_HELPERS) */
+  /** the helpers as they are now, to save (running ones included; the newest MAX_SAVED_HELPERS) */
   snapshot(now = Date.now()): HelperSnapshot {
     const all = [...this.entries.values()]
     const keep = all.filter((e, i) => e.info.status === 'running' || i >= all.length - MAX_SAVED_HELPERS)
@@ -515,7 +515,7 @@ export class BackgroundHelpers {
   }
 
   /**
-   * BL-136: bring back a chat's helpers saved by an earlier run. Nothing runs again: a helper saved as running was cut
+   * bring back a chat's helpers saved by an earlier run. Nothing runs again: a helper saved as running was cut
    * off when Ode Agent ended without stopping it, so it comes back `stopped` with `interrupted: 'crash'` and the text
    * it had written so far. Reports the model never got are still told to it (next tool result / next message), but
    * they never start an automatic follow-up turn by themselves. New helpers continue the numbering (h-3 after h-2).
@@ -549,13 +549,13 @@ export class BackgroundHelpers {
   }
 }
 
-/** BL-136: the report of a helper Ode Agent cut off before it wrote anything */
+/** the report of a helper Ode Agent cut off before it wrote anything */
 export const INTERRUPTED_REPORT = {
   quit: 'Stopped when Ode Agent was closed, before it finished.',
   crash: 'Cut off when Ode Agent ended unexpectedly, before it finished.',
 } as const
 
-/** BL-136: why a helper stopped, in words (undefined for a plain stop) */
+/** why a helper stopped, in words (undefined for a plain stop) */
 export function helperInterruptedText(h: Pick<HelperInfo, 'interrupted'>): string | undefined {
   if (h.interrupted === 'quit') return 'Ode Agent was closed while it ran'
   if (h.interrupted === 'crash') return 'Ode Agent ended unexpectedly while it ran'
@@ -578,7 +578,7 @@ export function helperLine(h: HelperInfo, now = Date.now()): string {
 /** the note the model gets when a helper ended */
 export function helperNote(h: HelperInfo): string {
   const why = helperInterruptedText(h)
-  // NS-a: the user talked to a sub-agent directly; its updated report replaces what that Task returned earlier
+  // the user talked to a sub-agent directly; its updated report replaces what that Task returned earlier
   if (h.followUp) return `[the user sent your sub-agent (${h.role}: ${h.description}, session ${h.agentId}) a follow-up: "${h.followUp}". It ${h.status} after ${secs(h)}s · ${h.toolCalls} tool call${h.toolCalls === 1 ? '' : 's'}${why ? ` (${why})` : ''}. Updated report (supersedes its earlier result):\n${truncate(h.report ?? '', HELPER_NOTE_CHARS)}\n]`
   return `[background helper ${h.id} (${h.role}: ${h.description}) ${h.status}${why ? ` (${why}; it will not resume on its own — start a new helper if the work is still needed)` : ''} after ${secs(h)}s · ${h.toolCalls} tool call${h.toolCalls === 1 ? '' : 's'} · session ${h.agentId}. Report:\n${truncate(h.report ?? '', HELPER_NOTE_CHARS)}\n]`
 }

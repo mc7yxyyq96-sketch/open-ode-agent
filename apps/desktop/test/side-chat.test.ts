@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sideCanAsk, sideCount, sideDelta, sideDone, sideFail, sideHistory, sideQuestionFor, sideStart, sideToComposer, SIDE_MAX_HISTORY, SIDE_MAX_QUESTION, type SideMsg } from '../src/renderer/src/lib/side-chat'
 
-describe('side chat thread (BL-114)', () => {
+describe('side chat thread', () => {
   it('streams an answer into the thread and finishes it with usage', () => {
     let t: SideMsg[] = sideStart([], '  why is it waiting?  ', 'a1')
     expect(t.map((m) => [m.role, m.text, m.status])).toEqual([

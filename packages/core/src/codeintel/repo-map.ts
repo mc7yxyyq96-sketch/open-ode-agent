@@ -1,5 +1,5 @@
 /**
- * BL-070: repo map — a token-budgeted skeleton of the most connected files and their key declarations.
+ * repo map — a token-budgeted skeleton of the most connected files and their key declarations.
  *
  * 1. list files with ripgrep (.gitignore respected), keep code files (≤ 3,000 files, ≤ 300 KiB each, no secret files)
  * 2. per file: mask comments/strings, extract declarations, imports and identifiers — cached by mtime + size
@@ -26,7 +26,7 @@ export { pageRank, type Graph } from './graph'
 
 export const REPO_MAP_LIMITS = { maxFiles: 3000, maxFileBytes: 300 * 1024, symbolsPerFile: 6, defaultTokens: 2048, minTokens: 256, maxTokens: 16_000 }
 
-/** BL-070c: `ODE_REPO_MAP_MAX_FILES` raises (or lowers) the file cap for big repos */
+/** `ODE_REPO_MAP_MAX_FILES` raises (or lowers) the file cap for big repos */
 export const REPO_MAP_MAX_FILES_RANGE = { min: 100, max: 50_000 }
 
 /** the file cap in effect: `ODE_REPO_MAP_MAX_FILES` (whole number, clamped to 100–50,000) or 3,000 */
@@ -64,17 +64,17 @@ export interface RepoMap {
   truncated: boolean
   /** this build re-parsed this many files (0 = all from cache) */
   parsed: number
-  /** BL-070b: files served from the on-disk cache (first build after a restart) */
+  /** files served from the on-disk cache (first build after a restart) */
   fromDisk: number
-  /** BL-070b: the re-parsed files were parsed in worker threads */
+  /** the re-parsed files were parsed in worker threads */
   worker: boolean
   ms: number
   edges: number
-  /** BL-070c: the file cap used */
+  /** the file cap used */
   maxFiles?: number
-  /** BL-070c: declarations came from tree-sitter (absent = the scanner) */
+  /** declarations came from tree-sitter (absent = the scanner) */
   parser?: 'tree-sitter'
-  /** BL-070c: with tree-sitter, files that used the scanner instead (syntax errors / no grammar) */
+  /** with tree-sitter, files that used the scanner instead (syntax errors / no grammar) */
   fallbacks?: number
 }
 
@@ -87,33 +87,33 @@ export interface RepoMapOptions {
   signal?: AbortSignal
   /** tests: list files without ripgrep */
   listFiles?: (root: string) => Promise<string[]>
-  /** BL-070b: leave these repo-relative files out (deny rules on sub-paths) */
+  /** leave these repo-relative files out (deny rules on sub-paths) */
   exclude?: (rel: string) => boolean
-  /** BL-070c watch: a background refresh after edits (recorded on the build, doesn't wait for itself) */
+  /** watch: a background refresh after edits (recorded on the build, doesn't wait for itself) */
   background?: 'edit' | 'command' | 'file-watch'
-  /** BL-MODE-6: this load is the project-open warm-up (other foreground loads wait for it instead of parsing twice) */
+  /** this load is the project-open warm-up (other foreground loads wait for it instead of parsing twice) */
   warmup?: boolean
 }
 
 interface RootCache {
   files: Map<string, RepoFile>
   graph?: Graph
-  /** BL-070b: paths whose entry came from the disk cache and was not re-checked yet */
+  /** paths whose entry came from the disk cache and was not re-checked yet */
   disk?: Set<string>
-  /** BL-070c: what the last load of this repo did, for the code-index status */
+  /** what the last load of this repo did, for the code-index status */
   build?: CodeIndexBuild
-  /** BL-070c watch: the options of the last foreground load (a background refresh repeats them, so the graph key matches) */
+  /** watch: the options of the last foreground load (a background refresh repeats them, so the graph key matches) */
   last?: Pick<RepoMapOptions, 'exclude' | 'listFiles' | 'maxFiles' | 'maxFileBytes'>
-  /** BL-070c watch: a background refresh in flight; a foreground load waits for it instead of parsing twice */
+  /** watch: a background refresh in flight; a foreground load waits for it instead of parsing twice */
   refreshing?: Promise<unknown>
-  /** BL-308: last PageRank for this graph key + focus (warm loads skip re-ranking) */
+  /** last PageRank for this graph key + focus (warm loads skip re-ranking) */
   ranks?: { key: string; focusKey: string; ranks: Float64Array }
 }
 
-/** BL-308: when this many files (or fewer) were re-parsed on the same path set, keep graph edges */
+/** when this many files (or fewer) were re-parsed on the same path set, keep graph edges */
 const SMALL_EDIT_PARSED = 32
 
-/** BL-070c watch: told when a foreground load starts / any load finishes (the watcher cancels a pending refresh, adds folders) */
+/** watch: told when a foreground load starts / any load finishes (the watcher cancels a pending refresh, adds folders) */
 export interface RepoLoadHooks {
   start?(root: string): void
   done?(root: string, paths: string[]): void
@@ -123,7 +123,7 @@ export function setRepoLoadHooks(h: RepoLoadHooks) {
   loadHooks = h
 }
 
-/** BL-070c watch: re-run the last load of `root` in the background (undefined = root not loaded in this process) */
+/** watch: re-run the last load of `root` in the background (undefined = root not loaded in this process) */
 export function refreshRepo(rootIn: string, reason: NonNullable<RepoMapOptions['background']>, signal?: AbortSignal): Promise<CodeIndexBuild | undefined> | undefined {
   const root = path.resolve(rootIn)
   const rc = cache.get(root)
@@ -140,7 +140,7 @@ export function refreshRepo(rootIn: string, reason: NonNullable<RepoMapOptions['
   return tracked
 }
 
-/** BL-070c: one load of a repo's code index (RepoMap or a code-navigation tool, or a rebuild) */
+/** one load of a repo's code index (RepoMap or a code-navigation tool, or a rebuild) */
 export interface CodeIndexBuild {
   /** ISO time it finished */
   at: string
@@ -158,31 +158,31 @@ export interface CodeIndexBuild {
   edges: number
   declarations: number
   languages: Partial<Record<CodeLang, number>>
-  /** BL-070c watch: this load was a background refresh (why) */
+  /** watch: this load was a background refresh (why) */
   background?: 'edit' | 'command' | 'file-watch'
-  /** BL-070c: the file cap this load used */
+  /** the file cap this load used */
   maxFiles?: number
-  /** BL-070c: linking files (imports + references) this load; absent when the graph was reused unchanged */
+  /** linking files (imports + references) this load; absent when the graph was reused unchanged */
   graph?: { ms: number; worker: boolean }
-  /** BL-070c: declarations came from tree-sitter (`ODE_REPO_MAP_PARSER=tree-sitter` and it loaded); absent = scanner */
+  /** declarations came from tree-sitter (`ODE_REPO_MAP_PARSER=tree-sitter` and it loaded); absent = scanner */
   parser?: 'tree-sitter'
-  /** BL-070c: with tree-sitter on, files that used the scanner instead (syntax errors / no grammar) */
+  /** with tree-sitter on, files that used the scanner instead (syntax errors / no grammar) */
   fallbacks?: number
 }
 
-/** BL-070c: what this process holds for `root` (undefined = not loaded since start or last clear) */
+/** what this process holds for `root` (undefined = not loaded since start or last clear) */
 export function repoMapMemory(root: string): { files: number; build?: CodeIndexBuild } | undefined {
   const rc = cache.get(path.resolve(root))
   return rc ? { files: rc.files.size, ...(rc.build ? { build: rc.build } : {}) } : undefined
 }
 
-/** BL-070c: roots this process has loaded */
+/** roots this process has loaded */
 export const repoMapRoots = () => [...cache.keys()]
 
 const cache = new Map<string, RootCache>()
-/** BL-MODE-6: project-open warm-ups in flight, by root */
+/** project-open warm-ups in flight, by root */
 const warmups = new Map<string, Promise<unknown>>()
-/** BL-MODE-6: register a warm-up load of `root`; a foreground load started meanwhile waits for it. */
+/** register a warm-up load of `root`; a foreground load started meanwhile waits for it. */
 export function trackRepoMapWarmup(root: string, p: Promise<unknown>): void {
   const r = path.resolve(root)
   warmups.set(r, p)
@@ -191,7 +191,7 @@ export function trackRepoMapWarmup(root: string, p: Promise<unknown>): void {
 
 async function openRoot(root: string): Promise<RootCache> {
   const rc: RootCache = { files: new Map() }
-  // BL-070b: first look at this repo in this process → start from the disk cache when there is one
+  // first look at this repo in this process → start from the disk cache when there is one
   if (repoMapCacheDir()) {
     const disk = await readRepoMapCache(root)
     if (disk.size) {
@@ -262,7 +262,7 @@ async function readManifests(root: string, manifests: string[], files: Set<strin
 
 const KIND_WEIGHT: Partial<Record<CodeSymbol['kind'], number>> = { class: 1.2, interface: 1.1, struct: 1.1, trait: 1.1, function: 1, type: 0.9, enum: 0.8, method: 0.7, impl: 0.6, const: 0.5, macro: 0.5, module: 0.6, namespace: 0.4 }
 
-/** Parsed files + import/reference graph of a repo (shared by RepoMap and the BL-071 navigation tools). */
+/** Parsed files + import/reference graph of a repo (shared by RepoMap and the navigation tools). */
 export interface LoadedRepo {
   root: string
   files: RepoFile[]
@@ -274,18 +274,18 @@ export interface LoadedRepo {
   parsed: number
   fromDisk: number
   worker: boolean
-  /** BL-070c: the file cap used */
+  /** the file cap used */
   maxFiles: number
-  /** BL-070c: the graph was (re)built by this load */
+  /** the graph was (re)built by this load */
   linked?: { ms: number; worker: boolean }
-  /** BL-308: few files re-parsed with same path set — graph linked on the main thread */
+  /** few files re-parsed with same path set — graph linked on the main thread */
   smallEdit?: true
-  /** BL-070c: the parser this load used */
+  /** the parser this load used */
   parser: RepoMapParser
 }
 
 /**
- * BL-070c: the parser loads use: tree-sitter only when `ODE_REPO_MAP_PARSER=tree-sitter` and the optional runtime
+ * the parser loads use: tree-sitter only when `ODE_REPO_MAP_PARSER=tree-sitter` and the optional runtime
  * starts; otherwise the scanner (so a missing package never re-parses everything on each load).
  */
 export async function activeRepoMapParser(): Promise<RepoMapParser> {
@@ -395,7 +395,7 @@ export async function loadRepo(rootIn: string, o: RepoMapOptions = {}): Promise<
     .update(parser)
     .digest('hex')
   let linked: CodeIndexBuild['graph']
-  /** BL-308: a few re-parsed files on the same path set → keep edges (watch refresh re-links soon) */
+  /** a few re-parsed files on the same path set → keep edges (watch refresh re-links soon) */
   let smallEdit = false
   if (rc.graph?.key !== key) {
     const tg = performance.now()
@@ -409,7 +409,7 @@ export async function loadRepo(rootIn: string, o: RepoMapOptions = {}): Promise<
       linked = { ms: Math.round(performance.now() - tg), worker: false }
     } else {
       const extra: ManifestInfo = await readManifests(root, manifests, new Set(files.map((f) => f.path)))
-      // BL-070c: big repos are linked in a worker thread so the event loop stays free (packing the input and unpacking
+      // big repos are linked in a worker thread so the event loop stays free (packing the input and unpacking
       // the reply yield every 1,000 files); any worker failure links here instead.
       const big = useGraphWorker(files.length)
       const input = await graphInput(files, extra, key, big ? yieldNow : undefined)
@@ -422,7 +422,7 @@ export async function loadRepo(rootIn: string, o: RepoMapOptions = {}): Promise<
       linked = { ms: Math.round(performance.now() - tg), worker: !!off }
     }
   }
-  // BL-070c: remember what this load did (files left out by deny rules are counted, not described)
+  // remember what this load did (files left out by deny rules are counted, not described)
   {
     const languages: Partial<Record<CodeLang, number>> = {}
     let declarations = 0
@@ -476,14 +476,14 @@ export async function buildRepoMap(rootIn: string, o: RepoMapOptions = {}): Prom
     const share = 0.9 / focusFiles.size
     for (const i of focusFiles) personal[i]! += share
   }
-  // BL-070c: big graphs are ranked in the worker that built them (only the personalisation vector travels).
-  // BL-308: reuse a cached rank for an unchanged graph; after a small edit, rank on the main thread (worker would
+  // big graphs are ranked in the worker that built them (only the personalisation vector travels).
+  // reuse a cached rank for an unchanged graph; after a small edit, rank on the main thread (worker would
   // re-ship every edge because the graph was built here).
   const focusKey = (o.focus ?? []).map((s) => s.trim()).filter(Boolean).join(' ')
   const rc = cache.get(root)
   let ranks: Float64Array
   if (rc?.ranks && rc.ranks.focusKey === focusKey && rc.ranks.ranks.length === n && (rc.ranks.key === g.key || smallEdit)) {
-    // BL-308: small-edit keeps topology, so prior ranks still apply; retarget the cache key
+    // small-edit keeps topology, so prior ranks still apply; retarget the cache key
     ranks = rc.ranks.ranks
     if (rc.ranks.key !== g.key) rc.ranks = { key: g.key, focusKey, ranks }
   } else {
@@ -515,7 +515,7 @@ export async function buildRepoMap(rootIn: string, o: RepoMapOptions = {}): Prom
   })
   // tests and examples are leaves: keep them below the code they exercise
   for (const r of ranked) if (isTestPath(r.path)) r.rank *= 0.3
-  // BL-070c: focus flags by index (looking the path up inside the comparator was quadratic: 8 s at 10,000 files)
+  // focus flags by index (looking the path up inside the comparator was quadratic: 8 s at 10,000 files)
   const focused = new Map(ranked.map((r, i) => [r, focusFiles.has(i) ? 1 : 0]))
   ranked.sort((a, b) => focused.get(b)! - focused.get(a)! || b.rank - a.rank || a.path.localeCompare(b.path))
   const languages: Partial<Record<CodeLang, number>> = {}

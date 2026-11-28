@@ -39,7 +39,7 @@ export const openConnections = () => window.dispatchEvent(new Event(OPEN_CONNECT
 
 export function ConnectCard({ config, compact }: { config?: ConfigResponse; compact?: boolean }) {
   if (!config || config.providers.some((p) => p.id !== 'mock' && p.available)) return null
-  // never env var names here (t186u): a key is added on Connections
+  // never env var names here: a key is added on Connections
   if (compact)
     return (
       <div className="connect compact" role="note">
@@ -163,7 +163,7 @@ export function SessionStart({
   /** ui-simple: no longer shown here (the composer shows the mode and model right below); kept so callers compile */
   modeChip?: ReactNode
   modelChip?: ReactNode
-  /** BL-080d: which plugins the session loads (opens the picker) */
+  /** which plugins the session loads (opens the picker) */
   pluginsChip?: ReactNode
 }) {
   const ws = workspace?.cwd === cwd ? workspace : undefined

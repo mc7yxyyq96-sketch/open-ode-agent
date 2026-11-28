@@ -17,7 +17,7 @@ import { Hono } from 'hono'
 import type { LiveSession } from './live-session'
 import type { McpResponse, HooksResponse, HooksDisabledBody, UsageResponse } from './protocol'
 
-/** What the workspace pages (MCP / Hooks / Usage) need from `createApp` (split out of app.ts, BL-342). */
+/** What the workspace pages (MCP / Hooks / Usage) need from `createApp` (split out of app.ts). */
 export interface WorkspaceRouteDeps {
   home: string
   live: Map<string, LiveSession>
@@ -30,7 +30,7 @@ export interface WorkspaceRouteDeps {
   usageFile: string | false
 }
 
-/** MCP status/restart, Hooks page, Usage dashboard (BL-342 extract from createApp). */
+/** MCP status/restart, Hooks page, Usage dashboard (extract from createApp). */
 export function workspaceRoutes(app: Hono, d: WorkspaceRouteDeps): void {
   const { home, live, store, mcp, mcpFor, hookLogFile, usageFile } = d
 

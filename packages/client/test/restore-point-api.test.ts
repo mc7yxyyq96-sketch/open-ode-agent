@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState, type ChatState } from '../src'
 
-// INV-2a 「时光倒流」 slice 1 over the API: a rewind keeps what you edited, leaves a restore point, and can be undone
+// 「时光倒流」 over the API: a rewind keeps what you edited, leaves a restore point, and can be undone
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -47,7 +47,7 @@ function until(c: AgentClient, id: string, type: string) {
   })
 }
 
-describe('INV-2a restore points over the API', () => {
+describe('restore points over the API', () => {
   it('keeps your edit, streams the restore point, undoes the rewind, and the notice tracks it', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id
@@ -79,7 +79,7 @@ describe('INV-2a restore points over the API', () => {
     expect(n.rewind.undo).toBeUndefined()
     expect(n.rewind.undone).toEqual({ restored: 1, kept: [] })
     expect(n.text).toContain('Rewind undone · 1 file put back')
-    // INV-2c: the undo can be redone, and the redo undone again
+    // the undo can be redone, and the redo undone again
     expect(n.rewind.redo).toBe(-2)
     expect((await c.restorePoints(id)).points).toMatchObject([{ id: -2, kind: 'undo', undoes: 'rewind' }])
     const ev3 = until(c, id, 'session.rewind_undone')

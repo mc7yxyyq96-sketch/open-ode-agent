@@ -1,4 +1,4 @@
-// BL-024 rewind notices and INV-2a 「时光倒流」 restore points: the notice a rewind leaves in the chat, with the undo button's target
+// rewind notices and 「时光倒流」 restore points: the notice a rewind leaves in the chat, with the undo button's target
 import type { ShellChange } from '@ode/core'
 import type { WireEvent } from '@ode/server'
 import type { ChatItem, ChatState } from './state'
@@ -14,24 +14,24 @@ export interface RewindNoticeInfo {
   restored: number
   /** files left as you changed them (absolute paths) */
   kept: string[]
-  /** INV-2b: the rewind went back to just before this tool call */
+  /** the rewind went back to just before this tool call */
   step?: { label: string; position: number; total: number }
-  /** INV-2a: the restore point "Undo rewind" puts back; unset once undone or when nothing was touched */
+  /** the restore point "Undo rewind" puts back; unset once undone or when nothing was touched */
   undo?: number
-  /** INV-2a: set once undone: files put back / files changed after the rewind and left alone; INV-2c: what the chat did */
-  undone?: { restored: number; kept: string[]; chat?: 'restored' | 'changed'; /** INV-2d */ shell?: ShellChange }
-  /** INV-2c: the cut-off messages are in the restore point (undo brings them back) */
+  /** set once undone: files put back / files changed after the rewind and left alone; what the chat did */
+  undone?: { restored: number; kept: string[]; chat?: 'restored' | 'changed'; shell?: ShellChange }
+  /** the cut-off messages are in the restore point (undo brings them back) */
   chat?: boolean
-  /** INV-2c: once undone, the point that redoes the rewind; `redone` once it was redone (then `undo` is the new point) */
+  /** once undone, the point that redoes the rewind; `redone` once it was redone (then `undo` is the new point) */
   redo?: number
   redone?: boolean
-  /** INV-2d: what the rewind put back in the agent shell (folder, variables; secret values never sent) */
+  /** what the rewind put back in the agent shell (folder, variables; secret values never sent) */
   shell?: ShellChange
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-/** INV-2d: `agent shell back in sub · 2 variables` (names only; values never) */
+/** `agent shell back in sub · 2 variables` (names only; values never) */
 export function shellSummary(c: ShellChange): string {
   const parts = [...(c.cwd ? [`back in ${c.cwd.to || '.'}`] : []), ...(c.env.length ? [plural(c.env.length, 'variable')] : [])]
   return `agent shell ${parts.join(', ')}`
@@ -40,7 +40,7 @@ export function shellSummary(c: ShellChange): string {
 /** the chat after a `session.rewound` event: messages from the cut gone (conversation), a notice with an undo target */
 export function foldRewound(st: ChatState, e: Rewound, id: string, clip: (s: string) => string): ChatState {
   let items = st.items
-  // INV-2c: a mid-turn cut (`at`) is not drawn from the items: the client reloads the chat
+  // a mid-turn cut (`at`) is not drawn from the items: the client reloads the chat
   if (e.conversation && e.at === undefined) {
     const cut = items.findIndex((it) => it.kind === 'user' && it.index !== undefined && it.index >= e.index)
     if (cut >= 0) items = items.slice(0, cut)
@@ -53,7 +53,7 @@ export function foldRewound(st: ChatState, e: Rewound, id: string, clip: (s: str
   return { ...st, items: [...items, { kind: 'notice', id, text, rewind }] }
 }
 
-/** `session.rewind_undone`: the notice of that rewind says what came back and offers redo (INV-2c); a redo offers undo again */
+/** `session.rewind_undone`: the notice of that rewind says what came back and offers redo; a redo offers undo again */
 export function foldRewindUndone(st: ChatState, e: Undone): ChatState {
   const redo = e.kind === 'undo'
   const chat = e.chat === 'restored' || e.chat === 'changed' ? e.chat : undefined
@@ -73,7 +73,7 @@ export function foldRewindUndone(st: ChatState, e: Undone): ChatState {
   return hit ? { ...st, items } : st
 }
 
-/** INV-2c: the chat reloaded after its messages changed (undo / redo / a mid-turn cut); rewind notices stay for their buttons */
+/** the chat reloaded after its messages changed (undo / redo / a mid-turn cut); rewind notices stay for their buttons */
 export function withHistory(st: ChatState, items: ChatItem[]): ChatState {
   return { ...st, items: [...items, ...st.items.filter((it) => it.kind === 'notice' && it.rewind)] }
 }

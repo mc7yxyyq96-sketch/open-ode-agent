@@ -3,7 +3,7 @@ import { ChevronRight, Globe, Square, SquareTerminal, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { t as tr } from '../i18n'
 import { jobAge, jobsChip, jobStatus, jobTitle, lastLine, sortJobs, tailLines } from '../lib/jobs'
-import { maskCommand } from '../lib/mask' // INV-7h
+import { maskCommand } from '../lib/mask'
 import { findLocalUrls, shortUrl } from '../../../shared/local-urls'
 
 /** Ticks once a second while `on` (live durations). */
@@ -99,7 +99,7 @@ function JobRow({ j, now, open, stopping, onToggle, onKill, onPreview }: { j: Jo
   const st = jobStatus(j)
   const log = useRef<HTMLPreElement>(null)
   const stick = useRef(true)
-  const lines = open ? tailLines(j.tail, 200).map(maskCommand) : [] // INV-7h: an echoed key masked
+  const lines = open ? tailLines(j.tail, 200).map(maskCommand) : [] // an echoed key masked
   // follow the log like a terminal unless the user scrolled up
   useLayoutEffect(() => {
     const el = log.current

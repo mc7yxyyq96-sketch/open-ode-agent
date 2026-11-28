@@ -31,7 +31,7 @@ describe('step-limit routes', () => {
     expect(JSON.parse(fs.readFileSync(path.join(home, '.ode', 'settings.json'), 'utf8'))).toMatchObject({ maxSteps: 300 })
   })
 
-  it('BL-277a: reads and saves sub-agents at once (0 = automatic) and refuses 11', async () => {
+  it('reads and saves sub-agents at once (0 = automatic) and refuses 11', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-step-route-sub-'))
     const idle = { busy: false, session: { id: 'old' }, stepLimitStale: false } as unknown as LiveSession
     const app = new Hono()

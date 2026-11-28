@@ -15,7 +15,7 @@ afterEach(() => {
   fs.rmSync(cwd, { recursive: true, force: true })
 })
 
-describe('BL-388 viewSkill', () => {
+describe('viewSkill', () => {
   it('reads a built-in body even when switched off', () => {
     const name = BUILTIN_SKILLS[0]!.name
     setBuiltinSkillEnabled(name, false, home)

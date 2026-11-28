@@ -1,4 +1,4 @@
-// BL-375 fix: Quick Ask kept using the chat it made first. Once that chat was removed in the main window every later
+// fix: Quick Ask kept using the chat it made first. Once that chat was removed in the main window every later
 // question failed ("not found") until Ode Agent was restarted; when the chat was still busy with the last question
 // (window hidden mid-answer, or waiting for an approval) the next one got "a turn is already running" in English and
 // the old turn's words and end were streamed in as if they answered it. Real server, mock model only.

@@ -1,6 +1,6 @@
 # bad-images
 
-Tiny broken JPEG / PNG files for picture shrinking (BL-354g/354h). Each bad file
+Tiny broken JPEG / PNG files for picture shrinking. Each bad file
 must be **refused** by the decoder, and the picture then kept as a plain file
 (`expect: { decode: "reject", fallback: "save-as-file" }` in `manifest.json`).
 `control-8x8.*` are the same files unbroken (`decode: "ok"`).

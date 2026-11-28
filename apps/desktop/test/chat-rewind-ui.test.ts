@@ -5,10 +5,10 @@ import { applyEvent, emptyState, withHistory } from '@ode/client'
 import { ZH_CN as zhCN } from '../src/renderer/src/i18n/zh-CN'
 import { STEP_MODES } from '../src/renderer/src/lib/rewind'
 
-// INV-2c 「时光倒流」 slice 3: step rewinds can cut the chat too; the notice offers undo ⇄ redo and the chat reloads
+// 「时光倒流」 step rewinds can cut the chat too; the notice offers undo ⇄ redo and the chat reloads
 const src = (p: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', p), 'utf8')
 
-describe('INV-2c chat rewinds in the desktop', () => {
+describe('chat rewinds in the desktop', () => {
   it('step mode offers code only / code + conversation', () => {
     expect(STEP_MODES.map((m) => m.id)).toEqual(['code', 'both'])
     const d = src('ui/Rewind.tsx')

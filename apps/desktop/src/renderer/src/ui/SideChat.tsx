@@ -7,7 +7,7 @@ import { CopyButton, Md } from './Code'
 import { formatSideChatMerge, hasMergeableSideChat } from '../lib/workflow'
 
 /**
- * BL-114 side chat (旁聊): ask about the current chat — also while the agent works — without adding to it.
+ * side chat (旁聊): ask about the current chat — also while the agent works — without adding to it.
  * Answers come from the same model with no tools; the thread is kept in memory only.
  */
 export function SideChatPanel(p: {
@@ -19,7 +19,7 @@ export function SideChatPanel(p: {
   onClear: () => void
   onAskAgent: (q: string) => void
   onUseAnswer: (text: string) => void
-  /** WF-a: merge multi-turn side-chat Q&A conclusions into the main chat (falls back to `onUseAnswer` when omitted) */
+  /** merge multi-turn side-chat Q&A conclusions into the main chat (falls back to `onUseAnswer` when omitted) */
   onMergeToChat?: (summary: string) => void
 }) {
   const [q, setQ] = useState('')

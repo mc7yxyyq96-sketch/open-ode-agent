@@ -1,4 +1,4 @@
-// BL-106d: workspace "Search in files" panel — pure helpers (query state, highlight segments, keyboard rows, peek targets).
+// workspace "Search in files" panel — pure helpers (query state, highlight segments, keyboard rows, peek targets).
 import type { SearchFilesResponse } from '@ode/server'
 import { t, tn } from '../i18n'
 import type { PeekTarget } from './file-refs'
@@ -12,7 +12,7 @@ export interface SearchQuery {
   wholeWord?: boolean
   include?: string
   exclude?: string
-  /** BL-106e: context lines around each hit (0 = off) */
+  /** context lines around each hit (0 = off) */
   context?: number
 }
 
@@ -137,7 +137,7 @@ export function handOff(q: string, opts: FindOpts | undefined, prev?: SearchQuer
   return { ...(prev ?? { q: '' }), q: q.split('\n')[0]!.slice(0, 500), regex: !!opts?.regex, caseSensitive: !!opts?.caseSensitive, wholeWord: !!opts?.wholeWord }
 }
 
-// ---- BL-106e: context lines around hits ----
+// ---- context lines around hits ----
 
 /** choices offered when context is on (ripgrep -C) */
 export const CONTEXT_CHOICES = [1, 2, 3, 5] as const
@@ -186,7 +186,7 @@ export function contextRows(lines: SearchLineRes[], maxIndent = 12): CtxRow[] {
   return out
 }
 
-// ---- BL-106e: recent searches (per folder, in localStorage) ----
+// ---- recent searches (per folder, in localStorage) ----
 
 export type RecentSearch = Omit<SearchQuery, 'context'>
 const RECENT_KEY = 'agent.search.recent.v1'

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { z } from 'zod'
 import { defineTool } from '../tools/types'
 
-// BL-029a: plan mode ends with a Markdown plan document the user can review, edit and execute.
+// plan mode ends with a Markdown plan document the user can review, edit and execute.
 
 export const PLAN_TOOL = 'PresentPlan'
 

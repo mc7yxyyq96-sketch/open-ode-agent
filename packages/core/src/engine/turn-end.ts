@@ -1,4 +1,4 @@
-// BL-340e (P0 kernel): the end of a model step without tool calls, moved verbatim out of loop.ts `turn()` (no behavior
+// (P0 kernel): the end of a model step without tool calls, moved verbatim out of loop.ts `turn` (no behavior
 // change). A steer that arrived while the model answered keeps the turn going; a Stop hook can ask for more work (at
 // most MAX_STOP_CONTINUES times, its reason goes to the model as a hidden user message); in plan mode without
 // PresentPlan a final answer that reads like a plan is saved as the plan; otherwise the turn is done.

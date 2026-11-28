@@ -42,7 +42,7 @@ const items = [
   e('6', { status: 'active', updatedAt: '2026-10-29T00:00:00Z' }),
 ]
 
-describe('experience settings logic (BL-083b)', () => {
+describe('experience settings logic', () => {
   it('groups ready, in use, collecting, retired; newest first; drops empty groups', () => {
     const g = groupExperience(items)
     expect(g.map((x) => [x.key, x.title, x.items.map((i) => i.id)])).toEqual([
@@ -113,7 +113,7 @@ describe('experience settings logic (BL-083b)', () => {
   })
 })
 
-describe('end-of-turn lesson chip (BL-083b)', () => {
+describe('end-of-turn lesson chip', () => {
   const r = (id: string, extra: Partial<ExperienceRecordedItem> = {}): ExperienceRecordedItem => ({ id, kind: 'rule', title: `Lesson ${id}`, status: 'candidate', runs: 1, ready: false, created: true, ...extra })
 
   it('new, held again, ready and active lines without live data', () => {

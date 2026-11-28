@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-352e: GET /api/memory/export (+ ?format=md) carries your profile; POST /api/memory/import brings it back
+// GET /api/memory/export (+ ?format=md) carries your profile; POST /api/memory/import brings it back
 const servers: RunningServer[] = []
 const dirs: string[] = []
 afterEach(async () => {
@@ -24,7 +24,7 @@ const boot = async (home: string) => {
   return new AgentClient(s.url, s.token)
 }
 
-describe('memory export / import carry the profile over the API (BL-352e)', () => {
+describe('memory export / import carry the profile over the API', () => {
   it('exports the profile (JSON + Markdown) and imports it into another home: preview, merge, skip, replace', async () => {
     const a = await boot(tmp('mem-px-a-'))
     await a.addMemory({ text: 'I use pnpm', scope: 'user' })

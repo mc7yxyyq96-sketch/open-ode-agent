@@ -1,4 +1,4 @@
-// BL-270c / BL-270e: GET / PUT /api/auto-review — the switch and optional reviewer model
+// GET / PUT /api/auto-review — the switch and optional reviewer model
 // for ordinary chats (user file only, off / unset by default).
 import { loadSettings, parseAutoReviewModelField, saveAutoReviewSettings, userSettingsFile } from '@ode/core'
 import { Hono } from 'hono'

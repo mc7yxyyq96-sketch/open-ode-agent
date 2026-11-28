@@ -1,4 +1,4 @@
-// BL-216: add / edit / remove permission rules from the Rules & test view
+// add / edit / remove permission rules from the Rules & test view
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'

@@ -40,7 +40,7 @@ async function listen(c: AgentClient) {
   return { events, sub, until }
 }
 
-describe('GET /api/activity (BL-084)', () => {
+describe('GET /api/activity', () => {
   it('streams start → waiting (approval) → resumed → done; the session list shows attention while waiting', async () => {
     const c = await boot([{ text: 'Let me run it.', toolCalls: [{ name: 'Bash', input: { command: 'npm   test' } }] }, { text: 'All **12** tests pass.' }])
     const { events, sub, until } = await listen(c)
@@ -76,7 +76,7 @@ describe('GET /api/activity (BL-084)', () => {
     sub.close()
   })
 
-  it('a turn the loop guard stopped is a failed notice with the reason (BL-030)', async () => {
+  it('a turn the loop guard stopped is a failed notice with the reason', async () => {
     fs.writeFileSync(path.join(dir, 'a.txt'), 'x\n')
     const step = { text: 'Again.', toolCalls: [{ name: 'Glob', input: { pattern: '*.md' } }] }
     const c = await boot([step, step, step, step, step, step, { text: 'never' }])

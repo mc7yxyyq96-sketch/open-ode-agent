@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { cleanMaxAgentDepth, createSession, MemorySessionStore, ScriptedMockModel, userMaxAgentDepth, type AgentEvent, type HelperInfo, type MockScript, type Session } from '../src'
 
-// NS-d 嵌套子代理: a sub-agent may start its own sub-agents up to `agents.maxDepth` (user setting, default 1, at most 3);
+// 嵌套子代理: a sub-agent may start its own sub-agents up to `agents.maxDepth` (user setting, default 1, at most 3);
 // approvals bubble up to the main chat and answers route down; the main chat can see / talk to / stop any level;
 // background helpers stay at the top; one Task budget for the whole tree per main-chat turn
 let dir: string
@@ -37,7 +37,7 @@ const nestScript: MockScript = {
   ],
 }
 
-describe('NS-d nested sub-agents', () => {
+describe('nested sub-agents', () => {
   it('setting: user file only, 1..3, default 1', () => {
     expect(userMaxAgentDepth(home)).toBe(1)
     fs.mkdirSync(path.join(home, '.ode'))

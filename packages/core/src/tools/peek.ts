@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PermissionEngine, isSecretFile, type PermissionRules } from '../permission/engine'
 
-/** BL-106: why a file can't be shown in the desktop code peek */
+/** why a file can't be shown in the desktop code peek */
 export type PeekRefusal = 'outside' | 'secret' | 'denied' | 'missing' | 'not-a-file' | 'binary'
 
 export type PeekResult =
@@ -30,7 +30,7 @@ const inside = (root: string, p: string) => {
   return r === '' || (!r.startsWith('..') && !path.isAbsolute(r))
 }
 
-/** BL-106c: size + mtime of a peekable file (same guards as `peekFile`, nothing is read) so a viewer can poll for outside edits */
+/** size + mtime of a peekable file (same guards as `peekFile`, nothing is read) so a viewer can poll for outside edits */
 export type PeekStat = { ok: true; rel: string; size: number; mtimeMs: number } | { ok: false; code: PeekRefusal; rel: string; message: string }
 
 export function peekStat(cwd: string, file: string, o: { rules?: PermissionRules } = {}): PeekStat {
@@ -39,7 +39,7 @@ export function peekStat(cwd: string, file: string, o: { rules?: PermissionRules
   return { ok: true, rel: g.rel, size: g.st.size, mtimeMs: g.st.mtimeMs }
 }
 
-/** FE-a: the same guard for the editable panel (tools/file-edit.ts) */
+/** the same guard for the editable panel (tools/file-edit.ts) */
 export type PeekGuarded = Guarded
 type Guarded = { ok: true; real: string; rel: string; st: fs.Stats } | { ok: false; code: PeekRefusal; rel: string; message: string }
 

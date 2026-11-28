@@ -1,4 +1,4 @@
-// BL-270c: Auto-review on / off for a session (read from the user setting on every call) and the since-start counts.
+// Auto-review on / off for a session (read from the user setting on every call) and the since-start counts.
 import { loadSettings, type SessionOptions } from '@ode/core'
 
 const byHome = new Map<string, { allowed: number; asked: number }>()

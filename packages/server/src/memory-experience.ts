@@ -1,6 +1,6 @@
 /**
- * BL-083: Settings → Experience routes (lessons from successful runs; only the user approves, retires, undoes or deletes).
- * BL-342-p11: moved verbatim out of memory-routes.ts (paths, bodies, answers and error text unchanged). Routes:
+ * Settings → Experience routes (lessons from successful runs; only the user approves, retires, undoes or deletes).
+ * moved verbatim out of memory-routes.ts (paths, bodies, answers and error text unchanged). Routes:
  *   GET    /api/experience?cwd=                     → ExperienceResponse
  *   PUT    /api/experience/settings {enabled?, autoRetire?}
  *   POST   /api/experience/:id/promote|retire|rollback
@@ -47,7 +47,7 @@ import type { ExperienceEntry, ExperienceTombstoneEntry, ExperienceResponse, Exp
 
 export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChanged: () => void; absCwd: (v: unknown) => string | undefined | false }) {
   const { home, memoryChanged, absCwd } = d
-  /** BL-083: Settings → Experience — lessons from successful runs; only the user approves, retires, undoes or deletes */
+  /** Settings → Experience — lessons from successful runs; only the user approves, retires, undoes or deletes */
   const inFolder = (cwd: string | undefined, p: string | undefined) => !!cwd && !!p && (cwd === p || cwd.startsWith(p.endsWith(path.sep) ? p : p + path.sep))
   const expEntry = (i: ExperienceItem, cwd?: string): ExperienceEntry => {
     const undone = new Set(i.history.map((h) => h.undoes).filter((n): n is number => typeof n === 'number'))
@@ -68,7 +68,7 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
       history: i.history.map((h) => ({ at: h.at, action: h.action, by: h.by, ...(h.sessionId ? { sessionId: h.sessionId } : {}), ...(h.reason ? { reason: h.reason } : {}), ...(h.auto ? { auto: h.auto } : {}) })),
       canUndo: i.history.some((h, k) => experienceUndoable(h) && !undone.has(k)),
       ...(() => {
-        // BL-196: how chats that used it ended since it became active, and why it was retired
+        // how chats that used it ended since it became active, and why it was retired
         const h = experienceHarm(i)
         const why = experienceRetiredWhy(i)
         return { ...(h.failed || h.ok ? { outcomes: { failed: h.failed, ok: h.ok, loop: h.loop, maxSteps: h.maxSteps, harmful: h.harmful } } : {}), ...(why ? { retired: why } : {}) }
@@ -134,7 +134,7 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
     }
   })
   app.delete('/api/experience/:id', async (c) => {
-    // BL-198: an optional `{reason}` body (≤ 200 chars) is kept on the tombstone and shown to the agent
+    // an optional `{reason}` body (≤ 200 chars) is kept on the tombstone and shown to the agent
     const b = (await c.req.json().catch(() => ({}))) as { reason?: unknown }
     if (b.reason !== undefined && b.reason !== null && typeof b.reason !== 'string') return c.json({ error: 'reason must be text' }, 400)
     try {
@@ -154,7 +154,7 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
       return expFail(c, e)
     }
   })
-  /** BL-180: lessons as a file (default: active ones everywhere; `cwd` = only those that apply there; `statuses=active,candidate,retired`) */
+  /** lessons as a file (default: active ones everywhere; `cwd` = only those that apply there; `statuses=active,candidate,retired`) */
   app.get('/api/experience/export', (c) => {
     const cwd = absCwd(c.req.query('cwd'))
     if (cwd === false) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -162,7 +162,7 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
     if (st.some((x) => x !== 'active' && x !== 'candidate' && x !== 'retired')) return c.json({ error: 'statuses must be active, candidate and/or retired' }, 400)
     return c.json(exportExperience(home, { ...(cwd ? { cwd } : {}), ...(st.length ? { statuses: st as Array<'active' | 'candidate' | 'retired'> } : {}) }))
   })
-  /** BL-180: bring lessons in (they arrive as candidates; `approve` approves the ready ones) */
+  /** bring lessons in (they arrive as candidates; `approve` approves the ready ones) */
   app.post('/api/experience/import', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<ExperienceImportBody>
     if (typeof b.text !== 'string') return c.json({ error: 'text must be the file contents' }, 400)
@@ -186,7 +186,7 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
       return expFail(c, e)
     }
   })
-  /** BL-198: give a deleted lesson a reason (shown to the agent) or clear it with `{reason: null}` / '' */
+  /** give a deleted lesson a reason (shown to the agent) or clear it with `{reason: null}` / '' */
   app.patch('/api/experience/tombstones/:id', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as { reason?: unknown }
     if (!('reason' in b) || (b.reason !== null && typeof b.reason !== 'string')) return c.json({ error: 'reason must be text or null' }, 400)

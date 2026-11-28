@@ -20,7 +20,7 @@ import {
   type UsageRecord,
 } from '../src'
 
-// BL-111: the user's daily spend limit — warn only by default, opt-in hard stop
+// the user's daily spend limit — warn only by default, opt-in hard stop
 const NOW = Date.parse('2026-10-30T15:30:00Z') // 08:30 PDT
 const cny = (n: number) => n / USD_TO_CNY
 const rec = (at: string, costCny: number, o: Partial<UsageRecord> = {}): UsageRecord => ({ at, source: 'server', pid: 1, provider: 'deepseek', model: 'deepseek-flash', cwd: '/w', inputTokens: 10, outputTokens: 1, costUSD: cny(costCny), ...o })

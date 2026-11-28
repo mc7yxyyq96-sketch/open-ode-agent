@@ -1,4 +1,4 @@
-// BL-106b: "Open in editor" for the code peek. The editor choice lives in the main process (userData/editor.json);
+// "Open in editor" for the code peek. The editor choice lives in the main process (userData/editor.json);
 // a custom command line only takes effect after a native confirmation, so page content can never pick a program to run.
 import { nt } from '../shared/native-text'
 import { spawn } from 'node:child_process'

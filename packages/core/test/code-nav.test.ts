@@ -218,7 +218,7 @@ describe('CodeImpact', () => {
   })
 })
 
-describe('deny rules inside the scanned folder (BL-070b)', () => {
+describe('deny rules inside the scanned folder', () => {
   const denyCtx = (rules: string[]) => {
     const eng = new PermissionEngine({ cwd: dir, rules: { deny: rules } })
     return ctx(dir, { readDenied: (p: string, tool: string) => !!eng.denyReason({ tool, kind: 'read', paths: [p] }) })

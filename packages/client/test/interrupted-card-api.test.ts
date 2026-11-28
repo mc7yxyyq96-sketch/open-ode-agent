@@ -1,4 +1,4 @@
-// BL-301b: the server tells a client when the last turn was cut off by a crash (SessionDetail.interrupted),
+// the server tells a client when the last turn was cut off by a crash (SessionDetail.interrupted),
 // "Not now" closes the open tool calls, and sending a message carries on (and clears the card).
 import fs from 'node:fs'
 import os from 'node:os'
@@ -54,7 +54,7 @@ async function crashedChat(pid = 999999): Promise<string> {
   return id
 }
 
-describe('BL-301b Continue card (server side)', () => {
+describe('Continue card (server side)', () => {
   it('a chat cut off by a crash reports what was running; a healthy chat reports nothing', async () => {
     const id = await crashedChat()
     const { c } = await boot()
@@ -101,7 +101,7 @@ describe('BL-301b Continue card (server side)', () => {
     expect(d.messages[i + 1]!.role).toBe('user')
   })
 
-  it('BL-301b: a turn the model connection gave up on (after its resume waits) reports cause model + the error', async () => {
+  it('a turn the model connection gave up on (after its resume waits) reports cause model + the error', async () => {
     fs.mkdirSync(path.join(dir, '.ode'), { recursive: true })
     fs.writeFileSync(path.join(dir, '.ode', 'settings.json'), JSON.stringify({ stream: { baseDelayMs: 1, maxDelayMs: 2, maxRetries: 1, resumeDelayMs: 5 } }))
     const drop: MockScript = { turns: [[{ text: 'looking', toolCalls: [{ name: 'Glob', input: { pattern: '*' } }] }, { text: 'never', dropConnection: 99 }], [{ text: 'back again' }]] }

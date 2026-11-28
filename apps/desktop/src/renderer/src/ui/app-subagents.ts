@@ -1,5 +1,5 @@
 /**
- * BL-342-p16: the Agents panel's sub-agent state (stored children, open child, its transcript, run-time ticker)
+ * the Agents panel's sub-agent state (stored children, open child, its transcript, run-time ticker)
  * and the Permissions panel's audit state, extracted verbatim from App.tsx (no behavior change).
  * App.tsx keeps the panel mount; these hooks own the state, the loads and their effects.
  */
@@ -78,7 +78,7 @@ export function useAppSubAgents(o: { client?: AgentClient; sid?: string; panel: 
     setAgentSel(id)
     setPanel('agents')
   }
-  // NS-c: a woken-up child runs while the main chat is idle (no Task-card progress): poll its list + open transcript
+  // a woken-up child runs while the main chat is idle (no Task-card progress): poll its list + open transcript
   const polling = panel === 'agents' && !!sid && rowsAgents.some((r) => r.live === 'helper' || (r.state === 'running' && !state.busy))
   useEffect(() => {
     if (!polling || !sid) return
@@ -97,7 +97,7 @@ export function useAppSubAgents(o: { client?: AgentClient; sid?: string; panel: 
   return { agentsStored, agentSel, setAgentSel, agentTx, now, rowsAgents, agentsTab, loadAgents, loadTranscript, openAgent, tx, selRow, childTalk }
 }
 
-// ---- permission audit (BL-097b): reload on session change, when a turn ends, and on new items while the panel is open ----
+// ---- permission audit: reload on session change, when a turn ends, and on new items while the panel is open ----
 export function useAppPermissionAudit(o: { client?: AgentClient; sid?: string; panel: PanelId | null; items: ChatItem[]; busy: boolean }) {
   const { client, sid, panel } = o
   const state = { items: o.items, busy: o.busy }
@@ -119,7 +119,7 @@ export function useAppPermissionAudit(o: { client?: AgentClient; sid?: string; p
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sid, state.busy, panel === 'audit' ? state.items.length : -1, panel === 'audit', loadAudit])
   const auditHere = audit?.sid === sid ? audit : undefined
-  // BL-214: the palette can open the Permissions panel on its Rules & test view
+  // the palette can open the Permissions panel on its Rules & test view
   const [permViewReq, setPermViewReq] = useState<{ view: 'decisions' | 'rules'; n: number }>()
   return { auditHere, loadAudit, permViewReq, setPermViewReq }
 }

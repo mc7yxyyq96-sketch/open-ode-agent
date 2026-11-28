@@ -25,7 +25,7 @@ describe('parseDiff', () => {
       { n: '2', sign: '+', text: 'new' },
     ])
   })
-  it('keeps 5-digit line numbers and leading indentation (BL-011)', () => {
+  it('keeps 5-digit line numbers and leading indentation', () => {
     const d = parseDiff('big.ts\n 9999     keep()\n10000 -   old()\n10000 +   new()')
     expect(d.lines).toEqual([
       { n: '9999', sign: ' ', text: '  keep()' },
@@ -80,11 +80,11 @@ describe('thinking order', () => {
   })
 })
 
-describe('applyEvent: retries and the loop guard (BL-030)', () => {
+describe('applyEvent: retries and the loop guard', () => {
   const fold = (events: any[]) => events.reduce((st, e) => applyEvent(st, e), emptyState())
   const retry = (attempt: number, discarded: boolean, extra: object = {}) => ({ type: 'stream.retry', attempt, maxAttempts: 4, delayMs: 2000, kind: 'network', message: 'Connection dropped', discarded, ...extra })
 
-  it('BL-301b: a long wait keeps the same card, marked resume, and goes back to a plain retry after', () => {
+  it('a long wait keeps the same card, marked resume, and goes back to a plain retry after', () => {
     const st = fold([{ type: 'turn.start', text: 'hi' }, { type: 'step.start', step: 3 }, retry(4, false), retry(1, false, { maxAttempts: 2, delayMs: 20_000, resume: true })])
     expect(st.items.filter((i: any) => i.kind === 'retry')).toHaveLength(1)
     expect(st.items[st.items.length - 1]).toMatchObject({ kind: 'retry', resume: true, attempt: 1, maxAttempts: 2, state: 'waiting' })
@@ -153,7 +153,7 @@ describe('applyEvent: retries and the loop guard (BL-030)', () => {
   })
 })
 
-describe('applyEvent: experience.recorded (BL-083b)', () => {
+describe('applyEvent: experience.recorded', () => {
   const fold = (events: any[]) => events.reduce((st, e) => applyEvent(st, e), emptyState())
   const rec = { id: 'exp_1', kind: 'rule', title: 'Typecheck before tests', status: 'candidate', runs: 1, ready: false, created: true }
 

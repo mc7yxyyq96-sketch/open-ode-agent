@@ -2,7 +2,7 @@ import { Play, TriangleAlert } from 'lucide-react'
 import { interruptedDetail, interruptedError, interruptedHead, type InterruptedInfo } from '../lib/interrupted'
 import { t } from '../i18n'
 
-/** BL-301b: note above the message box when the last turn was cut off by a crash / quit ("Continue" picks it up). */
+/** note above the message box when the last turn was cut off by a crash / quit ("Continue" picks it up). */
 export function InterruptedBar({ info, onContinue, onDismiss }: { info: InterruptedInfo; onContinue: () => void; onDismiss: () => void }) {
   const detail = interruptedDetail(info)
   return (

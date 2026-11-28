@@ -28,9 +28,9 @@ export interface GitPanelProps {
   focusKey?: number
   /** bump to draft a message right away (palette "Draft commit message") */
   draftKey?: number
-  /** open the review dialog on the working tree (BL-041) */
+  /** open the review dialog on the working tree */
   onReview?(): void
-  /** BL-042: task worktrees section (omitted: not shown) */
+  /** task worktrees section (omitted: not shown) */
   worktrees?: Omit<WorktreesProps, 'client' | 'cwd' | 'refreshKey' | 'onError' | 'onNotice' | 'onChanged'>
 }
 
@@ -39,11 +39,11 @@ export function GitPanel(props: GitPanelProps) {
   return <GitChanges {...props} />
 }
 
-/** BL-040: branch + upstream summary, staged/unstaged/untracked files with stage toggles and inline diffs, and a commit box with an AI-drafted message. Never pushes. */
+/** branch + upstream summary, staged/unstaged/untracked files with stage toggles and inline diffs, and a commit box with an AI-drafted message. Never pushes. */
 let lastOpen: { cwd: string; key: string } | null = null
 
 function GitChanges({ client, cwd, sessionId, status, onStatus, onError, onNotice, focusKey, draftKey, onReview, worktrees }: GitPanelProps) {
-  // BL-106c: the expanded file survives a trip to the code peek and back (the panel remounts)
+  // the expanded file survives a trip to the code peek and back (the panel remounts)
   const [open, setOpenRaw] = useState<string | null>(() => (lastOpen?.cwd === cwd ? lastOpen.key : null))
   const setOpen = (f: string | null | ((o: string | null) => string | null)) =>
     setOpenRaw((o) => {
@@ -91,7 +91,7 @@ function GitChanges({ client, cwd, sessionId, status, onStatus, onError, onNotic
     )
   }, [open, diffs, client, cwd])
 
-  // BL-106c: line numbers (and the file icon) open the code peek; staged lines are mapped to the working tree
+  // line numbers (and the file icon) open the code peek; staged lines are mapped to the working tree
   const peekCtx = useContext(PeekCtx)
   async function peekAt(kind: GitSection, f: GitFile, row?: number) {
     if (!peekCtx || !status) return

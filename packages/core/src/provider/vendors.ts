@@ -1,5 +1,5 @@
 /**
- * BL-052: vendor quirks for saved connections (Qwen, GLM, Kimi, Gemini, Anthropic, OpenAI, DeepSeek).
+ * vendor quirks for saved connections (Qwen, GLM, Kimi, Gemini, Anthropic, OpenAI, DeepSeek).
  * Pure data + helpers (no node imports): the server reports thinking levels per connection from here,
  * and the model factories turn a ThinkingLevel into each vendor's own request fields.
  *
@@ -54,8 +54,8 @@ export function effortLevel(e: string | undefined): ThinkingLevel | undefined {
 
 
 /**
- * BL-282: 'ollama' = an Ollama server (reasoning_effort, "none" turns thinking off); 'local' = another
- * self-hosted OpenAI-compatible server (BL-282b: vLLM, SGLang, LM Studio, llama.cpp, Xinference, a relay in
+ * 'ollama' = an Ollama server (reasoning_effort, "none" turns thinking off); 'local' = another
+ * self-hosted OpenAI-compatible server (vLLM, SGLang, LM Studio, llama.cpp, Xinference, a relay in
  * front of them; on this machine, the LAN or the internet): thinking off via the chat template's enable_thinking.
  */
 export type VendorId = 'deepseek' | 'qwen' | 'glm' | 'kimi' | 'gemini' | 'anthropic' | 'openai' | 'openrouter' | 'ollama' | 'local' | 'generic'
@@ -111,7 +111,7 @@ export function vendorOf(c: { preset?: string; protocol: ConnectionProtocol; bas
       return inferVendorFromModel(model) ?? c.preset
     default:
       if (isOllamaConnection(c)) return 'ollama'
-      // BL-282b: any self-hosted OpenAI-compatible server (the request wrapper drops knobs a server refuses)
+      // any self-hosted OpenAI-compatible server (the request wrapper drops knobs a server refuses)
       if (c.protocol === 'openai-chat' && isSelfHosted(c, model)) return 'local'
       if (c.protocol === 'openai-chat' && (!c.preset || c.preset === 'custom')) {
         const inferred = inferVendorFromModel(model)
@@ -123,7 +123,7 @@ export function vendorOf(c: { preset?: string; protocol: ConnectionProtocol; bas
 
 /**
  * Thinking levels a vendor accepts (empty = no control; the API default is used).
- * BL-052b: with a model id, per-model limits apply (models that always think hide "off", Gemini 3 has
+ * with a model id, per-model limits apply (models that always think hide "off", Gemini 3 has
  * only low/high, old Claude models have no thinking, OpenRouter follows the routed model's vendor).
  */
 export function vendorThinkingLevels(v: VendorId, model?: string): ThinkingLevel[] {
@@ -210,7 +210,7 @@ function modelLevels(v: VendorId, m: string): ThinkingLevel[] | undefined {
 const ORDER: ThinkingLevel[] = THINKING_LEVELS
 
 /**
- * BL-052b: the level actually sent for a model. A level the model doesn't take moves to the nearest one it
+ * the level actually sent for a model. A level the model doesn't take moves to the nearest one it
  * does ("max" → "high" on Gemini 3); "off" on a model that always thinks means "send nothing" (API default).
  */
 export function effectiveThinking(v: VendorId, model: string | undefined, level: ThinkingLevel | undefined): ThinkingLevel | undefined {
@@ -344,7 +344,7 @@ export function stripInternalAgentOptions<T extends Record<string, unknown> | un
 }
 
 /**
- * BL-052b: Anthropic prompt caching. Marks up to three cache breakpoints on a call's prompt: the system
+ * Anthropic prompt caching. Marks up to three cache breakpoints on a call's prompt: the system
  * prompt (which also covers the tool definitions before it) and the last two conversation messages, so
  * each agent step reads the previous step's prefix from the cache and writes the new tail.
  * Messages that already carry a cacheControl keep theirs. Returns a new prompt array.

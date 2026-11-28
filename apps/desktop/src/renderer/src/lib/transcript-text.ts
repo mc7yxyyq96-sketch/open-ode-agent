@@ -3,7 +3,7 @@ import { SANDBOX_MODE_INFO, sandboxText } from './sandbox'
 import { sensitiveKind, sensitiveReason } from './sensitive'
 
 /**
- * BL-107b slice 2: permission reasons come from the core engine in English. The fixed ones (and the
+ * permission reasons come from the core engine in English. The fixed ones (and the
  * "rule … requires approval" / "denied by rule …" shapes) read in the UI language; anything else
  * (safety checks with their own detail) is shown as sent.
  */
@@ -19,7 +19,7 @@ export const FIXED_REASONS = [
   'auto mode',
   'full access mode',
   'acceptEdits mode',
-  // BL-222: the rest of core's fixed reasons (routines, hooks, Windows safety checks)
+  // the rest of core's fixed reasons (routines, hooks, Windows safety checks)
   'routines are set only after you approve',
   'routines are changed only after you approve',
   'scheduled tasks are set only after you approve',
@@ -34,7 +34,7 @@ export const FIXED_REASONS = [
   'runs a hidden (encoded) PowerShell command',
 ] as const
 
-/** BL-222: what follows "dangerous command: " in core's built-in safety checks (bash and Windows) */
+/** what follows "dangerous command: " in core's built-in safety checks (bash and Windows) */
 export const DANGER_WHY = [
   'uses sudo',
   'force push',
@@ -46,7 +46,7 @@ export const DANGER_WHY = [
   'switches user (su)',
   'fork bomb',
   'changes permissions of /',
-  // BL-355: the outbound gate (bots, assistant chats)
+  // the outbound gate (bots, assistant chats)
   'pushes code to a remote',
   'sends an e-mail',
   'changes something on GitHub',
@@ -80,7 +80,7 @@ export function permReason(reason: string): string {
   if (m) return t('reads a web page on {site}', { site: m[1]! })
   m = /^runs outside the sandbox: ([\s\S]*)$/.exec(reason)
   if (m) return t('runs outside the sandbox: {why}', { why: m[1] === 'no reason given' ? t('no reason given') : m[1]! })
-  // BL-222: built-in safety checks
+  // built-in safety checks
   m = /^dangerous command: (.+)$/.exec(reason)
   if (m) return t('dangerous command: {why}', { why: dangerWhy(m[1]!) })
   m = /^writes outside the workspace \((.+)\)$/.exec(reason)
@@ -104,5 +104,5 @@ export function permReason(reason: string): string {
   return reason
 }
 
-/** BL-222: reasons from core's built-in safety checks (asked every time) — INV-7c: one copy, in core (pure module) */
+/** reasons from core's built-in safety checks (asked every time) — one copy, in core (pure module) */
 export { isSafetyReason } from '@ode/core/always-offer'

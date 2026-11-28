@@ -281,7 +281,7 @@ export class McpManager {
           jsonSchema: normalizeSchema(t.inputSchema),
           kind: 'exec',
           subject: () => ({ tool: name, kind: 'exec' }),
-          // BL-098: browser MCP servers (e.g. Playwright MCP): paying, sending, signing in… always ask
+          // browser MCP servers (e.g. Playwright MCP): paying, sending, signing in… always ask
           sensitive: async (input: unknown) => classifyMcpBrowserCall(name, input),
           preview: (input) => `${server} › ${t.name}\n${JSON.stringify(input ?? {}, null, 2).slice(0, 1500)}`,
           execute: async (input, ctx) => {
@@ -396,7 +396,7 @@ function normalizeSchema(s: any): Record<string, unknown> {
   return { type: 'object', properties: {}, ...rest }
 }
 
-/** where image content from MCP tools is written so it can be attached to model calls (BL-061b) */
+/** where image content from MCP tools is written so it can be attached to model calls */
 export function mcpImageDir(): string {
   return path.join(os.tmpdir(), 'agent-tool-images')
 }

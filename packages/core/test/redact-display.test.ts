@@ -5,7 +5,7 @@ import { REDACTED, redactDisplay, redactDisplayDeep, redactForPreview, registerS
 const GH = `ghp_${'A1b2C3d4'.repeat(5)}`
 const PLAIN = `zq${'x7Y9'.repeat(4)}`
 
-describe('INV-3a redactDisplay (shared display redaction)', () => {
+describe('redactDisplay (shared display redaction)', () => {
   afterEach(() => unregisterSecret())
 
   it('command: inline assignments, export, secret flags, bearer headers and key formats; refs and ordinary values stay', () => {

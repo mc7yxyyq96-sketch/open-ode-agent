@@ -1,5 +1,5 @@
 /*
- * FE-a editable file panel. Theme tokens only; one quiet surface, no box inside a box: the warnings are tinted strips,
+ * editable file panel. Theme tokens only; one quiet surface, no box inside a box: the warnings are tinted strips,
  * the diff reuses the app's <Diff> (its --diff-* colours, minimap and change pill).
  */
 .fe {

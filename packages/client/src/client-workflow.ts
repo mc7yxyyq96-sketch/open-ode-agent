@@ -1,4 +1,4 @@
-// Slice 4 (WF-a): Multi-stage gated workflow HTTP methods on AgentClient (kept off client.ts size cap).
+// Multi-stage gated workflow HTTP methods on AgentClient (kept off client.ts size cap).
 import type {
   WorkflowActionBody,
   WorkflowActionKind,

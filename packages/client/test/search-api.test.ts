@@ -28,7 +28,7 @@ async function turn(c: AgentClient, id: string, text: string) {
   await done
 }
 
-describe('search over the API (BL-096c)', () => {
+describe('search over the API', () => {
   it('sidebar hits carry highlight ranges, the best message and a count; find-in-session lists every match', async () => {
     const { c, s } = await boot()
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'search-proj-'))

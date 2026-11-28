@@ -1,4 +1,4 @@
-// INV-7f: the whole diff for the phone's viewer — parsed by file, masked as one diff per file BEFORE it is paged (a key
+// the whole diff for the phone's viewer — parsed by file, masked as one diff per file BEFORE it is paged (a key
 // on a page boundary, or a key block across one, never shows), whole rows per page, counts only past the caps
 import { Hono } from 'hono'
 import { simpleDiff } from '@ode/core'
@@ -25,7 +25,7 @@ const all = (d: NonNullable<ReturnType<typeof parseFullDiff>>) => {
   return pages
 }
 
-describe('INV-7f full diff', () => {
+describe('full diff', () => {
   it('a 1000+ row diff: rows with line numbers, counts, every change, whole-row pages', () => {
     const d = parseFullDiff(big())!
     expect(d.files).toEqual([{ name: 'src/big.ts', add: 188, del: 188, rows: d.rows.length, start: 0 }])

@@ -10,7 +10,7 @@ afterEach(() => _resetLocale({ pref: 'en' }))
 
 const file = (n: number, f: (i: number) => string = (i) => `const v${i} = ${i}`) => Array.from({ length: n }, (_, i) => f(i)).join('\n') + '\n'
 
-describe('BL-103b tool-card hunks', () => {
+describe('tool-card hunks', () => {
   const a = file(120)
   const b = file(120, (i) => ([14, 63, 101].includes(i) ? `const v${i} = round(${i})` : `const v${i} = ${i}`))
   const preview = `src/ledger.ts\n${simpleDiff(a, b)}`

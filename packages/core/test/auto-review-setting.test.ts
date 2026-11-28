@@ -1,4 +1,4 @@
-// BL-270c: Auto-review for ordinary chats lives in the user's ~/.ode/settings.json only (off when unset).
+// Auto-review for ordinary chats lives in the user's ~/.ode/settings.json only (off when unset).
 // A project file must not be able to turn it on.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -18,7 +18,7 @@ const dirs = () => {
   fs.mkdirSync(path.join(home, '.ode'), { recursive: true })
 }
 
-describe('BL-270c Auto-review setting (user file only)', () => {
+describe('Auto-review setting (user file only)', () => {
   it('is off when unset, and a project file cannot turn it on', () => {
     dirs()
     expect(loadSettings(cwd, home).autoReview).toBeUndefined()
@@ -41,7 +41,7 @@ describe('BL-270c Auto-review setting (user file only)', () => {
   })
 })
 
-describe('BL-270e Auto-review model (user file only)', () => {
+describe('Auto-review model (user file only)', () => {
   it('is unset by default, and a project file cannot pick the reviewer', () => {
     dirs()
     expect(loadSettings(cwd, home).autoReviewModel).toBeUndefined()

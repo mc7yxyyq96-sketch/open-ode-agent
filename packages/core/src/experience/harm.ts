@@ -1,5 +1,5 @@
 /**
- * BL-196: evidence of harm. Lessons are promoted on evidence that they helped; this is the other side. Every chat
+ * evidence of harm. Lessons are promoted on evidence that they helped; this is the other side. Every chat
  * that had an active rule in its prompt records how it ended (one outcome per chat, the latest turn counts):
  * `ok` = the model finished on its own; bad = it got stuck repeating a tool call (`loop`) or ran out of steps
  * (`max_steps`). Errors (network, provider, key) and turns the user stopped say nothing about the lesson and are
@@ -111,7 +111,7 @@ export interface ExperienceRetiredWhy {
   by: 'agent' | 'user'
   reason?: string
   auto?: { failed: number; ok: number }
-  /** BL-198: the lesson was deleted (a tombstone with a reason), not just retired */
+  /** the lesson was deleted (a tombstone with a reason), not just retired */
   deleted?: true
 }
 
@@ -127,7 +127,7 @@ export function experienceRetiredWhy(i: ExperienceItem): ExperienceRetiredWhy | 
 
 /**
  * retired rules for this folder that have a reason (user's or automatic), newest first, for the prompt.
- * BL-198: deleted rules whose tombstone has a reason are included too (`why.deleted`).
+ * deleted rules whose tombstone has a reason are included too (`why.deleted`).
  */
 export function retiredRulesFor(home: string, cwd: string, d = loadExperience(home)): Array<ExperienceItem & { why: ExperienceRetiredWhy }> {
   const retired = experienceFor(home, cwd, d)

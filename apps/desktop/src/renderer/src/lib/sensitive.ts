@@ -1,7 +1,7 @@
 import { t } from '../i18n'
 
 /**
- * BL-098: a browser action on a real site that pays, sends, signs in, changes an account or deletes something.
+ * a browser action on a real site that pays, sends, signs in, changes an account or deletes something.
  * The agent asks every time (even in Auto) and the prompt has no "Always allow".
  */
 export type SensitiveInfo = { category: string; reason: string; site?: string }
@@ -53,7 +53,7 @@ export function sensitiveReason(s: SensitiveInfo): string {
 }
 
 /**
- * BL-098 slice 2: "Don't ask again for {kind} on {site}". Payments can never be trusted per site, and an action
+ * "Don't ask again for {kind} on {site}". Payments can never be trusted per site, and an action
  * with no known site (e.g. some MCP browser tools) can't be either.
  */
 export const canTrustSite = (s: SensitiveInfo | undefined): s is SensitiveInfo & { site: string } => !!s && !!s.site && s.category !== 'payment' && s.category in TITLES

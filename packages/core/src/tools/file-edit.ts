@@ -1,5 +1,5 @@
 /**
- * FE-a: the editable file panel (BL-106 code peek, made editable). Everything a hand edit may touch is decided here, on
+ * the editable file panel (code peek, made editable). Everything a hand edit may touch is decided here, on
  * the server side, never only in the renderer:
  * - the same guard as the read-only peek (inside the folder even through symlinks / `..`, secret file names such as
  *   .env and keys, Read deny rules), plus: Edit deny rules, nothing inside `.git/`, text only (no NUL, valid UTF-8),
@@ -9,7 +9,7 @@
  *   version's hash (`overwrite`), so you can only overwrite what you have seen;
  * - line endings and a BOM stay as the file had them; the write goes to a temp file next to it and is renamed over it
  *   (a crash never leaves half a file; a hard link to outside the folder is not written through);
- * - `editFileWithPoint` keeps the bytes before and after in a 「时光倒流」 restore point (INV-2a, kind 'edit'), so the
+ * - `editFileWithPoint` keeps the bytes before and after in a 「时光倒流」 restore point (kind 'edit'), so the
  *   save can be undone in one step with the usual undo (POST /api/sessions/:id/rewind/undo), and tells the agent.
  * Clean-room. Ideas from VS Code's "file is newer on disk" compare/overwrite choice, Claude Code / Codex / OpenCode
  * (the agent re-reads a file the user touched), and Yan's single-step undo; no code taken.

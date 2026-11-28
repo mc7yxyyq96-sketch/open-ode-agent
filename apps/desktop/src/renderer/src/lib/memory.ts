@@ -1,4 +1,4 @@
-// BL-082: Settings → Memory & instructions — grouping, filtering and the composer chip (pure logic, tested in test/memory-ui.test.ts)
+// Settings → Memory & instructions — grouping, filtering and the composer chip (pure logic, tested in test/memory-ui.test.ts)
 import type { MemoryCandidateEntry, MemoryEntry, MemoryImportResponse, MemoryResponse, MemoryUndoSummary } from '@ode/server'
 import type { MemoryRefreshedItem } from '@ode/client'
 import { getLocale, t, tn } from '../i18n'
@@ -50,9 +50,9 @@ export interface MemoryChip {
   on: boolean
   label: string
   title: string
-  /** BL-083b: lessons waiting for approval (a badge on the chip; clicking opens Experience) */
+  /** lessons waiting for approval (a badge on the chip; clicking opens Experience) */
   ready?: number
-  /** BL-191: lessons are off for this chat only (a small mark on the chip) */
+  /** lessons are off for this chat only (a small mark on the chip) */
   lessonsOff?: boolean
 }
 
@@ -89,11 +89,11 @@ export function instructionsState(saved: string, draft: string, max: number): In
   return { dirty: norm(saved) !== norm(draft), over: draft.length > max, count: `${n.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}` }
 }
 
-/** "Added by you" / "Saved by the agent" / "Learned from a chat" (BL-115a: a suggestion you accepted) */
+/** "Added by you" / "Saved by the agent" / "Learned from a chat" (a suggestion you accepted) */
 export const sourceLabel = (m: Pick<MemoryEntry, 'source'>) => (m.source === 'agent' ? t('Saved by the agent') : m.source === 'learned' ? t('Learned from a chat') : t('Added by you'))
 
-/** BL-115a: the filter chips above the list */
-// BL-MODE-7: 'assistant' / 'coding' = memories kept to one kind of chat (the chips show only when there are some)
+/** the filter chips above the list */
+// 'assistant' / 'coding' = memories kept to one kind of chat (the chips show only when there are some)
 export type MemoryFilter = 'all' | 'pinned' | 'project' | 'user' | 'assistant' | 'coding'
 export const MEMORY_FILTERS: MemoryFilter[] = ['all', 'pinned', 'project', 'user', 'assistant', 'coding']
 export function applyMemoryFilter(items: MemoryEntry[], f: MemoryFilter): MemoryEntry[] {
@@ -111,10 +111,10 @@ export function memoryFilterLabel(f: MemoryFilter): string {
   if (f === 'coding') return t('Coding only')
   return f === 'all' ? t('All') : f === 'pinned' ? t('Pinned') : f === 'project' ? t('Project') : t('Everywhere')
 }
-/** BL-MODE-7: the space chips show only when some memory is kept to that kind of chat (or it is the chosen filter) */
+/** the space chips show only when some memory is kept to that kind of chat (or it is the chosen filter) */
 export const memoryFilterShown = (f: MemoryFilter, counts: Record<MemoryFilter, number>, on: MemoryFilter) => (f !== 'assistant' && f !== 'coding') || counts[f] > 0 || on === f
 
-/** BL-MODE-7: which kinds of chat a user-wide memory reaches */
+/** which kinds of chat a user-wide memory reaches */
 export type MemorySpaceChoice = 'both' | 'assistant' | 'coding'
 export const MEMORY_SPACE_CHOICES: MemorySpaceChoice[] = ['both', 'assistant', 'coding']
 export const memorySpaceOf = (m: Pick<MemoryEntry, 'scope' | 'space'>): MemorySpaceChoice => (m.scope === 'user' && m.space ? m.space : 'both')
@@ -129,7 +129,7 @@ export function memorySpaceHint(c: MemorySpaceChoice): string {
 /** the PATCH body for a choice (null = both) */
 export const memorySpaceBody = (c: MemorySpaceChoice): { space: 'assistant' | 'coding' | null } => ({ space: c === 'both' ? null : c })
 
-/** BL-115a: the small line under a suggestion: what it is, how sure, how often it came up */
+/** the small line under a suggestion: what it is, how sure, how often it came up */
 export function candidateMeta(c: Pick<MemoryCandidateEntry, 'kind' | 'confidence' | 'seen' | 'scope'>): string {
   const kind = c.kind === 'preference' ? t('Preference') : t('Fact')
   const sure = c.confidence >= 0.75 ? t('likely') : c.confidence >= 0.6 ? t('maybe') : t('a guess')
@@ -139,20 +139,20 @@ export function candidateMeta(c: Pick<MemoryCandidateEntry, 'kind' | 'confidence
   return parts.join(' · ')
 }
 
-/** BL-115a: "agent-memory-2026-10-30.json" (local date); BL-167: ".md" for the Markdown notes */
+/** "agent-memory-2026-10-30.json" (local date); ".md" for the Markdown notes */
 export function memoryExportName(now = new Date(), ext: 'json' | 'md' = 'json'): string {
   const p = (n: number) => String(n).padStart(2, '0')
   return `agent-memory-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.${ext}`
 }
 
-/** BL-167: tags as the store keeps them (lowercase, spaces → "-", no leading "#", ≤ 32 chars, ≤ 8 per memory) */
+/** tags as the store keeps them (lowercase, spaces → "-", no leading "#", ≤ 32 chars, ≤ 8 per memory) */
 export const MEMORY_TAG_MAX = 8
 export const MEMORY_TAG_CHARS = 32
 export function normalizeTag(s: string): string {
   return s.trim().replace(/^#+/, '').trim().toLowerCase().replace(/\s+/g, '-')
 }
 
-/** BL-167: every tag in use with how many memories carry it (most used first, then A–Z) */
+/** every tag in use with how many memories carry it (most used first, then A–Z) */
 export function memoryTagCounts(items: Pick<MemoryEntry, 'tags'>[]): Array<{ tag: string; n: number }> {
   const n = new Map<string, number>()
   for (const m of items) for (const x of new Set(m.tags ?? [])) n.set(x, (n.get(x) ?? 0) + 1)
@@ -162,7 +162,7 @@ export function memoryTagCounts(items: Pick<MemoryEntry, 'tags'>[]): Array<{ tag
 export const applyTagFilter = <T extends Pick<MemoryEntry, 'tags'>>(items: T[], tag: string | undefined): T[] => (tag ? items.filter((m) => m.tags?.includes(tag)) : items)
 
 /**
- * BL-167: add what was typed in the tag box ("ci, Release notes" → "ci", "release-notes") to `cur`.
+ * add what was typed in the tag box ("ci, Release notes" → "ci", "release-notes") to `cur`.
  * Returns the new list, or an error to show under the box (nothing is added then).
  */
 export function addTagInput(cur: string[], input: string): { tags: string[]; error?: string } {
@@ -175,7 +175,7 @@ export function addTagInput(cur: string[], input: string): { tags: string[]; err
   return { tags: next }
 }
 
-/** BL-167: tags used on other memories that this one doesn't have yet (for one-click adding) */
+/** tags used on other memories that this one doesn't have yet (for one-click adding) */
 export function tagSuggestions(all: Array<{ tag: string }>, cur: string[], typed = '', max = 6): string[] {
   const q = normalizeTag(typed)
   return all.map((x) => x.tag).filter((x) => !cur.includes(x) && (!q || x.includes(q))).slice(0, max)
@@ -183,7 +183,7 @@ export function tagSuggestions(all: Array<{ tag: string }>, cur: string[], typed
 
 export const sameTags = (a: string[] | undefined, b: string[] | undefined) => (a ?? []).join('\u0000') === (b ?? []).join('\u0000')
 
-/** BL-115a: what the end-of-turn note says about each suggestion (gone = accepted / rejected / dropped since) */
+/** what the end-of-turn note says about each suggestion (gone = accepted / rejected / dropped since) */
 export type SuggestionState = 'pending' | 'saved' | 'gone'
 export function suggestionState(id: string, text: string, r: MemoryResponse | undefined): SuggestionState {
   if (!r) return 'pending'
@@ -199,7 +199,7 @@ export function sessionSwitchNote(enabled: boolean, override: boolean | undefine
 }
 
 /**
- * BL-195: the per-chat memory row also says what happens to lessons (they need memory). null = nothing to add
+ * the per-chat memory row also says what happens to lessons (they need memory). null = nothing to add
  * (memory is on here and lessons are already off, or the computer didn't say).
  */
 export function sessionLessonsNote(memoryOn: boolean, lessonsOn: boolean | undefined): { text: string; tone: 'with' | 'off' } | null {
@@ -208,7 +208,7 @@ export function sessionLessonsNote(memoryOn: boolean, lessonsOn: boolean | undef
   return null
 }
 
-// BL-166: importing memories from a file (our export, a JSON list, Markdown / text notes)
+// importing memories from a file (our export, a JSON list, Markdown / text notes)
 export const MEMORY_IMPORT_ACCEPT = '.json,.md,.markdown,.txt,application/json,text/markdown,text/plain'
 /** the file picker's limit (the server allows 1 MB of text) */
 export const MEMORY_IMPORT_MAX_BYTES = 1_000_000
@@ -228,7 +228,7 @@ export function importFormatLabel(f: MemoryImportResponse['format']): string {
   return f === 'ode-agent' ? t('A Ode Agent memory export') : f === 'json-list' ? t('A JSON list') : t('Notes — one memory per line or bullet')
 }
 
-/** BL-352e: what the import does with the file's profile document: merge (default), replace, or leave yours */
+/** what the import does with the file's profile document: merge (default), replace, or leave yours */
 export type ProfileImportChoice = 'merge' | 'replace' | 'skip'
 export const PROFILE_IMPORT_CHOICES: Array<[ProfileImportChoice, string]> = [
   ['merge', 'Add what mine lacks'],
@@ -237,7 +237,7 @@ export const PROFILE_IMPORT_CHOICES: Array<[ProfileImportChoice, string]> = [
 ]
 const profileChanges = (p: MemoryImportResponse['profile']) => !!p && (p.action === 'set' || p.action === 'merged' || p.action === 'replaced')
 
-/** BL-352e: the preview's line about the profile in the file (undefined = the file has none) */
+/** the preview's line about the profile in the file (undefined = the file has none) */
 export function importProfileText(p: MemoryImportResponse['profile'], dryRun = true): { text: string; tone: 'add' | 'warn' | 'same' } | undefined {
   if (!p) return undefined
   const lines = tn(p.lines, '{n} line', '{n} lines')
@@ -273,7 +273,7 @@ export function importSummary(r: MemoryImportResponse): { title: string; action:
   }
 }
 
-// ---- BL-173: manage tags across all memories (rename / merge / remove) + a remembered tag filter ----
+// ---- manage tags across all memories (rename / merge / remove) + a remembered tag filter ----
 
 export type TagPlan =
   | { kind: 'same'; from: string; to: string; n: number }
@@ -282,7 +282,7 @@ export type TagPlan =
   | { kind: 'rename'; from: string; to: string; n: number }
   | { kind: 'merge'; from: string; to: string; n: number; into: number; both: number }
 
-/** BL-173: what renaming `from` to what was typed would do: a plain rename, a merge into a tag in use, or an error */
+/** what renaming `from` to what was typed would do: a plain rename, a merge into a tag in use, or an error */
 export function tagRenamePlan(items: Pick<MemoryEntry, 'tags'>[], from: string, input: string): TagPlan {
   const to = normalizeTag(input)
   const n = items.filter((m) => m.tags?.includes(from)).length
@@ -295,7 +295,7 @@ export function tagRenamePlan(items: Pick<MemoryEntry, 'tags'>[], from: string, 
   return { kind: 'merge', from, to, n, into, both: items.filter((m) => m.tags?.includes(to) && m.tags?.includes(from)).length }
 }
 
-/** BL-173: the line under the rename box */
+/** the line under the rename box */
 export function tagPlanText(p: TagPlan): string {
   if (p.kind === 'error') return p.error
   if (p.kind === 'empty') return t('Type the new name. To take the tag off everything, use Remove.')
@@ -305,14 +305,14 @@ export function tagPlanText(p: TagPlan): string {
   return p.both ? base + ' ' + tn(p.both, '{n} memory has both and keeps one.', '{n} memories have both and keep one.') : base
 }
 
-/** BL-173: the note after a tag change (with Undo next to it) */
+/** the note after a tag change (with Undo next to it) */
 export function tagChangeNote(kind: 'rename' | 'merge' | 'remove', from: string, to: string, changed: number): string {
   if (kind === 'remove') return tn(changed, 'Removed #{from} from {n} memory.', 'Removed #{from} from {n} memories.', { from })
   if (kind === 'merge') return tn(changed, 'Merged #{from} into #{to} on {n} memory.', 'Merged #{from} into #{to} on {n} memories.', { from, to })
   return tn(changed, 'Renamed #{from} to #{to} on {n} memory.', 'Renamed #{from} to #{to} on {n} memories.', { from, to })
 }
 
-/** BL-173: the tag filter is kept between visits to the page (this computer only) */
+/** the tag filter is kept between visits to the page (this computer only) */
 const TAG_FILTER_PREF = 'agent.memory.tagFilter'
 export function memoryTagFilterPref(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): string | undefined {
   try {
@@ -329,7 +329,7 @@ export function setMemoryTagFilterPref(tag: string | undefined, storage: Pick<St
   } catch {}
 }
 
-// ── BL-175: "Clear…" — forget many memories at once, with a choice of which ──
+// ── "Clear…" — forget many memories at once, with a choice of which ──
 
 export type MemoryClearWhich = 'all' | 'user' | 'project' | 'shown'
 export interface MemoryClearChoice {
@@ -362,7 +362,7 @@ export function memoryClearChoices(all: MemoryEntry[], shown: MemoryEntry[], o: 
   return out
 }
 
-// ── BL-177: Clear… can also pick by age ("not used or changed for 90 days") and "never used" ──
+// ── Clear… can also pick by age ("not used or changed for 90 days") and "never used" ──
 
 /** Age choices in days (0 = any time) */
 export const MEMORY_CLEAR_AGES = [0, 30, 90, 180, 365] as const
@@ -440,7 +440,7 @@ export function memoryIdleLabel(m: MemoryEntry, now = Date.now()): string {
 const sp = () => (getLocale() === 'zh-CN' ? '' : ' ')
 
 /**
- * One line under the choices: what happens, and what stays. `skipped` / `f` (BL-177): memories of the choice the age or
+ * One line under the choices: what happens, and what stays. `skipped` / `f`: memories of the choice the age or
  * "never used" filter leaves alone.
  */
 export function memoryClearSummary(n: number, pinned: number, keepPinned: boolean, skipped = 0, f?: MemoryClearFilter): string {
@@ -475,7 +475,7 @@ export function memoryRestoreNote(r: { restored: number; duplicates: number; fai
   return r.failed.length ? `${head}${sp()}${tn(r.failed.length, '{n} could not come back: {why}', '{n} could not come back: {why}', { why: r.failed.slice(0, 2).join('; ') })}` : head
 }
 
-// ---------- BL-201: memories that change while a chat works ----------
+// ---------- memories that change while a chat works ----------
 
 export type MemoryRefreshedTone = 'on' | 'edit' | 'off'
 export interface MemoryRefreshedLine {

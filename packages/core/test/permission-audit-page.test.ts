@@ -1,4 +1,4 @@
-// BL-234: readPermissionAuditPage — the newest `limit` decisions before `until`, and how many older ones match,
+// readPermissionAuditPage — the newest `limit` decisions before `until`, and how many older ones match,
 // across the live log and its rotated generation (so the desktop panel's "Load earlier" reaches everything kept).
 import fs from 'node:fs'
 import os from 'node:os'
@@ -22,7 +22,7 @@ function setup() {
 }
 const subjects = (r: { entries: PermissionAuditEntry[] }) => r.entries.map((e) => e.subject)
 
-describe('readPermissionAuditPage (BL-234)', () => {
+describe('readPermissionAuditPage', () => {
   it('returns the newest page, oldest first, and counts the older ones in both generations', () => {
     const file = setup()
     const p = readPermissionAuditPage(file, { limit: 4 })

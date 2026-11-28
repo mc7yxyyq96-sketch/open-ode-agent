@@ -1,4 +1,4 @@
-// BL-154: a list row you can drag left with the mouse (or pen/touch) to remove; Delete/Backspace removes it too.
+// a list row you can drag left with the mouse (or pen/touch) to remove; Delete/Backspace removes it too.
 import { Trash2 } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { swipeAxis, swipeOffset, swipeOutcome, swipeThreshold } from '../lib/swipe-remove'

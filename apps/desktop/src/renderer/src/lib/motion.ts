@@ -1,5 +1,5 @@
 /**
- * Motion helpers (BL-016). Pure functions so they can be unit-tested without a DOM.
+ * Motion helpers. Pure functions so they can be unit-tested without a DOM.
  *
  * - `rehypeFresh` wraps the part of a streaming markdown answer that arrived since the last paint in
  *   `<span class="fresh" data-at=…>` so only the new words fade in (≤120ms, CSS), never the whole message.

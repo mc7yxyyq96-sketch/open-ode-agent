@@ -32,7 +32,7 @@ function project() {
   return dir
 }
 
-describe('BL-106 code peek: peekFile', () => {
+describe('code peek: peekFile', () => {
   it('reads a workspace file with line count, normalised line ends and the relative path', () => {
     const dir = project()
     const r = peekFile(dir, 'src/a.ts')
@@ -80,7 +80,7 @@ describe('BL-106 code peek: peekFile', () => {
   })
 })
 
-describe('BL-106 code peek: GET /api/file', () => {
+describe('code peek: GET /api/file', () => {
   it('serves files and applies the workspace deny rules from .ode/settings.json', async () => {
     const dir = project()
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'peek-home-'))
@@ -97,7 +97,7 @@ describe('BL-106 code peek: GET /api/file', () => {
   })
 })
 
-describe('BL-106c code peek: stat for outside edits', () => {
+describe('code peek: stat for outside edits', () => {
   it('peekStat returns size + mtime with the same refusals and reads nothing', () => {
     const dir = project()
     const r = peekStat(dir, 'src/a.ts')

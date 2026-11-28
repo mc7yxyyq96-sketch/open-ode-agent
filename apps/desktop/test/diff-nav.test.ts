@@ -18,7 +18,7 @@ import {
 
 const L = (sign: string, n = '') => ({ sign, n })
 
-describe('BL-103 change blocks', () => {
+describe('change blocks', () => {
   it('groups contiguous unified changes; a removal before its replacement is one mod block', () => {
     const rows = unifiedNavRows([L(' ', '1'), L('-', '2'), L('+', '2'), L(' ', '3'), L('…'), L('+', '9'), L('+', '10'), L(' ', '11'), L('-', '12')])
     const b = changeBlocks(rows)
@@ -56,7 +56,7 @@ describe('BL-103 change blocks', () => {
   })
 })
 
-describe('BL-103 geometry', () => {
+describe('geometry', () => {
   it('rowAt binary-searches row tops', () => {
     const tops = [0, 20, 40, 60, 90]
     expect(rowAt(tops, -5)).toBe(0)
@@ -87,7 +87,7 @@ describe('BL-103 geometry', () => {
 
 const blk = (start: number, end: number, kind: ChangeBlock['kind'] = 'add'): ChangeBlock => ({ start, end, kind, adds: 1, dels: 0 })
 
-describe('BL-103 current / next / previous', () => {
+describe('current / next / previous', () => {
   const blocks = [blk(10, 12), blk(40, 41), blk(80, 85)]
 
   it('current is the last block starting at or above the anchor', () => {
@@ -122,7 +122,7 @@ describe('BL-103 current / next / previous', () => {
   })
 })
 
-describe('BL-103 minimap marks', () => {
+describe('minimap marks', () => {
   it('positions marks as fractions with a minimum height', () => {
     const m = minimapMarks([blk(0, 50), blk(500, 501, 'del')], 1000)
     expect(m).toEqual([
@@ -147,7 +147,7 @@ describe('BL-103 minimap marks', () => {
   })
 })
 
-describe('BL-103 label, keys, visibility', () => {
+describe('label, keys, visibility', () => {
   it('navLabel', () => {
     expect(navLabel(-1, 0)).toBe('No changes')
     expect(navLabel(-1, 1)).toBe('1 change')

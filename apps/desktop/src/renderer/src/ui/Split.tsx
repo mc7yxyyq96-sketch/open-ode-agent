@@ -46,7 +46,7 @@ function TaskCard({
   canAct?: boolean
   onMerge?: () => void
   onDiscard?: () => void
-  /** BL-310c-rerun: set only when the card knows the child's brief */
+  /** set only when the card knows the child's brief */
   onRerun?: () => void
   rerunning?: boolean
   /** branch this card was re-run from (kept until the user discards it) */
@@ -128,7 +128,7 @@ export type SplitCardProps = {
 
 type Rerun = { previous?: string; task: SplitTaskState }
 
-/** BL-310c Parallel run view: file list + diff + merge / discard / ordered merge with conflict help; BL-310c-rerun: re-run one child. */
+/** Parallel run view: file list + diff + merge / discard / ordered merge with conflict help; re-run one child. */
 export function SplitCard({ item, client, cwd, onNotice, initialReruns }: SplitCardProps) {
   let base: SplitTaskState[] = item.parallel ?? []
   let problem: string | undefined

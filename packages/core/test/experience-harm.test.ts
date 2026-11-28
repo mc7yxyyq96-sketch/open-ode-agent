@@ -46,7 +46,7 @@ async function drain(it: AsyncIterable<AgentEvent>) {
   return out
 }
 
-describe('BL-196 evidence of harm', () => {
+describe('evidence of harm', () => {
   it('classifies turn ends: loop / max_steps bad, clean stop ok, errors and stops not counted', () => {
     expect(experienceOutcomeOf('loop', false)).toEqual({ ok: false, reason: 'loop' })
     expect(experienceOutcomeOf('max_steps', true)).toEqual({ ok: false, reason: 'max_steps' })

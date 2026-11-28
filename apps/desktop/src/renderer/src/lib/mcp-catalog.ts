@@ -1,4 +1,4 @@
-/** BL-383 / BL-383b / BL-383c: helpers for Extensions → MCP catalog (curated one-click MCP servers; keyed / multi-secret / workspace off / health) */
+/** helpers for Extensions → MCP catalog (curated one-click MCP servers; keyed / multi-secret / workspace off / health) */
 import type { McpHealthEntryView, McpPresetCheckResponse, McpPresetSecretView, McpPresetView, McpResponse } from '@ode/server'
 
 type McpServerStatus = McpResponse['servers'][number]
@@ -15,7 +15,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   time: 'Date & time',
 }
 
-/** BL-383c: key fields on a card (`secrets` when present, else the single `secret`) */
+/** key fields on a card (`secrets` when present, else the single `secret`) */
 export function presetKeyFields(p: McpPresetView): McpPresetSecretView[] {
   if (p.secrets?.length) return p.secrets
   return p.secret ? [p.secret] : []
@@ -77,7 +77,7 @@ export function catalogCounts(list: McpPresetView[], live: McpServerStatus[] = [
 
 export const runnerOk = (p: McpPresetView, have: { npx: boolean; uvx: boolean }) => (p.runner === 'http' ? true : p.runner === 'uvx' ? have.uvx : have.npx)
 
-/** BL-383b/c: vault ids for write-only key fields */
+/** /c: vault ids for write-only key fields */
 export const presetVaultIds = (p: McpPresetView) => presetKeyFields(p).map((s) => s.vaultId)
 
 /** compact one-line summary of recent health checks (newest last → show last few) */

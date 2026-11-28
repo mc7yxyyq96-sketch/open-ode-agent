@@ -1,5 +1,5 @@
 /**
- * BL-217: test a tool call that isn't a shell command against the permission rules — a file edit or read
+ * test a tool call that isn't a shell command against the permission rules — a file edit or read
  * (`Edit(src/app.ts)`, `Read(.env)`), a web page (`WebFetch(https://example.com/a)` or just the address) or an MCP
  * tool (`mcp__github__create_issue`). Nothing is run. `parseCallCheck` reads what the user typed; the engine's
  * `explainCall` says which rule decides it.

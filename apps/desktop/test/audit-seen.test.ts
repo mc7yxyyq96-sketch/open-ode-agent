@@ -1,4 +1,4 @@
-// BL-237: Permissions → Decisions remembers what each view (This chat per chat id, All chats) already showed, so a
+// Permissions → Decisions remembers what each view (This chat per chat id, All chats) already showed, so a
 // reload that brings older history, or switching chats with the panel open, doesn't mark every row "New"; coming back
 // to a chat marks only the decisions that arrived since you last looked at it.
 // @vitest-environment jsdom
@@ -67,7 +67,7 @@ async function mount(props: Record<string, unknown> = {}) {
   return { box, click, wait, render, fresh, unmount: () => act(async () => root.unmount()) }
 }
 
-describe('freshSince (BL-237)', () => {
+describe('freshSince', () => {
   it('nothing on a first look; unseen and recent decisions only after that', () => {
     expect(freshSince(today, undefined)).toEqual([])
     const prev = auditSeen(today.slice(0, 2))
@@ -92,7 +92,7 @@ describe('freshSince (BL-237)', () => {
   })
 })
 
-describe('Audit panel "New" marks per view (BL-237)', () => {
+describe('Audit panel "New" marks per view', () => {
   it('a reload that brings older history marks nothing; a decision that really arrives is New', async () => {
     const m = await mount()
     expect(m.fresh()).toHaveLength(0)

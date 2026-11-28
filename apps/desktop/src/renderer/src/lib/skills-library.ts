@@ -1,4 +1,4 @@
-/** BL-382a: helpers for the skills library page */
+/** helpers for the skills library page */
 import type { LibrarySkillSummary, SkillImportPreview, SkillLayer } from '@ode/server'
 
 export const LAYER_ORDER: SkillLayer[] = ['project', 'claude-project', 'user', 'claude-user', 'builtin', 'plugin']
@@ -33,7 +33,7 @@ export function groupByLayer(skills: LibrarySkillSummary[]): Array<{ layer: Skil
 
 
 /**
- * Search. BL-395g: the search needs every word (name, description, layer id or the shown layer label,
+ * Search. the search needs every word (name, description, layer id or the shown layer label,
  * e.g. “内置 测试”); `layerText` gives the label in the UI language.
  */
 export function filterLibrary(skills: LibrarySkillSummary[], q: string, layerText?: (l: SkillLayer) => string): LibrarySkillSummary[] {
@@ -46,7 +46,7 @@ export function filterLibrary(skills: LibrarySkillSummary[], q: string, layerTex
 }
 
 /**
- * BL-395g: library bulk switch — built-ins are the only layer with a library on / off. Offered only when the list is
+ * library bulk switch — built-ins are the only layer with a library on / off. Offered only when the list is
  * narrowed (space chip or search), never for the whole unfiltered library. `off` = shown built-ins that are on,
  * `on` = shown built-ins that are off.
  */
@@ -69,7 +69,7 @@ export const NEW_SKILL_BODY = `# Steps
 1. …
 `
 
-/** BL-386: layer precedence shown above the library list */
+/** layer precedence shown above the library list */
 export const LAYER_PRECEDENCE =
   'When two skills share a name, the higher layer wins: This project → Claude project → Your skills → Claude user → Built-in → Plugin.'
 

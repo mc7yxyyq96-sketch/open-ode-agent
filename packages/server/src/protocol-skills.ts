@@ -1,4 +1,4 @@
-// BL-382a / BL-386: the skills library API (layers, create, edit, from-chat, import, export; types only, re-exported by protocol.ts)
+// the skills library API (layers, create, edit, from-chat, import, export; types only, re-exported by protocol.ts)
 import type { SkillImportPreview, SkillLayer } from '@ode/core'
 
 export type { SkillImportPreview, SkillLayer }
@@ -37,7 +37,7 @@ export interface SkillCreateBody {
   description: string
   body: string
 }
-/** PUT /api/skills/library — edit in place (BL-386); bumps version */
+/** PUT /api/skills/library — edit in place; bumps version */
 export interface SkillEditBody {
   cwd: string
   scope: 'user' | 'project'
@@ -58,7 +58,7 @@ export interface SkillDetailResponse {
   version: number
   updatedAt?: string
 }
-/** GET /api/skills/library/view — any layer body for the phone/desktop viewer (BL-388) */
+/** GET /api/skills/library/view — any layer body for the phone/desktop viewer */
 export interface SkillViewResponse {
   name: string
   description: string
@@ -106,14 +106,14 @@ export interface SkillExportBody {
 export interface SkillBuiltinBody {
   enabled: boolean
 }
-/** BL-395g: PUT /api/skills/builtin {names, enabled} — switch several built-ins in one save (max SKILL_BUILTIN_BULK_MAX) */
+/** PUT /api/skills/builtin {names, enabled} — switch several built-ins in one save (max SKILL_BUILTIN_BULK_MAX) */
 export interface SkillBuiltinBulkBody {
   names: string[]
   enabled: boolean
 }
 export const SKILL_BUILTIN_BULK_MAX = 100
 
-/** BL-395j: one row of GET /api/skills/trash?cwd= (your skills + this project's; newest first) */
+/** one row of GET /api/skills/trash?cwd= (your skills + this project's; newest first) */
 export interface SkillTrashEntry {
   id: string
   name: string
@@ -146,4 +146,4 @@ export interface SkillTrashRestoreResponse {
 }
 
 
-/** BL-SKILLHUB store API types (also defined in skill-store-routes.ts) */
+/** store API types (also defined in skill-store-routes.ts) */

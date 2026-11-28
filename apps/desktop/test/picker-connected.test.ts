@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * t261u (「没连接的模型不要出现在模型选择器里」): the composer's model menu lists connected models only — no key / no
+ * (「没连接的模型不要出现在模型选择器里」): the composer's model menu lists connected models only — no key / no
  * login / turned-off connection / stopped local server / rejected key → not listed, not even the chat's current model
  * (the pill still names it). Empty groups disappear; with nothing connected the menu shows the empty state with
  * 「管理模型和连接…」. Before: the current model stayed listed, marked 「不可用」, and stopped local servers were listed.
@@ -64,7 +64,7 @@ async function render(over: Record<string, unknown> = {}) {
 }
 const listed = (box: HTMLElement) => [...box.querySelectorAll<HTMLElement>('[data-testid="model-picker"] [role="option"]')].map((r) => r.dataset.id)
 
-describe('only connected models in the model menu (t261u)', () => {
+describe('only connected models in the model menu', () => {
   it('a stopped local server is not usable', () => {
     expect(providerUsable(providers[3])).toBe(false)
     expect(providerUsable({ ...providers[3], reachable: undefined })).toBe(true)

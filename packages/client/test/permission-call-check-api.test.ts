@@ -1,4 +1,4 @@
-// BL-217: the Permissions test box checks file / web / MCP tool calls too, not just shell commands
+// the Permissions test box checks file / web / MCP tool calls too, not just shell commands
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

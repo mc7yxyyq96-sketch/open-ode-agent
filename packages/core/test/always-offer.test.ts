@@ -1,4 +1,4 @@
-// INV-7c: one rule for when "Always allow" is offered (desktop card, phone 待批准, the server's phone check)
+// one rule for when "Always allow" is offered (desktop card, phone 待批准, the server's phone check)
 import { describe, expect, it } from 'vitest'
 import { alwaysOffer, alwaysRuleParts, draftShown, isSafetyReason } from '../src/permission/always-offer'
 

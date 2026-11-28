@@ -1,5 +1,5 @@
 /**
- * BL-070: language detection and a small lexer that blanks out comments and string contents.
+ * language detection and a small lexer that blanks out comments and string contents.
  *
  * The masked text keeps every offset and newline of the original, so brace depth, indentation and
  * keyword positions can be read from it while names and import specifiers are read from the original.

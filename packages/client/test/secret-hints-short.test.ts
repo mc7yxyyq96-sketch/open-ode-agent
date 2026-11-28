@@ -1,4 +1,4 @@
-// INV-7j: GET /api/secret-hints sends a hint (salted hash + length) only for a value of 16+ characters. A short one
+// GET /api/secret-hints sends a hint (salted hash + length) only for a value of 16+ characters. A short one
 // (a 6–8 digit code, a short password) gets nothing — no hash, no length — so it can't be found by trying them all
 // offline with the salt; it stays masked by the key-format rules. A long one is still hinted and still masked.
 import fs from 'node:fs'
@@ -21,7 +21,7 @@ afterEach(async () => {
   if (home) fs.rmSync(home, { recursive: true, force: true })
 })
 
-describe('INV-7j: no hint for a short secret', () => {
+describe('no hint for a short secret', () => {
   it('the rule: 16 characters and up', () => {
     expect(HINT_MIN_LENGTH).toBe(16)
     const h = secretHints('salt-x', [...SHORT, ...LONG])

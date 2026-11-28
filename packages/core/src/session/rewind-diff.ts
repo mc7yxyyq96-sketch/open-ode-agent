@@ -1,5 +1,5 @@
 /**
- * INV-2f 「时光倒流」 slice 6: per-file diff preview for the rewind / new-attempt dialogs and restore points — what a
+ * 「时光倒流」 per-file diff preview for the rewind / new-attempt dialogs and restore points — what a
  * file will look like after going back (now → then). Capped (large or binary files are summarized), and secret-looking
  * values are replaced by `[REDACTED]` on both sides before diffing, so a preview never shows one.
  */
@@ -41,7 +41,7 @@ export function rewindTarget(cps: CheckpointStore, sessionId: string, at: { inde
   return undefined
 }
 
-/** hide secret-looking values (INV-3a: the shared display redaction, `redactDisplay` in secrets/redact-display.ts) */
+/** hide secret-looking values (the shared display redaction, `redactDisplay` in secrets/redact-display.ts) */
 export function redactForPreview(text: string): { text: string; count: number } {
   return redactDisplay(text)
 }

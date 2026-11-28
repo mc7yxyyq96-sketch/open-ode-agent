@@ -13,7 +13,7 @@ import { t as tr, tn } from '../i18n'
 const RANGES = [7, 14, 30] as const
 
 /** Usage & cost dashboard over the paid-call ledger (~/.ode/logs/usage.jsonl). */
-export function UsageDialog({ client, cwd, home, onOpenSession, onOpenEvals, onClose }: { client: AgentClient; cwd?: string; home?: string; onOpenSession(id: string): void; /** BL-109d: jump to the Evals page */ onOpenEvals?(): void; onClose(): void }) {
+export function UsageDialog({ client, cwd, home, onOpenSession, onOpenEvals, onClose }: { client: AgentClient; cwd?: string; home?: string; onOpenSession(id: string): void; /** jump to the Evals page */ onOpenEvals?(): void; onClose(): void }) {
   const [days, setDays] = useState<number>(14)
   const [scope, setScope] = useState<'folder' | 'all'>('all')
   const [metric, setMetric] = useState<Metric>('cost')

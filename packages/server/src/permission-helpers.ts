@@ -2,14 +2,14 @@ import type { PermissionRuleEntry, PermissionRuleSource } from './protocol'
 import { readSettingsText } from '@ode/core'
 
 /**
- * BL-214: label each rule in force with the place it comes from: the settings files (later files win ties, the way
+ * label each rule in force with the place it comes from: the settings files (later files win ties, the way
  * they are merged), or "don't ask again" answers in this chat (anything else).
  */
 export function permissionRuleSources(
   rules: { allow?: string[]; ask?: string[]; deny?: string[] },
   files: Array<{ source: 'user' | 'project' | 'local'; path: string }>,
   /**
-   * BL-218: `own` = the chat's own rules when known (a leftover not among them is not the chat's); `unknown` = where
+   * `own` = the chat's own rules when known (a leftover not among them is not the chat's); `unknown` = where
    * such leftovers came from (a settings file that is broken now, whose earlier rules are still in force)
    */
   o?: { own?: { allow?: string[]; ask?: string[]; deny?: string[] }; unknown?: PermissionRuleSource },

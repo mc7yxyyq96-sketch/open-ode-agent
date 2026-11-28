@@ -1,4 +1,4 @@
-// BL-240: a skill titled in Chinese (or any script kebab-case drops) gets a usable name instead of failing.
+// a skill titled in Chinese (or any script kebab-case drops) gets a usable name instead of failing.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

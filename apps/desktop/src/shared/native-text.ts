@@ -1,5 +1,5 @@
 /**
- * BL-107b slice 5: text the main process shows itself (the app menu, native file dialogs, the custom
+ * text the main process shows itself (the app menu, native file dialogs, the custom
  * editor confirmation). The renderer owns the language choice (system or a saved pick) and tells main
  * over `app:locale`; until it does, main follows the OS language. Pure (no Electron import) so the
  * menu template and the strings are unit-tested; English is the key, like the renderer catalogue.

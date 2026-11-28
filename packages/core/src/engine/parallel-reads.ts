@@ -1,4 +1,4 @@
-// BL-306: independent read-only tool calls in one model step run at the same time.
+// independent read-only tool calls in one model step run at the same time.
 // Only a fixed list of side-effect-free tools, only when the permission engine already allows the call (so no prompt
 // can open twice at once), never with PreToolUse hooks (they may ask) and never for tools that stream progress.
 // The event stream stays exactly as before (call 1, result 1, call 2, result 2, …): every call starts at once and

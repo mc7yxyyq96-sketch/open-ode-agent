@@ -1,5 +1,5 @@
-// BL-270c: Auto-review for ordinary chats shows up on the Permissions panel (the switch and the counts)
-// and on the chat's approval card (「自动审查仍要你确认：…」). Tool rows already say 「自动审查已放行：…」 (BL-270a).
+// Auto-review for ordinary chats shows up on the Permissions panel (the switch and the counts)
+// and on the chat's approval card (「自动审查仍要你确认：…」). Tool rows already say 「自动审查已放行：…」.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -9,7 +9,7 @@ import { t as tr, setLangPref } from '../src/renderer/src/i18n'
 
 afterEach(() => setLangPref('en'))
 
-describe('BL-270c Auto-review for ordinary chats, on the desktop', () => {
+describe('Auto-review for ordinary chats, on the desktop', () => {
   it('the Permissions row is off by default, shows the counts once it has reviewed, ', () => {
     const off = renderToStaticMarkup(createElement(ChatAutoReviewCard, { data: { autoReview: false, settingsFile: '/tmp/settings.json' }, onToggle() {} }))
     expect(off).toContain('data-testid="chat-review"')
@@ -33,7 +33,7 @@ describe('BL-270c Auto-review for ordinary chats, on the desktop', () => {
   })
 })
 
-describe('BL-270e the reviewer model on the Permissions row', () => {
+describe('the reviewer model on the Permissions row', () => {
   it('shows a picker, the current choice, and the note in Chinese', () => {
     const off = renderToStaticMarkup(
       createElement(ChatAutoReviewCard, {

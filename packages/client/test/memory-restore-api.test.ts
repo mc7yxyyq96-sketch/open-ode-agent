@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-167: GET /api/memory/export?format=md and POST /api/memory/restore (Undo for Forget)
+// GET /api/memory/export?format=md and POST /api/memory/restore (Undo for Forget)
 const servers: RunningServer[] = []
 const dirs: string[] = []
 afterEach(async () => {
@@ -19,7 +19,7 @@ const tmp = (p: string) => {
 }
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('memory Markdown export + restore over the API (BL-167)', () => {
+describe('memory Markdown export + restore over the API', () => {
   it('exports Markdown, tags over PATCH, forgets and restores', async () => {
     const home = tmp('mem-md-home-')
     const s = await startServer({ home, env: { ...process.env, ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: { turns: [] } as any }, heartbeatMs: 50 })

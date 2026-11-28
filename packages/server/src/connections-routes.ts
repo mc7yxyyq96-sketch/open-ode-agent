@@ -1,4 +1,4 @@
-/** BL-050a: /api/connections routes. Keys stay in `keys` (memory) or the environment; responses never carry them. */
+/** /api/connections routes. Keys stay in `keys` (memory) or the environment; responses never carry them. */
 import {
   registerSecret,
   addConnection,
@@ -48,15 +48,15 @@ export function summarizeConnection(c: Connection, keys: ConnectionKeys, env: No
     models: c.models,
     enabled: c.enabled,
     ...(builtin ? { builtin } : {}),
-    // BL-050b: every connection with a key (or none needed) and an enabled model is in the picker
+    // every connection with a key (or none needed) and an enabled model is in the picker
     usable: c.enabled && k.source !== 'missing' && (!!builtin || c.models.some((m) => m.enabled)),
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
     ...(c.refreshedAt ? { refreshedAt: c.refreshedAt } : {}),
     ...(c.deploy ? { deploy: c.deploy } : {}),
     ...(c.contextWindow ? { contextWindow: c.contextWindow } : {}),
-    ...(c.prices ? { prices: c.prices } : {}), // INV-6d2
-    ...(c.sessionAffinity !== undefined ? { sessionAffinity: c.sessionAffinity } : {}), // BL-291
+    ...(c.prices ? { prices: c.prices } : {}),
+    ...(c.sessionAffinity !== undefined ? { sessionAffinity: c.sessionAffinity } : {}),
     ...((d) => ({ selfHosted: d.selfHosted, deployReason: d.reason }))(deployInfo(c, c.models.find((m) => m.enabled)?.id)),
   }
 }
@@ -127,7 +127,7 @@ export function connectionRoutes(app: Hono<any>, o: ConnectionRouteOptions) {
     }
     return c.json(res)
   })
-  // BL-282b: probe a self-hosted server (kind, context length); the key goes only to the saved URL
+  // probe a self-hosted server (kind, context length); the key goes only to the saved URL
   app.get('/api/connections/:id/server-info', async (c) => {
     const cur = find(c.req.param('id'))
     if (!cur) return c.json({ error: 'no such connection' }, 404)

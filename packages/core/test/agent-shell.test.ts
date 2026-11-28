@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyStepRewind, createSession, isSecretVar, listRestorePoints, parseShellStatements, rewindableSteps, ScriptedMockModel, shellSecrets, SqliteSessionStore, undoRewind, unregisterSecret, type MockScript, type SessionStore, MemorySessionStore } from '../src'
 
-// INV-2d 「时光倒流」 slice 4: the agent shell's folder / variables, recorded per command and put back by rewinds
+// 「时光倒流」 the agent shell's folder / variables, recorded per command and put back by rewinds
 let dir: string
 const SECRET = 'tok_9f8e7d6c5b4a3210zyxw'
 beforeEach(() => {
@@ -18,7 +18,7 @@ const lastTool = (s: { messages(): any[] }) => {
   return JSON.stringify(t.content)
 }
 
-describe('INV-2d state-only commands', () => {
+describe('state-only commands', () => {
   it('reads cd / export / unset chains and nothing else', () => {
     expect(parseShellStatements('cd sub')).toEqual([{ cd: 'sub' }])
     expect(parseShellStatements("cd 'my dir' && export A=1 B=\"two words\"; unset C")).toEqual([{ cd: 'my dir' }, { export: ['A', '1'] }, { export: ['B', 'two words'] }, { unset: 'C' }])
@@ -47,7 +47,7 @@ async function run(store: SessionStore = new MemorySessionStore()) {
   return { s, store, cps: store.checkpoints!, users: s.messages().flatMap((m, i) => (m.role === 'user' ? [i] : [])), afterFirst }
 }
 
-describe('INV-2d agent shell in a chat', () => {
+describe('agent shell in a chat', () => {
   it('keeps the folder and variables between commands; secrets only as a hash, hidden from output', async () => {
     const { s, store, afterFirst } = await run()
     const tools = afterFirst.filter((m: any) => m.role === 'tool').map((m: any) => JSON.stringify(m.content))

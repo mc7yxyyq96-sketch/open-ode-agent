@@ -56,7 +56,7 @@ const makeConn = (overrides: Record<string, unknown> = {}): ConnectionSummary =>
     ...overrides,
   }) as ConnectionSummary
 
-describe('BL-291 ConnectionDetail session affinity toggle', () => {
+describe('ConnectionDetail session affinity toggle', () => {
   it('defaults to ON, explains sub-agent cache reuse + 400 fallback, and persists toggle changes', async () => {
     const patches: unknown[] = []
     const notices: Array<string | undefined> = []

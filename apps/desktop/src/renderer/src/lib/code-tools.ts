@@ -2,7 +2,7 @@ import { t, tn } from '../i18n'
 import { diagCounts } from './core-text'
 import { baseName } from './paths'
 
-/** BL-071: short outcomes for the CodeOutline / CodeSymbol / CodeImpact / CodeCalls (BL-071b) tool cards, read from the tool output. */
+/** short outcomes for the CodeOutline / CodeSymbol / CodeImpact / CodeCalls tool cards, read from the tool output. */
 export function codeToolOutcome(name: string, output: string): string | undefined {
   if (name === 'CodeOutline') {
     const m = /, (\d+) declarations?\./.exec(output)
@@ -37,7 +37,7 @@ export function codeToolOutcome(name: string, output: string): string | undefine
     if (parts.length) return parts.join(' · ')
     return /^No function, method or class named/.test(output) ? t('not found') : undefined
   }
-  // BL-072 language-server tools
+  // language-server tools
   if (name === 'Diagnostics') {
     const m = /^Diagnostics \(.*?\): (\d+) errors?(?:, (\d+) warnings?)? in/.exec(output)
     if (m) return [m[1] !== '0' || !m[2] ? tn(+m[1]!, '{n} error', '{n} errors') : '', m[2] && m[2] !== '0' ? tn(+m[2], '{n} warning', '{n} warnings') : ''].filter(Boolean).join(' · ')
@@ -67,7 +67,7 @@ export function codeToolOutcome(name: string, output: string): string | undefine
     const line = output.split('\n').slice(1).find((l) => l.trim() && !/^```/.test(l))
     return line ? (line.length > 48 ? `${line.slice(0, 47)}…` : line) : undefined
   }
-  // BL-072c: Symbols (a file's tree, or a project-wide search)
+  // Symbols (a file's tree, or a project-wide search)
   if (name === 'Symbols') {
     if (/^No language server /.test(output)) {
       const n = /^No language server .*? — (\d+) declarations? matching /.exec(output)
@@ -84,7 +84,6 @@ export function codeToolOutcome(name: string, output: string): string | undefine
     const m = /^Renamed .*?: (\d+) edits? in (\d+) files?.*?(?:; also (.*))?$/m.exec(output)
     return m ? [tn(+m[1]!, '{n} edit', '{n} edits'), tn(+m[2]!, '{n} file', '{n} files'), ...(m[3] ? fileOpsLabels(m[3]) : [])].join(' · ') : undefined
   }
-  // BL-072d
   if (name === 'MoveFile') {
     const head = output.split('\n')[0] ?? ''
     if (!/^Moved /.test(head)) return undefined
@@ -99,7 +98,7 @@ export function codeToolOutcome(name: string, output: string): string | undefine
 
 /** the argument line of a code tool card */
 export function codeToolArg(name: string, input: any, rel: (p: string) => string): string | undefined {
-  // BL-107b(3d): the joining words read in the UI language; symbol names, kinds and paths stay as they are
+  // (3d): the joining words read in the UI language; symbol names, kinds and paths stay as they are
   const inP = (p: string) => (p ? t(' in {path}', { path: p }) : '')
   const depth = input?.depth ? t(' · depth {n}', { n: input.depth }) : ''
   if (name === 'CodeOutline') return input?.path ? rel(String(input.path)) : ''
@@ -128,13 +127,13 @@ export function codeToolArg(name: string, input: any, rel: (p: string) => string
   if (name === 'MoveFile') return `${input?.from ? rel(String(input.from)) : ''} → ${input?.to ? rel(String(input.to)) : ''}`
   return undefined
 }
-/** BL-072d: "moved 1 file · created 1 file · deleted 1 file" in the UI language */
+/** "moved 1 file · created 1 file · deleted 1 file" in the UI language */
 function fileOpsLabels(s: string): string[] {
   return [...s.matchAll(/(moved|created|deleted) (\d+) files?/g)].map((m) => tn(+m[2]!, `${m[1]} {n} file`, `${m[1]} {n} files`))
 }
 const CALL_DIR: Record<string, string> = { callees: 'callees', both: 'both' }
 
-/** BL-072b/BL-072e: where core's language-server note starts ("this edit", "this edit and the 2 before it in this step", "the earlier edit in this step") */
+/** where core's language-server note starts ("this edit", "this edit and the 2 before it in this step", "the earlier edit in this step") */
 const AUTO_DIAG_START = /\n\n\[Diagnostics after (?:this edit|the (?:\d+ )?earlier edits? in this step)/
 
 export interface AutoDiagnosticsPart {
@@ -142,13 +141,13 @@ export interface AutoDiagnosticsPart {
   text: string
   /** errors (new + first look) */
   count: number
-  /** BL-072e: warnings (only with the "errors and warnings" level) */
+  /** warnings (only with the "errors and warnings" level) */
   warnings: number
-  /** BL-072e: earlier edits of the same step checked together with this one */
+  /** earlier edits of the same step checked together with this one */
   earlier: number
 }
 
-/** BL-072b: an edit result with "[Diagnostics after this edit …]" appended → the edit part and the problems part */
+/** an edit result with "[Diagnostics after this edit …]" appended → the edit part and the problems part */
 export function splitAutoDiagnostics(output: string | undefined): { body: string | undefined; diag?: AutoDiagnosticsPart } {
   if (!output) return { body: output }
   const k = output.search(AUTO_DIAG_START)

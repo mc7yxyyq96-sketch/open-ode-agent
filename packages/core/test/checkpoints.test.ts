@@ -135,7 +135,7 @@ describe('checkpoints and rewind', () => {
     expect(plan.files.find((x) => x.path.endsWith('a.txt'))).toMatchObject({ action: 'restore', changedOutside: true })
     expect(plan.files.find((x) => x.path.endsWith('b.txt'))).toMatchObject({ action: 'recreate', changedOutside: true })
     expect(plan.files.find((x) => x.path.endsWith('c.txt'))).toEqual({ path: f('c.txt'), action: 'delete' })
-    // INV-2a: the hand edit is kept by default; the deleted file is recreated (nothing on disk is lost)
+    // the hand edit is kept by default; the deleted file is recreated (nothing on disk is lost)
     const r = s.rewind(0, { code: true, conversation: false })
     expect(r.kept).toEqual([f('a.txt')])
     expect([read('a.txt'), read('b.txt'), read('c.txt')]).toEqual(['hand edit\n', 'bravo\n', undefined])
@@ -173,7 +173,7 @@ describe('checkpoints and rewind', () => {
     applyRewind({ store: again, checkpoints: again.checkpoints!, sessionId: s.id, index: 0, code: true, conversation: true })
     expect([read('a.txt'), read('b.txt'), read('c.txt')]).toEqual(['alpha\n', 'bravo\n', undefined])
     expect(again.get(s.id)!.messages).toEqual([])
-    // INV-2a: only the restore point (negative index) keeps blobs, so the rewind can be undone
+    // only the restore point (negative index) keeps blobs, so the rewind can be undone
     expect(again.checkpoints!.list(s.id).map((c) => c.index)).toEqual([-1])
     expect(blobs2(again)).toBeGreaterThan(0)
     again.delete(s.id)

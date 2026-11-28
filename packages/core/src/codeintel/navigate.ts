@@ -1,5 +1,5 @@
 /**
- * BL-071: code navigation on top of the repo map's parse cache and graph.
+ * code navigation on top of the repo map's parse cache and graph.
  *
  * - `outlineFile`: every declaration of a file, nested under its class / impl / namespace, with line ranges
  * - `findSymbols`: where a name is declared (`name`, `Class.method`, `Type::fn`), with its source and the files using it
@@ -68,7 +68,7 @@ export async function outlineFile(abs: string): Promise<{ src: string; symbols: 
   const lang = langOf(abs)
   if (!lang) return { error: `${path.basename(abs)} is not a supported source file (TypeScript/JavaScript, Python, Go, Rust, Java, C/C++).` }
   const src = await fsp.readFile(abs, 'utf8')
-  // BL-070c: same parser as the repo map (tree-sitter when turned on and loaded)
+  // same parser as the repo map (tree-sitter when turned on and loaded)
   const parser = await activeRepoMapParser()
   if (parser === 'tree-sitter') await prepareTreeSitter([{ lang, rel: abs }])
   return { src, symbols: declarationsOf(src, lang, { masked: maskCode(src, lang), file: abs, parser }).symbols }

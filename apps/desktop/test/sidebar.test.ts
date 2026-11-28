@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fitPanelWidth, panelRoom } from '../src/renderer/src/lib/panel-width'
 import { autoRail, collapsePref, expandAction, monogram, parseSidebarPref, planSidebar, railBelow, railLabel, SIDEBAR_FULL, SIDEBAR_RAIL } from '../src/renderer/src/lib/sidebar'
 
-describe('planSidebar (BL-102d)', () => {
+describe('planSidebar', () => {
   it('folds to the rail only when a panel and a 440px chat no longer fit beside the full sidebar', () => {
     expect(railBelow(true)).toBe(1024)
     expect(planSidebar({ windowW: 1180, panel: true, pref: 'auto' })).toEqual({ rail: false, why: null })

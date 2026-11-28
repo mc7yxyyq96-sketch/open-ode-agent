@@ -82,7 +82,7 @@ describe('remembered pick', () => {
   })
 })
 
-describe('<ModelPicker> (t257u: after the Yan Agent picker — control view, then the model list)', () => {
+describe('<ModelPicker> (after the Yan Agent picker — control view, then the model list)', () => {
   function mount(over: Partial<Parameters<typeof ModelPicker>[0]> = {}) {
     const onModel = vi.fn()
     const onThinking = vi.fn()
@@ -216,7 +216,7 @@ describe('<ModelPicker> (t257u: after the Yan Agent picker — control view, the
     act(() => (host.querySelector('[data-testid="model-add-empty"]') as HTMLButtonElement).click())
     expect(onManage).toHaveBeenCalled()
   })
-  it('t261u: a current model that is no longer connected is not listed; the menu opens on the list of connected ones', () => {
+  it('a current model that is no longer connected is not listed; the menu opens on the list of connected ones', () => {
     const { host, onModel } = mount({ items: modelPickerItems(providers, 'anthropic|claude-x', { connectedOnly: true }) })
     expect(host.querySelector('[data-testid="model-picker"]')?.getAttribute('data-view')).toBe('models')
     expect(host.querySelector('[data-id="anthropic|claude-x"]')).toBeNull()

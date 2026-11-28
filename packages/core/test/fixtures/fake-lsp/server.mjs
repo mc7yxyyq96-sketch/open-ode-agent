@@ -3,7 +3,7 @@
 // in every .ts file under the root. FAKE_LSP_MODE=crash exits at once; =silent never publishes; =docchanges uses documentChanges;
 // =slowload loads the "project" 400 ms after the first open: until then references/rename only see the asked file
 // and diagnostics are held back (like typescript-language-server); =dedupe never re-publishes an unchanged result.
-// BL-072d: workspace/willRenameFiles rewrites relative `from './x'` imports of moved .ts files (=nomove: not supported);
+// workspace/willRenameFiles rewrites relative `from './x'` imports of moved.ts files (=nomove: not supported);
 // rename =fileops also moves the asked file to <newName>.ts, creates <newName>.md and deletes obsolete.ts if there;
 // =fileops-dir renames the asked file's folder, =fileops-exists moves it onto cart.ts. FAKE_LSP_LOG: notifications logged.
 const last = new Map()
@@ -109,7 +109,7 @@ function publish(file) {
   if (!loaded) { setTimeout(() => { loaded = true; for (const f of docs.keys()) publish(f) }, 400); return }
   setTimeout(() => send({ method: 'textDocument/publishDiagnostics', params: { uri: pathToFileURL(file).href, version: d.version, diagnostics } }), 20)
 }
-// BL-072d: the import edits a move needs (old and new places of every moved file, then fix relative specifiers)
+// the import edits a move needs (old and new places of every moved file, then fix relative specifiers)
 function willRename(moves) {
   const map = new Map()
   for (const mv of moves) {

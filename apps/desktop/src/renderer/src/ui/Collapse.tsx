@@ -4,7 +4,7 @@ import { collapseFrames, collapseMs, prefersReducedMotion } from '../lib/motion'
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'
 
 /**
- * Height-animated disclosure body (BL-016). Children mount when `open` turns true and animate from 0 to
+ * Height-animated disclosure body. Children mount when `open` turns true and animate from 0 to
  * their natural height; on close they animate back to 0 and unmount. Content that is open on first render
  * shows without animation. Honors prefers-reduced-motion (instant). Re-toggling mid-animation reverses
  * from the current height instead of jumping.

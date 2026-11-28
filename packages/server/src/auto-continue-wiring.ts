@@ -1,4 +1,4 @@
-// BL-115c + SA-02: the automatic follow-up turn of an idle chat, moved out of createApp (app.ts is at its size cap).
+// the automatic follow-up turn of an idle chat, moved out of createApp (app.ts is at its size cap).
 // Helpers (setting helpers.autoContinue) and background shell jobs (setting longCommands.wake, normal chats only: a bot's
 // own delivery waits for its jobs instead, see the job-wait helper) share one HelperAutoContinue per live session.
 import { HelperAutoContinue, loadSettings, longCommandView } from '@ode/core'
@@ -13,7 +13,7 @@ export interface AutoContinueWiring {
   delayMs?: number
 }
 
-/** SA-02: longCommands.wake (default on) */
+/** longCommands.wake (default on) */
 export function jobWakeOn(l: LiveSession, home: string): boolean {
   try {
     return longCommandView(loadSettings(home, home).longCommands).wake

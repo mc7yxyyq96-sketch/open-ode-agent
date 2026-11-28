@@ -1,4 +1,4 @@
-// BL-340a: property / stress tests for the pieces the loop split moved out (tool-call pairing in compaction, bounded caches)
+// property / stress tests for the pieces the loop split moved out (tool-call pairing in compaction, bounded caches)
 import type { ModelMessage } from 'ai'
 import { describe, expect, it } from 'vitest'
 import { contextMessages, safeCompactionIndex, type CompactionRecord } from '../src/context/compact'

@@ -1,5 +1,5 @@
 /**
- * BL-070b: on-disk RepoMap parse cache (`~/.ode/cache/repo-map/<hash>.json`), so a restarted CLI/server is warm.
+ * on-disk RepoMap parse cache (`~/.ode/cache/repo-map/<hash>.json`), so a restarted CLI/server is warm.
  * Holds per file only what the scanner extracted (declarations, import specifiers, identifier names) plus mtime and
  * size; secret files are never scanned. Off until a host sets the folder. Writes are atomic (temp + rename),
  * mode 0600, and the folder keeps the newest `MAX_ROOTS` repos.
@@ -66,7 +66,7 @@ export function writeRepoMapCache(root: string, files: Map<string, RepoFile>) {
   queued.set(file, new Map(files))
   if (writes.has(file)) return
   const run = async () => {
-    // BL-308: yield so the after-edit RepoMap (stat + rank) finishes before we JSON.stringify thousands of files
+    // yield so the after-edit RepoMap (stat + rank) finishes before we JSON.stringify thousands of files
     await new Promise<void>((r) => setImmediate(r))
     while (queued.has(file)) {
       const snap = queued.get(file)!

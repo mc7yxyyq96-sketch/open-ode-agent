@@ -18,7 +18,7 @@ import {
   type SessionStore,
 } from '../src'
 
-// BL-186: recaps for earlier chats, the latest chats, and the chats that changed a file (no model call)
+// recaps for earlier chats, the latest chats, and the chats that changed a file (no model call)
 const SECRET = 'sk-' + 'q1W2e3R4t5Y6u7I8o9P0a1S2d3F4g5H6'
 let home: string
 let proj: string
@@ -155,7 +155,7 @@ describe.each([
     expect(await run({})).toContain('"recent": true')
   })
 
-  // BL-188: shell commands that clearly change a file count too (failed ones don't); edits and commands are told apart
+  // shell commands that clearly change a file count too (failed ones don't); edits and commands are told apart
   it('counts files changed by shell commands', async () => {
     const store = make()
     const c = seed(store, { title: 'Rename by sed' }, [

@@ -50,7 +50,7 @@ const roles: RoleSummary[] = [
   { name: 'shop-tools-auditor', description: 'Audits stock', source: 'plugin', plugin: 'shop-tools', tools: ['Read'], model: 'deepseek-chat' },
 ]
 
-describe('BL-081 extensions catalog', () => {
+describe('extensions catalog', () => {
   it('names, monograms and tints', () => {
     expect(displayName('shop-tools')).toBe('Shop Tools')
     expect(displayName('docs_kit')).toBe('Docs Kit')
@@ -126,7 +126,7 @@ describe('BL-081 extensions catalog', () => {
   })
 })
 
-describe('BL-080b add / update / remove helpers', () => {
+describe('add / update / remove helpers', () => {
   it('classifies the source field like the server does', () => {
     expect(parseSourceInput('')).toMatchObject({ kind: 'empty' })
     expect(parseSourceInput(' https://github.com/acme/shop.git#v1.4.0 ')).toEqual({ kind: 'git', source: 'https://github.com/acme/shop.git', ref: 'v1.4.0', label: 'Git · v1.4.0' })

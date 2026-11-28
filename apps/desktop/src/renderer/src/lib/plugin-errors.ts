@@ -1,5 +1,5 @@
 /**
- * BL-107b slice 5: plugin / marketplace errors come from @ode/core as English text (the CLI prints
+ * plugin / marketplace errors come from @ode/core as English text (the CLI prints
  * the same messages). The desktop shows them in the UI language by matching the known shapes and
  * re-filling the pieces (names, paths, git output) into a translated sentence. Anything unknown is
  * shown as is, so a new core message never disappears.

@@ -17,15 +17,15 @@ export interface VisionRelayDeps {
   maxPixels: number
 }
 
-/** the relay model id for a text-only session model (BL-054b) */
+/** the relay model id for a text-only session model */
 export function relayIdOf(vision: boolean, relay: unknown): string | undefined {
   return !vision && typeof relay === 'string' && relay.trim() ? relay.trim() : undefined
 }
 
-/** BL-054b: describes images for a text-only session model with a vision relay model (resolved on first use, cached on disk) */
+/** describes images for a text-only session model with a vision relay model (resolved on first use, cached on disk) */
 export function createVisionRelay(d: VisionRelayDeps) {
   const { relayId, maxPixels } = d
-  /** BL-054b: relay model for a text-only session model (resolved on first use) */
+  /** relay model for a text-only session model (resolved on first use) */
   let relayModel: { model: LanguageModel; id: string } | undefined
   let relayError: string | undefined
   const relayCache = new VisionRelayCache(visionCacheDir(d.home))

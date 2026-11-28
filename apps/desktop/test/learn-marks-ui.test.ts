@@ -1,4 +1,4 @@
-// BL-195: the Memories tab's "This chat" row says what happens to lessons (they need memory) and links to them
+// the Memories tab's "This chat" row says what happens to lessons (they need memory) and links to them
 // @vitest-environment jsdom
 import type { MemoryResponse, PastChatsResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -38,7 +38,7 @@ function fakeClient() {
   }
 }
 
-describe('sessionLessonsNote (BL-195)', () => {
+describe('sessionLessonsNote', () => {
   it('memory off here: lessons are off too; memory on with lessons on: they go off with it; else nothing', () => {
     expect(sessionLessonsNote(false, false)).toEqual({ text: 'Lessons are off here too while memory is off.', tone: 'off' })
     expect(sessionLessonsNote(false, undefined)?.tone).toBe('off')
@@ -54,7 +54,7 @@ describe('sessionLessonsNote (BL-195)', () => {
   })
 })
 
-describe('Memories tab: "This chat" mentions lessons (BL-195)', () => {
+describe('Memories tab: "This chat" mentions lessons', () => {
   it('memory on with lessons on: says they go off together; the link opens the Experience tab', async () => {
     const client = fakeClient()
     const u = await render(createElement(MemoryPage, { client: client as any, cwd: CWD, onClose: vi.fn(), session: { id: 's1', memory: true, busy: false, experience: true }, onSessionMemory: vi.fn(async () => {}), onSessionLessons: vi.fn(async () => {}) } as any))

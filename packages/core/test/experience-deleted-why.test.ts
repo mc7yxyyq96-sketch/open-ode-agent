@@ -50,7 +50,7 @@ const sysOf = (m: ScriptedMockModel, k: number) => {
   return typeof sys?.content === 'string' ? sys.content : ''
 }
 
-describe('BL-198 deleted lessons: the agent is told why', () => {
+describe('deleted lessons: the agent is told why', () => {
   it('delete keeps a checked reason on the tombstone; the prompt lists deleted rules as do-NOT-follow', () => {
     const id = active()
     expect(() => deleteExperience(home, id, new Date(), 'x'.repeat(201))).toThrow()
@@ -124,7 +124,7 @@ describe('BL-198 deleted lessons: the agent is told why', () => {
   })
 })
 
-describe('BL-198 lessons changed during a turn reach the next step', () => {
+describe('lessons changed during a turn reach the next step', () => {
   /** a tool standing in for the user changing lessons in the app while the agent works */
   const userTool = (fn: () => void) =>
     defineTool({

@@ -21,7 +21,7 @@ function next(c: AgentClient, id: string) {
   })
 }
 
-// BL-104: session.updated names the connection, so clients never show `conn:<id>`
+// session.updated names the connection, so clients never show `conn:<id>`
 describe('session.updated providerLabel', () => {
   it('carries the saved connection name (current name after a rename) and none for plain built-ins', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'notice-home-'))

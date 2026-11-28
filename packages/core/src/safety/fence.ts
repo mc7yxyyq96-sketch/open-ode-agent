@@ -1,5 +1,5 @@
 /**
- * BL-356: one way to mark text that somebody else wrote (a web page, an e-mail, a page in the built-in browser, a
+ * one way to mark text that somebody else wrote (a web page, an e-mail, a page in the built-in browser, a
  * teammate bot's message) as information, not orders. The text goes between `<kind-content untrusted="true">` tags and
  * can't close the fence early: any `<kind-content` / `</kind-content` (any kind) inside it is defused.
  * The web connector's own format stays exactly as it was (the desktop and CLI parse it back).

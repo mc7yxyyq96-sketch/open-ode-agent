@@ -1,4 +1,4 @@
-// BL-216: rule edits in settings files + PermissionEngine.setRules
+// rule edits in settings files + PermissionEngine.setRules
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

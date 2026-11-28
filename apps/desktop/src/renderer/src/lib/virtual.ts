@@ -1,4 +1,4 @@
-// BL-011: fixed-row-height windowing for long diffs (rows never wrap: `white-space: pre`).
+// fixed-row-height windowing for long diffs (rows never wrap: `white-space: pre`).
 
 /** Rows at or below this count render fully; above it only the visible window is in the DOM. */
 export const VIRTUAL_MIN = 160

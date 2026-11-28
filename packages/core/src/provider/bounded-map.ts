@@ -1,5 +1,5 @@
 /**
- * A Map that never grows past `max` entries (BL-340a, audit: process-wide caches must be bounded).
+ * A Map that never grows past `max` entries (audit: process-wide caches must be bounded).
  * Reading or writing a key makes it the newest; when a new key would exceed the cap, the oldest key goes.
  */
 export class BoundedMap<K, V> extends Map<K, V> {

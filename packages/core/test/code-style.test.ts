@@ -1,4 +1,4 @@
-// BL-340a: code-style gate: `pnpm lint` (biome) has no errors, and the core's big files cannot silently grow back
+// code-style gate: `pnpm lint` (biome) has no errors, and the core's big files cannot silently grow back
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,7 +18,7 @@ describe('code style gate', () => {
   it('core source files stay under their size cap (split files instead of raising a cap)', () => {
     const caps: Record<string, number> = { 'loop.ts': 540, 'engine/tool-runner.ts': 380, 'engine/model-step.ts': 190, 'engine/step-tools.ts': 160, 'engine/turn-start.ts': 100, 'engine/turn-end.ts': 70 }
     const DEFAULT_CAP = 1000
-    // files that were already over the default cap on 2026-11-05 may not grow; they are split in later BL-34x items
+    // files that were already over the default cap on 2026-11-05 may not grow; they are split in later items
     const legacy: Record<string, number> = {
       'codeintel/calls.ts': 840,
       'plugins/index.ts': 785,

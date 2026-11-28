@@ -1,4 +1,4 @@
-// PS-a 预设 over the API and the phone gateway: built-ins listed, 存为预设 never saves Full access or Auto-review, a
+// 预设 over the API and the phone gateway: built-ins listed, 存为预设 never saves Full access or Auto-review, a
 // switch shows its diff first and applies only that plan, instructions reach the model and tool groups really go
 // away, a project file only tightens, a phone is held to plan / ask first. ¥0 (mock model).
 import fs from 'node:fs'
@@ -45,7 +45,7 @@ const err = async (p: Promise<unknown>) => {
   throw new Error('expected an error')
 }
 
-describe('PS-a presets API', () => {
+describe('presets API', () => {
   it('lists the three read-only built-ins and the tool groups; built-ins cannot be overwritten or deleted', async () => {
     const { c } = await boot()
     const r = await c.presets({ cwd: proj })
@@ -142,7 +142,7 @@ const until = async <T>(f: () => Promise<T | undefined>, ms = 15000): Promise<T>
   }
 }
 
-describe('PS-a presets reach the model', () => {
+describe('presets reach the model', () => {
   it('the preset brief is in the system prompt and its tool groups are gone; 不用预设 brings them back', async () => {
     const record: any[] = []
     const { c } = await boot({ record, turns: [[{ text: 'one' }], [{ text: 'two' }], [{ text: 'three' }]] })

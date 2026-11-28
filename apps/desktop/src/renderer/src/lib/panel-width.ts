@@ -1,5 +1,5 @@
 /**
- * Drag-resizable side panel (BL-060b): widths are remembered per panel kind (browser, git…).
+ * Drag-resizable side panel: widths are remembered per panel kind (browser, git…).
  * Pure helpers; the drag handle lives in App.tsx.
  */
 export const PANEL_MIN = 320
@@ -48,7 +48,7 @@ export function keyWidth(w: number, key: string, shift: boolean, windowW: number
 /**
  * When the window is too small for a PANEL_MIN panel next to a CHAT_MIN chat column (under ~1024px
  * with the sidebar), the two share the room instead: the chat keeps at least CHAT_TIGHT and the
- * panel at least PANEL_TIGHT (BL-102b). Mirrors the `--panel-fit` formula in styles.css.
+ * panel at least PANEL_TIGHT. Mirrors the `--panel-fit` formula in styles.css.
  */
 export const CHAT_TIGHT = 340
 export const PANEL_TIGHT = 280

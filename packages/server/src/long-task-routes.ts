@@ -1,4 +1,4 @@
-// SA-03 / SA-04: Usage → Long tasks. User settings file only (`longCommands`, `bots.resumeAfterRestart`).
+// Usage → Long tasks. User settings file only (`longCommands`, `bots.resumeAfterRestart`).
 import fs from 'node:fs'
 import path from 'node:path'
 import { loadSettings, longCommandView, readSettingsText, saveLongCommandSettings, writeSettingsJson } from '@ode/core'
@@ -13,7 +13,7 @@ export function longTasksView(home: string): LongTasksView {
   return { ...longCommandView(s.longCommands), resumeAfterRestart: s.bots?.resumeAfterRestart ?? false }
 }
 
-/** SA-04: `bots.resumeAfterRestart` in ~/.ode/settings.json (other keys kept) */
+/** `bots.resumeAfterRestart` in ~/.ode/settings.json (other keys kept) */
 export function saveBotResume(home: string, on: boolean): void {
   const file = path.join(home, '.ode', 'settings.json')
   let s: Record<string, unknown> = {}

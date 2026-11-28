@@ -3,7 +3,7 @@ import { applySkillPick, skillChipOf, skillMenuItems } from '../src/renderer/src
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-describe('BL-382b skill chip', () => {
+describe('skill chip', () => {
   it('hides when there are no skills', () => {
     expect(skillChipOf(undefined)).toBeUndefined()
     expect(skillChipOf([])).toBeUndefined()

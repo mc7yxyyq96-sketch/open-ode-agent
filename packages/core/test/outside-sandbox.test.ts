@@ -16,7 +16,7 @@ afterEach(() => {
   fs.rmSync(home, { recursive: true, force: true })
 })
 
-// the command from the user's screenshot (BL-280)
+// the command from the user's screenshot
 const SSH = `ssh -o BatchMode=yes -o ConnectTimeout=15 admin@192.0.2.10 'bash -s' <<'EOS' 2>&1 | head -70
 set -e
 cd /srv/app
@@ -59,7 +59,7 @@ describe('outside-sandbox helpers', () => {
   })
 })
 
-describe('engine: always allow outside the sandbox (BL-280)', () => {
+describe('engine: always allow outside the sandbox', () => {
   it("offers an ssh rule for the user's command, then allows it once saved", () => {
     const e = new PermissionEngine({ cwd: dir })
     const v = e.evaluate(out(SSH))

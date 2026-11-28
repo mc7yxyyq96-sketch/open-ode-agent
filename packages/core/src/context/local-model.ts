@@ -5,7 +5,7 @@ import { toolImagesOf } from './images'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
 /**
- * BL-282: local models (Ollama, LM Studio, any OpenAI-compatible server on this machine or the LAN).
+ * local models (Ollama, LM Studio, any OpenAI-compatible server on this machine or the LAN).
  *
  * A local GPU reads the prompt at a few hundred to a few thousand tokens per second and writes 20–60 tokens per
  * second, and its context is often small (Ollama defaults to 4k–32k depending on VRAM). What is cheap on a cloud

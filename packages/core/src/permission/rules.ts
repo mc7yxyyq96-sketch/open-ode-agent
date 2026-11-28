@@ -26,7 +26,7 @@ export function matchCommand(pattern: string, command: string, o: { ignoreCase?:
 
 const WRAPPERS = new Set(['command', 'exec', 'builtin', 'env', 'nohup', 'time', 'nice'])
 /**
- * SA-64: the spellings a deny / ask rule also sees for one bash command: without wrapper words and VAR=value in front
+ * the spellings a deny / ask rule also sees for one bash command: without wrapper words and VAR=value in front
  * (`env X=1 command gh …`), and with a path to the program cut to its name (`/usr/bin/gh …`, `./node_modules/.bin/x`
  * → `gh …`, `x`). Allow rules never use these (they only see the command as written).
  */

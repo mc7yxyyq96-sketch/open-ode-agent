@@ -1,5 +1,5 @@
 /**
- * BL-309b: rarely used code-intel / LSP tools (~2.5k tok of schema) stay out of the model tool list
+ * rarely used code-intel / LSP tools (~2.5k tok of schema) stay out of the model tool list
  * until the model calls LoadCodeTools. Same progressive-disclosure idea as Skill. Tools stay in the
  * registry so scripted mocks / evals that call them by name still work; only the schema payload shrinks.
  * Off: SessionOptions.deferCodeTools === false, ODE_DEFER_CODE_TOOLS=0, local leanTools, or sub-agents (agentPreamble). Local models use leanTools
@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { defineTool, type AgentTool } from '../tools/types'
 
-/** 11 code-nav / LSP tools whose definitions cost ~2.3k tokens together (measured after BL-309a) */
+/** 11 code-nav / LSP tools whose definitions cost ~2.3k tokens together (measured after) */
 export const DEFERRED_CODE_TOOLS: ReadonlySet<string> = new Set([
   'RepoMap',
   'CodeOutline',

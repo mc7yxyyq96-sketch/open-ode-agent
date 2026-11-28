@@ -6,7 +6,7 @@ import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { USD_TO_CNY, recordUsage, usageLogPath } from '@ode/core'
 import { AgentClient, ApiError, applyEvent, emptyState } from '../src'
 
-// BL-111: daily spend limit — warn only by default, opt-in hard stop (no network: DeepSeek over a fake fetch)
+// daily spend limit — warn only by default, opt-in hard stop (no network: DeepSeek over a fake fetch)
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -74,7 +74,7 @@ async function turn(c: AgentClient, id: string, text: string) {
 const seed = (costCny: number) =>
   recordUsage(usageLogPath(home), { at: new Date().toISOString(), source: 'cli', pid: 4242, provider: 'deepseek', model: 'deepseek-flash', cwd: dir, inputTokens: 1, outputTokens: 1, costUSD: costCny / USD_TO_CNY }, '')
 
-describe('BL-111 daily spend limit API', () => {
+describe('daily spend limit API', () => {
   it('reports the default limit and saves only dailyCny / hardStop in the user settings file', async () => {
     const c = await boot(fakeDeepSeek().fetch)
     let r = await c.spendLimit()
@@ -127,7 +127,7 @@ describe('BL-111 daily spend limit API', () => {
     expect(err).toMatchObject({ status: 402, code: 'spend_limit' })
     expect(err.message).toMatch(/^Daily spend limit reached: ¥0\.600 of your ¥0\.50 daily limit .*Hard stop is on/)
     await expect(c.compact(id)).rejects.toMatchObject({ status: 402 })
-    // BL-114: a side question is paid work too
+    // a side question is paid work too
     await expect(c.sideChat(id, { question: 'what now?' })).rejects.toMatchObject({ status: 402, code: 'spend_limit' })
     expect(fake.calls).toHaveLength(0)
     // raising the limit lets it through again

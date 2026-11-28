@@ -6,7 +6,7 @@ import { detectSandbox } from '@ode/core'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-091: GET/PUT /api/sandbox, and server sessions running Bash in the sandbox
+// GET/PUT /api/sandbox, and server sessions running Bash in the sandbox
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -32,13 +32,13 @@ function until(c: AgentClient, id: string, type: string, onEvent?: (e: WireEvent
 }
 const linuxSandbox = process.platform === 'linux' && detectSandbox().available
 
-describe('sandbox over the API (BL-091)', () => {
+describe('sandbox over the API', () => {
   it('reports support and the effective policy; PUT saves mode/network in the user settings only', async () => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sbx-api-home-')))
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sbx-api-')))
     const c = await boot(home, { turns: [] })
     const r0 = await c.sandbox(dir)
-    // BL-091c: no mode set → workspace-write, network off where the sandbox works, else off with the reason
+    // no mode set → workspace-write, network off where the sandbox works, else off with the reason
     expect(r0.source).toBe('default')
     expect(r0.policy.mode).toBe(r0.support.available && !r0.support.unverified ? 'workspace-write' : 'full')
     expect(r0.default.mode).toBe(r0.policy.mode)
@@ -183,8 +183,8 @@ describe('no OS sandbox over the API', () => {
   }, 30_000)
 })
 
-// BL-280: "always allow this kind" outside the sandbox, kept where the user picked
-describe('outside-sandbox always over the API (BL-280)', () => {
+// "always allow this kind" outside the sandbox, kept where the user picked
+describe('outside-sandbox always over the API', () => {
   it.skipIf(!linuxSandbox)('approve_always with scope local saves the rule to settings.local.json; the next one of the kind runs without asking', async () => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sbx-api-home-')))
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sbx-api-')))

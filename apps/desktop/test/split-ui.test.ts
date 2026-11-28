@@ -20,7 +20,7 @@ const task = {
 const item = (extra = {}): ToolItem => ({ kind: 'tool', id: 's', name: 'Split', input: {}, status: 'running', ...extra })
 const html = (tool: ToolItem) => renderToStaticMarkup(createElement(SplitCard, { item: tool }))
 afterEach(() => setLangPref('en'))
-describe('parallel run cards (BL-310b)', () => {
+describe('parallel run cards', () => {
   it('renders Chinese live status, file list, diff preview and honest test-report label', () => {
     setLangPref('zh-CN')
     const out = html(item({ parallel: [task, { ...task, id: 's:2', status: 'running', tests: 'not-reported', cleaned: undefined, changes: undefined, diff: undefined }] }))
@@ -62,7 +62,7 @@ describe('parallel run cards (BL-310b)', () => {
   })
 })
 
-describe('parallel run merge actions (BL-310c)', () => {
+describe('parallel run merge actions', () => {
   it('shows Chinese merge/discard controls and merge-all when client+cwd are set', () => {
     setLangPref('zh-CN')
     const fake = {
@@ -101,7 +101,7 @@ describe('parallel run merge actions (BL-310c)', () => {
   })
 })
 
-describe('parallel run re-run (BL-310c-rerun)', () => {
+describe('parallel run re-run', () => {
   const fake = {
     mergeSplitBranch: async () => ({}),
     discardSplitBranch: async () => ({}),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyEvent, emptyState } from '@ode/client'
 import { fmtLeft, fmtYuan, limitPct, parseLimitInput } from '../src/renderer/src/lib/spend-limit'
 
-// BL-111: Usage → Daily limit card and transcript notes
+// Usage → Daily limit card and transcript notes
 const status = (o: object = {}) =>
   ({ day: '2026-10-30', tz: 'America/Los_Angeles', zone: 'PDT', spentCny: 0.6, capCny: 0.5, hardStop: true, source: 'settings', frac: 1.2, level: 'over', unpricedCalls: 0, calls: 3, resetsAt: '2026-10-31T07:00:00.000Z', resetsInMs: 3_900_000, blocked: true, ...o }) as any
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// PS-a 预设 on the desktop: the panel lists built-ins / yours / the project's, shows the diff (stricter / looser) before a
+// 预设 on the desktop: the panel lists built-ins / yours / the project's, shows the diff (stricter / looser) before a
 // running chat switches, applies exactly the previewed plan (key), re-shows the diff when the chat changed meanwhile,
 // 「存为预设」 never saves Full access, `/preset` and the palette open it, App.tsx gains no lines. Chinese first-class.
 import fs from 'node:fs'
@@ -98,7 +98,7 @@ async function mount(c: ReturnType<typeof fake>['client'], o: { sessionId?: stri
 
 afterEach(() => _resetLocale({ pref: 'en' }))
 
-describe('PS-a presets on the desktop', () => {
+describe('presets on the desktop', () => {
   it('every new label is in Chinese', () => {
     const used = [...read('ui/Presets.tsx').matchAll(/\bt\('((?:[^'\\]|\\.)+)'/g), ...read('lib/presets.ts').matchAll(/\bt\('((?:[^'\\]|\\.)+)'/g)].map((m) => m[1]!)
     const palette = ['Presets…', 'Save as preset…', 'Model, mode, instructions, tools and effort under one name', 'Pick, switch or save a preset (model, mode, instructions, tools, effort)', 'Read-only review', 'Write code', 'Write docs', 'Edit files', 'Run commands', 'Sub-agents']

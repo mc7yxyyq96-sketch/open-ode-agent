@@ -1,4 +1,4 @@
-// BL-203b: the files behind "Crash reports & feedback" (userData/diagnostics/). No electron import so tests can run
+// the files behind "Crash reports & feedback" (userData/diagnostics/). No electron import so tests can run
 // it against a temp folder. Crash reports are written only while the user's switch is on; feedback only when the
 // user presses Save. Nothing is ever sent: this module has no network code.
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -47,7 +47,7 @@ export class DiagnosticsStore {
   feedbackCount(): number {
     return (this.read('feedback.jsonl') ?? '').split('\n').filter((l) => l.trim()).length
   }
-  /** BL-203j: the saved notes, newest first (at most `limit`) */
+  /** the saved notes, newest first (at most `limit`) */
   recentFeedback(limit: number = FEEDBACK_RECENT): FeedbackEntry[] {
     return parseFeedbackLog(this.read('feedback.jsonl') ?? '').slice(-limit).reverse()
   }
@@ -72,7 +72,7 @@ export class DiagnosticsStore {
     appendFileSync(this.path('feedback.jsonl'), JSON.stringify(f) + '\n', { mode: 0o600 })
     return f
   }
-  // ---- BL-203i: native crash dumps (Crashpad minidumps) in <dir>/native ----
+  // ---- native crash dumps (Crashpad minidumps) in <dir>/native ----
   get nativeDir() {
     return join(this.dir, 'native')
   }

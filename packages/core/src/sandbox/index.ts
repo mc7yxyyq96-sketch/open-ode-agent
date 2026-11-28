@@ -10,12 +10,12 @@ export * from './macos'
 export * from './shell'
 
 /**
- * BL-091: OS-level sandbox for the commands the agent runs (Bash, background jobs).
+ * OS-level sandbox for the commands the agent runs (Bash, background jobs).
  * - `read-only`: the whole filesystem is read-only (a private, empty /tmp is writable and thrown away)
  * - `workspace-write`: the cwd (plus configured writable roots and the repo's git dir) is writable; `.ode/`,
  *   `.git/hooks` and `.git/config` stay read-only so a command can't change the agent's own settings or plant hooks
  * - `full`: no sandbox
- * BL-091c: with no `sandbox.mode` set anywhere, the default is `workspace-write` (network off) wherever the
+ * with no `sandbox.mode` set anywhere, the default is `workspace-write` (network off) wherever the
  * sandbox works (Linux with bubblewrap, macOS with Seatbelt); it stays `full` where it can't run (no bwrap, user
  * namespaces off, Windows), and `defaultSandbox()` says why and how to fix it.
  * Network is off in both sandboxed modes unless `network: true`.
@@ -96,7 +96,7 @@ export function mergeSandboxSettings(user: SandboxSettings | undefined, project:
   let out: SandboxSettings | undefined = user ? { ...user, ...(user.mode ? { mode: normalizeSandboxMode(user.mode) ?? user.mode } : {}) } : undefined
   for (const p of project) {
     const pm = normalizeSandboxMode(p.mode)
-    // BL-091c: with no user mode the default applies, so a project's `full` / `off` must not switch that default off
+    // with no user mode the default applies, so a project's `full` / `off` must not switch that default off
     if (pm && (out?.mode !== undefined || pm !== 'full')) {
       out ??= {}
       out.mode = out.mode ? stricterMode(out.mode, pm) : pm
@@ -112,7 +112,7 @@ export function mergeSandboxSettings(user: SandboxSettings | undefined, project:
 /** `ODE_SANDBOX_DEFAULT=off` (or full / 0 / false): the user keeps the default off */
 const sandboxDefaultOff = (env: NodeJS.ProcessEnv): boolean => ['off', 'full', '0', 'false'].includes(env.ODE_SANDBOX_DEFAULT?.trim().toLowerCase() ?? '')
 
-/** BL-091c: what a sandbox mode left unset becomes on this machine, and why it is off when it is */
+/** what a sandbox mode left unset becomes on this machine, and why it is off when it is */
 export interface SandboxDefault {
   mode: SandboxMode
   /** the default couldn't turn the sandbox on: why */
@@ -125,7 +125,7 @@ export interface SandboxDefault {
 export type SandboxSource = 'flag' | 'settings' | 'default'
 
 /**
- * BL-091c: the default sandbox: workspace-write (network off) when the backend works and is verified, else off
+ * the default sandbox: workspace-write (network off) when the backend works and is verified, else off
  * with the reason. `ODE_SANDBOX_DEFAULT=off` keeps the old off default (CI images without user namespaces).
  * Without `support` (a library caller that never probed) the default is off.
  */
@@ -149,7 +149,7 @@ export interface SandboxResolution {
   /** what an unset mode becomes here (also when a flag or setting chose the mode) */
   default: SandboxDefault
   /**
-   * BL-209: a saved setting asked for a sandbox this machine can't start (Windows, no bubblewrap…). Instead of
+   * a saved setting asked for a sandbox this machine can't start (Windows, no bubblewrap…). Instead of
    * failing every command, this run uses no sandbox and the caller must keep approvals on for commands
    * (`execApprovalReason()`). The saved setting is left alone; the UI offers the fix.
    */
@@ -171,7 +171,7 @@ export interface SandboxFallback {
   fix?: string
 }
 
-/** BL-209: why commands must be approved one by one while a sandbox fallback is in force */
+/** why commands must be approved one by one while a sandbox fallback is in force */
 export function execApprovalReason(f: SandboxFallback): string {
   return `the ${f.from} sandbox you picked can't start here (${f.reason.replace(/[.\s]+$/, '')}), so commands run without it and need your approval`
 }
@@ -193,7 +193,7 @@ export function resolveSandbox(
   const savedMode = normalizeSandboxMode(s?.mode)
   const source: SandboxSource = overMode ? 'flag' : savedMode ? 'settings' : 'default'
   const policy = resolveSandboxPolicy(s, { ...override, mode: overMode ?? savedMode ?? def.mode }, o.home)
-  // BL-209: a saved mode the machine can't run (e.g. workspace-write on Windows) made every command fail. Fall
+  // a saved mode the machine can't run (e.g. workspace-write on Windows) made every command fail. Fall
   // back to no sandbox for this run, with approvals kept on by the caller. A CLI flag still fails closed: it was
   // asked for this run explicitly.
   if (source === 'settings' && policy.mode !== 'full' && o.support && !o.support.available)
@@ -209,7 +209,7 @@ export function resolveSandbox(
 
 /**
  * settings → policy (`override` = CLI flags / per-session pick, which beat settings). An unset mode is `full`
- * here; `resolveSandbox()` applies the BL-091c default.
+ * here; `resolveSandbox` applies the default.
  */
 export function resolveSandboxPolicy(s: SandboxSettings | undefined, override: Partial<Omit<SandboxPolicy, 'mode'>> & { mode?: SandboxModeInput } = {}, home = os.homedir()): SandboxPolicy {
   const mode = normalizeSandboxMode(override.mode) ?? normalizeSandboxMode(s?.mode) ?? 'full'
@@ -232,7 +232,7 @@ const probeCache = new Map<string, SandboxSupport>()
 /** Is an OS sandbox usable here? Probes bubblewrap on Linux and sandbox-exec on macOS once per binary. */
 export function detectSandbox(o: { env?: NodeJS.ProcessEnv; platform?: NodeJS.Platform; probe?: boolean } = {}): SandboxSupport {
   const env = o.env ?? process.env
-  // BL-209: ODE_SANDBOX_PLATFORM=win32 makes this machine look like Windows (no sandbox) for screenshots and
+  // ODE_SANDBOX_PLATFORM=win32 makes this machine look like Windows (no sandbox) for screenshots and
   // e2e tests on Linux. Explicit ODE_BWRAP_PATH without platform override tests bubblewrap behaviour anywhere.
   const platform = o.platform ?? (env.ODE_SANDBOX_PLATFORM === 'win32' ? 'win32' : env.ODE_BWRAP_PATH && path.isAbsolute(env.ODE_BWRAP_PATH) ? 'linux' : process.platform)
   if (platform === 'linux') {
@@ -282,7 +282,7 @@ export function detectSandbox(o: { env?: NodeJS.ProcessEnv; platform?: NodeJS.Pl
     probeCache.set(key, support)
     return support
   }
-  // BL-209: the desktop shows these to the user (translated by matching the text), so name the UI's words: the
+  // the desktop shows these to the user (translated by matching the text), so name the UI's words: the
   // mode is called "Off" there (`full` in settings and the CLI)
   if (platform === 'win32')
     return {
@@ -374,14 +374,14 @@ export function sandboxLayout(policy: SandboxPolicy, cwd: string): { writable: s
  * The argv that runs `bash -c command` under `policy`. `full` returns plain bash. Throws when a sandboxed mode
  * is asked for but no sandbox is available (fail closed).
  */
-/** `chdir` (INV-2d): the folder the command starts in when not `cwd` (the sandbox layout still comes from `cwd`) */
+/** `chdir`: the folder the command starts in when not `cwd` (the sandbox layout still comes from `cwd`) */
 export function sandboxedCommand(
   command: string,
   policy: Omit<SandboxPolicy, 'mode'> & { mode: SandboxModeInput },
   o: { cwd: string; chdir?: string; support?: SandboxSupport; shell?: string; env?: NodeJS.ProcessEnv },
 ): { file: string; args: string[] } {
   const canonical: SandboxPolicy = { ...policy, mode: normalizeSandboxMode(policy.mode) ?? 'full' }
-  // BL-209: Windows has no `bash` on PATH by default; find Git Bash or fall back to PowerShell
+  // Windows has no `bash` on PATH by default; find Git Bash or fall back to PowerShell
   if (canonical.mode === 'full' && !o.shell) return shellCommand(command)
   const shell = o.shell ?? 'bash'
   if (canonical.mode === 'full') return { file: shell, args: ['-c', command] }
@@ -403,7 +403,7 @@ export function sandboxedCommand(
       args.push('--tmpfs', dirMount, '--remount-ro', dirMount)
     }
   }
-  // BL-208: a TMPDIR outside the private /tmp and the writable folders (e.g. /tmp/xyz, which the tmpfs hides, or a
+  // a TMPDIR outside the private /tmp and the writable folders (e.g. /tmp/xyz, which the tmpfs hides, or a
   // read-only /var/tmp/...) would make mktemp & co. fail inside the sandbox: point it at the private /tmp instead
   const tmp = (o.env ?? process.env).TMPDIR
   if (tmp && path.isAbsolute(tmp)) {
@@ -449,7 +449,7 @@ export function saveSandboxSettings(file: string, patch: { mode?: SandboxModeInp
   if (patch.mode !== undefined && patch.mode !== null && !norm) throw new Error(`sandbox mode must be one of ${SANDBOX_MODES.join(', ')}`)
   if (patch.network !== undefined && typeof patch.network !== 'boolean') throw new Error('network must be true or false')
   const cur: SandboxSettings = { ...cleanSandboxSettings(s.sandbox, true), ...(norm ? { mode: norm } : {}), ...(patch.network !== undefined ? { network: patch.network } : {}) }
-  // null: forget the choice so the machine's default (BL-091c) applies again
+  // null: forget the choice so the machine's default applies again
   if (patch.mode === null) delete cur.mode
   s.sandbox = cur
   fs.mkdirSync(path.dirname(file), { recursive: true })

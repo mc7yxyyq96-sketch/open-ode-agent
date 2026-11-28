@@ -1,9 +1,9 @@
-// AR-a perf: 自动归档 against the session store it sits on. For 1k and 10k chats in a real SQLite store (60% idle past
+// perf: 自动归档 against the session store it sits on. For 1k and 10k chats in a real SQLite store (60% idle past
 // 30 days, 10% pinned, 5% bot chats, the rest recent) it times the list read and a message append — on the store as it
-// was before AR-a (`--before <dir>`: a copy of packages/core/src at the base commit) and after — plus the sweep itself
+// was before (`--before <dir>`: a copy of packages/core/src at the base commit) and after — plus the sweep itself
 // (plan, plan + archive in one transaction), restore-all, a message waking an auto-archived chat, and the preview /
 // switch over HTTP. ¥0, no model calls, throwaway folders, prints no environment values.
-// Usage: npx tsx packages/server/scripts/bench-ar-a.ts [--before packages/core/.ar-a-before/src] [--out file.json]
+// Usage: npx tsx packages/server/scripts/bench-session-store.ts [--before packages/core-before/src] [--out file.json]
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -105,7 +105,7 @@ async function httpRun(n: number) {
   return { previewHttpMs: r2(med(xs)), listSessionsHttpMs: r2(med(ls)), switchOnHttpMs: switchOnMs, switchOnArchived: on.swept?.archived ?? 0, undoHttpMs: undoMs, undoRestored: u.restored ?? 0 }
 }
 
-const result: any = { slice: 'AR-a', at: new Date().toISOString(), node: process.version, chats: {} }
+const result: any = { name: 'session-store-bench', at: new Date().toISOString(), node: process.version, chats: {} }
 const before = beforeDir ? ((await import(pathToFileURL(path.resolve(beforeDir, 'session/sqlite.ts')).href)) as { openSessionStore: (o: { home: string }) => { store: any } }) : undefined
 for (const n of [1000, 10000]) {
   const key = n === 1000 ? '1k' : '10k'

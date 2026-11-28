@@ -1,4 +1,4 @@
-// BL-225: the BL-220 double-press guard for approvals that are not docked in a chat card — the Helpers panel rows
+// the double-press guard for approvals that are not docked in a chat card — the Helpers panel rows
 // and other approval surfaces. A fast second press used to land on the approval that had just taken the first one's
 // place (`mkdir -p logs`, then `rm -rf build`) and approve it unread. Same rules as ApprovalBar:
 //  - Allow is ignored for APPROVAL_ARM_MS after the approval appears or after any approval in this window was answered

@@ -5,7 +5,7 @@ import type { BackgroundJobs, JobInfo } from '../tools/background'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
 /**
- * BL-115c (slice 3): auto-continue. With `helpers.autoContinue` on (user settings, default off), a session that is
+ * : auto-continue. With `helpers.autoContinue` on (user settings, default off), a session that is
  * idle when its background helpers finish starts a short follow-up turn on its own, so the agent folds the reports
  * in without the user typing "go on". The reports themselves reach the model the usual way (hidden notes from
  * `takeEnded()` at the start of that turn); the visible text of the turn is a fixed marker that clients render as
@@ -18,8 +18,8 @@ import { readSettingsText, writeSettingsJson } from '../settings-text'
  *   could otherwise keep the agent going, and spending, forever); the next user message resets the count
  * - never while busy, never when the spend hard stop holds
  *
- * SA-02 (ideas from dsh-superagent: a worker is woken when its background job ends): the same rules start a turn when a
- * background shell job (`Bash` run_in_background, or a long command handed over by SA-01) ends on its own while the chat
+ * (ideas from dsh-superagent: a worker is woken when its background job ends): the same rules start a turn when a
+ * background shell job (`Bash` run_in_background, or a long command handed over by) ends on its own while the chat
  * is idle and the model was not told yet. Jobs stopped with KillBash never start one; dev servers that keep running
  * never end, so they never start one either. Helpers and jobs share the in-a-row count and the spend check.
  */
@@ -39,7 +39,7 @@ export function helperContinueText(ids: string[]): string {
   )
 }
 
-/** SA-02: the visible text of an automatic turn after background shell jobs ended (details ride in a hidden note) */
+/** the visible text of an automatic turn after background shell jobs ended (details ride in a hidden note) */
 export function jobContinueText(ids: string[]): string {
   const one = ids.length === 1
   return (
@@ -51,7 +51,7 @@ export function jobContinueText(ids: string[]): string {
 
 const CONTINUE_RE = /^\[auto-continue\] Background (?:helpers?|jobs?) ((?:h|bg)-\d+(?:, (?:h|bg)-\d+)*) finished\./
 
-/** the helper (or SA-02 job) ids of an automatic turn's text, or undefined for a normal message */
+/** the helper (or job) ids of an automatic turn's text, or undefined for a normal message */
 export function parseHelperContinue(text: string): string[] | undefined {
   const m = CONTINUE_RE.exec(text.trim())
   return m ? m[1].split(', ') : undefined
@@ -79,9 +79,9 @@ export interface AutoContinueOptions {
   helpers: BackgroundHelpers
   /** the setting (read each time, so a change applies at once) */
   enabled: () => boolean
-  /** SA-02: background shell jobs whose end starts a turn too (when `jobsEnabled` says so) */
+  /** background shell jobs whose end starts a turn too (when `jobsEnabled` says so) */
   jobs?: BackgroundJobs
-  /** SA-02: the longCommands.wake setting for this chat (read each time); unset = off */
+  /** the longCommands.wake setting for this chat (read each time); unset = off */
   jobsEnabled?: () => boolean
   /** no turn, compaction or queued message is running or about to run */
   idle: () => boolean
@@ -142,11 +142,11 @@ export class HelperAutoContinue {
     const h = this.o.helpers
     if (h.runningCount > 0) return []
     const ended = h.pendingEnded()
-    // BL-136: helpers brought back from an earlier run wait for the user's next message (no spending on a restart)
+    // helpers brought back from an earlier run wait for the user's next message (no spending on a restart)
     return ended.some((x) => (x.status === 'done' || x.status === 'failed') && !x.restored) ? ended : []
   }
 
-  /** SA-02: background jobs this would continue for now (ended on their own, the model not told yet) */
+  /** background jobs this would continue for now (ended on their own, the model not told yet) */
   readyJobs(): JobInfo[] {
     if (!this.o.jobs || !this.o.jobsEnabled?.()) return []
     return this.o.jobs.pendingEnded()

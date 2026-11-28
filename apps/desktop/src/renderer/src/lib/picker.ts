@@ -173,7 +173,7 @@ export type SlashAction =
   | { kind: 'new' }
   | { kind: 'goal'; objective: string }
   | { kind: 'skill'; name: string; rest: string }
-  | { kind: 'preset'; name: string } // PS-a 预设: opens the panel (with that preset picked)
+  | { kind: 'preset'; name: string } // 预设: opens the panel (with that preset picked)
   | { kind: 'unknown-option'; command: string; arg: string }
 
 /**
@@ -214,6 +214,6 @@ export function builtinCommands(o: { modes: SlashOption[]; models: SlashOption[]
     { name: 'think', kind: 'builtin', args: '<level>', description: 'Set how hard the model thinks', options: o.thinking ?? [], disabled: !o.thinking?.length },
     { name: 'new', kind: 'builtin', description: 'Start a new session in this folder', disabled: !o.canNew },
     { name: 'goal', kind: 'builtin', args: '[objective]', description: 'Work until acceptance criteria are verified', disabled: !o.canGoal },
-    { name: 'preset', kind: 'builtin', args: '[name]', description: 'Pick, switch or save a preset (model, mode, instructions, tools, effort)' }, // PS-a
+    { name: 'preset', kind: 'builtin', args: '[name]', description: 'Pick, switch or save a preset (model, mode, instructions, tools, effort)' },
   ]
 }

@@ -1,5 +1,5 @@
 /**
- * BL-109e: the "spend day" used by every daily cap (dev/smoke spend, eval spend, the combined cap).
+ * the "spend day" used by every daily cap (dev/smoke spend, eval spend, the combined cap).
  * The user lives in America/Los_Angeles, so a day runs from Pacific midnight to Pacific midnight
  * (PDT or PST, DST-aware) no matter what timezone the machine clock is set to. `ODE_SPEND_TZ`
  * (an IANA zone) overrides it.

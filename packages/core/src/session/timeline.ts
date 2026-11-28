@@ -1,5 +1,5 @@
 /**
- * INV-2f 「时光倒流」 slice 6: the chat's timeline — every user message you can go back to (with the files its turn
+ * 「时光倒流」 the chat's timeline — every user message you can go back to (with the files its turn
  * changed, its edit steps and what it did to the agent shell) plus the restore points (undo and redo points included),
  * newest last for messages and newest first for points. Read-only; the dialogs do the rewinding.
  */
@@ -18,7 +18,7 @@ export interface TimelineMessage {
   /** files the turn changed (relative to the chat folder) */
   files: string[]
   steps: Array<StepInfo & { files: string[] }>
-  /** what the turn's state-only commands did to the agent shell (INV-2d) */
+  /** what the turn's state-only commands did to the agent shell */
   shell?: ShellChange
   /** commands / tools a rewind does not undo */
   commands: number

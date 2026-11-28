@@ -11,7 +11,7 @@ export function QueuePanel(p: {
   items: QueueItem[]
   busy: boolean
   onEdit(id: string, text: string): void
-  /** BL-054c: take one attached image off a pending message */
+  /** take one attached image off a pending message */
   onRemoveImage?(id: string, path: string): void
   onRemove(id: string): void
   onKind(id: string, kind: 'queue' | 'steer'): void
@@ -111,7 +111,7 @@ function Row({ it, first, busy, onEdit, onRemoveImage, onRemove, onKind, onSendN
   )
 }
 
-/** BL-054c: a small thumbnail of an image waiting with a queued or steering message */
+/** a small thumbnail of an image waiting with a queued or steering message */
 function QueueThumb({ img, onRemove }: { img: NonNullable<QueueItem['images']>[number]; onRemove?: () => void }) {
   const src = useContext(ToolImageContext)
   const [url, setUrl] = useState<string>()

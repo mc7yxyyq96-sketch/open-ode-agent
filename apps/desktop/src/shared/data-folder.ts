@@ -1,4 +1,4 @@
-// BL-203h: the app's data folder is "Ode Agent" (was "@ode/desktop", Electron's default from the package name).
+// the app's data folder is "Ode Agent" (was "@ode/desktop", Electron's default from the package name).
 // Shared by the main process (the move) and the About card (what it says). No node/electron imports.
 
 export const DATA_FOLDER_NAME = 'Ode Agent'

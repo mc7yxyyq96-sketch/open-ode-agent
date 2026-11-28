@@ -140,7 +140,7 @@ describe('helpers', () => {
   })
 })
 
-describe('BL-071c CodeCalls indirect / override rows', () => {
+describe('CodeCalls indirect / override rows', () => {
   it('links "Passed as a value" rows and "Overridden in" declarations', () => {
     const out = [
       'No calls to fmt found — fmt (function) · src/a.ts:1.',

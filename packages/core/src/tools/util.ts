@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { resolveWorkspacePath } from './read-state'
 
 /**
- * BL-090a: in a packaged Electron app the ripgrep binary sits in app.asar.unpacked (child_process can't run
+ * in a packaged Electron app the ripgrep binary sits in app.asar.unpacked (child_process can't run
  * files inside the asar archive), while module resolution reports the path inside app.asar.
  */
 export function unpackedPath(p: string): string {
@@ -35,7 +35,7 @@ export function runRg(args: string[], cwd: string, signal?: AbortSignal): Promis
   })
 }
 
-/** BL-103b: one line-level edit operation (indexes into the old / new line arrays). */
+/** one line-level edit operation (indexes into the old / new line arrays). */
 export type LineOp = { op: '=' | '-' | '+'; a: number; b: number }
 
 /** Above this many edits (D) Myers gives up and the middle is shown as one replaced block. */
@@ -121,7 +121,7 @@ export const unchangedGap = (n: number) => `… ${n} unchanged line${n === 1 ? '
 
 /**
  * Unified-style diff for permission previews and Edit/Write results: `${n.padStart(4)} ${sign} text`.
- * BL-103b: separate hunks with `context` unchanged lines around each change and a `… n unchanged lines`
+ * separate hunks with `context` unchanged lines around each change and a `… n unchanged lines`
  * row between hunks (hunks closer than 2·context + 1 lines merge). Removed rows carry the old line
  * number, added and unchanged rows the new one. Huge rewrites fall back to one replaced block.
  */

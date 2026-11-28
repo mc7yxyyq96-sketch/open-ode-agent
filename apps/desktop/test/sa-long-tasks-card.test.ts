@@ -1,4 +1,4 @@
-// SA-03: Usage → Long tasks card (desktop) — picks, switches and their Chinese words
+// Usage → Long tasks card (desktop) — picks, switches and their Chinese words
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -8,7 +8,7 @@ import { LongTasksCard } from '../src/renderer/src/ui/LongTasksCard'
 
 afterEach(() => setLangPref('en'))
 
-describe('SA-03 Long tasks card', () => {
+describe('Long tasks card', () => {
   it('labels the choices, also in Chinese', () => {
     expect([0, 5_000, 30_000, 60_000, 120_000].map(longTaskChoiceLabel)).toEqual(['Off (stop at the timeout)', '5 s', '30 s', '1 min', '2 min'])
     setLangPref('zh-CN')

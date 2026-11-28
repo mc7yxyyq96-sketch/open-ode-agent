@@ -7,7 +7,7 @@ import { fitImage } from './image-resize'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
 /**
- * BL-054b: vision relay. A session on a text-only model can name a model that sees images
+ * vision relay. A session on a text-only model can name a model that sees images
  * (settings `vision.relay`, e.g. "anthropic/claude-sonnet-4-5" or "conn:<id>/<model>"). Before each
  * model call, attached and tool images in the context are described by the relay model and the
  * description goes into the text-only model's context instead of a bare file path.
@@ -94,11 +94,11 @@ export interface RelayOptions {
   signal?: AbortSignal
   maxNew?: number
   read?: (file: string) => Buffer
-  /** BL-282: scale pictures above this many pixels down first (0/unset = as they are) */
+  /** scale pictures above this many pixels down first (0/unset = as they are) */
   maxPixels?: number
-  /** BL-282b: the relay model is on another machine: send the smaller of PNG / JPEG */
+  /** the relay model is on another machine: send the smaller of PNG / JPEG */
   compactImages?: boolean
-  /** BL-282: extra call options for the relay call (e.g. thinking off on a local model) */
+  /** extra call options for the relay call (e.g. thinking off on a local model) */
   providerOptions?: Record<string, Record<string, any>>
 }
 

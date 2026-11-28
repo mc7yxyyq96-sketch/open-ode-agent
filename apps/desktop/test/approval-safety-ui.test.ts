@@ -1,4 +1,4 @@
-// BL-222: a built-in safety check (sudo, rm -rf, secret files, writes outside the project) reads as one in the
+// a built-in safety check (sudo, rm -rf, secret files, writes outside the project) reads as one in the
 // approval bar: a warning chip with the reason in the UI language, "Allow once" only, and Ctrl+Enter approves just once.
 // @vitest-environment jsdom
 import fs from 'node:fs'
@@ -41,7 +41,7 @@ async function mount(onAnswer: (d: string, m?: string) => unknown = vi.fn()) {
   return { show, $, buttons, key, wait }
 }
 
-describe('BL-222 safety-check approvals', () => {
+describe('safety-check approvals', () => {
   it('shows the warning chip and no "Always allow"; Ctrl+Enter approves once', async () => {
     const onAnswer = vi.fn(() => new Promise(() => {}))
     const m = await mount(onAnswer)

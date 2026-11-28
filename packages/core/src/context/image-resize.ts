@@ -3,7 +3,7 @@ import zlib from 'node:zlib'
 import { encodeJpeg } from './jpeg-encode'
 
 /**
- * BL-282: shrink big screenshots before they go to a model.
+ * shrink big screenshots before they go to a model.
  *
  * A 4K (3840×2160) or Retina screenshot sent at full size costs a vision model 2–4× the image tokens of the
  * same picture at about 2560×1440 (e.g. Qwen-VL in Ollama: about 8 100 vs 3 600 tokens), and the vision encoder's
@@ -73,7 +73,7 @@ export function decodePng(buf: Buffer): Decoded | undefined {
   // guard against absurd sizes (a 100 MP image would need 400 MB here)
   if (width * height > 60_000_000) return undefined
   const stride = width * src
-  // BL-354g-fix: deflate packs at most ~1032:1, so far too little data for the declared size is not a real picture;
+  // deflate packs at most ~1032:1, so far too little data for the declared size is not a real picture;
   // and inflate never makes more than the rows need (a zip bomb stops there)
   const need = (stride + 1) * height
   const packed = idat.reduce((n, b) => n + b.length, 0)
@@ -284,7 +284,7 @@ export function fitSize(width: number, height: number, maxPixels: number): { wid
 const cache = new Map<string, FittedImage>()
 const CACHE_MAX = 24
 
-/** BL-282b: quality of the JPEG tried for a compact upload (4:4:4, chart labels stay readable) */
+/** quality of the JPEG tried for a compact upload (4:4:4, chart labels stay readable) */
 export const COMPACT_JPEG_QUALITY = 90
 /** a PNG that already fits is re-encoded as JPEG only from this size and when that saves at least 30 % */
 const COMPACT_MIN_BYTES = 256 * 1024
@@ -292,7 +292,7 @@ const COMPACT_MIN_SAVING = 0.7
 
 export interface FitOptions {
   /**
-   * BL-282b: the image crosses a network to the model server (a self-hosted model on another machine):
+   * the image crosses a network to the model server (a self-hosted model on another machine):
    * send whichever of PNG / JPEG is smaller.
    */
   compact?: boolean

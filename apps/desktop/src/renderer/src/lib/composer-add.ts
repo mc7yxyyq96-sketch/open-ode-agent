@@ -1,5 +1,5 @@
 /**
- * BL-composer-character: badge on "+" for items still folded into the menu
+ * badge on "+" for items still folded into the menu
  * (skills / layout / no-remember / attach). ui-simple: sandbox and memory are in "+" too and show on the bar
  * only while they need you; the dot marks a layout that differs from the default (DEFAULT_MODE_LAYOUT), not the default.
  */

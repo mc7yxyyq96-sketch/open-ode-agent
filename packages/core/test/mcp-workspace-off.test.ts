@@ -13,7 +13,7 @@ import {
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-ws-off-'))
 
-describe('BL-383c workspace MCP off', () => {
+describe('workspace MCP off', () => {
   it('stores mcp.off in project settings.local.json and applies disabled without dropping config', () => {
     const cwd = tmp()
     expect(readWorkspaceMcpOff(cwd)).toEqual([])

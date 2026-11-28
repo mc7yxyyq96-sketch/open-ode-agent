@@ -103,7 +103,7 @@ function sampleWorkflow(): WorkflowState {
   }
 }
 
-describe('WF-a WorkflowBoard & SideChat merge-back UI', () => {
+describe('WorkflowBoard & SideChat merge-back UI', () => {
   it('translates all 8+1 canonical workflow states in zh-CN', () => {
     setLangPref('zh-CN')
     expect(WORKFLOW_STATUS_LABEL.pending).toBe('待开始')

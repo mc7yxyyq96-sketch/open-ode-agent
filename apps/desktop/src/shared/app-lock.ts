@@ -1,4 +1,4 @@
-// AL-a 应用锁: pure rules shared by main (the source of truth), preload and the renderer. Clean-room — the idea
+// 应用锁: pure rules shared by main (the source of truth), preload and the renderer. Clean-room — the idea
 // (lock the app while you step away) is Yan Agent 2.0 RC3's 密码保护; the design here is our own:
 //  - the password never leaves the main process (scrypt + per-install salt, constant-time compare);
 //  - wrong tries back off (5 free, then 30 s doubling to 15 min) and the wait survives a restart;

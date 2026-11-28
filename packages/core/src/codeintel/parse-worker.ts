@@ -1,7 +1,7 @@
 /**
- * BL-070b: worker-thread entry for RepoMap parsing. Receives `ParseJob`s and answers `ParseReply`s, so scanning a
+ * worker-thread entry for RepoMap parsing. Receives `ParseJob`s and answers `ParseReply`s, so scanning a
  * big repo never blocks the server's event loop. Started by `parse-pool.ts`; bundled as its own file in the
- * desktop app (`out/main/repo-map-worker.js`). BL-070c: also builds the link graph and runs PageRank (`GraphJob`).
+ * desktop app (`out/main/repo-map-worker.js`). also builds the link graph and runs PageRank (`GraphJob`).
  */
 import { parentPort } from 'node:worker_threads'
 import { runParseJob, type ParseJob } from './parse'

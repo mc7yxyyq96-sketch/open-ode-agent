@@ -67,7 +67,7 @@ export function ContextRing({
   onCompact?: () => void
   usage?: ChatState['usage']
   onUsage?: () => void
-  /** BL-composer-slim: icon-only ring; % stays in the hover card */
+  /** icon-only ring; % stays in the hover card */
   bare?: boolean
 }) {
   const [open, setOpen] = useState(false)

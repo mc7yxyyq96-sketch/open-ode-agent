@@ -1,4 +1,4 @@
-// BL-072c: Settings → Language servers. Which servers the agent can use in this folder (and where each was found),
+// Settings → Language servers. Which servers the agent can use in this folder (and where each was found),
 // what runs right now with its open files and problems, Start / Restart / Stop, recent start failures and the
 // "check every edit" (auto-diagnostics) switch with where its value comes from.
 import type { AgentClient } from '@ode/client'
@@ -48,7 +48,7 @@ export function LanguageServersPage({ client, cwd, home, onClose, initial }: Pro
   const [note, setNote] = useState<string>()
   const [error, setError] = useState<string>()
   const [copied, setCopied] = useState<string>()
-  // BL-256: failed starts whose stderr is unfolded (key `id\0root`)
+  // failed starts whose stderr is unfolded (key `id\0root`)
   const [openLogs, setOpenLogs] = useState<ReadonlySet<string>>(new Set())
   const toggleLog = (key: string) =>
     setOpenLogs((s) => {

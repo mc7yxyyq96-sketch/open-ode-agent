@@ -1,5 +1,5 @@
 /**
- * AR-a 自动归档: chats nobody touched for N days (default 30) move into "Archived" by themselves — off by default.
+ * 自动归档: chats nobody touched for N days (default 30) move into "Archived" by themselves — off by default.
  * Nothing is ever deleted: an archived chat keeps every message, stays searchable, comes back with one click, and an
  * auto-archived chat that gets new activity comes back by itself.
  *

@@ -5,7 +5,7 @@ import { restorePointGitRef, snapshotRoutes } from './snapshot-routes'
 import { stepRewindRoutes } from './step-rewind-routes'
 import type { RestorePointsResponse, RewindBody, RewindPreview, RewindResponse, UndoRewindBody, UndoRewindResponse } from './protocol'
 
-/** checkpoints (BL-024): what a rewind would do, doing it; INV-2a: its restore points and undoing it (split out of session-routes.ts) */
+/** checkpoints: what a rewind would do, doing it; its restore points and undoing it (split out of session-routes.ts) */
 export function rewindRoutes(app: Hono, d: { store: SessionStore; getLive: (id: string) => LiveSession | undefined; live?: Map<string, LiveSession>; home?: string }): void {
   const { store, getLive } = d
   const cps = () => {
@@ -13,7 +13,7 @@ export function rewindRoutes(app: Hono, d: { store: SessionStore; getLive: (id: 
     return store.checkpoints
   }
   stepRewindRoutes(app, d)
-  snapshotRoutes(app, { store, busy: () => [...(d.live?.values() ?? [])].filter((l) => l.busy).map((l) => l.id) }) // INV-2g
+  snapshotRoutes(app, { store, busy: () => [...(d.live?.values() ?? [])].filter((l) => l.busy).map((l) => l.id) })
   const rewindArgs = (l: LiveSession, index: number) => ({ store, checkpoints: cps(), sessionId: l.id, index })
   app.get('/api/sessions/:id/rewind', (c) => {
     const l = getLive(c.req.param('id'))
@@ -29,8 +29,8 @@ export function rewindRoutes(app: Hono, d: { store: SessionStore; getLive: (id: 
     if (!l) return c.json({ error: 'not found' }, 404)
     const b = (await c.req.json().catch(() => ({}))) as Partial<RewindBody>
     if (l.busy) return c.json({ error: 'stop the running turn before rewinding' }, 409)
-    // INV-2a: files changed since the agent's last edit are kept unless the body says so
-    const step = typeof b.step === 'string' && b.step ? { step: b.step } : {} // INV-2b: back to before one tool call (INV-2c: + chat if asked)
+    // files changed since the agent's last edit are kept unless the body says so
+    const step = typeof b.step === 'string' && b.step ? { step: b.step } : {} // back to before one tool call (+ chat if asked)
     const opts = { code: b.code !== false || !!step.step, conversation: step.step ? b.conversation === true : b.conversation !== false, overwriteChanged: b.overwriteChanged === true, ...step }
     try {
       const index = Number(b.index)
@@ -42,7 +42,7 @@ export function rewindRoutes(app: Hono, d: { store: SessionStore; getLive: (id: 
       return c.json({ error: e.message }, 400)
     }
   })
-  // INV-2a: every rewind that touched files leaves a restore point (newest first)
+  // every rewind that touched files leaves a restore point (newest first)
   app.get('/api/sessions/:id/restore-points', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)

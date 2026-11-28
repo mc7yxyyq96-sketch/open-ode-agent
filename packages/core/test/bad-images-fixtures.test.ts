@@ -1,6 +1,6 @@
 // Checks the bad-image fixtures themselves (test/fixtures/bad-images): each file is
 // broken exactly the way manifest.json says. No image decoder is used here — the
-// picture-shrink decoder (BL-354g/354h) will walk the same manifest later.
+// picture-shrink decoder will walk the same manifest later.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,6 +1,6 @@
 import { approvalArmLeft, approvalClock, approvalPressAllowed, parseDiff, type ChatItem, type DiffLine } from '@ode/client'
 import { StepRewindButton } from './StepRewind'
-import { maskCommand } from '../lib/mask' // INV-7h: commands shown masked (copy keeps the real one)
+import { maskCommand } from '../lib/mask' // commands shown masked (copy keeps the real one)
 import {
   Network,
   LocateFixed,
@@ -87,11 +87,11 @@ import { SymbolsCard } from './SymbolsView'
 import { entryProblems, parseFileOpsOutput, sumCounts } from '../lib/file-ops-view'
 import { FileOpsCard } from './FileOpsView'
 
-/** BL-260: the chat's step links (provided by the transcript): check card id → file → earlier edit card id */
+/** the chat's step links (provided by the transcript): check card id → file → earlier edit card id */
 export const StepEditsCtx = createContext<((checkId: string) => ReadonlyMap<string, string> | undefined) | undefined>(undefined)
 
 export type Decision = 'approve' | 'approve_always' | 'deny'
-/** BL-280: where an "always" rule is kept (same homes as the Permissions page) */
+/** where an "always" rule is kept (same homes as the Permissions page) */
 export type AlwaysScope = 'session' | 'project' | 'local' | 'user'
 export const ALWAYS_SCOPES: AlwaysScope[] = ['session', 'local', 'project', 'user']
 export function alwaysScopeLabel(s: AlwaysScope): string {
@@ -109,10 +109,10 @@ export function mcpParts(name: string) {
   return m ? { server: m[1]!, tool: m[2]! } : undefined
 }
 
-/** A path relative to the chat's folder; the folder itself reads as "." (BL-207). */
+/** A path relative to the chat's folder; the folder itself reads as ".". */
 export const rel = (p: string | undefined, cwd?: string) => {
   if (!p || !cwd) return p ?? ''
-  // BL-211: Windows folders too (C:\proj\src\a.ts → src\a.ts; drive letter case and / vs \ don't matter)
+  // Windows folders too (C:\proj\src\a.ts → src\a.ts; drive letter case and / vs \ don't matter)
   const inner = pathWithin(p, cwd)
   return inner === undefined ? p : inner || '.'
 }
@@ -121,20 +121,19 @@ export const rel = (p: string | undefined, cwd?: string) => {
 export function toolArg(name: string, input: any, cwd?: string): string {
   if (!input || typeof input !== 'object') return ''
   switch (name) {
-    // BL-115e slice 3
     case 'WebSearch':
       return [input.query, input.site ? `site:${input.site}` : '', input.recency ? tr(`past ${input.recency}`) : ''].filter(Boolean).map(String).join(' · ')
-    // BL-183: the words looked for (and "every folder"), or the chat opened (and the part it jumped to)
+    // the words looked for (and "every folder"), or the chat opened (and the part it jumped to)
     case 'PastChats':
       if (input.open) return [String(input.open).slice(0, 8), input.around ? tr('around “{words}”', { words: String(input.around) }) : ''].filter(Boolean).join(' · ')
-      // BL-187: the file asked about / "latest chats" (same order the tool reads its input in)
+      // the file asked about / "latest chats" (same order the tool reads its input in)
       if (typeof input.file === 'string' && input.file.trim()) return [rel(input.file.trim(), cwd), input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
       if (input.recent && !String(input.query ?? '').trim()) return [tr('latest chats'), input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
       return [input.query ? String(input.query) : '', input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
     case 'WebFetch':
       return shortUrl(String(input.url ?? ''))
     case 'Bash':
-      return maskCommand(String(input.command ?? '')) // INV-7h
+      return maskCommand(String(input.command ?? ''))
     case 'Read':
     case 'Write':
     case 'Edit':
@@ -142,7 +141,7 @@ export function toolArg(name: string, input: any, cwd?: string): string {
       return rel(input.file_path ?? input.path, cwd)
     case 'Grep':
     {
-      // BL-207: searching the chat's own folder needs no "in …" (it used to print the whole absolute path)
+      // searching the chat's own folder needs no "in …" (it used to print the whole absolute path)
       const where = input.path ? rel(String(input.path), cwd) : ''
       return `${input.pattern}${where && where !== '.' ? ` in ${where}` : ''}`
     }
@@ -169,7 +168,7 @@ export function toolArg(name: string, input: any, cwd?: string): string {
       return String(input.name ?? '')
     case 'Remember':
       return String(input.memory ?? '').replace(/\s+/g, ' ').trim()
-    // BL-239: the lesson's title (the verb already says lesson or skill)
+    // the lesson's title (the verb already says lesson or skill)
     case 'ProposeExperience':
       return proposeArg(input)
     case 'BashOutput':
@@ -206,17 +205,14 @@ export const VERB: Record<string, [string, string, string]> = {
   Write: ['Writing', 'Wrote', 'write'],
   Skill: ['Loading skill', 'Loaded skill', 'load skill'],
   Remember: ['Remembering', 'Remembered', 'remember'],
-  // BL-183
   PastChats: ['Looking back at earlier chats', 'Looked back at earlier chats', 'look back at earlier chats'],
   'PastChats.open': ['Reading an earlier chat', 'Read an earlier chat', 'read an earlier chat'],
-  // BL-187
   'PastChats.recent': ['Looking at the latest chats', 'Looked at the latest chats', 'look at the latest chats'],
   'PastChats.file': ['Finding the chats that changed a file', 'Found the chats that changed a file', 'find the chats that changed a file'],
   WebFetch: ['Reading web page', 'Read web page', 'read web page'],
   WebSearch: ['Searching the web', 'Searched the web', 'search the web'],
   BashOutput: ['Reading job output', 'Read job output', 'read job output'],
   KillBash: ['Stopping job', 'Stopped job', 'stop job'],
-  // BL-239
   ProposeExperience: ['Suggesting a lesson', 'Suggested a lesson', 'suggest a lesson'],
   'ProposeExperience.skill': ['Suggesting a skill', 'Suggested a skill', 'suggest a skill'],
 }
@@ -227,10 +223,10 @@ export function toolIcon(name: string, size = 14) {
   return <I size={size} />
 }
 
-/** BL-117: tools whose failure still means the step happened (a command that exited non-zero still ran) */
+/** tools whose failure still means the step happened (a command that exited non-zero still ran) */
 const RAN_EVEN_IF_FAILED = new Set(['Bash'])
 
-/** BL-117: the English key for a step that didn't happen — declined/blocked → “Didn’t …”, failed → “Couldn’t …” */
+/** the English key for a step that didn't happen — declined/blocked → “Didn’t …”, failed → “Couldn’t …” */
 export function notDoneKey(name: string, status: ToolItem['status']): string | undefined {
   const v = VERB[name]
   if (!v) return
@@ -238,13 +234,13 @@ export function notDoneKey(name: string, status: ToolItem['status']): string | u
   if (status === 'error' && !RAN_EVEN_IF_FAILED.has(name)) return `Couldn’t ${v[2]}`
 }
 
-/** BL-118: the English key for a step that is waiting for approval — it hasn't happened yet: “Wants to …” */
+/** the English key for a step that is waiting for approval — it hasn't happened yet: “Wants to …” */
 export function aboutToKey(name: string): string | undefined {
   const v = VERB[name]
   return v ? `Wants to ${v[2]}` : undefined
 }
 
-/** BL-187: which kind of PastChats call — the tool reads open, then file, then recent (only without words), then search */
+/** which kind of PastChats call — the tool reads open, then file, then recent (only without words), then search */
 export function pastChatsKey(input: unknown): string {
   const i = (input ?? {}) as any
   if (i.open) return 'PastChats.open'
@@ -271,13 +267,13 @@ export function verb(t: ToolItem) {
   return tr(not ?? v[t.status === 'running' ? 0 : 1])
 }
 
-/** BL-117: the core's denial text is written for the model ("Do not retry it unchanged") — never show it as output */
+/** the core's denial text is written for the model ("Do not retry it unchanged") — never show it as output */
 export const isUserDenial = (t: ToolItem) => t.status === 'denied' && t.permission?.decision === 'deny'
 
-/** BL-117: one short line saying why a step failed, shown on the row without opening it */
+/** one short line saying why a step failed, shown on the row without opening it */
 export function failHint(t: ToolItem, cwd?: string): string | undefined {
   if (t.status !== 'error' || !t.output || t.name === 'Bash') return
-  // BL-240: a refused lesson suggestion says why in words
+  // a refused lesson suggestion says why in words
   const refused = t.name === 'ProposeExperience' ? proposeErrorText(t.output) : t.name === 'Remember' ? rememberErrorText(t.output) : undefined
   if (refused) return refused
   const text = localizeToolOutput(t.output, t.name)
@@ -289,7 +285,7 @@ export function failHint(t: ToolItem, cwd?: string): string | undefined {
   return line.length > 110 ? line.slice(0, 109) + '…' : line
 }
 
-/** BL-117: a web address without the scheme and “www.” (rows have little room; the full address is the tooltip) */
+/** a web address without the scheme and “www.” (rows have little room; the full address is the tooltip) */
 export const shortUrl = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '')
 
 export function outcome(t: ToolItem): string | undefined {
@@ -297,7 +293,7 @@ export function outcome(t: ToolItem): string | undefined {
   const n = t.output.split('\n').filter(Boolean).length
   if (t.name === 'Verify') {
     const m = /Console errors: (\d+); failed network requests observed: (\d+)/.exec(t.output)
-    // BL-320b: interaction steps come first; they are what the user asked to check
+    // interaction steps come first; they are what the user asked to check
     const st = /^Steps: (\d+)\/(\d+) passed\./m.exec(t.output)
     const steps = st ? [tr('{passed}/{total} steps passed', { passed: st[1]!, total: st[2]! })] : []
     if (m) return [...steps, tn(Number(m[1]), '{n} console error', '{n} console errors'), tn(Number(m[2]), '{n} failed request', '{n} failed requests')].join(' · ')
@@ -305,9 +301,7 @@ export function outcome(t: ToolItem): string | undefined {
   if (t.images?.length) return tn(t.images.length, 'image', '{n} images')
   if (t.name === 'Read') return tn(n, '{n} line', '{n} lines')
   if (t.name === 'ProposeExperience') return proposeOutcome(parseProposeOutput(t.output), t.input)
-  // BL-251
   if (t.name === 'Remember') return rememberOutcome(parseRememberOutput(t.output))
-  // BL-115e slice 4
   if (t.name === 'Reminders') {
     const m = /^(\d+) reminders? /.exec(t.output)
     return m ? tn(Number(m[1]), '{n} reminder', '{n} reminders') : /^No reminders/.test(t.output) ? tr('none set') : undefined
@@ -316,7 +310,6 @@ export function outcome(t: ToolItem): string | undefined {
     const r = parseWebResults(t.output)
     return r ? tn(r.results.length, '{n} result', '{n} results') : /^No results/.test(t.output) ? tr('no results') : undefined
   }
-  // BL-183
   if (t.name === 'PastChats') {
     const r = parsePastChatSearch(t.output)
     if (r) return tn(r.hits.length, '{n} chat', '{n} chats')
@@ -353,8 +346,8 @@ export function StatusMark({ t }: { t: ToolItem }) {
 
 export function PermNote({ t }: { t: ToolItem }) {
   const p = t.permission
-  if (!p?.decision || p.decision === 'allow') return p?.review && p.decision === 'allow' ? <div className="perm-note review" data-testid="perm-review">{tr('Auto-review let it through: {why}', { why: p.review })}</div> : null // BL-270a
-  // BL-117: a plain “no” is already on the row (Didn’t … · Denied); only a reason or the sandbox note adds anything
+  if (!p?.decision || p.decision === 'allow') return p?.review && p.decision === 'allow' ? <div className="perm-note review" data-testid="perm-review">{tr('Auto-review let it through: {why}', { why: p.review })}</div> : null
+  // a plain “no” is already on the row (Didn’t … · Denied); only a reason or the sandbox note adds anything
   if (p.decision === 'deny' && p.outsideSandbox === undefined && !p.message?.trim()) return null
   return (
     <div className={`perm-note ${p.decision.startsWith('deny') && !(p.decision === 'deny' && p.outsideSandbox === undefined) ? 'deny' : ''}`}>
@@ -378,7 +371,7 @@ const outputFile = (t: ToolItem): string | undefined => (t.name === 'Read' ? t.i
 export const clip = (s: string, n = 8000) => (s.length > n ? s.slice(0, n) + `\n… ${tr('{n} more characters', { n: s.length - n })}` : s)
 
 /** Compact one-line tool row that expands to its output. */
-export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; nested?: boolean; /** BL-261: an earlier MoveFile / RenameSymbol of a batched step */ step?: StepDiagLink }) {
+export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; nested?: boolean; /** an earlier MoveFile / RenameSymbol of a batched step */ step?: StepDiagLink }) {
   const [open, setOpen] = useState(t.name === 'WebSearch' && t.status === 'done' && !nested)
   // a live search starts collapsed (running) — open it once the results land
   useEffect(() => {
@@ -386,22 +379,22 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
   }, [t.name, t.status, nested])
   const web = t.name === 'WebSearch' && t.status === 'done' && t.output ? parseWebResults(t.output) : undefined
   const page = t.name === 'WebFetch' && t.status === 'done' && t.output ? parseWebPage(t.output) : undefined
-  // BL-183: PastChats answers as a list of chats / a short transcript (the raw text stays for anything else)
+  // PastChats answers as a list of chats / a short transcript (the raw text stays for anything else)
   const pastHits = t.name === 'PastChats' && t.status === 'done' ? parsePastChatSearch(t.output) : undefined
   const pastRead = t.name === 'PastChats' && t.status === 'done' && !pastHits ? parsePastChatRead(t.output) : undefined
   const pastList = t.name === 'PastChats' && t.status === 'done' && !pastHits && !pastRead ? parsePastChatList(t.output) : undefined
   const arg = pastRead ? (pastRead.title ? `“${pastRead.title}”` : tr('(untitled chat)')) : toolArg(t.name, t.input, cwd)
-  // BL-239: a suggested lesson opens as the lesson itself (the raw text was written for the model)
+  // a suggested lesson opens as the lesson itself (the raw text was written for the model)
   const refused = t.name === 'ProposeExperience' && t.status === 'error' ? proposeErrorText(t.output) : undefined
   const proposed: ProposeView | undefined = t.name === 'ProposeExperience' && t.status === 'done' ? parseProposeOutput(t.output) : refused ? { state: 'failed', error: refused } : undefined
-  // BL-251: a Remember call opens as the fact it saved (or why it didn't)
+  // a Remember call opens as the fact it saved (or why it didn't)
   const remRefused = t.name === 'Remember' && t.status === 'error' ? rememberErrorText(t.output) : undefined
   const remembered: RememberView | undefined = t.name === 'Remember' && t.status === 'done' ? parseRememberOutput(t.output) : remRefused ? { state: 'failed', error: remRefused } : undefined
-  // BL-257: a Symbols answer opens as a tree (one file) or a list grouped by file (a search)
+  // a Symbols answer opens as a tree (one file) or a list grouped by file (a search)
   const symbols = t.name === 'Symbols' && t.status === 'done' && !t.isError ? parseSymbolsOutput(t.output) : undefined
-  // BL-258: a MoveFile / RenameSymbol result opens as the files it touched, grouped by folder
+  // a MoveFile / RenameSymbol result opens as the files it touched, grouped by folder
   const fileOps = (t.name === 'MoveFile' || t.name === 'RenameSymbol') && t.status === 'done' && !t.isError ? parseFileOpsOutput(t.name, splitAutoDiagnostics(t.output).body) : undefined
-  // BL-261: the row's own check (it was the step's last edit) or, for an earlier one, the step's check of its files
+  // the row's own check (it was the step's last edit) or, for an earlier one, the step's check of its files
   const opsDiag = fileOps ? splitAutoDiagnostics(t.output).diag : undefined
   const opsStep = useMemo(() => (fileOps && !opsDiag && step?.all ? sumCounts(entryProblems(fileOps, step.all, cwd, (p) => !!step.laterPaths?.some((l) => sameFile(l, p, cwd) || sameFile(p, l, cwd))).values()) : undefined), [fileOps && t.output, opsDiag, step, cwd]) // eslint-disable-line react-hooks/exhaustive-deps
   const checkEdits = useContext(StepEditsCtx)
@@ -436,7 +429,7 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
         <StatusMark t={t} />
         {has && <ChevronRight size={14} className="chev" />}
       </button>
-      {/* INV-2f: MoveFile / RenameSymbol (any recorded edit step shown as a row) can rewind to before it too */}
+      {/* MoveFile / RenameSymbol (any recorded edit step shown as a row) can rewind to before it too */}
       {t.status === 'done' && (
         <span className="trow-step">
           <StepRewindButton id={t.id} />
@@ -455,10 +448,10 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
   )
 }
 
-// BL-240: a refused suggestion can be far over the limit; show its start
+// a refused suggestion can be far over the limit; show its start
 const clipLesson = (s: string) => (s.length > 400 ? s.slice(0, 399) + '…' : s)
 
-/** BL-239: an open ProposeExperience row — the lesson as suggested, where it applies, and what happens next */
+/** an open ProposeExperience row — the lesson as suggested, where it applies, and what happens next */
 export function ProposeCard({ v, input }: { v: ProposeView; input: unknown }) {
   const i = (input ?? {}) as any
   const skill = (v.kind ?? i.kind) === 'skill'
@@ -477,7 +470,7 @@ export function ProposeCard({ v, input }: { v: ProposeView; input: unknown }) {
   )
 }
 
-/** BL-251: an open Remember row — the fact, where it applies, and what happens next */
+/** an open Remember row — the fact, where it applies, and what happens next */
 export function RememberCard({ v, input }: { v: RememberView; input: unknown }) {
   const i = (input ?? {}) as any
   const text = v.text ?? String(i.memory ?? '').trim()
@@ -498,10 +491,10 @@ export function RememberCard({ v, input }: { v: RememberView; input: unknown }) 
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const pastPlace = (p: string) => (p === 'this folder' ? tr('this folder') : baseName(p))
 
-/** BL-189: opens an earlier chat from its card (the app resolves the short id); unset = the cards show the id only */
+/** opens an earlier chat from its card (the app resolves the short id); unset = the cards show the id only */
 export const PastChatOpenContext = createContext<((id: string, title?: string) => void) | undefined>(undefined)
 
-/** BL-189: "Open" on a past-chat card — the short id stays in the tooltip */
+/** "Open" on a past-chat card — the short id stays in the tooltip */
 export function PastChatOpenButton({ id, title, className = 'pc-open', onOpen }: { id: string; title?: string; className?: string; onOpen?: (id: string, title?: string) => void }) {
   const ctx = useContext(PastChatOpenContext)
   const open = onOpen ?? ctx
@@ -519,7 +512,7 @@ export function PastChatOpenButton({ id, title, className = 'pc-open', onOpen }:
   )
 }
 
-/** BL-189: the meta line of a past-chat card — parts joined by " · ", the command share of the edits as a chip */
+/** the meta line of a past-chat card — parts joined by " · ", the command share of the edits as a chip */
 export function PastChatMeta({ parts, edits, commandEdits, className = 'pc-hit-meta' }: { parts: Array<string | undefined | false>; edits?: number; commandEdits?: number; className?: string }) {
   const e = edits ? pastChatEditsParts(edits, commandEdits) : undefined
   const items: ReactNode[] = parts.filter((x): x is string => !!x)
@@ -546,7 +539,7 @@ export function PastChatMeta({ parts, edits, commandEdits, className = 'pc-hit-m
   )
 }
 
-/** BL-183: what a PastChats search found — the chats, newest-match first, with the words that matched */
+/** what a PastChats search found — the chats, newest-match first, with the words that matched */
 export function PastChatHits({ r }: { r: PastChatSearchView }) {
   const today = localDay()
   const note = r.partial ? tr('No chat has all of these words; these have some of them.') : r.where === 'widened' ? tr('Nothing in this folder, so the agent looked in every folder.') : r.where === 'here' ? tr('From chats in this folder.') : tr('From chats in every folder.')
@@ -578,7 +571,7 @@ export function PastChatHits({ r }: { r: PastChatSearchView }) {
   )
 }
 
-/** BL-188: "2 edits of the file (1 by a command)" — how an earlier chat changed the file asked about */
+/** "2 edits of the file (1 by a command)" — how an earlier chat changed the file asked about */
 export function pastChatEditsLabel(edits: number, commandEdits?: number): string {
   const base = tn(edits, '{n} edit of the file', '{n} edits of the file')
   if (!commandEdits) return base
@@ -587,7 +580,7 @@ export function pastChatEditsLabel(edits: number, commandEdits?: number): string
   return `${base} ${commandEdits === 1 ? tr('({n} by a command)', { n: 1 }) : tr('({n} by commands)', { n: commandEdits })}`
 }
 
-/** BL-189: the same as pastChatEditsLabel, split so the command share can be shown as a chip */
+/** the same as pastChatEditsLabel, split so the command share can be shown as a chip */
 export function pastChatEditsParts(edits: number, commandEdits?: number): { base: string; cmd?: string } {
   const base = tn(edits, '{n} edit of the file', '{n} edits of the file')
   if (!commandEdits) return { base }
@@ -595,7 +588,7 @@ export function pastChatEditsParts(edits: number, commandEdits?: number): { base
   return { base, cmd: commandEdits === 1 ? tr('{n} by a command', { n: 1 }) : tr('{n} by commands', { n: commandEdits }) }
 }
 
-/** BL-187: what an earlier chat did — the files it changed (as chips) and how many commands it ran */
+/** what an earlier chat did — the files it changed (as chips) and how many commands it ran */
 export function PastChatDone({ d, cwd }: { d: PastChatDoneView; cwd?: string }) {
   if (!d.changed.length && !d.commands) return null
   return (
@@ -616,7 +609,7 @@ export function PastChatDone({ d, cwd }: { d: PastChatDoneView; cwd?: string }) 
   )
 }
 
-/** BL-187: a PastChats `recent` / `file` answer — each chat as a recap card: what was asked, what it changed, how it ended */
+/** a PastChats `recent` / `file` answer — each chat as a recap card: what was asked, what it changed, how it ended */
 export function PastChatRecaps({ r, cwd }: { r: PastChatListView; cwd?: string }) {
   const today = localDay()
   const file = r.file ? (cwd && r.file.startsWith(cwd + '/') ? r.file.slice(cwd.length + 1) : r.file) : ''
@@ -663,12 +656,12 @@ export function PastChatRecaps({ r, cwd }: { r: PastChatListView; cwd?: string }
   )
 }
 
-/** BL-189: the Open button only when the app can open chats (no bare id on the transcript head) */
+/** the Open button only when the app can open chats (no bare id on the transcript head) */
 function OpenIfAble({ id, title }: { id: string; title?: string }) {
   return useContext(PastChatOpenContext) ? <PastChatOpenButton id={id} {...(title !== undefined ? { title } : {})} /> : null
 }
 
-/** BL-183: an earlier chat the agent opened — who said what, the steps taken, and where lines were left out */
+/** an earlier chat the agent opened — who said what, the steps taken, and where lines were left out */
 export function PastChatTranscript({ r }: { r: PastChatReadView }) {
   const today = localDay()
   const gap = (n: number, at: 'before' | 'middle' | 'after' | 'not-remembered') => (at === 'not-remembered' ? tn(n, '{n} not-remembered message left out', '{n} not-remembered messages left out') : at === 'before' ? tn(n, '{n} earlier line left out', '{n} earlier lines left out') : at === 'after' ? tn(n, '{n} later line left out', '{n} later lines left out') : tn(n, '{n} line left out', '{n} lines left out'))
@@ -716,7 +709,7 @@ export function PastChatTranscript({ r }: { r: PastChatReadView }) {
   )
 }
 
-/** BL-115e slice 3: WebSearch results as a list — titles open in the system browser */
+/** WebSearch results as a list — titles open in the system browser */
 export function WebResultList({ results }: { results: WebResultView[] }) {
   return (
     <ol className="web-results" aria-label={tr('Search results')} data-testid="web-results">
@@ -743,7 +736,7 @@ export function WebResultList({ results }: { results: WebResultView[] }) {
   )
 }
 
-/** BL-135: an open page read — the page (title opens it in the system browser), how much came through, a note when it
+/** an open page read — the page (title opens it in the system browser), how much came through, a note when it
  *  needs JavaScript or had nothing readable, then the text itself (without the model-facing header and fence) */
 export function WebPageCard({ page: p }: { page: WebPageView }) {
   const size = p.empty ? undefined : p.from || p.to < p.chars ? tr('Showing {from}–{to} of {chars} characters', { from: p.from + 1, to: p.to, chars: p.chars }) : tr('{chars} characters read', { chars: charsLabel(p.chars) })
@@ -865,7 +858,7 @@ function SensitiveGlyph({ category }: { category: string }) {
 /** Approval controls docked inside the card they gate, so the diff/command is shown exactly once. */
 export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decision, message?: string, scope?: AlwaysScope) => void | Promise<boolean | void> }) {
   const [denying, setDenying] = useState(false)
-  // BL-220: a quick second Enter / click used to approve the NEXT card (it takes the focus where this one was).
+  // a quick second Enter / click used to approve the NEXT card (it takes the focus where this one was).
   // Fresh cards ignore presses for a moment, and an answered card locks its buttons until the server confirms.
   const shownAt = useRef(Date.now())
   const armLeft = useRef(approvalArmLeft(Date.now(), shownAt.current, approvalClock.lastAnsweredAt()))
@@ -914,11 +907,11 @@ export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decisi
   const primary = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const root = useRef<HTMLDivElement>(null)
-  // INV-7c: whether "always" is offered (and which kind) is core's `alwaysOffer`
+  // whether "always" is offered (and which kind) is core's `alwaysOffer`
   const offer = alwaysOffer(t.permission)
   const rule = offer?.kind === 'rule' ? offer.rule : undefined
-  // BL-091b: leaving the OS sandbox is approved one call at a time, unless core offers a rule for this kind of
-  // command (BL-280; never for dangerous ones): then "always" saves it where the user picks
+  // leaving the OS sandbox is approved one call at a time, unless core offers a rule for this kind of
+  // command (never for dangerous ones): then "always" saves it where the user picks
   const escalation = isEscalation(t)
   const outsideRule = offer?.kind === 'outside' ? offer.rule : undefined
   const [scope, setScopeState] = useState<AlwaysScope>(lastAlwaysScope)
@@ -929,12 +922,12 @@ export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decisi
   const scopeRef = useRef(scope)
   scopeRef.current = scope
   const alwaysOutside = () => send('approve_always', undefined, () => onAnswer('approve_always', undefined, scopeRef.current))
-  // BL-098: paying, sending, signing in… on a real site: asked every time, even in Auto
+  // paying, sending, signing in… on a real site: asked every time, even in Auto
   const sens = sensitiveOf(t)
-  // BL-222: core's built-in safety checks (sudo, rm -rf, secret files, writes outside the project) ask every time; rules can't skip them, so no "always"
+  // core's built-in safety checks (sudo, rm -rf, secret files, writes outside the project) ask every time; rules can't skip them, so no "always"
   const safety = !escalation && !sens && (!!t.permission?.safety || isSafetyReason(t.permission?.reason))
   const draft = draftHasPreview(t.permission?.draft) ? t.permission!.draft! : undefined
-  // BL-098 slice 2: "don't ask again for posting on this site" (never for payments)
+  // "don't ask again for posting on this site" (never for payments)
   const trustSite = useContext(TrustSiteContext)
   const trustable = !!trustSite && canTrustSite(sens)
   const [trust, setTrust] = useState(false)
@@ -1140,7 +1133,7 @@ export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decisi
             {t.permission?.reason && <span className="approval-why">{permReason(t.permission.reason)}</span>}
             {t.permission?.review && <div className="perm-note review" data-testid="perm-review-ask">{tr('Auto-review still asks you: {why}', { why: t.permission.review })}</div>}
           </div>
-          {/* BL-207: the buttons wrap as one group (in a narrow window "Allow once" used to drop onto its own line) */}
+          {/* the buttons wrap as one group (in a narrow window "Allow once" used to drop onto its own line) */}
           <span className="approval-acts">
             <button className="btn ghost danger-text" onClick={() => setDenying(true)} disabled={!!sent}>
               {tr('Deny')} <Kbd>Esc</Kbd>
@@ -1190,7 +1183,7 @@ export function Card({ icon, title, meta, actions, children, tone, collapsed, on
   )
 }
 
-/** BL-260: scroll to a tool card (its problem list when it has one) and flash it; BL-261: also a tool row (opened first) */
+/** scroll to a tool card (its problem list when it has one) and flash it; also a tool row (opened first) */
 export function jumpToToolCard(id: string, part: 'diag' | 'card' = 'card') {
   const card = document.querySelector<HTMLElement>(`.card[data-tool-id="${CSS.escape(id)}"], .trow[data-tool-id="${CSS.escape(id)}"]`)
   if (!card) return
@@ -1212,7 +1205,7 @@ export function jumpToToolCard(id: string, part: 'diag' | 'card' = 'card') {
 
 const fileName = (p?: string) => (p ? p.slice(p.replace(/\\/g, '/').lastIndexOf('/') + 1) : '')
 
-/** BL-260: an earlier edit of a batched step — what the step's check (on its last edit) found in this file */
+/** an earlier edit of a batched step — what the step's check (on its last edit) found in this file */
 function StepDiagNote({ step, cwd, clip }: { step: StepDiagLink; cwd?: string; clip: (s: string) => string }) {
   const last = fileName(step.checkPath)
   const jump = (
@@ -1240,10 +1233,10 @@ function StepDiagNote({ step, cwd, clip }: { step: StepDiagLink; cwd?: string; c
   )
 }
 
-export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolItem; cwd?: string; mode: DiffMode; setMode: (m: DiffMode) => void; onAnswer?: (d: Decision, m?: string) => void; /** BL-260: this edit was checked later, with the step's last edit */ step?: StepDiagLink; }) {
+export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolItem; cwd?: string; mode: DiffMode; setMode: (m: DiffMode) => void; onAnswer?: (d: Decision, m?: string) => void; /** this edit was checked later, with the step's last edit */ step?: StepDiagLink; }) {
   const awaiting = t.status === 'awaiting'
   const [collapsed, setCollapsed] = useState(false)
-  // BL-072b: language-server errors appended after the edit are shown in their own strip, not as diff lines
+  // language-server errors appended after the edit are shown in their own strip, not as diff lines
   const { body: output, diag } = splitAutoDiagnostics(t.output)
   const src = looksLikeDiff(output) ? output!.replace(/^Edited /, '') : looksLikeDiff(t.preview) ? t.preview : undefined
   const { lines } = src ? parseDiff(src) : { lines: [] }
@@ -1254,11 +1247,11 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
   // the added lines are where the change landed: open at the first, step through the rest
   const added = [...new Set(lines.filter((l) => l.sign === '+' && l.n).map((l) => Number(l.n)))]
   const firstLine = added[0]
-  // BL-106b: a line number in the diff opens the file at that line (a removed line → where it was)
+  // a line number in the diff opens the file at that line (a removed line → where it was)
   const peekPath = t.input?.file_path ?? path
-  // BL-259: the edited file's language-server problems mark their rows in the diff
+  // the edited file's language-server problems mark their rows in the diff
   const diagFiles = useMemo(() => parseAutoDiag(diag?.text), [diag?.text])
-  // BL-260: an earlier edit of a batched step takes its file's problems from the step's check (unless a later edit moved the lines)
+  // an earlier edit of a batched step takes its file's problems from the step's check (unless a later edit moved the lines)
   const stepFile = !diag && step && !step.later ? step.file : undefined
   const byLine = useMemo(() => problemsByLine(stepFile ?? diagFiles?.find((f) => sameFile(f.path, peekPath, cwd))), [stepFile, diagFiles, peekPath, cwd])
   const stepCounts = stepFile ? fileCounts(stepFile) : undefined
@@ -1404,16 +1397,16 @@ export function CommandCard({ t, onAnswer, jobs }: { t: ToolItem; onAnswer?: (d:
   )
 }
 
-/** BL-118: what the approval card's title names next to “Wants to …” */
+/** what the approval card's title names next to “Wants to …” */
 export function approvalArg(t: Pick<ToolItem, 'name' | 'input' | 'preview'>, cwd?: string): string {
   return toolArg(t.name, t.input, cwd)
 }
 
 /** Generic approval card for other tools (MCP, web…). */
 export function GenericApproval({ t, cwd, onAnswer }: { t: ToolItem; cwd?: string; onAnswer: (d: Decision, m?: string) => void }) {
-  // BL-118: the title says what is about to happen, not the done verb
+  // the title says what is about to happen, not the done verb
   const arg = mcpParts(t.name) ? '' : approvalArg(t, cwd)
-  // BL-258: a MoveFile / RenameSymbol preview shows the files it would touch as a tree
+  // a MoveFile / RenameSymbol preview shows the files it would touch as a tree
   const fileOps = (t.name === 'MoveFile' || t.name === 'RenameSymbol') && t.preview != null ? parseFileOpsOutput(t.name, t.preview) : undefined
   return (
     <Card

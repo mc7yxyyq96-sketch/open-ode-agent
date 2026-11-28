@@ -1,4 +1,4 @@
-// INV-7i: a small synchronous SHA-256 (hex) for the secret hints — masking runs while a message renders, and the
+// a small synchronous SHA-256 (hex) for the secret hints — masking runs while a message renders, and the
 // browser's crypto.subtle is async only. UTF-8 in, lowercase hex out (same as node:crypto's createHash('sha256')).
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,

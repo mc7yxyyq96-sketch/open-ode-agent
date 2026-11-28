@@ -1,4 +1,4 @@
-// BL-307: long-conversation latency — fast token estimates, incremental compaction anchor, SQLite get cache
+// long-conversation latency — fast token estimates, incremental compaction anchor, SQLite get cache
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -39,7 +39,7 @@ function bigHistory(n: number): ModelMessage[] {
   return out.slice(0, n)
 }
 
-describe('BL-307 estimateTokens fast path', () => {
+describe('estimateTokens fast path', () => {
   it('matches the old exact scan for small ASCII and CJK', () => {
     expect(estimateTokens('abcd'.repeat(10))).toBe(10)
     expect(estimateTokens('修复测试')).toBe(4)
@@ -78,7 +78,7 @@ describe('BL-307 estimateTokens fast path', () => {
   })
 })
 
-describe('BL-307 incremental compaction anchor', () => {
+describe('incremental compaction anchor', () => {
   it('goalAnchor with a previous anchor only needs the new slice', () => {
     const early: ModelMessage[] = [
       { role: 'user', content: 'Fix login' },
@@ -135,7 +135,7 @@ describe('BL-307 incremental compaction anchor', () => {
   })
 })
 
-describe('BL-307 SqliteSessionStore write-through cache', () => {
+describe('SqliteSessionStore write-through cache', () => {
   it('second get is much faster than the cold parse on a big chat', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bl307-cache-'))
     const file = path.join(dir, 's.db')

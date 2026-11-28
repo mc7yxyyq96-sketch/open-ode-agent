@@ -1,4 +1,4 @@
-// BL-167: Memory page — tags you can click (filter) and edit, Export ▾ (JSON / Markdown), Forgot · Undo
+// Memory page — tags you can click (filter) and edit, Export ▾ (JSON / Markdown), Forgot · Undo
 // @vitest-environment jsdom
 import type { MemoryEntry, MemoryResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ afterEach(() => (_resetLocale({ pref: 'en' }), (document.body.innerHTML = '')))
 const m = (id: string, text: string, tags?: string[], o: Partial<MemoryEntry> = {}): MemoryEntry => ({ id, text, scope: 'user', source: 'user', createdAt: '2026-10-30T10:00:00.000Z', ...(tags ? { tags } : {}), ...o })
 const items = () => [m('mem_a', 'Use pnpm', ['tooling']), m('mem_b', 'Vitest, fast tests', ['tests', 'tooling']), m('mem_c', 'Explain the plan first')]
 
-describe('memory tag helpers (BL-167)', () => {
+describe('memory tag helpers', () => {
   it('normalises, counts, filters and suggests tags', () => {
     expect(normalizeTag('  #Release Notes ')).toBe('release-notes')
     expect(memoryTagCounts(items())).toEqual([{ tag: 'tooling', n: 2 }, { tag: 'tests', n: 1 }])
@@ -79,7 +79,7 @@ async function mount() {
   return { box, client, saveFile, onClose, $, $$, click, type, key, ids, act }
 }
 
-describe('Memory page tags, export menu and undo (BL-167)', () => {
+describe('Memory page tags, export menu and undo', () => {
   it('filters by a tag from the tag bar or a row chip, and clears', async () => {
     const p = await mount()
     expect(p.$$('.mem-tagbar [data-tag]').map((b) => b.textContent)).toEqual(['tooling 2', 'tests 1'])

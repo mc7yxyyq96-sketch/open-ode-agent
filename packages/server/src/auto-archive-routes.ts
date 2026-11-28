@@ -1,5 +1,5 @@
 /**
- * AR-a 自动归档 routes and the sweep timer. Off by default; when on, chats idle for N days move into Archived, at most
+ * 自动归档 routes and the sweep timer. Off by default; when on, chats idle for N days move into Archived, at most
  * once at startup (after a short delay, so it never slows the window opening) and once a day — never on a list read
  * or a render. Every reply is counts and titles; nothing is deleted, restore is one call, and an auto-archived chat
  * that gets a new message comes back by itself (the session stores do that).

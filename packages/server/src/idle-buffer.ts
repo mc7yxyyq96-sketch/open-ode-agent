@@ -1,4 +1,4 @@
-// BL-303c: the server soak found that an idle chat keeps its last turn's replay buffer whole: one big Write (2 MB of
+// the server soak found that an idle chat keeps its last turn's replay buffer whole: one big Write (2 MB of
 // file content in the tool.call input) stays in memory twice (history + buffer) for every open chat until its next
 // turn. The buffer only serves a client that reconnects with `since` (phone EventSource blip); it reloads the full
 // chat from GET anyway. When a turn ends we shorten huge string fields in buffered tool.call inputs (head kept + a

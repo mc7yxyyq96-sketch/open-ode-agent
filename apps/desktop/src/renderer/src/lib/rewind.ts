@@ -1,4 +1,4 @@
-// Pure helpers for the rewind dialog (BL-024). Kept DOM-free so they are unit-tested in apps/desktop/test.
+// Pure helpers for the rewind dialog. Kept DOM-free so they are unit-tested in apps/desktop/test.
 import type { RewindFile, RewindOptions, RewindPlan } from '@ode/core'
 import { historyToItems, type AgentClient, type ChatItem } from '@ode/client'
 import { t, tn } from '../i18n'
@@ -12,13 +12,13 @@ export const REWIND_MODES: { id: RewindMode; label: string; hint: string }[] = [
   { id: 'code', label: 'Code only', hint: 'Restore the files but keep the conversation; the agent is told what changed' },
 ]
 
-/** INV-2b/2c: a step rewind always restores code; with the conversation it also cuts the chat before the call's reply */
+/** a step rewind always restores code; with the conversation it also cuts the chat before the call's reply */
 export const STEP_MODES: typeof REWIND_MODES = [
   { id: 'code', label: 'Code only', hint: 'Files go back to how they were just before this edit; the edits after it (also in later messages) are undone. The conversation stays and the agent is told.' },
   { id: 'both', label: 'Code + conversation', hint: 'Also cut the conversation just before the reply that made this call. The cut messages are kept, so undo brings them back.' },
 ]
 
-/** INV-2c: the chat's items read again from the server (after an undo / redo or a mid-turn cut changed its messages) */
+/** the chat's items read again from the server (after an undo / redo or a mid-turn cut changed its messages) */
 export async function reloadChatItems(client: AgentClient, id: string): Promise<ChatItem[]> {
   const d = await client.getSession(id)
   const n = d.messages.length
@@ -50,7 +50,7 @@ export function relPath(p: string, cwd?: string): string {
   return inner ? inner : p
 }
 
-/** INV-2a (mirrors the core): a file changed after the agent's last edit is kept unless overwriting is chosen; a deleted one is recreated */
+/** (mirrors the core): a file changed after the agent's last edit is kept unless overwriting is chosen; a deleted one is recreated */
 export function willKeep(f: RewindFile, overwrite = false): boolean {
   return !!f.changedOutside && f.action !== 'recreate' && f.action !== 'unchanged' && f.action !== 'unavailable' && !overwrite
 }

@@ -1,4 +1,4 @@
-// BL-090a: build a Windows .ico from PNG entries (used by scripts/make-icons.mjs).
+// build a Windows.ico from PNG entries (used by scripts/make-icons.mjs).
 /**
  * Windows .ico from PNG images (Vista+ PNG-compressed entries). `images` = [{ size, png: Buffer }],
  * size 1..256 (256 is stored as 0 in the directory, per the format).

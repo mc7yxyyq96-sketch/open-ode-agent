@@ -1,4 +1,4 @@
-// BL-355b: gated outbound asks show a draft card (Send / Edit / Cancel) instead of a generic safety Allow Bash prompt.
+// gated outbound asks show a draft card (Send / Edit / Cancel) instead of a generic safety Allow Bash prompt.
 // @vitest-environment jsdom
 import fs from 'node:fs'
 import path from 'node:path'
@@ -46,7 +46,7 @@ async function mount(onAnswer: (d: string, m?: string) => unknown = vi.fn()) {
   return { show, $, buttons, wait }
 }
 
-describe('BL-355b approval draft card', () => {
+describe('approval draft card', () => {
   it('shows the draft card with Send / Edit / Cancel when draft fields are present', async () => {
     const onAnswer = vi.fn(() => new Promise(() => {}))
     const m = await mount(onAnswer)

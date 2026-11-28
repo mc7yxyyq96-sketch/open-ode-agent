@@ -1,4 +1,4 @@
-// BL-257: an open Symbols row — a file's symbol tree (fold/unfold, kind badges, click to peek) or a project search
+// an open Symbols row — a file's symbol tree (fold/unfold, kind badges, click to peek) or a project search
 // grouped by file. The plain text (what the model read) is one click away.
 import { ChevronRight, Database, FileCode2 } from 'lucide-react'
 import { useContext, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'

@@ -1,7 +1,7 @@
 import type { BrowserWindowConstructorOptions, TitleBarOverlayOptions } from 'electron'
 
 /**
- * Native title bar integration (BL-016), kept pure so it can be unit-tested.
+ * Native title bar integration, kept pure so it can be unit-tested.
  * - mac: hidden inset title bar; traffic lights sit inside our 52px header, the header is the drag region
  * - windows: hidden title bar + overlay caption buttons tinted to the theme, header is the drag region
  * - linux: the default system frame (window managers differ too much to draw our own)

@@ -1,4 +1,4 @@
-// BL-115e slice 3: read WebSearch / WebFetch output back for the chat (pure, unit-tested)
+// read WebSearch / WebFetch output back for the chat (pure, unit-tested)
 
 export interface WebResultView {
   title: string
@@ -47,7 +47,7 @@ export interface WebPageView {
   /** one past the last character shown */
   to: number
   needsScript?: boolean
-  /** nothing readable came through (BL-135: also a JavaScript-only page the check didn't catch) */
+  /** nothing readable came through (also a JavaScript-only page the check didn't catch) */
   empty?: boolean
   text: string
 }

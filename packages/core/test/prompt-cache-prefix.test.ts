@@ -29,7 +29,7 @@ function project() {
   return { home, cwd, tools: builtinTools() }
 }
 
-describe('BL-305 stable cacheable prompt prefix', () => {
+describe('stable cacheable prompt prefix', () => {
   it('stableTools sorts by name without mutating the input', () => {
     const tools = [{ name: 'Write' }, { name: 'Bash' }, { name: 'Read' }]
     const sorted = stableTools(tools)

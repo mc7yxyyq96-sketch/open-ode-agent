@@ -28,7 +28,7 @@ import {
 const tmpHome = () => fs.mkdtempSync(path.join(os.tmpdir(), 'conn-home-'))
 const FAKE = 'sk-test-0000000000abcd'
 
-describe('BL-050a provider presets', () => {
+describe('provider presets', () => {
   it('covers the required vendors with valid base URLs', () => {
     for (const id of ['openai', 'anthropic', 'gemini', 'deepseek', 'qwen', 'glm', 'kimi', 'minimax', 'openrouter', 'ollama', 'lmstudio']) expect(presetById(id), id).toBeTruthy()
     expect(presetById('minimax')!.models).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3'])
@@ -57,7 +57,7 @@ describe('BL-050a provider presets', () => {
   })
 })
 
-describe('BL-050a connection store', () => {
+describe('connection store', () => {
   it('adds, renames, toggles models, refreshes and removes; the file never holds keys', () => {
     const home = tmpHome()
     const a = addConnection(home, { preset: 'kimi' })
@@ -127,7 +127,7 @@ describe('BL-050a connection store', () => {
     expect(JSON.stringify([d, e])).not.toContain(FAKE)
     expect([d.kind, e.kind]).toEqual(['auth', 'unreachable'])
   })
-  it('BL-273c: a web page, non-JSON answer, 404, timeout and empty list are told apart', async () => {
+  it('a web page, non-JSON answer, 404, timeout and empty list are told apart', async () => {
     const c = { protocol: 'openai-chat' as const, baseURL: 'https://api.example.test' }
     const page = (async () => new Response('<!doctype html><title>console</title>', { status: 200, headers: { 'content-type': 'text/html' } })) as unknown as typeof fetch
     expect(await probeConnection(c, FAKE, { fetch: page })).toMatchObject({ ok: false, kind: 'html', status: 200 })
@@ -146,7 +146,7 @@ describe('BL-050a connection store', () => {
   })
 })
 
-describe('BL-MINIMAX-M3 retired MiniMax models', () => {
+describe('retired MiniMax models', () => {
   it('rewrites MiniMax-M2 family ids to MiniMax-M3.1-Flash', () => {
     expect(rewriteModelId('MiniMax-M2')).toBe('MiniMax-M3.1-Flash')
     expect(rewriteModelId('MiniMax-M2.7-highspeed')).toBe('MiniMax-M3.1-Flash')

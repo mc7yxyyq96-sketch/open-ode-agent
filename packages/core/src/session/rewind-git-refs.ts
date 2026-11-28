@@ -1,5 +1,5 @@
 /**
- * INV-2g: optional git refs for rewind restore points (settings `rewind.gitRefs`, user file only, off by default).
+ * optional git refs for rewind restore points (settings `rewind.gitRefs`, user file only, off by default).
  * In a git project each restore point can also be kept as a commit under `refs/agent/rewind/<chat>/<n>`: the HEAD tree
  * with the point's files as they were just before the rewind (a file that did not exist is left out). So `git show`,
  * `git diff`, `git checkout <ref> -- file` and other git tools can reach it, and `git gc` keeps it while the ref exists.

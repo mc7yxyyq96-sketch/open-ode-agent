@@ -1,4 +1,4 @@
-// BL-355b: draft helpers + draft card in ApprovalBar / OpenBot
+// draft helpers + draft card in ApprovalBar / OpenBot
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { OutboundDraft } from '@ode/core'
@@ -21,7 +21,7 @@ const mail: OutboundDraft = {
   why: 'sends an e-mail',
 }
 
-describe('BL-355b outbound draft helpers', () => {
+describe('outbound draft helpers', () => {
   it('detects a draft payload and builds edit prompt / headline', () => {
     expect(draftHasPreview(push)).toBe(true)
     expect(draftHasPreview(undefined)).toBe(false)

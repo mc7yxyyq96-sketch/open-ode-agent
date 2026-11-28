@@ -1,4 +1,4 @@
-// BL-216: add / remove / edit permission rules from the Permissions panel (POST /permissions/rules/change)
+// add / remove / edit permission rules from the Permissions panel (POST /permissions/rules/change)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

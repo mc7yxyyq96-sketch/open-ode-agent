@@ -1,5 +1,5 @@
 /**
- * BL-071b: call tree on top of the repo scan. Finds call sites of a function / method / class in
+ * call tree on top of the repo scan. Finds call sites of a function / method / class in
  * masked source (so comments and strings never match), the function each site sits in, and — the
  * other way round — what a function calls. Receivers are resolved when the type is obvious
  * (`this.x()`, `self.x()`, `new X().y()`, `X.y()`, `x: X`, `x = new X()`, `f().y()` when `f` returns X);
@@ -45,7 +45,7 @@ export interface CallSite {
   /** how it was resolved: `call`, `this`, `new Engine()`, `e: Engine`, `Engine.`, `makeEngine()`, `receiver job` … */
   how: string
   /**
-   * BL-071c, possible sites only: how likely the unknown receiver is ours —
+   * , possible sites only: how likely the unknown receiver is ours —
    * 0 typed as a base class / interface (dynamic dispatch), 1 the file imports the declaration,
    * 2 the file reaches it through other imports, 3 no import path (often another method with the same name)
    */
@@ -67,22 +67,22 @@ export interface CallersResult {
   nodes: CallerNode[]
   possible: CallSite[]
   possibleTotal: number
-  /** BL-071c: possible sites left out of `possible` (no import path to the declaration, per-file cap, or include_possible: false) */
+  /** possible sites left out of `possible` (no import path to the declaration, per-file cap, or include_possible: false) */
   possibleHidden: number
   /** why hidden ones were left out */
   possibleNote?: string
   sites: number
   capped: boolean
-  /** BL-071c: the function passed around as a value (callbacks, handlers, `.bind`) — indirect calls */
+  /** the function passed around as a value (callbacks, handlers, `.bind`) — indirect calls */
   refs: CallSite[]
   refsTotal: number
-  /** BL-071c: methods with the same name in subclasses / implementations (they replace this one for their instances) */
+  /** methods with the same name in subclasses / implementations (they replace this one for their instances) */
   overrides: Callable[]
-  /** BL-071c: the base-class / interface methods this one overrides or implements */
+  /** the base-class / interface methods this one overrides or implements */
   overridden: Callable[]
 }
 
-/** BL-071c: how to show call sites whose receiver type is unknown */
+/** how to show call sites whose receiver type is unknown */
 export type PossibleMode = 'auto' | 'all' | 'none'
 
 export interface Callee {
@@ -249,7 +249,7 @@ function receiverOf(before: string): Receiver {
   return { kind: 'expr' }
 }
 
-/* ---------------------------------------------------------------- class hierarchy (BL-071c) */
+/* ---------------------------------------------------------------- class hierarchy */
 
 interface Hierarchy {
   /** type → direct parents (extends / implements / Python bases / C++ bases / Rust `impl Trait for Type`) */
@@ -415,7 +415,7 @@ export function callSitesOf(repo: LoadedRepo, t: Callable): { certain: CallSite[
           else continue
         } else if (isMethod) {
           const T = t.owner!
-          // BL-071c: the class hierarchy decides where a call on a sub/super type lands
+          // the class hierarchy decides where a call on a sub/super type lands
           const via = (S: string) => inheritsFrom(h, S, T, t.name)
           const above = (S: string) => sups.has(S) && h.methods.get(S)?.has(t.name) !== false
           if (r.kind === 'self') {
@@ -496,14 +496,14 @@ export function callSitesOf(repo: LoadedRepo, t: Callable): { certain: CallSite[
     })
   }
   const order = (a: CallSite, b: CallSite) => Number(isTestPath(a.file)) - Number(isTestPath(b.file)) || a.file.localeCompare(b.file) || a.line - b.line
-  // BL-071c: dispatch through a base type first, then files that import the declaration, then ones that reach it, then the rest
+  // dispatch through a base type first, then files that import the declaration, then ones that reach it, then the rest
   return { certain: certain.sort(order), possible: possible.sort((a, b) => (a.tier ?? 3) - (b.tier ?? 3) || order(a, b)) }
 }
 
 const withCaller = (c: Callable | undefined) => (c ? { caller: c } : {})
 const clip = (s: string) => (s.length > CALL_LIMITS.lineChars ? s.slice(0, CALL_LIMITS.lineChars - 1) + '…' : s)
 
-/* ---------------------------------------------------------------- indirect calls (BL-071c) */
+/* ---------------------------------------------------------------- indirect calls */
 
 /** lines that only name things (imports, re-exports, declarations of the name) */
 const NAMING_LINE = /^\s*(?:import\b|from\s+\S+\s+import\b|export\s*(?:type\s*)?\{|export\s+\*|(?:pub\s+)?use\s|#\s*include\b|package\s)|\brequire\s*\(/
@@ -600,7 +600,7 @@ export function refSitesOf(repo: LoadedRepo, t: Callable): CallSite[] {
   return out.sort((a, b) => Number(isTestPath(a.file)) - Number(isTestPath(b.file)) || a.file.localeCompare(b.file) || a.line - b.line)
 }
 
-/** BL-071c: the possible sites to list — dispatch / imported / reachable ones first, a few per file, the rest counted */
+/** the possible sites to list — dispatch / imported / reachable ones first, a few per file, the rest counted */
 function pickPossible(possible: CallSite[], t: Callable, repo: LoadedRepo, mode: PossibleMode): { shown: CallSite[]; hidden: number; note?: string } {
   if (mode === 'none') return { shown: [], hidden: possible.length, ...(possible.length ? { note: 'not listed (include_possible: false)' } : {}) }
   if (mode === 'all') {

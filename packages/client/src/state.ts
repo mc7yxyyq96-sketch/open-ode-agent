@@ -11,7 +11,7 @@ import { foldSpendEvent, settleBudget, type TurnBudgetItem } from './state-budge
 import { foldCompactionResult, type CompactionNoticeInfo } from './state-context'
 export { withStepPause } from './state-steps'
 
-// BL-342-p15: lesson rows, Task / hook / question helpers and goal helpers live in state-*.ts; re-exported unchanged
+// lesson rows, Task / hook / question helpers and goal helpers live in state-*.ts; re-exported unchanged
 export { foldMemoryRefreshed, type ExperienceRecordedItem, type ExperienceRefreshedItem, type ExperienceRetiredItem, type MemoryRefreshedItem, type MemorySuggestedItem, type SavedLessonNotice } from './state-lessons'
 export { describeHook, isBackgroundTask, parseQuestionOutput, parseTaskOutput, QUESTION_TOOL, questionsOf, TASK_TOOL, type AskedQuestion, type HookItem } from './state-tools'
 export { GOAL_STATUS_LABEL, goalById, goalFailureCount, goalRunning, withPastGoal } from './state-goal'
@@ -24,11 +24,11 @@ export type ChatItem =
   /** `steered`: typed while the agent worked and added to the running turn */
   /** `index`: stored message index, the target for "Rewind to here" (unset for unsent/legacy items) */
   /** `blocked`: a UserPromptSubmit hook rejected it (never sent; the reason) */
-  /** `images` (BL-054): pictures the user attached */
-  /** `notRemembered` (BL-246): the message asked not to be remembered — with the composer switch or by saying so */
+  /** `images`: pictures the user attached */
+  /** `notRemembered`: the message asked not to be remembered — with the composer switch or by saying so */
   | { kind: 'user'; id: string; text: string; steered?: boolean; index?: number; blocked?: string; images?: ToolImageInfo[]; notRemembered?: 'switch' | 'words' }
   /**
-   * BL-115c: an automatic follow-up turn after background helpers finished (shown as a slim line, not a user bubble).
+   * an automatic follow-up turn after background helpers finished (shown as a slim line, not a user bubble).
    * `skipped`: the chat did not continue on its own (`limit`: three in a row already; `spend`: the hard stop holds)
    */
   | { kind: 'auto-continue'; id: string; helpers: string[]; index?: number; skipped?: 'limit' | 'spend' }
@@ -48,7 +48,7 @@ export type ChatItem =
       imagesToModel?: boolean
       /** diff/command preview from the permission request */
       preview?: string
-      permission?: { requestId: string; reason: string; suggestedRule?: string; decision?: string; message?: string; rule?: string; /** BL-280: where an "always" rule was kept (unset = this chat) */ scope?: 'session' | 'project' | 'local' | 'user'; /** BL-091b: the agent's reason for running outside the OS sandbox (approve once only unless suggestedRule is set, BL-280) */ outsideSandbox?: string; /** BL-098: a sensitive browser action (payment, send, sign-in…): approve once only */ sensitive?: { category: string; reason: string; site?: string }; /** BL-222: a built-in safety check asked (no "always" for it) */ safety?: true; /** BL-355b */ draft?: OutboundDraft; /** INV-7d: an outbound draft approved with changed text */ edited?: true; /** BL-270a: Auto-review's reason — it let the step run (decision allow, no card) or still asked */ review?: string }
+      permission?: { requestId: string; reason: string; suggestedRule?: string; decision?: string; message?: string; rule?: string; /** where an "always" rule was kept (unset = this chat) */ scope?: 'session' | 'project' | 'local' | 'user'; /** the agent's reason for running outside the OS sandbox (approve once only unless suggestedRule is set) */ outsideSandbox?: string; /** a sensitive browser action (payment, send, sign-in…): approve once only */ sensitive?: { category: string; reason: string; site?: string }; /** a built-in safety check asked (no "always" for it) */ safety?: true; draft?: OutboundDraft; /** an outbound draft approved with changed text */ edited?: true; /** Auto-review's reason — it let the step run (decision allow, no card) or still asked */ review?: string }
       /** AskUserQuestion: the questions, and the reply once given */
       question?: { requestId?: string; questions: AskedQuestion[]; reply?: QuestionAnswerBody; aborted?: boolean }
       /** PreToolUse / PostToolUse hook runs for this call */
@@ -60,7 +60,7 @@ export type ChatItem =
       /** Task in a delegation plan: plan ids it is still waiting on before it starts (live only) */
       waitingOn?: string[]
       /**
-       * BL-094c: live output while the call runs (ExternalAgent streams its CLI), tail-capped at LIVE_OUTPUT_MAX chars.
+       * live output while the call runs (ExternalAgent streams its CLI), tail-capped at LIVE_OUTPUT_MAX chars.
        * `elapsedMs` is the tool's clock at the last chunk and `at` the client time it arrived (elapsed now = elapsedMs + now − at).
        */
       live?: { text: string; elapsedMs: number; at: number; chunks: number; clipped?: boolean }
@@ -69,27 +69,27 @@ export type ChatItem =
   | ({ kind: 'hook'; id: string } & HookItem)
   | { kind: 'error'; id: string; text: string }
   /**
-   * BL-054b: the vision relay described images for the text-only model. `tokens`/`costUSD` come from the
+   * the vision relay described images for the text-only model. `tokens`/`costUSD` come from the
    * usage event that follows; `failed` lists images it could not describe (or why the relay is unavailable).
    */
   | { kind: 'relay'; id: string; model: string; described: string[]; failed: Array<{ name: string; error: string }>; cached: number; durationMs: number; tokens?: number; costUSD?: number }
-  /** `settings` (BL-104): a mode/model/thinking change, for a structured row; `text` is its plain line */
-  | { kind: 'notice'; id: string; text: string; settings?: SettingsChange; /** step cap: Continue resumes the same task */ resume?: { steps: number }; /** INV-2a: a rewind (undo button) */ rewind?: RewindNoticeInfo; /** pre-start compaction notice */ compaction?: CompactionNoticeInfo }
-  /** BL-083b: the turn ended well, so its proposed lessons were recorded (new candidate, one more run, or ready to approve) */
+  /** `settings`: a mode/model/thinking change, for a structured row; `text` is its plain line */
+  | { kind: 'notice'; id: string; text: string; settings?: SettingsChange; /** step cap: Continue resumes the same task */ resume?: { steps: number }; /** a rewind (undo button) */ rewind?: RewindNoticeInfo; /** pre-start compaction notice */ compaction?: CompactionNoticeInfo }
+  /** the turn ended well, so its proposed lessons were recorded (new candidate, one more run, or ready to approve) */
   | { kind: 'experience'; id: string; items: ExperienceRecordedItem[] }
-  /** BL-197: lessons in this chat's prompt kept coinciding with chats that ended badly, so they were retired automatically */
+  /** lessons in this chat's prompt kept coinciding with chats that ended badly, so they were retired automatically */
   | { kind: 'experience-retired'; id: string; items: ExperienceRetiredItem[] }
-  /** BL-199: the lessons in this chat's prompt changed while the agent worked (followed from its next step) */
+  /** the lessons in this chat's prompt changed while the agent worked (followed from its next step) */
   | { kind: 'experience-refreshed'; id: string; items: ExperienceRefreshedItem[] }
-  /** BL-201: saved memories the user added / edited / forgot while the agent worked (used from its next step) */
+  /** saved memories the user added / edited / forgot while the agent worked (used from its next step) */
   | { kind: 'memory-refreshed'; id: string; items: MemoryRefreshedItem[] }
-  /** BL-204: memory / lessons were switched on or off for this chat while the agent worked (applied from its next step) */
+  /** memory / lessons were switched on or off for this chat while the agent worked (applied from its next step) */
   | { kind: 'learning-switched'; id: string; memory: boolean; experience: boolean; changed: Array<'memory' | 'experience'>; memories: number; lessons: number }
-  /** BL-115a: things the user said that could be remembered (suggestions; nothing is saved until accepted) */
+  /** things the user said that could be remembered (suggestions; nothing is saved until accepted) */
   | { kind: 'memory'; id: string; items: MemorySuggestedItem[] }
   | {
       /**
-       * a model call failed and is being retried (BL-030). `state`: waiting for the next attempt, recovered (a later
+       * a model call failed and is being retried. `state`: waiting for the next attempt, recovered (a later
        * attempt worked), failed (out of retries) or stopped (the user stopped the turn while it waited).
        */
       kind: 'retry'
@@ -103,7 +103,7 @@ export type ChatItem =
       reason: 'rate_limit' | 'server' | 'network' | 'timeout'
       status?: number
       message: string
-      /** BL-301b: a longer wait for the connection to come back mid-turn (`attempt` counts these waits) */
+      /** a longer wait for the connection to come back mid-turn (`attempt` counts these waits) */
       resume?: true
     }
   | {
@@ -114,14 +114,14 @@ export type ChatItem =
       count: number
       action: 'warned' | 'stopped'
     }
-  /** BL-111: today's paid spend reached 80% / the daily limit (warned), or hard stop refused or ended the work */
+  /** today's paid spend reached 80% / the daily limit (warned), or hard stop refused or ended the work */
   | { kind: 'spend'; id: string; action: 'warned' | 'refused' | 'stopped'; status: SpendLimitStatus }
   | TurnBudgetItem
-  /** BL-029b: the goal card (renders the session's goal from ChatState.goal) */
+  /** the goal card (renders the session's goal from ChatState.goal) */
   | { kind: 'goal'; id: string; goalId: string }
-  /** BL-029b: transcript divider where an acceptance round starts verifying or repairing */
+  /** transcript divider where an acceptance round starts verifying or repairing */
   | { kind: 'goal-step'; id: string; round: number; maxRounds: number; phase: 'verifying' | 'repairing'; failures?: number }
-  /** BL-029b: an acceptance round's verdict */
+  /** an acceptance round's verdict */
   | { kind: 'goal-verdict'; id: string; round: GoalRound; criteria: string[] }
   | {
       /** transcript divider: everything above was summarized for the model */
@@ -147,7 +147,7 @@ export type ToolImageInfo = {
   height?: number
   bytes?: number
   name?: string
-  /** BL-054b: a vision relay model described it for the text-only session model (live only) */
+  /** a vision relay model described it for the text-only session model (live only) */
   describedBy?: string
 }
 
@@ -176,7 +176,7 @@ export interface ChatState {
   todos: TodoItem[]
   busy: boolean
   usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; costUSD: number }
-  /** INV-6b: usage of the turn now running (or the last one), counted from its `turn.start`; undefined before the first live turn */
+  /** usage of the turn now running (or the last one), counted from its `turn.start`; undefined before the first live turn */
   turn?: TurnUsage
   lastSeq: number
   /** context window usage from the latest model call (for the composer ring) */
@@ -185,18 +185,18 @@ export interface ChatState {
   queue: QueueItem[]
   /** background shell jobs (live via `jobs.updated`) */
   jobs: JobInfo[]
-  /** BL-115c: background helpers (live via `helpers.updated`) */
+  /** background helpers (live via `helpers.updated`) */
   helpers: HelperInfo[]
   /** items.length when the current model step started: a retried step's partial output is cut back to here */
   stepMark?: number
-  /** BL-029a: the session's saved plan (plan mode → PresentPlan), from `plan.saved` / session meta */
+  /** the session's saved plan (plan mode → PresentPlan), from `plan.saved` / session meta */
   plan?: PlanRecord
-  /** BL-029b: the latest goal run, and its check commands in the current round (live) */
+  /** the latest goal run, and its check commands in the current round (live) */
   goal?: GoalRecord
   goalChecks?: GoalCheckState[]
   /** earlier goals of this session, oldest first: their transcript cards stay (collapsed) */
   pastGoals?: GoalRecord[]
-  /** BL-104: the session's current mode/model/thinking (seeded on open, then from `session.updated`) */
+  /** the session's current mode/model/thinking (seeded on open, then from `session.updated`) */
   settings?: SessionSettings
 }
 
@@ -214,7 +214,7 @@ export const emptyState = (init?: Partial<Pick<ChatState, 'context' | 'usage'>>)
   helpers: [],
 })
 
-/** BL-029a: modes a plan can be executed in, with the labels the UI shows */
+/** modes a plan can be executed in, with the labels the UI shows */
 export const PLAN_MODES: Array<{ mode: PlanExecuteMode; label: string; hint: string }> = [
   { mode: 'default', label: 'Ask before edits', hint: 'Approve each edit and command' },
   { mode: 'acceptEdits', label: 'Accept edits', hint: 'Edits apply; commands still ask' },
@@ -237,7 +237,7 @@ const clip = (t: string, max = 48) => {
 const uid = (p: string) => `${p}-${++n}`
 
 /**
- * BL-115c: the helper ids of an automatic follow-up turn's text ("[auto-continue] Background helper h-1 finished. …"),
+ * the helper ids of an automatic follow-up turn's text ("[auto-continue] Background helper h-1 finished. …"),
  * or undefined for a normal message. Mirrors core's `parseHelperContinue` (drift test in client tests).
  */
 export function parseAutoContinue(text: string | undefined): string[] | undefined {
@@ -269,7 +269,7 @@ function applyChildEvent(st: ChatState, e: WireEvent & { agent: { toolCallId: st
 
 const CHILD_EVENTS = new Set(['tool.call', 'permission.request', 'permission.result', 'tool.result', 'hook.result', 'tool.progress'])
 
-/** BL-094c: live output kept per tool call (the tail; the full output arrives with the result) */
+/** live output kept per tool call (the tail; the full output arrives with the result) */
 export const LIVE_OUTPUT_MAX = 16_000
 
 /** Append a `tool.progress` chunk to a tool's live output. */
@@ -507,7 +507,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
     case 'context.compact_failed':
       return foldCompactionResult(st, e, () => uid('n'))
     case 'hook.result': {
-      // BL-029e: a goal check's Bash hooks are shown on the goal card (from the check result), not in the transcript
+      // a goal check's Bash hooks are shown on the goal card (from the check result), not in the transcript
       if (e.toolCallId && /^goal-check-\d+-\d+$/.test(e.toolCallId)) return st
       const h = hookItem(e)
       if (e.toolCallId && st.items.some((it) => it.kind === 'tool' && it.id === e.toolCallId))
@@ -602,7 +602,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
       const settle = <T extends ChatItem>(it: T): T => {
         if (it.kind !== 'tool') return it
         let t = it as ToolItem
-        // BL-115c: a background helper outlives the turn that started it; its card keeps going (approvals included)
+        // a background helper outlives the turn that started it; its card keeps going (approvals included)
         if (isBackgroundTask(t)) return it
         if (t.status === 'running' || t.status === 'awaiting') t = { ...t, status: 'error', output: t.output ?? 'Interrupted' }
         if (t.agent && (t.agent.status === 'running' || t.agent.items.some((c) => c.status === 'running' || c.status === 'awaiting')))
@@ -660,7 +660,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
       const context = e.context ? { tokens: e.context.tokens, window: e.context.window, threshold: e.context.threshold } : st.context
       let change: SettingsChange = { now, ...(from ? { from } : {}), changed: changedFields(now, from) }
       let items = st.items
-      // nothing said since the last settings notice: fold this change into it (BL-148: only one made the same way)
+      // nothing said since the last settings notice: fold this change into it (only one made the same way)
       const tail = items.at(-1)
       if (tail?.kind === 'notice' && tail.settings && canMerge(tail.settings, change)) {
         change = mergeChange(tail.settings, change)
@@ -691,15 +691,15 @@ export function historyToItems(
   goal?: GoalRecord,
   /** earlier goals of the session (meta.pastGoals, oldest first): their cards and rounds are rebuilt too */
   pastGoals: GoalRecord[] = [],
-  /** BL-238: saved lesson chips (meta.lessonsRecorded): each goes where its turn ended (before stored message `index`) */
+  /** saved lesson chips (meta.lessonsRecorded): each goes where its turn ended (before stored message `index`) */
   lessons: ReadonlyArray<{ index: number; items: ExperienceRecordedItem[] }> = [],
-  /** BL-242: saved retired / changed-lesson rows (meta.lessonNotices), each where it happened */
+  /** saved retired / changed-lesson rows (meta.lessonNotices), each where it happened */
   notices: ReadonlyArray<SavedLessonNotice> = [],
-  /** BL-246: user messages that asked not to be remembered (meta.notRemembered), by stored message index */
+  /** user messages that asked not to be remembered (meta.notRemembered), by stored message index */
   notRemembered: ReadonlyArray<{ index: number; by: 'switch' | 'words' }> = [],
 ): { items: ChatItem[]; todos: TodoItem[] } {
   const notRem = new Map(notRemembered.map((e) => [e.index, e.by] as const))
-  // BL-029b: a goal's verify / repair turns become dividers, with each round's verdict after its verify turn
+  // a goal's verify / repair turns become dividers, with each round's verdict after its verify turn
   const goals = [...pastGoals.filter((g) => g.id !== goal?.id), ...(goal ? [goal] : [])]
   let nextGoal = 0
   let active: GoalRecord | undefined
@@ -735,7 +735,7 @@ export function historyToItems(
     )
     .sort((a, b) => a.index - b.index)
   const flushDividers = (upTo: number) => {
-    // a turn's lesson chip comes before a compaction made at the same point (the chip ended that turn); BL-242: a saved
+    // a turn's lesson chip comes before a compaction made at the same point (the chip ended that turn); a saved
     // retired / changed-lesson row comes after a chip at the same point (the live events arrive in that order)
     while ((chips.length && chips[0].index <= upTo) || (rows.length && rows[0].index <= upTo)) {
       if (chips.length && chips[0].index <= upTo && (!rows.length || chips[0].index <= rows[0].index)) {
@@ -743,7 +743,7 @@ export function historyToItems(
         continue
       }
       const n = rows.shift()!
-      // BL-244: memories changed / memory or lessons switched while it worked
+      // memories changed / memory or lessons switched while it worked
       if (n.type === 'memory') {
         const folded = foldMemoryRefreshed([], n.items)
         if (folded.length) items.push({ kind: 'memory-refreshed', id: uid('mf'), items: folded })

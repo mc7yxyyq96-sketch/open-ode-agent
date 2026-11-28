@@ -4,7 +4,7 @@ import { _resetLocale } from '../src/renderer/src/i18n'
 import { isEscalation } from '../src/renderer/src/lib/sandbox'
 import { sensitiveOf, sensitiveReason, sensitiveTitle } from '../src/renderer/src/lib/sensitive'
 
-/** BL-098: sensitive browser actions in the desktop approval card */
+/** sensitive browser actions in the desktop approval card */
 afterEach(() => _resetLocale({ pref: 'en' }))
 
 const pay = { category: 'payment', reason: 'clicks button "Pay $42.00" on shop.example', site: 'shop.example' }

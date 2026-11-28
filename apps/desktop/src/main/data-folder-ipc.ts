@@ -1,4 +1,4 @@
-// BL-203h: About → Data folder. Read-only state plus "open the folder" for the current and the old folder.
+// About → Data folder. Read-only state plus "open the folder" for the current and the old folder.
 // The renderer only picks which of the two; it never passes a path.
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync } from 'node:fs'

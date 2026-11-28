@@ -1,5 +1,5 @@
-// BL-106: code peek — click a file:line in a tool card or an answer to read that file here (read-only).
-// FE-a: 「编辑」 switches the panel to ui/FileEditor.tsx (diff before saving, conflict check, every save undoable).
+// code peek — click a file:line in a tool card or an answer to read that file here (read-only).
+// 「编辑」 switches the panel to ui/FileEditor.tsx (diff before saving, conflict check, every save undoable).
 import type { AgentClient } from '@ode/client'
 import type { FilePeekResponse } from '@ode/server'
 import { ArrowLeft, ArrowRight, CaseSensitive, CornerUpLeft, Info, ChevronDown, ChevronUp, CornerDownLeft, EyeOff, FileCode2, FileQuestion, FileSearch, FileX2, FolderOpen, Hash, Lock, PencilLine, Regex, RotateCw, Search, ShieldBan, SquareArrowOutUpRight, TextSearch, WholeWord, X } from 'lucide-react'
@@ -14,18 +14,18 @@ import { modKey, useTokens } from './hooks'
 import { Kbd, Menu, type MenuItem } from './Menu'
 import { Spinner } from './Tool'
 import { splitDirBase } from '../lib/paths'
-import { maskOutput } from '../lib/mask' // INV-7i
-import { FileEditor } from './FileEditor' // FE-a
+import { maskOutput } from '../lib/mask'
+import { FileEditor } from './FileEditor'
 
 /** set by App: opens the peek panel; absent means refs stay plain text */
-export const PeekCtx = createContext<{ open(t: PeekTarget): void; cwd?: string; /** FE-a: the open chat (edits are its restore points) */ sessionId?: string } | null>(null)
+export const PeekCtx = createContext<{ open(t: PeekTarget): void; cwd?: string; /** the open chat (edits are its restore points) */ sessionId?: string } | null>(null)
 
 const HIGHLIGHT_MAX_LINES = 4000
 const HIGHLIGHT_MAX_BYTES = 400_000
 
 /** tool output with file:line references turned into links */
 export function LinkedOutput({ text: raw, tool, file, cwd, className }: { text: string; tool?: string; file?: string; cwd?: string; className?: string }) {
-  const text = useMemo(() => maskOutput(raw), [raw]) // INV-7i: a tool's output masked for display (a Read of .env too)
+  const text = useMemo(() => maskOutput(raw), [raw]) // a tool's output masked for display (a Read of.env too)
   const ctx = useContext(PeekCtx)
   const base = cwd ?? ctx?.cwd
   const lines = useMemo(() => (ctx ? linkOutput(text, { cwd: base, file }) : null), [text, base, file, !!ctx])
@@ -65,7 +65,7 @@ export function RefCode({ children }: { children?: ReactNode }) {
   )
 }
 
-// titles are English keys, translated where shown (BL-107b(3d))
+// titles are English keys, translated where shown ((3d))
 const REFUSAL: Record<string, { title: string; icon: ReactNode }> = {
   outside: { title: 'Outside this workspace', icon: <ShieldBan size={22} /> },
   secret: { title: 'Hidden: looks like a secrets file', icon: <Lock size={22} /> },
@@ -101,9 +101,9 @@ export function FilePeekPanel({
   onGoTo(): void
   /** bumps when a turn ends so edits by the agent show up */
   refreshKey?: unknown
-  /** BL-106c: return to where the peek was opened from (Git panel, review dialog) */
+  /** return to where the peek was opened from (Git panel, review dialog) */
   onFrom?(from: PeekFrom): void
-  /** BL-106d: hand the find bar's query to the workspace Search panel */
+  /** hand the find bar's query to the workspace Search panel */
   onSearchAll?(q: string, opts: FindOpts): void
 }) {
   const [res, setRes] = useState<{ path: string; data?: FilePeekResponse; error?: string } | null>(null)
@@ -111,12 +111,12 @@ export function FilePeekPanel({
   const [reload, setReload] = useState(0)
   const body = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
-  // BL-106b: find in file, go to line, external editor, "updated" note on live refresh
+  // find in file, go to line, external editor, "updated" note on live refresh
   const [find, setFind] = useState<{ q: string; opts: FindOpts; cur: number; focus: number } | null>(null)
   const [goto, setGoto] = useState<string | null>(null)
   const [note, setNote] = useState<{ text: string; tone?: 'err' } | null>(null)
   const findInput = useRef<HTMLInputElement>(null)
-  // FE-a: editing this file (per path; leaving keeps the draft in lib/file-edit)
+  // editing this file (per path; leaving keeps the draft in lib/file-edit)
   const sessionId = useContext(PeekCtx)?.sessionId
   const [editing, setEditing] = useState<string | null>(null)
   useEffect(() => {
@@ -158,7 +158,7 @@ export function FilePeekPanel({
     el?.scrollIntoView({ block: 'center' })
   }, [!!ok, ok?.path, target.path, target.line, target.nonce])
 
-  // BL-106c: edits made outside the agent (another editor, git checkout) reload the peek too — a cheap stat poll
+  // edits made outside the agent (another editor, git checkout) reload the peek too — a cheap stat poll
   // while the window is visible; a file that was missing reloads once it appears
   const shownStat = data ? (data.ok ? { mtimeMs: data.mtimeMs, size: data.size } : data.code === 'missing' ? ('missing' as const) : undefined) : undefined
   const shownKey = shownStat === 'missing' ? 'missing' : shownStat ? `${shownStat.mtimeMs}:${shownStat.size}` : ''
@@ -240,7 +240,7 @@ export function FilePeekPanel({
       const ms = ok ? findInLines(lines, q, o).matches : []
       return { q, opts: o, cur: Math.max(0, matchFrom(ms, target.line ?? topLine(body.current))), focus: (f?.focus ?? 0) + 1 }
     })
-  // BL-106d: a Search in files result opens with its query in the find bar, on the match at the target line
+  // a Search in files result opens with its query in the find bar, on the match at the target line
   useEffect(() => {
     const tf = target.find
     if (!ok || !tf?.q) return
@@ -579,7 +579,7 @@ export function FilePeekPanel({
   )
 }
 
-/** BL-107b(3d): the mark noun for the marks bar, singular and plural, in the UI language */
+/** (3d): the mark noun for the marks bar, singular and plural, in the UI language */
 const MARK_WORDS: Record<string, [string, string]> = {
   reference: ['reference', 'references'],
   definition: ['definition', 'definitions'],

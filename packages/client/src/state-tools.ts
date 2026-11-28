@@ -1,9 +1,9 @@
-// BL-342-p15: Task / hook / AskUserQuestion tool helpers of the chat state (moved verbatim from state.ts; state.ts re-exports them)
+// Task / hook / AskUserQuestion tool helpers of the chat state (moved verbatim from state.ts; state.ts re-exports them)
 import type { QuestionAnswerBody } from '@ode/server'
 import type { SubagentInfo, ToolItem } from './state'
 
 export const TASK_TOOL = 'Task'
-/** BL-115c: a Task started with `run_in_background` whose call already returned (the helper runs on its own) */
+/** a Task started with `run_in_background` whose call already returned (the helper runs on its own) */
 export const isBackgroundTask = (t: ToolItem) => t.name === TASK_TOOL && t.input?.run_in_background === true && t.status !== 'running' && t.status !== 'awaiting'
 
 /** Split a Task result into the child's report and its stats footer. */

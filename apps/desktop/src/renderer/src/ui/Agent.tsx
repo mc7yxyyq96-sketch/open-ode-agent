@@ -42,7 +42,7 @@ export function agentStats(a: NonNullable<ToolItem['agent']>): string {
  * A Task call: the sub-agent's role and job, its own tool calls (approvals included) while it works,
  * then its report. Open while running or waiting on you; folds to a one-line summary when done.
  */
-export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; renderSteps: (items: ToolItem[]) => ReactNode; /** show this child's own transcript in the Agents panel */ onOpen?: (id: string) => void; /** BL-115c: the background helper id (h-N) when run_in_background */ helperId?: string }) {
+export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; renderSteps: (items: ToolItem[]) => ReactNode; /** show this child's own transcript in the Agents panel */ onOpen?: (id: string) => void; /** the background helper id (h-N) when run_in_background */ helperId?: string }) {
   const a = t.agent
   const background = t.input?.run_in_background === true
   const ps = taskState(t)
@@ -62,7 +62,7 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
   const open = awaiting || (userOpen ?? running)
   const Icon = ROLE_ICON[role] ?? Bot
   const rawReport = skipped ? undefined : (a?.summary ?? (t.output && !a ? t.output : undefined))
-  // BL-107b slice 9: core's footer line and notes read in the UI language (the model saw the English)
+  // core's footer line and notes read in the UI language (the model saw the English)
   const report = rawReport && localizeReport(rawReport, roleName)
   const peek = !open && report ? report.replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim() : ''
   const live = steps.filter((c) => c.status !== 'running' && c.status !== 'awaiting').length

@@ -1,4 +1,4 @@
-// BL-070c tree-sitter: the Code index page says which parser reads declarations ("Reading declarations": built-in
+// tree-sitter: the Code index page says which parser reads declarations ("Reading declarations": built-in
 // scanner, or tree-sitter with how many files fell back to the scanner). Copy is checked in English and Chinese.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'

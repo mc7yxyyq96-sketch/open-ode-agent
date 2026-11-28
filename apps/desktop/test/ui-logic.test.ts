@@ -30,7 +30,7 @@ describe('groupRows', () => {
     expect((rows[3] as any).item.id).toBe('6')
   })
 
-  it('keeps a Read that returned an image out of the explore group so its thumbnail shows (BL-061b)', () => {
+  it('keeps a Read that returned an image out of the explore group so its thumbnail shows', () => {
     const img = { ...(tool('2', 'Read', { file_path: 'shot.png' }) as any), images: [{ path: '/w/shot.png', mediaType: 'image/png' }] }
     const rows = groupRows([tool('1', 'Read', { file_path: 'a.js' }), img, tool('3', 'Read', { file_path: 'b.js' }), tool('4', 'Grep', { pattern: 'x' })])
     expect(rows.map((r) => r.kind)).toEqual(['item', 'item', 'explore'])

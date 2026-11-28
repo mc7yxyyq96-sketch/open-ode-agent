@@ -1,4 +1,4 @@
-// BL-309b: code-nav / LSP tool schemas stay out of the model list until LoadCodeTools
+// code-nav / LSP tool schemas stay out of the model list until LoadCodeTools
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -65,7 +65,7 @@ describe('createDeferCodeTools filter', () => {
   })
 })
 
-describe('BL-309b session offers LoadCodeTools instead of 11 schemas', () => {
+describe('session offers LoadCodeTools instead of 11 schemas', () => {
   it('first step: deferred tools absent, LoadCodeTools present; payload much smaller than full list', async () => {
     const full = new ScriptedMockModel({ turns: [[{ text: 'full' }]] })
     const def = new ScriptedMockModel({ turns: [[{ text: 'def' }]] })
@@ -136,7 +136,7 @@ describe('BL-309b session offers LoadCodeTools instead of 11 schemas', () => {
 
 })
 
-describe('BL-309b prompt text', () => {
+describe('prompt text', () => {
   it('guidelines point at LoadCodeTools before unlock and list RepoMap after', async () => {
     const record: any[] = []
     const model = new ScriptedMockModel({

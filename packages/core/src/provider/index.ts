@@ -21,7 +21,7 @@ export * from './retired'
 export * from './self-hosted'
 
 export type BuiltinProviderId = 'anthropic' | 'openai' | 'deepseek' | 'mock'
-/** A built-in provider or a saved connection (`conn:<id>`, BL-050b). */
+/** A built-in provider or a saved connection (`conn:<id>`). */
 export type ProviderId = BuiltinProviderId | ConnectionProviderId
 export const PROVIDERS: BuiltinProviderId[] = ['anthropic', 'openai', 'deepseek', 'mock']
 
@@ -45,7 +45,7 @@ export const KNOWN_MODELS: Record<BuiltinProviderId, string[]> = {
 }
 
 /**
- * BL-MODE-6: the model a Coding chat starts with when the user has not picked one for coding yet (a strong coder;
+ * the model a Coding chat starts with when the user has not picked one for coding yet (a strong coder;
  * the Assistant keeps `DEFAULT_MODELS`, the fast everyday pick). Only used when the provider lists it.
  */
 export const CODING_MODELS: Record<BuiltinProviderId, string> = {
@@ -55,7 +55,7 @@ export const CODING_MODELS: Record<BuiltinProviderId, string> = {
   mock: 'scripted',
 }
 
-/** BL-MODE-6: the coding preset among `models`: the built-in pick, else a model named like a coder (`*coder*`, `*codex*`), else none. */
+/** the coding preset among `models`: the built-in pick, else a model named like a coder (`*coder*`, `*codex*`), else none. */
 export function codingModelOf(provider: string, models: string[]): string | undefined {
   const preset = isBuiltinProvider(provider) ? CODING_MODELS[provider] : undefined
   if (preset && models.includes(preset)) return preset
@@ -73,7 +73,7 @@ export * from './vendors'
 
 /**
  * Thinking levels a provider accepts via `ModelOptions.thinking` (empty = no control; the API default is used).
- * Saved connections (BL-052) need their preset/protocol: pass the connection, or get [].
+ * Saved connections need their preset/protocol: pass the connection, or get [].
  */
 export function thinkingLevels(
   provider: ProviderId,
@@ -95,7 +95,7 @@ export function thinkingLevels(
 }
 
 /**
- * BL-052b: models of a provider whose thinking levels differ from the provider's own list
+ * models of a provider whose thinking levels differ from the provider's own list
  * (e.g. GLM-5 can't turn thinking off, Gemini 3 has low/high only, GPT-6 adaptive has low..max). Empty when none differ.
  */
 export function modelThinkingOverrides(
@@ -133,13 +133,13 @@ export interface ModelOptions {
   mockScript?: MockScript | string
   mockChunkDelayMs?: number
   env?: NodeJS.ProcessEnv
-  /** Thinking: 'off' disables it, 'low' | 'high' | 'max' enables it with that effort (DeepSeek, and saved connections per vendor, BL-052). Unset = API default. Mock: 'off' drops scripted reasoning. */
+  /** Thinking: 'off' disables it, 'low' | 'high' | 'max' enables it with that effort (DeepSeek, and saved connections per vendor). Unset = API default. Mock: 'off' drops scripted reasoning. */
   thinking?: ThinkingLevel
   /** custom fetch (tests, proxies) */
   fetch?: typeof globalThis.fetch
-  /** BL-050b: looks up a saved connection (with its key) for `conn:<id>` providers */
+  /** looks up a saved connection (with its key) for `conn:<id>` providers */
   resolveConnection?: (id: string) => ResolvedConnection | undefined
-  /** BL-291: override sticky session-affinity routing (default true unless disabled on the connection or via *_SESSION_AFFINITY=0) */
+  /** override sticky session-affinity routing (default true unless disabled on the connection or via *_SESSION_AFFINITY=0) */
   sessionAffinity?: boolean
 }
 
@@ -257,7 +257,7 @@ function createConnectionModel(o: ModelOptions, provider: ConnectionProviderId):
   const modelId = raw ? rewriteModelId(raw, c.preset, c.baseURL) : raw
   if (!modelId) throw new Error(`Connection "${c.name}" has no enabled models. Refresh or add one on the Connections page.`)
   // re-resolved per request: a key saved or a URL edited later applies to the running session
-  // BL-MINIMAX-M3: rewrite retired ids so a saved MiniMax-M2 session keeps calling the current model
+  // rewrite retired ids so a saved MiniMax-M2 session keeps calling the current model
   return { model: liveConnectionModel(() => usableConnection(o, provider), modelId, { fetch: o.fetch, thinking: o.thinking }), id: `${provider}/${modelId}` }
 }
 

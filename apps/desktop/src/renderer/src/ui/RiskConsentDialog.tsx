@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import { riskAckOk, riskText, type RiskSwitch } from '../lib/risk'
 
 /**
- * SA-17: the warning shown before a risk switch turns on. It says what can happen, the safer way, and how to turn
+ * the warning shown before a risk switch turns on. It says what can happen, the safer way, and how to turn
  * it off. A high-level switch needs the box ticked and its name typed; Enter never confirms, Esc cancels.
  */
 export function RiskConsentDialog(props: { sw: RiskSwitch; error?: string; onConfirm(ack: string): void; onClose(): void }) {

@@ -8,7 +8,7 @@ import { Kbd } from './Menu'
 import { HookChips } from './HooksView'
 import { t, tmap } from '../i18n'
 
-// BL-029b Goal mode: the start dialog, the goal card, round dividers and verdict rows.
+// Goal mode: the start dialog, the goal card, round dividers and verdict rows.
 
 const MODES: PlanExecuteMode[] = ['default', 'acceptEdits', 'auto']
 const MODE_HINT: Record<PlanExecuteMode, string> = tmap({

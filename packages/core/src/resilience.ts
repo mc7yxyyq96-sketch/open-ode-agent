@@ -20,7 +20,7 @@ export {
 } from './model-errors'
 
 /**
- * Stream resilience (BL-030): which model-call failures are worth retrying, how long to wait, a per-session
+ * Stream resilience: which model-call failures are worth retrying, how long to wait, a per-session
  * retry budget, and a guard against a model stuck repeating the same tool call.
  */
 
@@ -39,11 +39,11 @@ export interface StreamSettings {
   /** longest backoff delay (default 30 000 ms; a server's Retry-After is honoured up to 60 000 ms) */
   maxDelayMs?: number
   /**
-   * BL-301b: when the retries run out in the middle of a turn that already did work (step 2+), wait this many more times
+   * when the retries run out in the middle of a turn that already did work (step 2+), wait this many more times
    * for the connection to come back before giving up (default 2; 0 = off)
    */
   resumeTries?: number
-  /** BL-301b: first of those longer waits, doubled each time (default 20 000 ms → 20 s, 40 s) */
+  /** first of those longer waits, doubled each time (default 20 000 ms → 20 s, 40 s) */
   resumeDelayMs?: number
 }
 

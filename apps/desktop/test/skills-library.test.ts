@@ -11,7 +11,7 @@ const sk = (o: Partial<LibrarySkillSummary> & Pick<LibrarySkillSummary, 'name' |
   ...o,
 })
 
-describe('skills library helpers (BL-382a)', () => {
+describe('skills library helpers', () => {
   it('groups in layer order and filters by query', () => {
     const list = [sk({ name: 'a', layer: 'builtin' }), sk({ name: 'b', layer: 'project' }), sk({ name: 'c', layer: 'user', description: 'weekly report' })]
     expect(groupByLayer(list).map((g) => g.layer)).toEqual(['project', 'user', 'builtin'])
@@ -26,7 +26,7 @@ describe('skills library helpers (BL-382a)', () => {
 })
 
 
-describe('skills library polish (BL-386)', () => {
+describe('skills library polish', () => {
   it('formats version and updatedAt', () => {
     expect(skillMetaLine({})).toBeUndefined()
     expect(skillMetaLine({ version: 2 })).toBe('v2')

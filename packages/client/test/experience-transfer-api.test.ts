@@ -6,7 +6,7 @@ import { loadExperience, promoteExperience, recordSuccessfulRun } from '@ode/cor
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-180: GET /api/experience/export and POST /api/experience/import
+// GET /api/experience/export and POST /api/experience/import
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -20,7 +20,7 @@ async function boot(home: string) {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('experience export / import over the API (BL-180)', () => {
+describe('experience export / import over the API', () => {
   it('exports active lessons, imports them elsewhere as candidates, approves the ready ones on request', async () => {
     const home = tmp('exp-xa-home-')
     const proj = tmp('exp-xa-proj-')

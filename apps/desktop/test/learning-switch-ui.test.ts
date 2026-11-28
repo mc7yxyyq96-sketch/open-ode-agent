@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// BL-204: per-chat memory / lessons switches work while the agent works, and the chat row that says
+// per-chat memory / lessons switches work while the agent works, and the chat row that says
 // the switch reached the agent at its next step (`learning.switched`).
 import { applyEvent, emptyState } from '@ode/client'
 import fs from 'node:fs'
@@ -131,7 +131,7 @@ describe('the app wiring (desktop)', () => {
 })
 
 
-describe('zh (BL-204)', () => {
+describe('zh', () => {
   it('every new desktop string has a translation', () => {
     for (const k of [
       'Switching at the agent’s next step…',

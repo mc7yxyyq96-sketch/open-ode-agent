@@ -1,4 +1,4 @@
-// BL-342-p15: state.ts split — the moved helpers are the same objects through state.ts and the package index,
+// state.ts split — the moved helpers are the same objects through state.ts and the package index,
 // the internal hookItem stays private, and the new files never import state.ts at runtime (type-only, no cycle).
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,7 +12,7 @@ import * as tools from '../src/state-tools'
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src')
 
-describe('BL-342-p15 state.ts split', () => {
+describe('state.ts split', () => {
   it('re-exports every moved helper unchanged', () => {
     const moved = { ...lessons, ...goal, ...tools } as Record<string, unknown>
     const pub = Object.keys(moved).filter((k) => k !== 'hookItem')

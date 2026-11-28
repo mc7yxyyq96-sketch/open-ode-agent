@@ -8,7 +8,7 @@ import { serverError } from '../lib/core-text'
 const kb = (n: number | null) => (n === null ? t('(none)') : n < 1024 ? `${n} B` : `${Math.round(n / 1024)} KB`)
 
 /**
- * INV-2f 「时光倒流」: a file's diff preview in the rewind / attempt dialogs and the timeline (now → after going back).
+ * 「时光倒流」: a file's diff preview in the rewind / attempt dialogs and the timeline (now → after going back).
  * Collapsed by default; read from the server only when opened. The server caps it, summarizes binary / huge files
  * and hides secret-looking values.
  */

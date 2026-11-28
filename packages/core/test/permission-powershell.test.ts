@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PermissionEngine } from '../src/permission/engine'
 import { commandForms, splitCmdCommand, splitPowerShellCommand, windowsSafetyCheck } from '../src/permission/ps-parse'
 
-// BL-213: PowerShell / cmd.exe aware permission rules (Windows without Git Bash runs Bash-tool commands in PowerShell)
+// PowerShell / cmd.exe aware permission rules (Windows without Git Bash runs Bash-tool commands in PowerShell)
 const cwd = path.join(os.tmpdir(), 'bl213-proj')
 const ps = (rules: { allow?: string[]; ask?: string[]; deny?: string[] } = {}, mode: 'default' | 'auto' = 'default') =>
   new PermissionEngine({ cwd, rules, mode, shell: 'powershell' })

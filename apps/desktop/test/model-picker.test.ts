@@ -9,8 +9,8 @@ const off: PickerProvider = { id: 'conn:c_off', label: 'Off one', models: ['x'],
 const nokey: PickerProvider = { id: 'conn:c_g', label: 'Gemini', models: ['gemini-2.5-pro'], available: false, keyEnv: 'GEMINI_API_KEY', connection: { id: 'c_g', preset: 'gemini', protocol: 'gemini', enabled: true, keySource: 'missing' } }
 const empty: PickerProvider = { id: 'conn:c_e', label: 'Empty', models: [], available: false, connection: { id: 'c_e', preset: 'ollama', protocol: 'openai-chat', enabled: true, keySource: 'none' } }
 
-describe('model picker groups (BL-050b)', () => {
-  it('lists only usable providers (t186u): no keyless built-ins, off/empty connections or an unrunnable mock', () => {
+describe('model picker groups', () => {
+  it('lists only usable providers: no keyless built-ins, off/empty connections or an unrunnable mock', () => {
     const items = modelPickerItems([ds, oa, mock, kimi, off, nokey, empty], 'conn:c_k|kimi-k2')
     expect([...new Set(items.map((i) => i.section))]).toEqual(['DeepSeek (proxy)', 'Kimi'])
     expect(items.map((i) => i.id)).toEqual(['deepseek|deepseek-flash', 'deepseek|deepseek-v4-pro', 'conn:c_k|kimi-k2'])

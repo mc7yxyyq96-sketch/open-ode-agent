@@ -1,4 +1,4 @@
-// BL-395j: DELETE /api/skills/library moves the skill to the trash; GET / restore / delete-for-good routes
+// DELETE /api/skills/library moves the skill to the trash; GET / restore / delete-for-good routes
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -12,7 +12,7 @@ afterEach(async () => {
 })
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 
-describe('BL-395j skills trash API', () => {
+describe('skills trash API', () => {
   it('remove → trashed id → listed → restore; other projects are not listed nor restorable; purge', async () => {
     const home = tmp('sta-home-')
     const cwd = tmp('sta-cwd-')

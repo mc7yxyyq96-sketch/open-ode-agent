@@ -1,7 +1,7 @@
 import { PLAN_STATE_LABEL, type PlanGraph, type PlanGraphNode, type PlanNodeState } from '@ode/client'
 import { t, tmap } from '../i18n'
 
-// BL-028: pure helpers behind the plan graph and the agent card's acceptance checklist.
+// pure helpers behind the plan graph and the agent card's acceptance checklist.
 
 /** the report marks a criterion as met: a line naming it (or its start) that says "met" and not "not met" */
 export function acceptanceMet(report: string, criterion: string): boolean {
@@ -12,7 +12,7 @@ export function acceptanceMet(report: string, criterion: string): boolean {
     .some((l) => l.includes(key) && /\b(met|pass(ed)?|done|yes)\b|✅|✓/.test(l) && !/\bnot met\b|\bunmet\b|✗|❌/.test(l))
 }
 
-/** BL-107b(7): node state labels in the UI language (the client table stays English) */
+/** (7): node state labels in the UI language (the client table stays English) */
 export const PLAN_STATE: Record<PlanNodeState, string> = tmap({ ...PLAN_STATE_LABEL })
 
 /** "{n} running" per state, for the summary line */

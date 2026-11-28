@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { applyRewind, autoPruneSnapshots, createSession, formatSnapshotBytes, MemorySessionStore, pruneSnapshots, ScriptedMockModel, snapshotStorage, SqliteSessionStore, type MockScript, type SessionStore } from '../src'
 
-// INV-2g 「时光倒流」 slice 7: snapshot storage caps (per chat / global / restore-point age), records only
+// 「时光倒流」 snapshot storage caps (per chat / global / restore-point age), records only
 let dir: string
 let store: SqliteSessionStore | undefined
 const KB = 1024
@@ -35,7 +35,7 @@ const filesOnDisk = () => {
   return out
 }
 
-describe('INV-2g snapshot storage caps', () => {
+describe('snapshot storage caps', () => {
   it('measures storage per chat (shared blobs count in each) and in total', async () => {
     store = new SqliteSessionStore(path.join(dir, 's.db'))
     const shared = big('s')

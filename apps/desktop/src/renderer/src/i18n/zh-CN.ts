@@ -1,5 +1,5 @@
 /**
- * 简体中文 UI catalogue (BL-107a). Keys are the English UI text; a missing key falls back to English.
+ * 简体中文 UI catalogue. Keys are the English UI text; a missing key falls back to English.
  * Keep `{placeholders}` identical to the key (test/i18n.test.ts checks).
  */
 import { ZH_AFFINITY } from './zh-affinity'
@@ -386,7 +386,7 @@ export const ZH_CN: Record<string, string> = {
   "navigate": "选择",
   "run": "运行",
   "shortcuts": "快捷键",
-  // BL-107b(1): About & updates, Memory, Experience, Extensions, Marketplace, Connection detail, Remote
+  // (1): About & updates, Memory, Experience, Extensions, Marketplace, Connection detail, Remote
   "Turned off; sessions won’t use it": "已关闭；会话不会使用它",
   "Needs key": "需要密钥",
   "Add a key": "添加密钥",
@@ -727,7 +727,7 @@ export const ZH_CN: Record<string, string> = {
   "Undone": "已撤销",
   "Restored": "已恢复",
   "Imported": "已导入",
-  // BL-111: daily spend limit
+  // daily spend limit
   "Over your daily limit: {spent} of {cap} today · warn only, requests still go through": "已超出每日限额：今天 {spent} / {cap} · 仅提醒，请求照常发送",
   "{pct}% of your daily limit used: {spent} of {cap} today": "已用每日限额的 {pct}%：今天 {spent} / {cap}",
   "Usage": "用量",
@@ -754,7 +754,7 @@ export const ZH_CN: Record<string, string> = {
   "Off: warn only, requests still go through": "关闭：仅提醒，请求照常发送",
   "{n} calls today have no price and are not counted": "今天有 {n} 次调用没有价格，未计入",
   "Not sent: today’s paid spend reached your daily limit and hard stop is on. Raise the limit or turn hard stop off in Usage, or send after midnight.": "未发送：今天的付费花费已达每日限额，且已开启硬性停止。请在“用量”中提高限额或关闭硬性停止，或在午夜后再发送。",
-  // BL-107b slice 2: chat transcript chrome
+  // chat transcript chrome
   "Sent while the agent was working; added to the running turn": "在代理工作时发送，已加入正在进行的回合",
   "Steered": "已插话",
   "Rewind code and/or conversation to before this message": "将代码和/或对话回退到这条消息之前",
@@ -912,7 +912,7 @@ export const ZH_CN: Record<string, string> = {
   "Held back a quick second press — read this one first": "已拦下连按的第二下 — 先看清这一条",
   "Adds the rule {rule} for this session": "为本会话添加规则 {rule}",
   "Always allow": "始终允许",
-  // BL-280: "always allow" for commands outside the sandbox
+  // "always allow" for commands outside the sandbox
   "This project (this computer)": "此项目（仅本机）",
   "This project (shared with the repo)": "此项目（随仓库共享）",
   "All projects": "所有项目",
@@ -1026,7 +1026,7 @@ export const ZH_CN: Record<string, string> = {
   "Open this sub-agent's transcript in the side panel": "在侧边栏打开这个子代理的记录",
   "Starts once {deps} reports done; its report is added to the brief.": "在 {deps} 报告完成后开始；其报告会加入任务说明。",
   "Starts once {deps} report done; their reports are added to the brief.": "在 {deps} 报告完成后开始；它们的报告会加入任务说明。",
-  // BL-107b slice 3a: side panels, jobs, search, permissions, toasts, shortcuts, tool outcomes
+  // side panels, jobs, search, permissions, toasts, shortcuts, tool outcomes
   "Could not rename: {error}": "无法重命名：{error}",
   "Archived “{title}”": "已归档“{title}”",
   "Restored “{title}”": "已恢复“{title}”",
@@ -1233,7 +1233,7 @@ export const ZH_CN: Record<string, string> = {
   "connecting": "连接中",
   "disabled": "已禁用",
   "Done": "完成",
-  // BL-107b slice 3b: Git panel, worktrees, hooks, review, usage, sandbox, goal
+  // Git panel, worktrees, hooks, review, usage, sandbox, goal
   "Merge conflicts": "合并冲突",
   "Staged": "已暂存",
   "Changes": "更改",
@@ -1554,7 +1554,7 @@ export const ZH_CN: Record<string, string> = {
   "Your choice": "你的选择",
   "Saved as your choice. The default here is {mode}": "已保存为你的选择。此处的默认值是{mode}",
   ".": "。",
-  // BL-209: Windows sandbox fallback and translated sandbox reasons
+  // Windows sandbox fallback and translated sandbox reasons
   "Windows has no OS sandbox for the agent yet": "Windows 上暂时没有可供智能体使用的系统沙箱",
   "Keep the sandbox Off: approvals still apply, and the agent asks before each command unless you allowed it. For a real sandbox, run the Ode Agent CLI inside WSL2 (Linux), where bubblewrap works.": "请保持沙箱为“关闭”：审批照常生效，除非你已允许，智能体每次运行命令前都会先问你。如需真正的沙箱，可在 WSL2（Linux）里运行 Ode Agent 命令行版，那里可以使用 bubblewrap。",
   "no OS sandbox on {platform} yet": "{platform} 上暂时没有系统沙箱",
@@ -1673,7 +1673,7 @@ export const ZH_CN: Record<string, string> = {
   "More rounds": "增加轮数",
   ". Check commands run without asking — you typed them.": "。检查命令无需询问即可运行——它们是你亲自输入的。",
   "Start goal": "开始目标",
-  // BL-112: agent reply language
+  // agent reply language
   "Interface": "界面",
   "Agent replies": "智能体回复",
   "Follow interface": "跟随界面语言",
@@ -1681,7 +1681,7 @@ export const ZH_CN: Record<string, string> = {
   "fixed": "固定",
   "This folder pins {name}": "此文件夹固定为 {name}",
   "Agent replies: {name}": "智能体回复：{name}",
-  // BL-107b slice 3c: browser panel, GitHub views, palette hints
+  // browser panel, GitHub views, palette hints
   "Could not {action}: {error}": "无法{action}：{error}",
   "not a repo": "不是仓库",
   "Yours": "你的",
@@ -1724,7 +1724,7 @@ export const ZH_CN: Record<string, string> = {
   "fork": "派生",
   "copy": "复制",
   "export": "导出",
-  // BL-107b slice 3d: code peek, code tool args, plugin hooks, role models, vision relay, external agents
+  // code peek, code tool args, plugin hooks, role models, vision relay, external agents
   " in {path}": " 位于 {path}",
   " · depth {n}": " · 深度 {n}",
   " · all possible": " · 含可能的调用",
@@ -1907,7 +1907,7 @@ export const ZH_CN: Record<string, string> = {
   "Command is too long": "命令太长",
   "Open in {editor}": "在 {editor} 中打开",
   "Open with {editor}": "用 {editor} 打开",
-  // BL-109d: Evals page
+  // Evals page
   "Evals": "评测",
   "Saved eval runs": "已保存的评测运行",
   "Time": "耗时",
@@ -1930,7 +1930,7 @@ export const ZH_CN: Record<string, string> = {
   "docs": "文档",
   "hard": "困难",
   "smoke": "冒烟",
-  // BL-109f: Evals page, compare any two runs
+  // Evals page, compare any two runs
   "auto": "自动",
   "Nothing": "不对比",
   "baseline": "基准",
@@ -1938,13 +1938,13 @@ export const ZH_CN: Record<string, string> = {
   "Passed": "通过",
   "{n} turn": "{n} 轮",
   "{n} turns": "{n} 轮",
-  // BL-109g: Run mock evals button + job card
+  // Run mock evals button + job card
   "{n} skipped": "跳过 {n} 个",
   "Hide output": "隐藏输出",
   "Show output": "显示输出",
-  // BL-300b2: Run gate (free mock regression gate) + gate report
+  // Run gate (free mock regression gate) + gate report
   "gate": "门禁",
-  // BL-107b slice 4: images, vision relay, plugin installer, marketplace notes, lesson chip
+  // images, vision relay, plugin installer, marketplace notes, lesson chip
   "“{ref}” is not a valid branch, tag or commit.": "“{ref}” 不是有效的分支、标签或提交。",
   "Git · default branch": "Git · 默认分支",
   "Folder": "文件夹",
@@ -2034,7 +2034,7 @@ export const ZH_CN: Record<string, string> = {
   "{n} lessons are ready for your approval.": "{n} 条经验等待你批准。",
   "Forgotten. The agent may propose it again.": "已忘记。智能体之后可能会再次提出。",
   "Undone ({what}).": "已撤销（{what}）。",
-  // BL-113a: scheduled tasks
+  // scheduled tasks
   "Daily": "每天",
   "Date": "日期",
   "Delete {name}": "删除 {name}",
@@ -2052,7 +2052,7 @@ export const ZH_CN: Record<string, string> = {
   "minutes": "分钟",
   "Ode Agent was closed": "Ode Agent 当时未打开",
   "the turn failed": "这一轮失败了",
-  // BL-107b slice 5: notifications inbox, usage chip, plugin errors, session plugin picker
+  // notifications inbox, usage chip, plugin errors, session plugin picker
   "{title} — test": "{title} — 测试",
   "Notifications are on": "通知已开启",
   "This is how a finished run or an approval request will look.": "运行完成或需要批准时，通知就会是这个样子。",
@@ -2168,7 +2168,7 @@ export const ZH_CN: Record<string, string> = {
   "None": "无",
   "New sessions in this folder start with this pick": "此文件夹中的新会话将使用这个选择",
   "Use for new sessions in this folder": "用于此文件夹中的新会话",
-  // BL-107b slice 6: downloads, PDF dialog, find bar, picker, queue, rewind, marketplace browse, settings notice
+  // downloads, PDF dialog, find bar, picker, queue, rewind, marketplace browse, settings notice
   "No matches": "无匹配",
   "Not installed": "未安装",
   "Update": "更新",
@@ -2261,7 +2261,7 @@ export const ZH_CN: Record<string, string> = {
   "Every message and step you can go back to, with diffs, and the restore points (undo / redo)": "可以回到的每条消息和每一步（带差异预览），以及还原点（撤销 / 重做）",
   "Step rewind": "单步回退",
   "Undone rewind": "已撤销的回退",
-  // FE-a: editable file panel
+  // editable file panel
   "A Read deny rule in your settings covers this file.": "设置里的 Read 拒绝规则覆盖了这个文件。",
   "An Edit deny rule in your settings covers this file.": "设置里的 Edit 拒绝规则覆盖了这个文件。",
   "Back to read-only": "回到只读查看",
@@ -2317,7 +2317,7 @@ export const ZH_CN: Record<string, string> = {
   "Restore points": "还原点",
   "Messages": "消息",
   "Nothing to go back to yet.": "还没有可以回到的地方。",
-  // INV-5d 把一次操作变成技能
+  // 把一次操作变成技能
   "Dry run": "试跑验证",
   "Kind": "类型",
   "Parameter": "参数",
@@ -2330,7 +2330,7 @@ export const ZH_CN: Record<string, string> = {
   "web address": "网址",
   "deletes files": "会删除文件",
   "runs outside the sandbox": "在沙箱外运行",
-  // NS-c 可对话的子会话（桌面）
+  // 可对话的子会话（桌面）
   "Where you are": "当前位置",
   "Main chat": "主对话",
   "{n} follow-ups": "追问 {n} 次",
@@ -2411,7 +2411,7 @@ export const ZH_CN: Record<string, string> = {
   "Too large": "太大",
   "Narrow": "窄",
   "Wide": "宽",
-  // BL-107b slice 7: Annotations, BestOf, PlanDoc, PlanGraph, Sketch, Widget, PDF summary
+  // Annotations, BestOf, PlanDoc, PlanGraph, Sketch, Widget, PDF summary
   "default model": "默认模型",
   "no check": "不检查",
   "Interrupted": "已中断",
@@ -2508,9 +2508,8 @@ export const ZH_CN: Record<string, string> = {
   "Approve each edit and command": "每次修改和命令都需批准",
   "Edits apply; commands still ask": "修改直接生效；命令仍需询问",
   "Run without asking (rules still apply)": "无需询问直接运行（规则仍然生效）",
-  // BL-113d
   "set up": "已设置",
-  // BL-107b slice 8: best-of reasons, starter prompts
+  // best-of reasons, starter prompts
   ", +{n} more": " 等另外 {n} 个",
   "{n} in code": "代码中 {n} 处",
   "No tests found": "未找到测试",
@@ -2530,7 +2529,7 @@ export const ZH_CN: Record<string, string> = {
   "There are {n} TODO/FIXME comments in the code (e.g. {sample}). List them grouped by file with a one-line assessment each, then propose which to tackle first.": "代码中有 {n} 处 TODO/FIXME 注释（例如 {sample}）。按文件分组列出，每条附一句评估，然后建议先处理哪些。",
   "Run `{cmd}` and fix what it reports, starting with real bugs. Keep each fix minimal and rerun until it is clean.": "运行 `{cmd}` 并修复它报告的问题，先修真正的 bug。每处修复尽量小，反复运行直到没有问题。",
   "Write a README.md for {name}: what it is, how to install, build, run and test it, and the project layout. Base every command on the actual files.": "为 {name} 编写 README.md：它是什么、如何安装、构建、运行和测试，以及项目结构。每条命令都要以实际文件为依据。",
-  // BL-107b slice 9: core text for the model, tool results and server errors (lib/core-text.ts)
+  // core text for the model, tool results and server errors (lib/core-text.ts)
   "(The sub-agent hit its step limit; this report may be incomplete.)": "（子代理达到了步数上限，此报告可能不完整。）",
   "(The sub-agent was stopped for repeating the same tool call; this report may be incomplete.)": "（子代理因反复进行相同的工具调用而被停止，此报告可能不完整。）",
   "Interrupted by the user.": "已被用户中断。",
@@ -2591,12 +2590,12 @@ export const ZH_CN: Record<string, string> = {
   "not a directory: {path}": "不是文件夹：{path}",
   "unknown provider {provider}": "未知的模型提供方 {provider}",
   "tok/s": "token/秒",
-  // read aloud (BL-099a)
+  // read aloud
   "online": "在线",
   "Try": "试听",
   "now: on": "当前：开启",
   "now: off": "当前：关闭",
-  // BL-107b slice 10: more core tool result text (lib/core-text.ts localizeToolOutput/localizeJob/localizeDiagHead)
+  // more core tool result text (lib/core-text.ts localizeToolOutput/localizeJob/localizeDiagHead)
   "(empty file)": "（空文件）",
   "(no lines at offset {n})": "（第 {n} 行之后没有内容）",
   "(no new matching lines)": "（没有新的匹配行）",
@@ -2649,7 +2648,7 @@ export const ZH_CN: Record<string, string> = {
   "{path} is a file — RepoMap maps folders. Use Read for a single file.": "{path} 是文件；RepoMap 只处理文件夹，单个文件请用 Read。",
   "{path} is a folder — use RepoMap for folders, CodeOutline for one file.": "{path} 是文件夹；文件夹请用 RepoMap，单个文件请用 CodeOutline。",
   "… [{n} characters left out] …": "… [中间省略 {n} 个字符] …",
-  // BL-099b voice input
+  // voice input
   "Hide": "隐藏",
   "Not now": "以后再说",
   // VC-a 语音通话
@@ -2657,7 +2656,7 @@ export const ZH_CN: Record<string, string> = {
   "Mute": "静音",
   "Unmute": "取消静音",
   "Interrupt": "打断",
-  // BL-114 side chat
+  // side chat
   "Ask about this chat": "问问这段对话",
   "Side answers see the whole chat and its plan but use no tools and are never added to the chat. You can ask while the agent works.": "旁聊能看到整段对话和计划，但不调用任何工具，也不会加进对话。智能体工作时也可以问。",
   "The side thread is kept until you clear it or close the app; it is not saved.": "旁聊记录会保留到你清空或关闭应用为止，不会保存。",
@@ -2679,7 +2678,7 @@ export const ZH_CN: Record<string, string> = {
   "Open a chat to ask side questions about it.": "打开一个对话后，就能就它提旁聊问题。",
   "Side chat: ask about this chat": "旁聊：问问这段对话",
   "not added to the chat": "不会加进对话",
-  // BL-106e: search context lines + recent searches
+  // search context lines + recent searches
   "Context lines (Alt+L)": "上下文行（Alt+L）",
   "Show lines around each match (Alt+L)": "显示每个匹配前后的行（Alt+L）",
   "Lines before and after": "前后行数",
@@ -2699,7 +2698,7 @@ export const ZH_CN: Record<string, string> = {
   "Conversation": "对话",
   "Allow": "允许",
   "Queue paused": "队列已暂停",
-  // BL-115c slice 2: background helpers panel
+  // background helpers panel
   "Writing the report…": "正在撰写报告…",
   "From an earlier run": "来自上次运行",
   "Stopped when Ode Agent was closed — it won’t pick up again on its own": "Ode Agent 关闭时已停止——不会自行继续",
@@ -2741,7 +2740,7 @@ export const ZH_CN: Record<string, string> = {
   "Background · {id}": "后台 · {id}",
   "Background": "后台",
   "No session": "没有会话",
-  // BL-115a: memory suggestions, pins, filters, export
+  // memory suggestions, pins, filters, export
   "Dismiss (won’t be suggested again)": "忽略（以后不再建议）",
   "Dismiss all": "全部忽略",
   "Dismiss suggestion": "忽略建议",
@@ -2780,14 +2779,14 @@ export const ZH_CN: Record<string, string> = {
   "recalled {n}×": "已检索 {n} 次",
   "said in {n} chats": "在 {n} 个聊天中提到",
   "said in {n} chat": "在 {n} 个聊天中提到",
-  // BL-115b: scheduled-task results
+  // scheduled-task results
   "Results": "结果",
   "No change": "无变化",
   "Result": "结果",
   "Watch": "监测",
   "Quiet": "不通知",
   "Tell me": "通知我",
-  // BL-098: sensitive browser actions
+  // sensitive browser actions
   "Pay on this site?": "在此网站付款？",
   "Send or publish this?": "发送或发布这条内容？",
   "Sign in on this site?": "在此网站登录？",
@@ -2809,7 +2808,7 @@ export const ZH_CN: Record<string, string> = {
   "Don’t": "不要",
   "Approval required: sensitive action on a website": "需要批准：网站上的敏感操作",
   "Allowed once · sensitive action": "已允许一次 · 敏感操作",
-  // BL-115d: connectors
+  // connectors
   "Calendar": "日历",
   "Connectors": "连接器",
   "Email": "邮件",
@@ -2821,7 +2820,7 @@ export const ZH_CN: Record<string, string> = {
   "Subject": "主题",
   "To": "收件人",
   "kept in the OS keychain": "保存在系统钥匙串",
-  // BL-115e assistant space
+  // assistant space
   "Coding": "编程",
   "Assistant": "助手",
   "Space": "空间",
@@ -2832,7 +2831,7 @@ export const ZH_CN: Record<string, string> = {
   "Unmute notification sounds": "开启通知提示音",
   "Experience (learned lessons)": "经验（已学到的教训）",
   "{n} in use": "{n} 条在用",
-  // BL-MODE-4b + BL-composer-slim: layout / tools fold into the + menu
+  // layout / tools fold into the + menu
   "Chat layout": "对话布局",
   "Side by side: chat and files": "并排：对话和文件",
   "Chat focused": "专注对话",
@@ -2844,13 +2843,13 @@ export const ZH_CN: Record<string, string> = {
   "Turn experience learning on": "开启经验学习",
   "New chat": "新对话",
   "New assistant chat": "新建助手对话",
-  // BL-115e slice 2: assistant home "Coming up" / "Recent chats", Remind approval
+  // assistant home "Coming up" / "Recent chats", Remind approval
   "reminders are set only after you approve": "提醒需要你批准后才会设置",
   "Yes": "是",
   "No": "否",
-  // BL-115e slice 2b: today’s calendar on the assistant home
+  // today’s calendar on the assistant home
   "Now": "进行中",
-  // BL-098 slice 2: trusted sites + Playwright preset
+  // trusted sites + Playwright preset
   "posting or sending": "发帖或发送",
   "signing in": "登录",
   "account changes": "修改账户",
@@ -2862,7 +2861,7 @@ export const ZH_CN: Record<string, string> = {
   "Microsoft’s Playwright MCP server: the agent drives its own Chromium (open pages, click, type, fill forms, screenshots). Sensitive actions still ask.": "微软的 Playwright MCP 服务器：智能体操控自己的 Chromium（打开网页、点击、输入、填写表单、截图）。敏感操作仍会询问。",
   "Fresh browser profile each time (no saved logins)": "每次使用全新的浏览器配置（不保存登录）",
   "Hide the browser window (headless)": "隐藏浏览器窗口（无头模式）",
-  // BL-115e slice 3: web search
+  // web search
   "Reading web page": "正在读取网页",
   "Read web page": "已读取网页",
   "Searching the web": "正在搜索网页",
@@ -2879,24 +2878,24 @@ export const ZH_CN: Record<string, string> = {
   "This page has no readable text. It may need JavaScript or a sign-in.": "这个页面没有可读的文字，可能需要 JavaScript 或登录。",
   "Read this web page?": "读取这个网页？",
   "reads a web page on {site}": "读取 {site} 上的网页",
-  // BL-117: steps that didn’t happen (declined → 未…, failed → 无法…)
+  // steps that didn’t happen (declined → 未…, failed → 无法…)
   "You said:": "你说：",
   "Not written": "未写入",
   "Not applied": "未应用",
-  // BL-115e slice 4: repeating reminders, list / change reminders from the chat
+  // repeating reminders, list / change reminders from the chat
   "{n} reminder": "{n} 个提醒",
   "{n} reminders": "{n} 个提醒",
   "none set": "暂无",
   "reminders are changed only after you approve": "提醒需要你批准后才会更改",
-  // BL-120: reminder approval cards in the UI language
+  // reminder approval cards in the UI language
   "Currently": "当前",
-  // BL-121: skip next
+  // skip next
   "Skips": "跳过",
-  // BL-125: skip every time through a day (a holiday week)
+  // skip every time through a day (a holiday week)
   "{n} times": "{n} 次",
-  // BL-126: "Skip until…" picker (a holiday or a week off)
+  // "Skip until…" picker (a holiday or a week off)
   "Checking…": "正在查看…",
-  // BL-129: "Skip from … to …"
+  // "Skip from … to …"
   "From": "从",
   "Until": "到",
   "the next time": "下一次起",
@@ -2909,16 +2908,16 @@ export const ZH_CN: Record<string, string> = {
   "Helper {ids} finished — not continuing on its own after 3 automatic turns in a row. Send a message to use its report.": "助手 {ids} 已完成——已连续自动继续 3 次，这次不再自动继续。发条消息即可使用报告。",
   "Helper {ids} finished — not continuing on its own: today’s spending limit is reached.": "助手 {ids} 已完成——今日花费已达上限，不会自动继续。",
   "Continued on its own after helper {ids} finished": "助手 {ids} 完成后已自动继续",
-  // SA-02: a background command that ended continued the chat
+  // a background command that ended continued the chat
   "Continued on its own after background command {ids} finished": "后台命令 {ids} 结束后已自动继续",
   "Background command {ids} finished — not continuing on its own after 3 automatic turns in a row. Send a message to carry on.": "后台命令 {ids} 已结束——已连续自动继续 3 次，这次不再自动继续。发条消息即可接着做。",
   "Background command {ids} finished — not continuing on its own: today’s spending limit is reached.": "后台命令 {ids} 已结束——今日花费已达上限，不会自动继续。",
-  // BL-139: "Tell me" chip + menu on task cards, the result-report switch
+  // "Tell me" chip + menu on task cards, the result-report switch
   "Every run": "每次运行",
-  // BL-141: one task's results in the bell (task chips, "More from <task>", task view)
+  // one task's results in the bell (task chips, "More from <task>", task view)
   "{n} new": "{n} 条新结果",
   "{n} changes": "{n} 次变化",
-  // BL-301b: the Continue card after a crash
+  // the Continue card after a crash
   "Continue the unfinished work from where you were interrupted.": "接着刚才被中断的工作继续做。",
   "The last turn was cut off · {time}": "上一轮被中断了 · {time}",
   "The last turn was cut off": "上一轮被中断了",
@@ -2929,7 +2928,7 @@ export const ZH_CN: Record<string, string> = {
   "Close the open tool calls and leave the chat as it is": "关闭未完成的工具调用，对话保持原样",
   "Send “continue”; the agent checks the current state first": "发送“继续”；助手会先检查当前状态",
   "Continue": "继续",
-  // BL-301b: model-crash retry
+  // model-crash retry
   "The model connection dropped and the turn stopped · {time}": "模型连接断了，这一轮停下了 · {time}",
   "The model connection dropped and the turn stopped": "模型连接断了，这一轮停下了",
   "your work so far is kept": "已做的工作都保留着",
@@ -2937,7 +2936,7 @@ export const ZH_CN: Record<string, string> = {
   "The work so far is kept; this step starts again when the connection is back · {msg}": "已做的工作都保留着；连接恢复后重新做这一步 · {msg}",
   "long wait {n} of {max}": "第 {n}/{max} 次长等待",
   "Duplicate": "复制一份",
-  // BL-154: remove from the bell with Undo
+  // remove from the bell with Undo
   "Removed “{title}”": "已移除“{title}”",
   "Cleared 1 notification": "已清除 1 条通知",
   "Cleared {n} notifications": "已清除 {n} 条通知",
@@ -2966,22 +2965,21 @@ export const ZH_CN: Record<string, string> = {
   "Run commands": "运行命令",
   "{m}m": "{m} 分钟",
   "Busy": "较忙",
-  // BL-153 slice 5: teammates
+  // teammates
   "Working on it": "正在处理",
   "Delivered": "已送达",
   "Answered": "已回复",
   "Free": "空闲",
   "Teammates": "队友",
-  // BL-156
   "Gray": "灰色",
-  // BL-157: bots speak for themselves
+  // bots speak for themselves
   "The saved keys file could not be read. It was kept as {file} in the app’s data folder; enter your keys again.": "已保存的密钥文件损坏，已另存为应用数据文件夹里的 {file}，需要重新填入密钥。",
-  // BL-274d: 从手机添加密钥 (Remote access switch + the confirmation card)
+  // 从手机添加密钥 (Remote access switch + the confirmation card)
   "Provider": "服务商",
   "Key": "密钥",
-  // BL-162: ask several bots at once
+  // ask several bots at once
   "You asked": "你的问题",
-  // BL-165: fix a broken widget
+  // fix a broken widget
   "Empty": "空",
   "Too long (500 characters at most)": "太长（最多 500 个字符）",
   "Looks like a secret — never stored": "看起来像密钥——不会保存",
@@ -3044,7 +3042,7 @@ export const ZH_CN: Record<string, string> = {
   "Change it": "修改设置",
   "Log": "日志",
   "Remove it": "移除",
-  // BL-171: service log viewer
+  // service log viewer
   "{n} B": "{n} B",
   "changed {when}": "更新于 {when}",
   "Follow": "跟随",
@@ -3077,7 +3075,7 @@ export const ZH_CN: Record<string, string> = {
   "Tags are back as they were.": "标签已恢复原样。",
   "Filter kept from last time": "沿用上次的筛选",
   "Rename, merge or remove tags on every memory": "在所有记忆上改名、合并或移除标签",
-  // BL-175: Memory page — Clear…
+  // Memory page — Clear…
   "Only the ones shown now": "只清除现在显示的",
   "What the search, filter or tag shows on this page.": "本页搜索、筛选或标签当前显示的记忆。",
   "Every memory": "全部记忆",
@@ -3110,7 +3108,7 @@ export const ZH_CN: Record<string, string> = {
   "{n} memory is back.": "已恢复 {n} 条记忆。",
   "Keep the pinned memory": "保留已置顶的记忆",
   "Forget {n} memory": "忘记 {n} 条记忆",
-  // BL-177: Clear… by age / never used
+  // Clear… by age / never used
   "Any time": "不限",
   "{n}+ year": "{n} 年以上",
   "{n}+ years": "{n} 年以上",
@@ -3200,7 +3198,7 @@ export const ZH_CN: Record<string, string> = {
   "Too long": "太长",
   "Experience is full": "经验已满",
   "Not a lesson": "不是经验",
-  // BL-183: PastChats rows and Settings → Memory "Look back at earlier chats"
+  // PastChats rows and Settings → Memory "Look back at earlier chats"
   "around “{words}”": "在“{words}”附近",
   "every folder": "所有文件夹",
   "Looking back at earlier chats": "正在回顾之前的对话",
@@ -3285,7 +3283,7 @@ export const ZH_CN: Record<string, string> = {
   "Memory is off for this chat, so it already stays private": "此对话关闭了记忆，本来就保持私密",
   "Keep this chat out of past chats": "不让之后的对话回顾此对话",
   "Let this chat back into past chats": "让之后的对话可以回顾此对话",
-  // BL-187: recaps — Memory preview tabs and PastChats recent/file rows
+  // recaps — Memory preview tabs and PastChats recent/file rows
   "latest chats": "最近的对话",
   "Looking at the latest chats": "正在查看最近的对话",
   "Looked at the latest chats": "查看了最近的对话",
@@ -3309,7 +3307,6 @@ export const ZH_CN: Record<string, string> = {
   "Asked": "问了",
   "Ended": "结果",
   "Edits and shell commands that clearly change files count (sed -i, mv, rm, > file, git checkout --), not other scripts. The file may have changed since.": "算上编辑，以及明显会改文件的 shell 命令（sed -i、mv、rm、> 文件、git checkout --），其他脚本不算。文件之后可能又改过。",
-  // BL-189
   "Open this chat · {id}": "打开这个会话 · {id}",
   "Open the earlier chat “{title}”": "打开之前的会话“{title}”",
   "by a command": "由命令改的",
@@ -3357,18 +3354,18 @@ export const ZH_CN: Record<string, string> = {
   "off here": "此处关闭",
   "This chat follows the setting again.": "这个对话重新跟随设置。",
   "Use lessons in this chat": "在这个对话中使用经验",
-  // BL-194: memory / lessons changed on the phone
+  // memory / lessons changed on the phone
   "Lessons": "经验",
   "Memory on": "记忆已开启",
   "Lessons off": "经验已关闭",
   "Lessons on": "经验已开启",
   "Memory changed": "记忆已改",
   "Lessons changed": "经验已改",
-  // BL-195: the Memories tab's "This chat" row says what happens to lessons
+  // the Memories tab's "This chat" row says what happens to lessons
   "Lessons are off here too while memory is off.": "记忆关着时，这里的经验也是关的。",
   "Turning memory off here turns lessons off too.": "在这里关掉记忆，经验也会一起关掉。",
   "Lessons for this chat": "这个对话的经验",
-  // BL-197: evidence of harm on the Experience page and in the chat
+  // evidence of harm on the Experience page and in the chat
   "Retired automatically": "已自动停用",
   "Undo the automatic retire (use it again)": "撤销自动停用（重新启用）",
   "Retired automatically once {min} chats got stuck and that’s at least {ratio}× the ones that went well.": "卡住的对话达到 {min} 个、且至少是顺利对话的 {ratio} 倍时，会自动停用。",
@@ -3413,7 +3410,7 @@ export const ZH_CN: Record<string, string> = {
   "Since it was approved, {n} chat that used it ended well.": "批准以来，用到它的 {n} 个对话都顺利结束。",
   "{n} loop": "{n} 次循环",
   "Lesson retired: chats that used it kept getting stuck": "经验已停用：用到它的对话总是卡住",
-  // BL-199: deleted lessons' reasons and lessons that changed while the agent worked
+  // deleted lessons' reasons and lessons that changed while the agent worked
   "Leave empty to keep the retire reason": "留空则保留停用原因",
   "Left empty, the agent is still told why it was retired: “{reason}”": "留空的话，智能体仍会知道它被停用的原因：“{reason}”",
   "Kept with the deleted lesson.": "会和已删除的经验一起保存。",
@@ -3446,7 +3443,7 @@ export const ZH_CN: Record<string, string> = {
   "Save reason": "保存原因",
   "Use it again (undo the retire)": "重新启用（撤销停用）",
   "The agent switched to your lessons as they are now from its next step; it didn’t wait for the next message.": "智能体从下一步起就按现在的经验工作，不必等到下一条消息。",
-  // BL-201: memories changed while the agent works
+  // memories changed while the agent works
   "Memory changed while the agent worked": "智能体工作时记忆有变化",
   "Memories changed while the agent worked": "智能体工作时记忆有变化",
   "Now remembers it": "开始记住它",
@@ -3486,7 +3483,7 @@ export const ZH_CN: Record<string, string> = {
   "Turn lessons back on": "重新启用经验",
   "Memory settings": "记忆设置",
   "Lesson settings": "经验设置",
-  // BL-203b first-run tour, crash reports & feedback
+  // first-run tour, crash reports & feedback
   "Connect a model": "连接模型",
   "You stay in control": "一切由你掌控",
   "Your data stays here": "数据留在本机",
@@ -3569,7 +3566,7 @@ export const ZH_CN: Record<string, string> = {
   "Crash reports: Off": "崩溃报告：关闭",
   "Crash reports: Keep on this computer": "崩溃报告：保存在本机",
   "now: kept on this computer": "当前：保存在本机",
-  // BL-203h: About → Data folder
+  // About → Data folder
   "Data folder": "数据文件夹",
   "Settings, saved connection keys, crash reports and window state. Chats and memory live in ~/.ode.": "设置、保存的连接密钥、崩溃报告和窗口状态。对话和记忆在 ~/.ode。",
   "Old folder": "旧文件夹",
@@ -3580,7 +3577,7 @@ export const ZH_CN: Record<string, string> = {
   "The old folder was kept as it was, as a backup. Delete it yourself once everything looks right.": "旧文件夹原样保留作为备份，确认一切正常后可自行删除。",
   "Couldn’t copy your data to the new “Ode Agent” folder ({error}), so the old folder is still in use. Nothing was deleted; Ode Agent tries again next start.": "无法把数据复制到新的“Ode Agent”文件夹（{error}），所以仍在使用旧文件夹。没有删除任何内容；下次启动会再试。",
   "An older data folder also exists. It wasn’t merged, so anything in it is still there.": "还有一个更早的数据文件夹。它没有被合并，里面的内容都还在。",
-  // BL-203e: About → Open-source licenses
+  // About → Open-source licenses
   "Open-source licenses": "开源许可证",
   "Ode Agent is built on {n} open-source packages. Their licenses and notices ship with the app.": "Ode Agent 使用了 {n} 个开源软件包，它们的许可证和声明随应用一起提供。",
   "Not generated in this development build. Run pnpm --filter @ode/desktop notices to create them.": "这个开发版还没有生成。运行 pnpm --filter @ode/desktop notices 即可生成。",
@@ -3600,7 +3597,7 @@ export const ZH_CN: Record<string, string> = {
   "Electron and Chromium list their own licenses in LICENSES.chromium.html next to the app.": "Electron 和 Chromium 的许可证见应用旁边的 LICENSES.chromium.html。",
   "License": "许可证",
   "Packages": "软件包",
-  // BL-203i: native crash dumps
+  // native crash dumps
   "Native crash dumps": "原生崩溃转储",
   "{n} dump saved ({size})": "已保存 {n} 个转储（{size}）",
   "{n} dumps saved ({size})": "已保存 {n} 个转储（{size}）",
@@ -3618,7 +3615,7 @@ export const ZH_CN: Record<string, string> = {
   "Delete all crash dumps?": "删除所有崩溃转储？",
   "Delete dumps": "删除转储",
   "Recent feedback": "最近的反馈",
-  // BL-212: sidebar footer More menu, side panel chrome
+  // sidebar footer More menu, side panel chrome
   "More": "更多",
   "More: {items}": "更多：{items}",
   "Close panel": "关闭面板",
@@ -3627,7 +3624,7 @@ export const ZH_CN: Record<string, string> = {
   "Click a file:line in a tool card or an answer to read it here.": "点击工具卡片或回答里的 文件:行号，就能在这里查看。",
   "Or press {key} to go to a file.": "也可以按 {key} 跳转到文件。",
 
-  // BL-214: Permissions panel → Rules & test
+  // Permissions panel → Rules & test
   "Never run": "禁止运行",
   "Always ask": "总是询问",
   "Run without asking": "无需询问直接运行",
@@ -3711,7 +3708,7 @@ export const ZH_CN: Record<string, string> = {
   "Stop: ask again in this chat": "停止：在此会话中重新询问",
   "Remove rule": "移除规则",
   "Remove {rule}": "移除 {rule}",
-  // BL-217: tool calls in the test box
+  // tool calls in the test box
   "reads": "读取",
   "reads a web page on": "读取网页，站点",
   "an MCP tool": "MCP 工具",
@@ -3728,7 +3725,7 @@ export const ZH_CN: Record<string, string> = {
   "{tool} needs a file path, e.g. {example}": "{tool} 需要一个文件路径，例如 {example}",
   "{tool} needs a web address, e.g. {example}": "{tool} 需要一个网址，例如 {example}",
   "Bash needs a command, e.g. {example}": "Bash 需要一条命令，例如 {example}",
-  // BL-218: settings files edited outside the panel
+  // settings files edited outside the panel
   "a settings file": "某个设置文件",
   "{file} is readable again. The rules didn’t change.": "{file} 已能正常读取，规则没有变化。",
   "{n} added": "新增 {n} 条",
@@ -3831,7 +3828,6 @@ export const ZH_CN: Record<string, string> = {
   "Search commands, files, rules, reasons and chat names": "搜索命令、文件、规则、原因和会话名",
   "Search commands, files, rules and reasons": "搜索命令、文件、规则和原因",
   "Show {n} more": "再显示 {n} 条",
-  // BL-229
   "{n} new decision": "{n} 个新决定",
   "{n} new decisions": "{n} 个新决定",
   "Live": "实时",
@@ -3839,9 +3835,7 @@ export const ZH_CN: Record<string, string> = {
   "Matched in reason": "匹配在原因里",
   "Matched in your note": "匹配在你的备注里",
   "Show the new decisions": "跳到新决定",
-  // BL-233
   "Show them": "显示",
-  // BL-234
   "Load {n} earlier decision": "加载更早的 {n} 个决定",
   "Load {n} earlier decisions": "加载更早的 {n} 个决定",
   "Load {n} earlier": "再加载 {n} 个更早的",
@@ -3857,7 +3851,7 @@ export const ZH_CN: Record<string, string> = {
   "That’s the whole record — the oldest decision kept is from {date}.": "这就是全部记录 — 保存的最早决定在 {date}。",
   "+{n} earlier": "另有 {n} 个更早的",
   "Scroll to the oldest decisions and load earlier ones": "滚动到最早的决定并加载更早的",
-  // BL-239: ProposeExperience rows
+  // ProposeExperience rows
   "Suggesting a lesson": "正在提出一条经验",
   "Suggested a lesson": "提出了一条经验",
   "Suggesting a skill": "正在提出一项技能",
@@ -3876,7 +3870,7 @@ export const ZH_CN: Record<string, string> = {
   "You deleted a similar lesson, so it wasn’t saved and won’t be suggested again.": "你删除过类似的经验，所以没有保存，以后也不会再提出。",
   "Retired automatically: {reason}": "自动停用：{reason}",
   "Your reason: “{reason}”": "你的理由：“{reason}”",
-  // BL-240: refused lesson suggestions and lesson store errors in words
+  // refused lesson suggestions and lesson store errors in words
   "The suggestion was malformed.": "这条建议的格式不对。",
   "It needs a title and text.": "需要标题和内容。",
   "The title is longer than {n} characters.": "标题超过 {n} 个字符。",
@@ -3901,7 +3895,7 @@ export const ZH_CN: Record<string, string> = {
   "No such lesson.": "没有这条经验。",
   "No deleted lesson with that id.": "没有这个 ID 的已删除经验。",
   "Lessons are full ({n}).": "经验已满（{n} 条）。",
-  // BL-246: "Don't remember this message"
+  // "Don't remember this message"
   "On: your next message won’t be remembered. Click to remember it as usual.": "已开启：下一条消息不会被记住。点击恢复照常记住。",
   "Don’t remember this message: nothing from it is suggested or saved as a memory. Only the next message.": "不要记住这条消息：不会从中提议或保存任何记忆。只对下一条消息有效。",
   "Not remembered": "不记住",
@@ -3928,7 +3922,7 @@ export const ZH_CN: Record<string, string> = {
   "It was already saved; nothing new was added.": "之前已经保存过，这次没有新增。",
   "It wasn’t saved.": "没有保存。",
   "You can review or forget it in Settings → Memory.": "可以在 设置 → 记忆 里查看或忘掉它。",
-  // BL-070c: Code index
+  // Code index
   "Code index": "代码索引",
   "Repo map cache: status, rebuild, clear": "仓库地图缓存：状态、重建、清除",
   "All cached folders": "所有已缓存的文件夹",
@@ -4059,7 +4053,6 @@ export const ZH_CN: Record<string, string> = {
   "Copy install command": "复制安装命令",
   "Start it for this folder now instead of on first use": "现在就为此文件夹启动，而不是等到第一次使用",
   "Start": "启动",
-  // BL-256
   "exit code {n}": "退出码 {n}",
   "signal {s}": "信号 {s}",
   "It stopped right away without saying why.": "它立刻退出了，没有说明原因。",
@@ -4068,7 +4061,7 @@ export const ZH_CN: Record<string, string> = {
   "What {name} printed before it stopped": "{name} 退出前的输出",
   "Copy output": "复制输出",
   "Ode Agent looks in the folder’s node_modules/.bin first, then on PATH. Set ODE_LSP_<ID> to a command to use another server, or to off to skip one.": "Ode Agent 先在文件夹的 node_modules/.bin 里查找，再查找 PATH。把 ODE_LSP_<ID> 设为一条命令可改用其他服务器，设为 off 可跳过它。",
-  // BL-257 Symbols card
+  // Symbols card
   "Show as text": "显示原文",
   "Show as tree": "显示为树",
   "Show as list": "显示为列表",
@@ -4090,7 +4083,7 @@ export const ZH_CN: Record<string, string> = {
   "{n} imports updated": "已更新 {n} 处导入",
   "imports not updated": "导入未更新",
   "no imports to update": "没有需要更新的导入",
-  // BL-258: MoveFile / RenameSymbol files tree
+  // MoveFile / RenameSymbol files tree
   "{n} moved": "移动 {n}",
   "{n} edited": "编辑 {n}",
   "{n} created": "新建 {n}",
@@ -4161,7 +4154,6 @@ export const ZH_CN: Record<string, string> = {
   "Checked after the step's last edit ({file}): no new problems in this file.": "在这一步最后一次编辑（{file}）后检查：此文件没有新问题。",
   "Checked after the step's last edit: no new problems in this file.": "在这一步最后一次编辑后检查：此文件没有新问题。",
   "Found when the step's edits were checked after its last edit": "这一步的编辑在最后一次编辑后一起检查时发现",
-  // BL-261
   "Show every file this touched": "显示这次改动涉及的全部文件",
   "Show only the files the language server found problems in": "只显示语言服务器发现问题的文件",
   "All files": "全部文件",
@@ -4180,7 +4172,6 @@ export const ZH_CN: Record<string, string> = {
   "{counts} in {file}": "{file} 中有 {counts}",
   "Steps": "步骤",
   "Fix it": "一键修复",
-  // BL-264g
   "Mailbox": "邮箱",
   "Feishu": "飞书",
   "in a group": "在群里",
@@ -4284,13 +4275,13 @@ export const ZH_CN: Record<string, string> = {
   'Import as {name}': '导入为 {name}',
   'Contains scripts: {list}': '含可执行脚本：{list}',
 
-  // BL-MODE-6: coding model preset + code map warm-up
+  // coding model preset + code map warm-up
   'Coding pick': '编程推荐',
   'Mapping code…': '正在建立代码地图…',
   'Code map · {n} files': '代码地图 · {n} 个文件',
   'The code map is loaded when a project opens, so the first look at the code is fast. Click for details.': '打开项目时会在后台加载代码地图，第一次查看代码会更快。点击查看详情。',
 
-  // BL-383: MCP catalog
+  // MCP catalog
   "MCP catalog": "MCP 目录",
   "Well-known MCP servers, one click to add. Versions are pinned; keyed servers keep the key in the vault, never in settings. Every tool call still asks first.": "常用 MCP 服务器，一键添加。版本已固定；需要密钥的会把密钥放在保险箱里，绝不写入设置。每次调用工具仍会先问你。",
   "Search MCP servers": "搜索 MCP 服务器",
@@ -4340,7 +4331,7 @@ export const ZH_CN: Record<string, string> = {
   "Opens and controls its own browser": "打开并控制它自己的浏览器",
   "Reference MCP server for the current time in any time zone and conversions between zones.": "官方参考 MCP 服务器：查询任意时区的当前时间，并在时区间换算。",
 
-  // BL-383b: keyed / remote HTTP MCP catalog
+  // keyed / remote HTTP MCP catalog
   "Test all": "全部测试",
   "remote HTTP": "远程 HTTP",
   "{n} need a key": "{n} 个需要密钥",
@@ -4358,7 +4349,7 @@ export const ZH_CN: Record<string, string> = {
   "Official GitHub remote MCP: issues, PRs, repos and code search over HTTPS. Needs a personal access token (same key as the GitHub connector). The token stays in the vault — settings only store ${GITHUB_TOKEN}.": "官方 GitHub 远程 MCP：通过 HTTPS 处理议题、PR、仓库和代码搜索。需要个人访问令牌（与 GitHub 连接器共用）。令牌只存在保险箱，设置里只有 ${GITHUB_TOKEN}。",
   "Reference MCP server for Brave Search (web and local). Needs a Brave Search API key (same key as the Web connector when the engine is Brave). The key stays in the vault — settings only store ${BRAVE_API_KEY}.": "官方参考 Brave Search MCP 服务器（网页与本地搜索）。需要 Brave Search API 密钥（网页连接器选用 Brave 时共用）。密钥只存在保险箱，设置里只有 ${BRAVE_API_KEY}。",
 
-  // BL-383c: Slack multi-secret + workspace off + health history
+  // Slack multi-secret + workspace off + health history
   "Slack": "Slack 聊天",
   "Slack bot token (xoxb-…)": "Slack 机器人令牌（xoxb-…）",
   "Slack team ID (T…)": "Slack 团队 ID（T…）",
@@ -4373,7 +4364,7 @@ export const ZH_CN: Record<string, string> = {
   "Recent tests": "最近测试",
   "Last {n} tests": "最近 {n} 次测试",
 
-  // BL-MODE-7: life memory / memory per kind of chat
+  // life memory / memory per kind of chat
   "Assistant only": "仅助手",
   "Coding only": "仅编程",
   "Assistant and Coding": "助手和编程",
@@ -4401,7 +4392,7 @@ export const ZH_CN: Record<string, string> = {
 
   "Safe": "安全",
 
-  // BL-387b marketplace install UX
+  // marketplace install UX
   '1 skill': '1 个技能',
   '1 command': '1 个命令',
   '1 agent': '1 个智能体',
@@ -4424,7 +4415,7 @@ export const ZH_CN: Record<string, string> = {
   "English": "英语",
   "Japanese": "日语",
   "Korean": "韩语",
-  // BL-352b: profile document + review of learned facts
+  // profile document + review of learned facts
   "Learned in “{title}”": "在“{title}”中记下",
   "Learned in a chat": "在某次对话中记下",
   "All {n} reviewed": "{n} 条都已审阅",
@@ -4450,17 +4441,17 @@ export const ZH_CN: Record<string, string> = {
   "Forgotten.": "已忘记。",
   "Profile & review": "资料与审阅",
   "{n} learned facts to review": "{n} 条学到的事实待审阅",
-  // BL-366: bot Computer tab — Coding CLIs (ExternalAgent)
+  // bot Computer tab — Coding CLIs (ExternalAgent)
   "Available": "可用",
   "Not available": "不可用",
-  // BL-395e: desktop bot Skills tab chips + bulk on/off
+  // desktop bot Skills tab chips + bulk on/off
   "Turn these {n} off": "关掉这 {n} 个",
   "Turn these {n} on": "打开这 {n} 个",
-  // BL-395g: skills library bulk on / off for the shown built-ins
+  // skills library bulk on / off for the shown built-ins
   "Turned on {n} built-in skills": "已打开 {n} 个内置技能",
   "Turned off {n} built-in skills": "已关掉 {n} 个内置技能",
   "Only the built-ins listed below change": "只改下面列出的这些内置技能",
-  // BL-352e: memory import / export carry your profile
+  // memory import / export carry your profile
   "Add what mine lacks": "补上我缺的",
   "Replace mine": "换掉我的",
   "Leave mine": "不动我的",
@@ -4478,7 +4469,7 @@ export const ZH_CN: Record<string, string> = {
   "Add {n} memory + profile": "添加 {n} 条记忆和资料",
   "Add {n} memories + profile": "添加 {n} 条记忆和资料",
   "Update profile": "更新资料",
-  // BL-395j: skills trash
+  // skills trash
   "Removed": "已删除",
   "Removed {time}": "{time} 删除",
   "Replaced {time}": "{time} 被替换",
@@ -4498,7 +4489,7 @@ export const ZH_CN: Record<string, string> = {
   // skill store (SkillHub)
   "Paid": "付费",
   "Uninstall": "卸载",
-  // SA-03 / SA-04: Usage → Long tasks
+  // Usage → Long tasks
   "Long tasks": "长任务",
   "A command still running after this long moves to the background instead of being stopped.": "命令运行超过这个时长，会转到后台继续跑，不再被停掉。",
   "Chats": "对话",
@@ -4510,7 +4501,7 @@ export const ZH_CN: Record<string, string> = {
   "Bots pick up a message cut off by a restart": "重启后机器人接着做被打断的消息",
   "After Ode Agent restarts, the bot continues it and checks first whether outside actions already happened.": "Ode Agent 重启后，机器人会接着做，并先核对对外操作有没有做过。",
   "Off: the message is marked as interrupted.": "关闭时，被打断的消息会标为已中断。",
-  // SA-14: bot health — channel replies and background parts
+  // bot health — channel replies and background parts
   "Turn on the risk switch “{name}”?": "开启风险开关「{name}」？",
   "What can happen": "可能发生什么",
   "Safer way": "更安全的做法",
@@ -4596,39 +4587,39 @@ export const ZH_CN: Record<string, string> = {
   "Add a key to start.": "添加密钥即可开始。",
   "Router model": "路由模型",
   "Default model": "默认模型",
-  // BL-357c: bot health notices
+  // bot health notices
   "May be stuck": "可能卡住了",
-  // BL-274b: list / change provider connections from a sentence (ProviderConnections / ChangeConnection)
+  // list / change provider connections from a sentence (ProviderConnections / ChangeConnection)
   "provider connections are changed only after you approve": "服务商连接要你批准后才会更改",
   "Name:": "名称：",
   "Protocol:": "协议：",
-  // BL-283b: list / change scheduled tasks from a sentence (ScheduledTasks / ChangeScheduledTask)
+  // list / change scheduled tasks from a sentence (ScheduledTasks / ChangeScheduledTask)
   "scheduled tasks are set only after you approve": "定时任务要你批准后才会设置",
   "scheduled tasks are changed only after you approve": "定时任务要你批准后才会更改",
-  // BL-090n: install updates on their own while you're away
+  // install updates on their own while you're away
   "OK": "知道了",
 
-  // INV-7b: remind me when something waits for approval
+  // remind me when something waits for approval
   'Send to': '发给',
-  // INV-7d: deny with a reason / edit a draft on the phone
+  // deny with a reason / edit a draft on the phone
   'Edited, then approved': '修改后批准',
-  // INV-1b: acceptance card under a turn that changed files
+  // acceptance card under a turn that changed files
   "Tests": "测试",
   "before": "改前",
   "after": "改后",
   "Before": "改前",
   "After": "改后",
   "not run": "没有跑",
-  // INV-4d: 项目体检 page
+  // 项目体检 page
   "Dependencies": "依赖",
   '{q} (+{n} more)': '{q}（另有 {n} 个）',
   'Send a message': '发送一条消息',
-  // INV-7h: the bell's other asks in Chinese
+  // the bell's other asks in Chinese
   'Write {file}': '写入 {file}',
   'Edit {file}': '修改 {file}',
   'Read {file}': '读取 {file}',
   'Use {tool}': '使用 {tool}',
-  // INV-4f: 项目体检 → 修复建议
+  // 项目体检 → 修复建议
   "The chat history file couldn't be read. It was kept as {path}, and a new empty one was started.": "聊天记录文件读不了，已另存为 {path}，并新开了一份空的",
   "Went on past the per-turn budget: {spent} so far · asks again after another {budget}": "已超过每轮预算继续：目前 {spent} · 再花 {budget} 会再问一次",
   "Stopped at the per-turn budget: this turn spent {spent} (budget {budget})": "已在每轮预算处停止：这一轮花了 {spent}（预算 {budget}）",
@@ -4644,7 +4635,7 @@ export const ZH_CN: Record<string, string> = {
   "Budget per turn (¥)": "每轮预算（¥）",
   "a chat pauses and asks once a turn spends this": "一轮花到这个数，对话会暂停并问你",
   "empty = never pause": "留空 = 从不暂停",
-  // AR-a 自动归档
+  // 自动归档
   "Queued messages": "有排队消息",
   "Open right now": "正开着",
   "Cut off — can continue": "中断了，还能继续",
@@ -4690,13 +4681,13 @@ export const ZH_CN: Record<string, string> = {
   "Archived automatically — a new message brings it back": "自动归档的——有新消息时会自己回来",
   "Archived chats…": "已归档的聊天…",
   "Move chats idle for N days to Archived (off by default)": "把闲置 N 天的聊天移到「已归档」（默认关闭）",
-  // BL-264r Discord channel
+  // Discord channel
   "Auto-review": "自动审查",
   "Auto-review let it through: {why}": "自动审查已放行：{why}",
   "Auto-review still asks you: {why}": "自动审查仍要你确认：{why}",
   "Let the chat's model check steps before asking you": "先让这轮对话的模型审查，再决定要不要问你",
   "Reviewer model": "审查用的模型",
-  // PS-a 预设
+  // 预设
   "No preset called “{name}”.": "没有叫“{name}”的预设。",
   "The chat changed since you looked. Here is what would change now.": "你看过之后对话设置又变了。下面是现在切换会改的内容。",
   "Switched to {name}.": "已切换到「{name}」。",
@@ -4807,7 +4798,7 @@ export const ZH_CN: Record<string, string> = {
   "Not sent": "未发送",
   // a Send that broke after the whole message went to the server (core mail-errors.ts maybeSent)
   "Email server {host} stopped answering after the whole message was handed over, so it may already have been sent. Check with the recipient (or the Sent folder) before sending it again, or they may get it twice.": "整封邮件已交给邮件服务器 {host} 后它没有再回应，这封邮件可能已经发出。再发之前请先跟收件人确认（或看看邮箱的“已发送”），否则对方可能收到两封。",
-  // INV-6d3 连接页「你的价格」
+  // 连接页「你的价格」
   "Your prices": "你的价格",
   "{priced} of {on} models priced": "{on} 个模型里 {priced} 个有价格",
   "¥ per 1M tokens": "¥ / 百万 tokens",
@@ -4861,7 +4852,7 @@ export const ZH_CN: Record<string, string> = {
   "Plugins: {label}": "插件：{label}",
   "click to choose": "点击选择",
   "Session title": "会话标题",
-  // AL-a 应用锁
+  // 应用锁
   "A password is already set.": "已经设置过密码了。",
   "A privacy screen for when you step away, not encryption: files on this computer stay readable to anyone signed in as you. The password can’t be recovered.": "这是离开时的隐私遮挡，不是加密：用你的账号登录这台电脑的人仍能读到磁盘上的文件。密码无法找回。",
   "After 1 hour": "1 小时后",

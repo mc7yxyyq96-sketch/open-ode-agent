@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-083: experience store over the API — two sessions vouch for a lesson, the user approves / undoes / deletes it
+// experience store over the API — two sessions vouch for a lesson, the user approves / undoes / deletes it
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -31,7 +31,7 @@ function until(c: AgentClient, id: string, type: string) {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('experience over the API (BL-083)', () => {
+describe('experience over the API', () => {
   it('records lessons from two sessions, then approve, undo, edit, delete, restore', async () => {
     const home = tmp('exp-api-home-')
     const dir = tmp('exp-api-')

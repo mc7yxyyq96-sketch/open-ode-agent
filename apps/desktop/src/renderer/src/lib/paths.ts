@@ -1,5 +1,5 @@
 /**
- * BL-211: path helpers for display in the renderer that work for POSIX paths and Windows paths
+ * path helpers for display in the renderer that work for POSIX paths and Windows paths
  * (`C:\Users\me\app`, `C:/Users/me/app`, `\\server\share\app`). The renderer has no `node:path`, and the
  * server sends paths in the machine's own form, so on Windows they use backslashes and the drive letter's case
  * can differ between sources ("c:\" from a picker vs "C:\" from the OS).

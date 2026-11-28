@@ -1,4 +1,4 @@
-// BL-203e: About → Open-source licenses. A summary card (package counts by license) and a dialog to search the bundled packages and read each one's license and NOTICE text. Read-only: the
+// About → Open-source licenses. A summary card (package counts by license) and a dialog to search the bundled packages and read each one's license and NOTICE text. Read-only: the
 // data is the notices file shipped next to the app (resources/THIRD_PARTY_NOTICES.txt).
 import { Check, ChevronRight, ClipboardCopy, FileText, Scale, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'

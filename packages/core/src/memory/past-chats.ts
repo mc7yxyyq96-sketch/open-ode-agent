@@ -1,11 +1,11 @@
 /**
- * BL-182: episodic recall — `PastChats` lets the agent look back at the user's earlier chats ("what did we decide about
+ * episodic recall — `PastChats` lets the agent look back at the user's earlier chats ("what did we decide about
  * the retry logic last week?"). Model-free and read-only: it uses the session store's own search, then opens one chat
  * as a short transcript (what the user said, what the agent answered, which tools it used; tool output is left out).
  *
  * Privacy: only top-level chats (no sub-agent/helper transcripts), never the chat that is asking, never a chat that had
- * memory switched off ("don't remember"), never a chat the user kept out (BL-184), and every line passes the secret redactor.
- * BL-250: user messages tagged not-remembered (meta.notRemembered from the one-shot switch / "don't remember this") are
+ * memory switched off ("don't remember"), never a chat the user kept out, and every line passes the secret redactor.
+ * user messages tagged not-remembered (meta.notRemembered from the one-shot switch / "don't remember this") are
  * left out of search matches, opened transcripts and the recap's "asked" line — the chat UI still keeps them. The setting
  * `memory.pastChats` (default on, only when memory is on) turns the tool off.
  */
@@ -40,7 +40,7 @@ export interface PastChatHit {
   here: boolean
   /** the search words this chat holds (fewer than all = a partial match) */
   matched: string[]
-  /** BL-186: what was asked, files changed, commands run, last answer */
+  /** what was asked, files changed, commands run, last answer */
   recap?: PastChatRecap
 }
 
@@ -63,7 +63,7 @@ export function pastChatEligible(meta: SessionMeta, excludeId?: string): boolean
   return meta.id !== excludeId && !meta.parentId && meta.memory !== false && !meta.keepOutOfPastChats
 }
 
-/** BL-184: why a top-level chat stays private (memory was off, or the user kept it out); undefined = it can be found */
+/** why a top-level chat stays private (memory was off, or the user kept it out); undefined = it can be found */
 export function pastChatPrivacy(meta: SessionMeta): 'memory-off' | 'kept-out' | undefined {
   if (meta.memory === false) return 'memory-off'
   if (meta.keepOutOfPastChats) return 'kept-out'
@@ -83,7 +83,7 @@ export interface PastChatCounts {
   keptOut: number
 }
 
-/** BL-184: what PastChats can see from `cwd` (top-level chats only; `excludeId` = the chat asking, not counted) */
+/** what PastChats can see from `cwd` (top-level chats only; `excludeId` = the chat asking, not counted) */
 export function pastChatCounts(store: SessionStore, cwd: string, excludeId?: string): PastChatCounts {
   const top = store.list().filter((m) => !m.parentId && m.id !== excludeId)
   const c: PastChatCounts = { searchable: 0, here: 0, private: 0, memoryOff: 0, keptOut: 0 }
@@ -100,7 +100,7 @@ export function pastChatCounts(store: SessionStore, cwd: string, excludeId?: str
   return c
 }
 
-/** BL-184: chats the user kept out of PastChats, newest first */
+/** chats the user kept out of PastChats, newest first */
 export function keptOutPastChats(store: SessionStore, limit = 50): Array<{ id: string; title?: string; cwd: string; when: string; keptOutAt: string }> {
   return store
     .list()
@@ -130,7 +130,7 @@ export interface KeepOutResult {
 }
 
 /**
- * BL-184: keep one chat out of PastChats (`keep: true`), or let it be found again. The chat itself is not touched;
+ * keep one chat out of PastChats (`keep: true`), or let it be found again. The chat itself is not touched;
  * helper transcripts are refused (they are never searched anyway).
  */
 export function setKeepOutOfPastChats(store: SessionStore, ref: string, keep: boolean, now: Date = new Date()): KeepOutResult {
@@ -146,13 +146,13 @@ export function pastChatHere(meta: SessionMeta, cwd: string): boolean {
   return sameDir(meta.cwd, cwd) || (!!meta.worktree?.root && sameDir(meta.worktree.root, cwd))
 }
 
-/** BL-250: indexes of user messages tagged not-remembered (one-shot switch or "don't remember this" words) */
+/** indexes of user messages tagged not-remembered (one-shot switch or "don't remember this" words) */
 export function notRememberedIndexes(meta: Pick<SessionMeta, 'notRemembered'>): Set<number> {
   return new Set((meta.notRemembered ?? []).map((e) => e.index))
 }
 
 /**
- * BL-250: rebuild a store search hit so matches on not-remembered user messages do not count (and never become the
+ * rebuild a store search hit so matches on not-remembered user messages do not count (and never become the
  * snippet). Title matches stay. Returns undefined when nothing searchable is left (folder-only matches stay dropped).
  */
 export function pastChatHitWithoutPrivate(store: SessionStore, hit: SessionSearchHit, query: string): SessionSearchHit | undefined {
@@ -167,7 +167,7 @@ export function pastChatHitWithoutPrivate(store: SessionStore, hit: SessionSearc
   return rebuilt.hit
 }
 
-/** BL-250: store.search hits that PastChats may use (eligible + private message matches stripped) */
+/** store.search hits that PastChats may use (eligible + private message matches stripped) */
 function pastChatSearchHits(store: SessionStore, query: string, excludeId?: string): SessionSearchHit[] {
   return store
     .search(query, 200)
@@ -217,7 +217,7 @@ export function searchPastChats(store: SessionStore, query: string, o: { cwd: st
     }
     return { hits: use.slice(0, limit).map((x) => withRecap(toHit(x.h, o.cwd, x.matched))), terms, scope: scope === 'all' || !here.length ? 'all' : 'here', widened: scope === 'here' && !here.length, partial }
   }
-  // BL-250: folder-only matches and not-remembered message matches are stripped in pastChatSearchHits
+  // folder-only matches and not-remembered message matches are stripped in pastChatSearchHits
   const full = pastChatSearchHits(store, query, o.excludeId)
   const whole = pick(
     full.map((h) => ({ h, matched: terms })),
@@ -258,9 +258,9 @@ export interface PastChatRead {
   skippedAfter: number
   /** lines left out between the first request and the latest part (long chat, no `around`) */
   skippedMiddle: number
-  /** BL-250: user messages tagged not-remembered that were left out of the transcript the agent sees */
+  /** user messages tagged not-remembered that were left out of the transcript the agent sees */
   skippedNotRemembered: number
-  /** BL-186: files changed, commands run */
+  /** files changed, commands run */
   recap: PastChatRecap
 }
 

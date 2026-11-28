@@ -1,4 +1,4 @@
-// BL-070c: Settings → Code index. The page explains what the agent's code tools know about this folder (files,
+// Settings → Code index. The page explains what the agent's code tools know about this folder (files,
 // declarations, links, languages, how the last load got its files), the disk cache behind it and the background
 // threads, with Rebuild index / Clear / Clear all… (inline confirm). Copy is checked in English and Chinese.
 // @vitest-environment jsdom
@@ -131,7 +131,7 @@ describe('Code index page', () => {
     expect(page(undefined, '').textContent).toContain('Open a folder first')
   })
   it('wired into the app: palette command, lazy page, styles', () => {
-    // BL-342: palette run lives in ui/app-commands.tsx; overlay mount stays in App.tsx
+    // palette run lives in ui/app-commands.tsx; overlay mount stays in App.tsx
     const app =
       readFileSync(resolve(desktop, 'src/renderer/src/App.tsx'), 'utf8') +
       readFileSync(resolve(desktop, 'src/renderer/src/ui/app-commands.tsx'), 'utf8')

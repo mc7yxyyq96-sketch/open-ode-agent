@@ -1,4 +1,4 @@
-// BL-203b: local-only crash reports + feedback. Wires the DiagnosticsStore into Electron: errors in the main process,
+// local-only crash reports + feedback. Wires the DiagnosticsStore into Electron: errors in the main process,
 // a window or the agent server are recorded only while the user's switch is on (off until they turn it on), and
 // the renderer can read, clear, export (save dialog) or open the folder. No upload path exists.
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, shell } from 'electron'
@@ -10,7 +10,7 @@ import { nt } from '../shared/native-text'
 import { DiagnosticsStore } from './diagnostics-store'
 import { appVersion } from './version'
 
-// BL-203i: Electron's crash reporter writes a minidump for hard crashes (main, windows, GPU). Uploads are off and
+// Electron's crash reporter writes a minidump for hard crashes (main, windows, GPU). Uploads are off and
 // there is no submit URL. It only starts when the user's switch is on: at launch (covers everything) or when the
 // switch is turned on later (covers the parts started from then on). It can't be stopped mid-session, so dumps that
 // arrive after the switch is turned off are deleted (DiagnosticsStore.pruneNative) instead of kept.

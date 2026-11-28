@@ -1,4 +1,4 @@
-// BL-261: the language-server check's problems on the MoveFile / RenameSymbol tree — counts on each file (opening the
+// the language-server check's problems on the MoveFile / RenameSymbol tree — counts on each file (opening the
 // peek at the first problem), marked diff rows, sums on folded folders and the header, "Only files with problems", and
 // an earlier file op of a batched step taking its files' problems from the step's check
 // @vitest-environment jsdom
@@ -57,7 +57,7 @@ function mount(el: any) {
   return host
 }
 
-describe('BL-261 helpers', () => {
+describe('helpers', () => {
   it('maps the tree files to their problems and sums them', () => {
     const probs = entryProblems(v(), parseAutoDiag(DIAG_TEXT), '/p')
     expect([...probs.keys()].sort()).toEqual(['src/main.ts', 'src/shop/cart.ts'])
@@ -90,7 +90,7 @@ describe('BL-261 helpers', () => {
   })
 })
 
-describe('BL-261 card', () => {
+describe('card', () => {
   it('own check: counts on files, header total, marked diff rows, peek at the first problem', () => {
     const open = vi.fn()
     const host = mount(createElement(PeekCtx.Provider, { value: { open } as any }, createElement(FileOpsCard, { v: v(), raw: MOVE, cwd: '/p' })))
@@ -157,7 +157,7 @@ describe('BL-261 card', () => {
   })
 })
 
-describe('BL-261 row', () => {
+describe('row', () => {
   it('the row head shows the pill; step rows too; rows can be jumped to (opened first)', async () => {
     const mv = { kind: 'tool', id: 'm1', name: 'MoveFile', input: { from: 'src/cart.ts', to: 'src/shop/cart.ts' }, status: 'done', output: MOVE_BODY } as any
     const last = { kind: 'tool', id: 'e1', name: 'Edit', input: { file_path: '/p/src/main.ts' }, status: 'done', output: 'Edited src/main.ts\n   2 + x' + HEAD('this edit and the one before it in this step') + DIAG_TEXT } as any

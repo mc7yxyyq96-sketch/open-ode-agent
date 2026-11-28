@@ -6,7 +6,7 @@ import { buildRepoMap, clearRepoMapCache, configureRepoMapCache, flushRepoMapCac
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-070c: GET /api/code-index, POST /api/code-index/rebuild, DELETE /api/code-index
+// GET /api/code-index, POST /api/code-index/rebuild, DELETE /api/code-index
 
 const servers: RunningServer[] = []
 const dirs: string[] = []
@@ -34,7 +34,7 @@ function repo(dir: string) {
   fs.writeFileSync(path.join(dir, 'tool.py'), 'def run():\n    return 1\n')
 }
 
-describe('code index over the API (BL-070c)', () => {
+describe('code index over the API', () => {
   it('status → rebuild → clear one folder → clear all', async () => {
     const home = tmp('ci-api-home-')
     const dir = tmp('ci-api-repo-')

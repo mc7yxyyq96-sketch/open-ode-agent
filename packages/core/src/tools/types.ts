@@ -16,31 +16,31 @@ export interface ToolContext {
   /** background shell jobs (Bash run_in_background, BashOutput, KillBash) */
   jobs?: BackgroundJobs
   /**
-   * BL-094c: live output for the call being run (only set for tools with `progress: true`). Each chunk becomes a
+   * live output for the call being run (only set for tools with `progress: true`). Each chunk becomes a
    * `tool.progress` event; chunks are coalesced, so call it as often as output arrives.
    */
   progress?: (chunk: string) => void
-  /** BL-091: OS sandbox for Bash and background jobs (unset = no sandbox) */
+  /** OS sandbox for Bash and background jobs (unset = no sandbox) */
   sandbox?: { policy: SandboxPolicy; support?: SandboxSupport }
-  /** SA-01: hand a foreground Bash command still running after `ms` over to `jobs` instead of killing it (unset = off) */
+  /** hand a foreground Bash command still running after `ms` over to `jobs` instead of killing it (unset = off) */
   autoBackground?: { ms: number; wakes: boolean }
   /**
-   * BL-070b/BL-071: does a deny rule forbid reading this absolute path with `tool`? Folder-wide tools (RepoMap,
+   * does a deny rule forbid reading this absolute path with `tool`? Folder-wide tools (RepoMap,
    * CodeSymbol, CodeImpact, CodeCalls) use it to drop denied files inside the folder they scan. Unset = nothing denied.
    */
   readDenied?: (absPath: string, tool: string) => boolean
-  /** BL-072: why a deny rule forbids editing this absolute path (multi-file edits like RenameSymbol check each file) */
+  /** why a deny rule forbids editing this absolute path (multi-file edits like RenameSymbol check each file) */
   editDenied?: (absPath: string) => string | undefined
   /**
-   * BL-072: a tool is about to change these files besides its subject paths (RenameSymbol) — the session snapshots
+   * a tool is about to change these files besides its subject paths (RenameSymbol) — the session snapshots
    * them for checkpoints/rewind. Only set while an edit tool runs.
    */
   editing?: (absPaths: string[]) => void
-  /** BL-072: language servers (default: the process-wide pool) */
+  /** language servers (default: the process-wide pool) */
   lsp?: LspPool
   /** P10: extra variables for Bash commands (a ticket worker's PATH stand-ins and execution variables) */
   commandEnv?: () => Record<string, string> | undefined
-  /** INV-2d: the agent shell (folder + variables kept between Bash calls; main chats only) */
+  /** the agent shell (folder + variables kept between Bash calls; main chats only) */
   shell?: AgentShell
 }
 
@@ -48,7 +48,7 @@ export interface ToolResult {
   output: string
   isError?: boolean
   /**
-   * image files that go with the output (BL-061b). Vision models get the pictures; text-only
+   * image files that go with the output. Vision models get the pictures; text-only
    * models get a note with the path, so mention the path in `output` too.
    */
   images?: ToolImage[]
@@ -66,14 +66,14 @@ export interface AgentTool<I = any> {
   /** describe the call for the permission engine */
   subject(input: I, ctx: ToolContext): PermissionSubject
   /**
-   * BL-098: look closer before the permission check (e.g. which page element a browser click hits) and report a
+   * look closer before the permission check (e.g. which page element a browser click hits) and report a
    * sensitive action — paying, sending, signing in, account changes, deleting — that must always be confirmed.
    */
   sensitive?(input: I, ctx: ToolContext): Promise<NonNullable<PermissionSubject['sensitive']> | undefined>
   /** optional human preview shown in permission prompts */
   preview?(input: I, ctx: ToolContext): Promise<string | undefined> | string | undefined
   execute(input: I, ctx: ToolContext): Promise<ToolResult>
-  /** BL-094c: the tool streams live output through `ctx.progress` (it then gets its own copy of the context) */
+  /** the tool streams live output through `ctx.progress` (it then gets its own copy of the context) */
   progress?: boolean
 }
 

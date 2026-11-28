@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { rgPath } from './util'
 import { PermissionEngine, isSecretFile, type PermissionRules } from '../permission/engine'
 
-/** BL-106d: options of a workspace text search (the desktop "Search in files" panel) */
+/** options of a workspace text search (the desktop "Search in files" panel) */
 export interface SearchFilesOptions {
   query: string
   regex?: boolean
@@ -20,12 +20,12 @@ export interface SearchFilesOptions {
   maxMatches?: number
   /** lines kept per file (default 100; the file's `count` still says how many there were) */
   maxPerFile?: number
-  /** BL-106e: lines of context before and after each kept match (ripgrep -C, 0..5; default 0) */
+  /** lines of context before and after each kept match (ripgrep -C, 0..5; default 0) */
   context?: number
   signal?: AbortSignal
 }
 
-/** BL-106e: a line around a match (only with `context`) */
+/** a line around a match (only with `context`) */
 export interface SearchContextLine {
   line: number
   /** leading whitespace removed (see `indent`), long lines cut to the first 240 chars */
@@ -42,7 +42,7 @@ export interface SearchLine {
   pre: number
   /** [start, end) character ranges inside `text` */
   ranges: [number, number][]
-  /** BL-106e (only with `context`): leading whitespace width of the line (tab = 4) */
+  /** (only with `context`): leading whitespace width of the line (tab = 4) */
   indent?: number
   before?: SearchContextLine[]
   after?: SearchContextLine[]
@@ -170,7 +170,7 @@ export function searchFiles(cwd: string, o: SearchFilesOptions): Promise<SearchF
     let stderr = ''
     let stopped = false
     let cur: SearchFile | undefined
-    // BL-106e: context lines arrive as separate events around the matches, in line order
+    // context lines arrive as separate events around the matches, in line order
     let pending: SearchContextLine[] = []
     let last: SearchLine | undefined
     let ctxPath = ''

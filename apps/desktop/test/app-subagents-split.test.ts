@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * BL-342-p16: the Agents panel / permission audit state moved out of App.tsx into ui/app-subagents.ts.
+ * the Agents panel / permission audit state moved out of App.tsx into ui/app-subagents.ts.
  * Same loads, same effects, same returned values; App.tsx only mounts the panels.
  */
 import fs from 'node:fs'
@@ -48,7 +48,7 @@ async function mount(sid0: string, busy = false) {
   return { out, calls, act, unmount: () => act(async () => r.unmount()) }
 }
 
-describe('BL-342-p16 sub-agents + permission audit hooks', () => {
+describe('sub-agents + permission audit hooks', () => {
   it('loads the audit for the open chat; stored children load with the Agents panel (not before), which then stays open', async () => {
     const { out, calls, act, unmount } = await mount('s1')
     expect(calls).toEqual(['audit:s1'])

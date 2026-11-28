@@ -1,4 +1,4 @@
-// BL-177: Memory page — Clear… by age ("not used or changed for 90+ days") and "only never used"
+// Memory page — Clear… by age ("not used or changed for 90+ days") and "only never used"
 // @vitest-environment jsdom
 import type { MemoryEntry, MemoryResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -23,7 +23,7 @@ const items = () => [
   m('mem_proj', 'Checkout used v1 API', { scope: 'project', project: CWD, createdAt: ago(380) }),
 ]
 
-describe('clear-by-age helpers (BL-177)', () => {
+describe('clear-by-age helpers', () => {
   it('counts and picks by last use/change and never used; pinned stay; summary says what stays (en + zh)', () => {
     const all = items()
     expect(memoryLastTouched(all[3]!)).toBe(Date.parse(ago(120)))
@@ -45,7 +45,7 @@ describe('clear-by-age helpers (BL-177)', () => {
     expect(memoryClearSummary(0, 0, true, 1, { olderThanDays: 3650 })).toBe('No memory here has gone unused that long.')
     expect(memoryClearSummary(0, 0, true, 1, { unused: true })).toBe('Every memory here has been used.')
     expect(memoryClearSummary(0, 0, true, 1, { unused: true, olderThanDays: 30 })).toBe('No memory here is that old and never used.')
-    // no filter: unchanged BL-175 wording
+    // no filter: unchanged wording
     expect(memoryClearSummary(4, 1, true, 0, { olderThanDays: 0 })).toBe('Forgets 4 memories. 1 pinned memory stays.')
 
     expect(memoryIdleLabel(all[2]!, NOW)).toBe('used 8 months ago')
@@ -99,7 +99,7 @@ async function mount() {
   return { box, client, $, $$, click, ids }
 }
 
-describe('Memory page — Clear… by age and never used (BL-177)', () => {
+describe('Memory page — Clear… by age and never used', () => {
   it('shows age chips with counts, forgets only the old ones, and Undo brings them back', async () => {
     const u = await mount()
     await u.click(u.$('.mem-clear-open'))

@@ -1,4 +1,4 @@
-// AL-a 应用锁: Settings → About & updates → 应用锁 (set / change / remove the password, auto-lock time, lock with
+// 应用锁: Settings → About & updates → 应用锁 (set / change / remove the password, auto-lock time, lock with
 // the computer) and the lock screen. The lock screen lives in its own React root next to #root (main.tsx), so the
 // app keeps running underneath (turns, streams, drafts) while #root is hidden and inert: nothing of your chats is
 // visible, focusable or reachable with the keyboard until the password is right. The password check is in main.

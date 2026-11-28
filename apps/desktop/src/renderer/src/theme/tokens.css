@@ -49,13 +49,13 @@
   --panel-w: 320px;
   --header-h: 52px;
   --thread-w: 768px;
-  /* BL-110: the Ode Agent app icon (About hero) looks the same in both themes, like the packaged icon */
+  /* the Ode Agent app icon (About hero) looks the same in both themes, like the packaged icon */
   --logo-a: #8b97ff;
   --logo-b: #c58bff;
   --logo-tile-a: #1d1f27;
   --logo-tile-b: #111216;
   --logo-ink: #ffffff;
-  /* BL-070c: language colours on the Code index page (readable on both themes) */
+  /* language colours on the Code index page (readable on both themes) */
   --lang-ts: #3178c6;
   --lang-js: #d9b628;
   --lang-py: #3d8bd8;
@@ -93,9 +93,9 @@
   --text-2: #a9adb8;
   --text-3: #868b98;
   --text-on-accent: #0d0e11;
-  /* BL-095: QR codes need a light quiet zone in every theme */
+  /* QR codes need a light quiet zone in every theme */
   --qr-bg: #ffffff;
-  --paper: #ffffff; /* BL-060e: the sheet in the PDF preview is paper-white in both themes */
+  --paper: #ffffff; /* the sheet in the PDF preview is paper-white in both themes */
   --accent: #8b97ff;
   --accent-hover: #a3adff;
   --accent-soft: rgba(139, 151, 255, 0.14);
@@ -106,7 +106,7 @@
   --success-soft: rgba(69, 192, 138, 0.14);
   --warn: #eab550;
   --warn-soft: rgba(234, 181, 80, 0.13);
-  /* search / find-in-session highlights (BL-096c) */
+  /* search / find-in-session highlights */
   --find-hit: rgba(234, 181, 80, 0.28);
   --find-hit-text: #f6d58f;
   --find-current: #eab550;
@@ -114,7 +114,7 @@
   --danger: #f2707b;
   --danger-soft: rgba(242, 112, 123, 0.14);
   --info: #5fb3f0;
-  /* BL-153 slice 3: the Computer tab's activity list looks like a terminal in both themes */
+  /* the Computer tab's activity list looks like a terminal in both themes */
   --term-bg: #0d1117;
   --term-text: #d1d5db;
   --term-dim: #9ca3af;
@@ -147,7 +147,7 @@
   --role-map: #8b97ff;
   --role-trace: #eab550;
   --role-reverse: #f2707b;
-  /* BL-102e: other sessions' browser tab groups (accent stays "this session") */
+  /* other sessions' browser tab groups (accent stays "this session") */
   --tint-1: #5fb3f0;
   --tint-2: #c58bff;
   --tint-3: #4cc7c0;
@@ -201,7 +201,7 @@
   --danger: #c52f3b;
   --danger-soft: rgba(209, 52, 63, 0.09);
   --info: #1f6fb2;
-  /* BL-153 slice 3: the Computer tab's activity list looks like a terminal in both themes */
+  /* the Computer tab's activity list looks like a terminal in both themes */
   --term-bg: #0d1117;
   --term-text: #d1d5db;
   --term-dim: #9ca3af;

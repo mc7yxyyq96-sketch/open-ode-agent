@@ -3,7 +3,7 @@ import type { CheckResult, GoalRecord, GoalRound, PlanExecuteMode, StartGoalBody
 import { t, tmap, tn } from '../i18n'
 import { localDuration } from './duration'
 
-// BL-029b: pure view logic for Goal mode (the dialog, the goal card and the round rows).
+// pure view logic for Goal mode (the dialog, the goal card and the round rows).
 
 /** the verify turn's verdict tool: its result is shown as a GoalVerdictRow, so the raw call row is hidden */
 export const GOAL_VERDICT_TOOL = 'GoalVerdict'
@@ -42,7 +42,7 @@ export const GOAL_STATUS_LABEL: Record<GoalRecord['status'], string> = tmap({
 export const checkDetail = (r?: CheckResult) =>
   !r ? undefined : r.denied ? (r.blockedBy === 'hook' ? t('blocked by a hook') : t('blocked · {why}', { why: r.denied })) : r.timedOut ? t('timed out') : `${t('exit {code}', { code: r.exitCode ?? '?' })} · ${fmtMs(r.durationMs)}`
 
-/** BL-029e: the PreToolUse/PostToolUse runs of a check, as hook chips (the check's own row says what happened) */
+/** the PreToolUse/PostToolUse runs of a check, as hook chips (the check's own row says what happened) */
 export const checkHooks = (r?: CheckResult): HookItem[] | undefined =>
   r?.hooks?.length
     ? r.hooks.map((h) => ({ event: h.event, command: h.command, ...(h.matcher ? { matcher: h.matcher } : {}), outcome: h.outcome, exitCode: h.exitCode, durationMs: h.durationMs, ...(h.message ? { message: h.message } : {}) }))
@@ -206,7 +206,7 @@ export function goalBadge(g: GoalRecord | undefined): GoalBadge | undefined {
   return undefined
 }
 
-// BL-029f: the latest goal on the folded sidebar rail — a segmented ring around the session's monogram
+// the latest goal on the folded sidebar rail — a segmented ring around the session's monogram
 // (one arc per acceptance round, coloured by that round's result) and a corner glyph once it's decided.
 
 export interface RingArc {

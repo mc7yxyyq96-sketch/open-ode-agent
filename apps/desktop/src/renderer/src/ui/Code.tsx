@@ -9,7 +9,7 @@ import { useInView, useTokens } from './hooks'
 import { t } from '../i18n'
 import { MermaidBlock } from './MermaidBlock'
 import { RefCode } from './FilePeek'
-import { maskReply } from '../lib/mask' // INV-7i
+import { maskReply } from '../lib/mask'
 
 export function TokLine({ toks, fallback }: { toks?: (Tok & { mark?: boolean })[]; fallback: string }) {
   if (!toks) return <>{fallback || '\u200b'}</>
@@ -57,7 +57,7 @@ export function CopyButton({ text, label = t('Copy') }: { text: string; label?: 
 
 export const LANG_LABEL: Record<string, string> = { javascript: 'JavaScript', typescript: 'TypeScript', tsx: 'TSX', jsx: 'JSX', bash: 'Shell', python: 'Python', json: 'JSON', css: 'CSS', html: 'HTML', yaml: 'YAML', go: 'Go', rust: 'Rust', sql: 'SQL', diff: 'Diff', markdown: 'Markdown', mermaid: 'Mermaid' }
 
-/** `numbers`: line-number gutter; `marks`: 1-based line → note (BL-165: widget error lines, shown tinted with the note as tooltip) */
+/** `numbers`: line-number gutter; `marks`: 1-based line → note (widget error lines, shown tinted with the note as tooltip) */
 export function CodeBlock({ code, lang, live, numbers, marks }: { code: string; lang?: string; live?: boolean; numbers?: boolean; marks?: ReadonlyMap<number, string> }) {
   const [ref, seen] = useInView<HTMLDivElement>()
   const n = normalizeLang(lang)
@@ -117,7 +117,7 @@ const MD_COMPONENTS: Components = {
     </a>
   ),
   pre: MdPre,
-  // BL-106: `src/a.ts:12` in an answer opens the code peek (fenced blocks go through `pre` above)
+  // `src/a.ts:12` in an answer opens the code peek (fenced blocks go through `pre` above)
   code: ({ children }) => <RefCode>{children}</RefCode>,
   table: ({ children }) => (
     <div className="table-wrap">
@@ -128,10 +128,10 @@ const MD_COMPONENTS: Components = {
 const REMARK = [remarkGfm]
 
 export const Md = memo(function Md({ text: raw, live }: { text: string; live?: boolean }) {
-  const full = useMemo(() => maskReply(raw), [raw]) // INV-7i: key formats + hinted keys masked, nothing guessed
+  const full = useMemo(() => maskReply(raw), [raw]) // key formats + hinted keys masked, nothing guessed
   // an unfinished trailing table row (or a header without its delimiter yet) waits until its line ends
   const src = live ? holdStreamingTail(full) : full
-  // BL-016: words that arrived in the last ~150ms are wrapped per chunk and fade in (CSS, ≤120ms)
+  // words that arrived in the last ~150ms are wrapped per chunk and fade in (CSS, ≤120ms)
   const painted = useRef(live ? 0 : src.length)
   const chunks = useRef<Chunk[]>([])
   const cuts = useMemo(() => {

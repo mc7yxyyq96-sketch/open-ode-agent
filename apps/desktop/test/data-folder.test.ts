@@ -1,4 +1,4 @@
-// BL-203h: the data folder is "Ode Agent", copied once from the old "@ode/desktop" folder (never deleted)
+// the data folder is "Ode Agent", copied once from the old "@ode/desktop" folder (never deleted)
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'

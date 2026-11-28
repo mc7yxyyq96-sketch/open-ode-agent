@@ -1,4 +1,4 @@
-// BL-340d: the tool phase of a model step (Task groups, parallel reads, one-by-one calls, edit diagnostics batch,
+// the tool phase of a model step (Task groups, parallel reads, one-by-one calls, edit diagnostics batch,
 // loop guard, ended background jobs / helpers, the stored tool message) moved from loop.ts to engine/step-tools.ts.
 // The golden transcripts below were recorded with the code still inside loop.ts; the split must replay them exactly
 // (events in order and the stored history), with ids, temp paths and timings normalised.
@@ -92,7 +92,7 @@ function envTokenSlack(got: unknown, want: unknown) {
 
 const pidTokenSlack = envTokenSlack
 
-describe('step tools (BL-340d golden transcripts)', () => {
+describe('step tools ( golden transcripts)', () => {
   it('parallel reads, a write between them, TodoWrite and a final answer', async () => {
     const { got, want } = await play('reads-write-todo', [
       { text: 'reading', toolCalls: [{ name: 'Read', input: { file_path: 'a.txt' } }, { name: 'Read', input: { file_path: 'b.txt' } }, { name: 'Glob', input: { pattern: '*.txt' } }, { name: 'Write', input: { file_path: 'c.txt', content: 'gamma\n' } }, { name: 'Read', input: { file_path: 'c.txt' } }] },

@@ -1,5 +1,5 @@
 /**
- * BL-114 side chat (旁聊): a per-session thread of side questions about the current chat. It lives only in
+ * side chat (旁聊): a per-session thread of side questions about the current chat. It lives only in
  * memory (never saved, never added to the chat) and is sent to the server as history with each question.
  * Pure helpers so the thread logic is testable without React.
  */

@@ -1,4 +1,4 @@
-// BL-239: ProposeExperience rows read as words ("Suggested a lesson · <title>", what came of it) and open on the lesson
+// ProposeExperience rows read as words ("Suggested a lesson · <title>", what came of it) and open on the lesson
 // itself — in both languages, and in step with what the real tool answers
 import fs from 'node:fs'
 import os from 'node:os'
@@ -36,7 +36,7 @@ const OUT = {
   delBare: `Not proposed: the user deleted a similar lesson before. Do not propose it again.`,
 }
 
-describe('BL-239: parsing what ProposeExperience answered', () => {
+describe('parsing what ProposeExperience answered', () => {
   it('reads every answer the tool gives', () => {
     expect(parseProposeOutput(OUT.new)).toEqual({ state: 'new', kind: 'rule', scope: 'project' })
     expect(parseProposeOutput(OUT.skill)).toEqual({ state: 'new', kind: 'skill', scope: 'user' })
@@ -56,7 +56,7 @@ describe('BL-239: parsing what ProposeExperience answered', () => {
   })
 })
 
-describe('BL-239: the real tool answers parse', () => {
+describe('the real tool answers parse', () => {
   const homes: string[] = []
   afterEach(() => {
     for (const h of homes.splice(0)) fs.rmSync(h, { recursive: true, force: true })
@@ -109,7 +109,7 @@ const RULE = { kind: 'rule', title: 'Unit tests  need\n--run', text: 'Run unit t
 const USER = { kind: 'rule', title: 'Use pnpm', text: 'pnpm only.', scope: 'user' }
 const SKILL = { kind: 'skill', title: 'Profile a test', text: '1. Run it\n2. Look', scope: 'project' }
 
-describe('BL-239: desktop row', () => {
+describe('desktop row', () => {
   it('says what was suggested and what came of it', () => {
     expect(verb(row(RULE, OUT.cand1))).toBe('Suggested a lesson')
     expect(verb(row(RULE, undefined, 'running'))).toBe('Suggesting a lesson')

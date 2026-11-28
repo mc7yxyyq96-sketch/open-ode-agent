@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState, historyToItems, withHistory, type ChatState } from '../src'
 
-// INV-2c 「时光倒流」 slice 3 over the API: step + conversation rewinds, chat undo / redo, the notice and a reloaded chat
+// 「时光倒流」 over the API: step + conversation rewinds, chat undo / redo, the notice and a reloaded chat
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -42,7 +42,7 @@ function until(c: AgentClient, id: string, type: string) {
   })
 }
 
-describe('INV-2c chat rewinds over the API', () => {
+describe('chat rewinds over the API', () => {
   it('step + conversation: preview, mid-turn cut, undo brings the chat back, redo cuts it again', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id

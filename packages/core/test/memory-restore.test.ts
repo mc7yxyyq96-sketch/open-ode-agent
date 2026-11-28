@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addMemory, deleteMemory, loadMemories, MemoryError, restoreMemory, updateMemory } from '../src'
 
-// BL-167: Undo for Forget puts the memory back exactly as it was
+// Undo for Forget puts the memory back exactly as it was
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
@@ -15,7 +15,7 @@ const tmp = () => {
   return d
 }
 
-describe('restoreMemory (BL-167)', () => {
+describe('restoreMemory', () => {
   it('brings a forgotten memory back with its id, tags, pin, source and use count', () => {
     const home = tmp()
     const { memory } = addMemory(home, { text: 'Prefer pnpm', source: 'agent', tags: ['tooling'], pinned: true })

@@ -3,7 +3,7 @@ import { emptySearch, findOpts, flatRows, handOff, peekTargetFor, regexError, ro
 
 const file = (path: string, lines: [number, string, [number, number][], number?][]) => ({ path, count: lines.length, lines: lines.map(([line, text, ranges, pre]) => ({ line, text, ranges, pre: pre ?? 0 })) })
 
-describe('BL-106d search panel helpers', () => {
+describe('search panel helpers', () => {
   it('empty state, key and quick regex check', () => {
     expect(emptySearch()).toMatchObject({ query: { q: '' }, filters: false, collapsed: [] })
     expect(emptySearch({ include: 'src/**' }).filters).toBe(true)

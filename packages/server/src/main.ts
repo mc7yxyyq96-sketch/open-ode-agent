@@ -15,7 +15,7 @@ import { startServer } from './index'
 import { applyKeyMessage, keyMessageAck } from './connections-routes'
 
 const parentPort = (process as any).parentPort as { postMessage(m: unknown): void; on(ev: 'message', fn: (e: { data: unknown }) => void): void } | undefined
-// BL-050a: connection keys arrive from the main process (OS keychain) and live only in memory
+// connection keys arrive from the main process (OS keychain) and live only in memory
 const connectionKeys = new Map<string, string>()
 let onKeysChanged: (() => void) | undefined
 let keysDirtyBeforeStart = false
@@ -53,14 +53,14 @@ const enterprise = apply()
 if (enterprise.storage.state === 'unavailable') process.stderr.write(`ode: local data is not encrypted: ${enterprise.storage.reason}\n`)
 delete env.ODE_DATA_KEY
 
-// BL-070b: RepoMap/code tools parse in worker threads (bundled `repo-map-worker.js` next to this file under
+// RepoMap/code tools parse in worker threads (bundled `repo-map-worker.js` next to this file under
 // Electron, the TypeScript source with the same tsx flags standalone) and keep a warm cache on disk
 configureRepoMapCache({ dir: repoMapEnvOff('ODE_REPO_MAP_CACHE') ? null : defaultRepoMapCacheDir(os.homedir()) })
 if (!repoMapEnvOff('ODE_REPO_MAP_WORKER')) {
   const bundled = new URL('./repo-map-worker.js', import.meta.url)
   configureRepoMapWorkers(bundled.protocol === 'file:' && fs.existsSync(fileURLToPath(bundled)) ? { url: bundled } : sourceRepoMapWorker())
 }
-// BL-070c watch: folders the code tools indexed are also watched for edits made outside the agent
+// watch: folders the code tools indexed are also watched for edits made outside the agent
 // (ODE_CODE_INDEX_WATCH=0 turns this and the after-edit refresh off)
 configureCodeIndexWatch({ files: !repoMapEnvOff('ODE_CODE_INDEX_WATCH') })
 

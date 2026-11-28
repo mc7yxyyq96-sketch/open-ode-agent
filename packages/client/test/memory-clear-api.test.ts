@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-175: POST /api/memory/forget { ids } and POST /api/memory/restore { memories }
+// POST /api/memory/forget { ids } and POST /api/memory/restore { memories }
 const servers: RunningServer[] = []
 const dirs: string[] = []
 afterEach(async () => {
@@ -14,7 +14,7 @@ afterEach(async () => {
 })
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('bulk forget + restore over the API (BL-175)', () => {
+describe('bulk forget + restore over the API', () => {
   it('forgets the chosen memories and Undo brings them all back', async () => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mem-clear-home-')))
     dirs.push(home)
@@ -43,8 +43,8 @@ describe('bulk forget + restore over the API (BL-175)', () => {
   })
 })
 
-// BL-176: forgets made in the app can be taken back with `agent memory undo` in a terminal; the app's own Undo clears that
-describe('app forgets and the terminal undo journal (BL-176)', () => {
+// forgets made in the app can be taken back with `agent memory undo` in a terminal; the app's own Undo clears that
+describe('app forgets and the terminal undo journal', () => {
   it('writes the journal on forget and drops it after the app Undo', async () => {
     const { readMemoryUndo, undoMemoryChange, loadMemories } = await import('@ode/core')
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mem-clear-home-')))

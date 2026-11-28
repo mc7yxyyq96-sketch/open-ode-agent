@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * lane/picker-yan (t257u) supersedes the menu layout below: the menu now opens on a route row + slider, the list is
+ * supersedes the menu layout below: the menu now opens on a route row + slider, the list is
  * its second view (after Yan Agent). Kept: ONE pill, levels never close the menu.
- * lane/picker-fix (t245u, t248u): the composer's model + effort control is ONE pill
+ * the composer's model + effort control is ONE pill
  * "Qwen3.8 Flash · Max" that opens ONE menu: the models, then a thinking-effort slider (click/drag the track, or
  * click a >=28px full-width level label). Picking a model closes the menu; changing the level does not.
  * Before: two half pills; the effort half used the class `effort` (height 12px), so it shrank and its top/bottom
@@ -83,7 +83,7 @@ async function render(over: Record<string, unknown> = {}) {
 }
 const frame = () => new Promise((res) => setTimeout(res, 30))
 
-describe('one pill, one menu (t245u/t246u)', () => {
+describe('one pill, one menu', () => {
   const chip = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-testid="model-chip"]')!
   it('shows model and effort in one chip, with no separate effort button', async () => {
     const { box } = await render()

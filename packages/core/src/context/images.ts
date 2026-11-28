@@ -4,7 +4,7 @@ import type { ModelMessage } from 'ai'
 import { fitImage } from './image-resize'
 
 /**
- * BL-061b part 2: image tool results.
+ * part 2: image tool results.
  *
  * A tool can return images next to its text (`ToolResult.images`, e.g. a browser screenshot or a
  * PNG opened with Read). The stored tool-result part keeps its plain text output (so search, export,
@@ -30,12 +30,12 @@ export interface VisionSettings {
   /** at most this many images (newest first) are attached per model call; older ones become a note (default 4) */
   maxImages?: number
   /**
-   * BL-054b: a model that sees images ("provider/model" or "conn:<id>/<model>"). Text-only session models get
+   * a model that sees images ("provider/model" or "conn:<id>/<model>"). Text-only session models get
    * its description of each image instead of only the file path.
    */
   relay?: string
   /**
-   * BL-282: PNGs larger than this many pixels are scaled down (area average) before they are sent; 0 = send as is.
+   * PNGs larger than this many pixels are scaled down (area average) before they are sent; 0 = send as is.
    * Default 2560×1440. Only what the model gets changes; the file on disk stays as it is.
    */
   maxPixels?: number
@@ -104,14 +104,14 @@ export function imageMeta(images: ToolImage[] | undefined): { [IMAGE_META_KEY]: 
   return { [IMAGE_META_KEY]: { images: images.map((i) => ({ ...i })) } }
 }
 
-/** number of images recorded in these messages (tool results and BL-054 user attachments; for the context estimate) */
+/** number of images recorded in these messages (tool results and user attachments; for the context estimate) */
 export function countToolImages(messages: ModelMessage[]): number {
   let n = 0
   for (const m of messages) if ((m.role === 'tool' || m.role === 'user') && Array.isArray(m.content)) for (const p of m.content) n += toolImagesOf(p).length
   return n
 }
 
-/** BL-054: the images the user attached to a stored user message (recorded on its text part) */
+/** the images the user attached to a stored user message (recorded on its text part) */
 export function userImagesOf(m: { role: string; content: unknown }): ToolImage[] {
   if (m.role !== 'user' || !Array.isArray(m.content)) return []
   return m.content.flatMap((p: any) => (p?.type === 'text' ? toolImagesOf(p) : []))
@@ -122,11 +122,11 @@ export interface AttachOptions {
   maxImages?: number
   /** file reader (tests) */
   read?: (file: string) => Buffer
-  /** BL-054b: relay descriptions by image path (text-only models get them instead of a bare path note) */
+  /** relay descriptions by image path (text-only models get them instead of a bare path note) */
   descriptions?: Map<string, { text: string; model: string }>
-  /** BL-282: shrink PNGs over this many pixels before sending (0/unset = as is) */
+  /** shrink PNGs over this many pixels before sending (0/unset = as is) */
   maxPixels?: number
-  /** BL-282b: the model is on another machine: send the smaller of PNG / JPEG */
+  /** the model is on another machine: send the smaller of PNG / JPEG */
   compactImages?: boolean
   /** Where to place attached tool images: inline in `tool-result` content ('tool', default) or in a follow-up `user` message ('user', required for OpenAI Chat Completions). */
   toolImagePlacement?: 'tool' | 'user'
@@ -134,7 +134,7 @@ export interface AttachOptions {
 
 export interface AttachReport {
   attached: number
-  /** BL-282: attached images that were scaled down first */
+  /** attached images that were scaled down first */
   resized?: number
   omitted: number
   missing: number
@@ -142,7 +142,7 @@ export interface AttachReport {
   described: number
 }
 
-/** BL-105: the name the user knows (the original file name of an attachment) when recorded, else the stored file's */
+/** the name the user knows (the original file name of an attachment) when recorded, else the stored file's */
 const shownName = (i: ToolImage) => {
   const n = (i as { name?: unknown }).name
   const raw = typeof n === 'string' && n.trim() ? n : path.basename(i.path)
@@ -280,7 +280,7 @@ export function attachToolImages(messages: ModelMessage[], o: AttachOptions): { 
     else if (toolRunEnd < 0) toolRunEnd = mi
     if ((m.role !== 'tool' && m.role !== 'user') || !Array.isArray(m.content) || !m.content.some((p) => toolImagesOf(p).length)) continue
     if (m.role === 'user') {
-      // BL-054: the user's attachments follow the text they were sent with
+      // the user's attachments follow the text they were sent with
       const parts: any[] = []
       const list = m.content as any[]
       const done: any[][] = new Array(list.length)

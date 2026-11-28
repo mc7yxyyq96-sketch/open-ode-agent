@@ -85,7 +85,7 @@ describe('sandbox settings', () => {
     expect(describeSandbox(NO_SANDBOX)).toMatch(/^off/)
   })
 
-  it('BL-091c: defaults to workspace-write without network where the sandbox works, else off with the reason', () => {
+  it('defaults to workspace-write without network where the sandbox works, else off with the reason', () => {
     const ok = { available: true, backend: 'bubblewrap' as const, path: '/usr/bin/bwrap' }
     const r = resolveSandbox(undefined, {}, { home, support: ok, env: {} })
     expect(r).toEqual({ policy: WS, source: 'default', default: { mode: 'workspace-write' } })
@@ -144,7 +144,7 @@ describe('sandbox layout and commands', () => {
     expect(sandboxedCommand('echo hi', NO_SANDBOX, { cwd: dir, support: fake }).args).toEqual(['-c', 'echo hi'])
   })
 
-  it('BL-208: points TMPDIR at the private /tmp when the real one would be hidden or read-only', () => {
+  it('points TMPDIR at the private /tmp when the real one would be hidden or read-only', () => {
     const fake = { available: true, backend: 'bubblewrap' as const, path: '/usr/bin/bwrap' }
     const tmpArgs = (TMPDIR: string | undefined, policy: SandboxPolicy = WS) => {
       const a = sandboxedCommand('true', policy, { cwd: dir, support: fake, env: TMPDIR === undefined ? {} : { TMPDIR } }).args
@@ -213,7 +213,7 @@ const drain = async (gen: AsyncGenerator<AgentEvent>, onPerm?: (e: Extract<Agent
 }
 
 describe('session wiring', () => {
-  it('outside_sandbox asks even in auto mode, offers only a BashOutsideSandbox rule (BL-280), and the system prompt explains the sandbox', async () => {
+  it('outside_sandbox asks even in auto mode, offers only a BashOutsideSandbox rule, and the system prompt explains the sandbox', async () => {
     const model = new ScriptedMockModel([{ toolCalls: [{ name: 'Bash', input: { command: 'echo out', outside_sandbox: 'install packages' } }] }, { text: 'done' }])
     const fake = { available: true, backend: 'bubblewrap' as const, path: '/usr/bin/bwrap' }
     const s = createSession({ model, cwd: dir, skillDirs: [], mode: 'auto', home, sandbox: WS, sandboxSupport: fake })
@@ -291,7 +291,7 @@ describe.skipIf(!linuxSandbox)('bubblewrap on Linux (e2e)', () => {
     expect(fs.existsSync(path.join(dir, '.git', 'hooks', 'pre-commit'))).toBe(false)
   })
 
-  it('BL-208: mktemp works inside the sandbox even when TMPDIR is a /tmp subfolder the sandbox hides', async () => {
+  it('mktemp works inside the sandbox even when TMPDIR is a /tmp subfolder the sandbox hides', async () => {
     const prev = process.env.TMPDIR
     const hidden = fs.mkdtempSync('/tmp/agent-sbx-tmpdir-')
     process.env.TMPDIR = hidden

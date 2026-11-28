@@ -1,4 +1,4 @@
-// SA-17: the risk-switch warning dialog, the panel, the persistent indicator and the desktop flow
+// the risk-switch warning dialog, the panel, the persistent indicator and the desktop flow
 // @vitest-environment jsdom
 import fs from 'node:fs'
 import path from 'node:path'
@@ -33,7 +33,7 @@ const type = (el: HTMLInputElement, v: string) => {
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-describe('risk-switch UI (SA-17)', () => {
+describe('risk-switch UI', () => {
   it('a high switch needs the box ticked and its exact name typed', () => {
     expect(riskAckOk({ id: 'full-access', level: 'high' }, false, 'full-access')).toBe(false)
     expect(riskAckOk({ id: 'full-access', level: 'high' }, true, 'full access')).toBe(false)

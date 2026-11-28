@@ -19,7 +19,7 @@ const entry = (sessionId: string, i: number): PermissionAuditEntry => ({
   mode: 'default',
 })
 
-describe('permission audit log rotation (BL-097b)', () => {
+describe('permission audit log rotation', () => {
   it('rotates to permissions.1.jsonl past the cap and keeps one older generation', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-audit-rot-'))
     const file = path.join(dir, 'permissions.jsonl')

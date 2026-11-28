@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// BL-199: the desktop side of BL-198 — a reason box on Delete, why each deleted lesson was deleted (+ add / edit /
+// the desktop side of a reason box on Delete, why each deleted lesson was deleted (+ add / edit /
 // remove a reason), and the chat row when the lessons change while the agent works.
 import { applyEvent, emptyState, type ExperienceRefreshedItem } from '@ode/client'
 import type { ExperienceEntry, ExperienceResponse, ExperienceTombstoneEntry } from '@ode/server'
@@ -224,7 +224,7 @@ describe('wiring, zh and styles', () => {
     expect(refreshedLines([{ id: 'x', title: 'x', change: 'retired' }])[0]!.label).toBe('不再遵循（已停用）')
   })
   it('styles use tokens and support forced colors', () => {
-    const block = css.slice(css.indexOf('BL-199'))
+    const block = css.slice(css.indexOf('.exp-refreshed-note'))
     expect(block).toContain('.exp-refreshed-note')
     expect(block).toContain('forced-colors')
     expect(block).not.toMatch(/#[0-9a-f]{3,6}\b/i)

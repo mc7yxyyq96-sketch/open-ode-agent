@@ -1,4 +1,4 @@
-// BL-187: recaps on the desktop — PastChats `recent` / `file` rows in the chat (recap cards), recap chips on search
+// recaps on the desktop — PastChats `recent` / `file` rows in the chat (recap cards), recap chips on search
 // hits and opened chats, and the Settings → Memory preview tabs "Recent" and "Changed this file"
 // @vitest-environment jsdom
 import type { MemoryResponse, PastChatsRecentResponse, PastChatsResponse } from '@ode/server'
@@ -41,7 +41,7 @@ const READ = pastChatReadText(
   CWD,
 )
 
-describe('PastChats recent / file answers read back (BL-187)', () => {
+describe('PastChats recent / file answers read back', () => {
   it('the recap line', () => {
     expect(parsePastChatDone('changed a.ts, b/c.ts (+3 more) · ran 4 commands')).toEqual({ changed: ['a.ts', 'b/c.ts'], more: 3, commands: 4 })
     expect(parsePastChatDone('changed a.ts')).toEqual({ changed: ['a.ts'], more: 0, commands: 0 })
@@ -118,7 +118,7 @@ async function render(el: any) {
   return { box, $, $$, click, act }
 }
 
-describe('PastChats recent / file rows in the chat (BL-187)', () => {
+describe('PastChats recent / file rows in the chat', () => {
   it('shows recap cards instead of the model-facing text; search and read rows show the recap chips', async () => {
     const u = await render(
       createElement('div', null, [
@@ -177,7 +177,7 @@ async function mountPage() {
   return { ...u, client, type }
 }
 
-describe('Settings → Memory preview: Recent and Changed this file tabs (BL-187)', () => {
+describe('Settings → Memory preview: Recent and Changed this file tabs', () => {
   it('Recent lists the latest chats with recaps; Changed this file looks a file up; scope applies', async () => {
     const u = await mountPage()
     expect(u.$$('.mem-past-tabs [role="tab"]').map((x) => x.textContent!.trim())).toEqual(['Search', 'Recent', 'Changed this file'])
@@ -219,7 +219,7 @@ describe('Settings → Memory preview: Recent and Changed this file tabs (BL-187
     await u.click(u.$('.mem-past-tabs [data-tab="recent"]'))
     await u.act(async () => {})
     expect(client.recentPastChats).toHaveBeenLastCalledWith({ cwd: CWD, scope: 'here', exclude: 'open-chat-1' })
-    // BL-188: the search (and its counts) leave it out too
+    // the search (and its counts) leave it out too
     expect(client.pastChats).toHaveBeenCalledWith('', { cwd: CWD, scope: 'here', exclude: 'open-chat-1' })
   })
 

@@ -21,7 +21,7 @@ function guardPlugin(src: string) {
   write(path.join(src, 'hooks', 'hooks.json'), JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/guard.cjs"' }] }] } }))
 }
 
-describe('BL-080c plugin hook trust over the API', () => {
+describe('plugin hook trust over the API', () => {
   it('lists hook state and commands, trusts (pinned to the reviewed digest), runs trusted hooks in sessions, untrusts', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'plh-home-'))
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'plh-ws-'))

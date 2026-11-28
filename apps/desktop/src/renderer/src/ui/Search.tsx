@@ -1,4 +1,4 @@
-// BL-106d: workspace "Search in files" side panel — literal/regex search over the folder, results open in the code peek.
+// workspace "Search in files" side panel — literal/regex search over the folder, results open in the code peek.
 import type { AgentClient } from '@ode/client'
 import type { SearchFilesResponse } from '@ode/server'
 import { CaseSensitive, ChevronRight, ChevronsDownUp, ChevronsUpDown, FileCode2, History, ListFilter, Regex, RotateCw, Search, SearchX, ShieldOff, UnfoldVertical, WholeWord, X } from 'lucide-react'
@@ -11,7 +11,7 @@ import { t as tr } from '../i18n'
 import { tj } from '../i18n/react'
 
 const DEBOUNCE_MS = 220
-/** BL-106e: a search whose results stay on screen this long counts as a recent search */
+/** a search whose results stay on screen this long counts as a recent search */
 const RECENT_IDLE_MS = 1500
 
 export function SearchPanel({ client, cwd, state, onState, onOpen }: { client: AgentClient; cwd: string; state: SearchState; onState(s: SearchState): void; onOpen(t: PeekTarget): void }) {
@@ -27,7 +27,7 @@ export function SearchPanel({ client, cwd, state, onState, onOpen }: { client: A
     if (!q.q || localErr) return void (setLoading(false), setRes(null))
     let live = true
     setLoading(true)
-    // BL-106e: a newer keystroke aborts the request, and the server stops ripgrep with it
+    // a newer keystroke aborts the request, and the server stops ripgrep with it
     const ac = new AbortController()
     const t = setTimeout(() => {
       client.searchFiles(cwd, q.q, { ...q, signal: ac.signal }).then(
@@ -41,7 +41,7 @@ export function SearchPanel({ client, cwd, state, onState, onOpen }: { client: A
       ac.abort()
     }
   }, [key, again, client, localErr])
-  // BL-106e: recent searches of this folder
+  // recent searches of this folder
   const [recents, setRecents] = useState<RecentSearch[]>(() => loadRecents(cwd))
   const [recentSel, setRecentSel] = useState(-1)
   useEffect(() => (setRecents(loadRecents(cwd)), setRecentSel(-1)), [cwd])

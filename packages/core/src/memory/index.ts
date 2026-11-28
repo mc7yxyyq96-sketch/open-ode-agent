@@ -1,5 +1,5 @@
 /**
- * BL-082: long-term memory and global custom instructions.
+ * long-term memory and global custom instructions.
  *
  * - Custom instructions are the user's `~/.ode/AGENTS.md` (already loaded into every system prompt); the app edits
  *   that file, so the CLI, editors and the desktop share one source.
@@ -29,13 +29,13 @@ export const MEMORY_PROMPT_LIMIT = 60
 
 export type MemoryScope = 'user' | 'project'
 /**
- * BL-MODE-7: which kind of chat a user-wide memory is for. `assistant` = life memory (family, diet, home city, routines)
+ * which kind of chat a user-wide memory is for. `assistant` = life memory (family, diet, home city, routines)
  * saved in Assistant chats; `coding` = how the user codes, saved in Coding chats. No space = both (older memories, ones the
  * user added in settings, and ones the agent marked `everywhere`). Project memories never have a space (the folder decides).
  */
 export type MemorySpace = 'assistant' | 'coding'
 export const isMemorySpace = (v: unknown): v is MemorySpace => v === 'assistant' || v === 'coding'
-/** `learned`: the user accepted a suggestion from the turn-end pass (BL-115a) */
+/** `learned`: the user accepted a suggestion from the turn-end pass */
 export type MemorySource = 'agent' | 'user' | 'learned'
 
 export interface MemoryItem {
@@ -44,21 +44,21 @@ export interface MemoryItem {
   scope: MemoryScope
   /** absolute folder for `project` memories */
   project?: string
-  /** BL-MODE-7: only Assistant / only Coding chats see it (user scope only; none = both) */
+  /** only Assistant / only Coding chats see it (user scope only; none = both) */
   space?: MemorySpace
   source: MemorySource
   /** session the agent saved it from */
   sessionId?: string
   createdAt: string
   updatedAt?: string
-  /** BL-115a: always in the prompt, even when there are too many memories to show them all */
+  /** always in the prompt, even when there are too many memories to show them all */
   pinned?: boolean
-  /** BL-115a: short labels for Recall (lowercase) */
+  /** short labels for Recall (lowercase) */
   tags?: string[]
-  /** BL-115a: how often Recall returned it */
+  /** how often Recall returned it */
   uses?: number
   lastUsedAt?: string
-  /** BL-352b: when the user reviewed a fact an agent saved (kept / edited it); unset = waiting for review */
+  /** when the user reviewed a fact an agent saved (kept / edited it); unset = waiting for review */
   reviewedAt?: string
 }
 
@@ -74,12 +74,12 @@ export class MemoryError extends Error {
 export const memoryFile = (home = os.homedir()) => path.join(home, '.ode', 'memory.json')
 export const customInstructionsFile = (home = os.homedir()) => path.join(home, '.ode', 'AGENTS.md')
 
-/** "is"/"="/"：" between a secret word and its value; BL-252 adds the Chinese ones (是/为/設為/改成 …), with an optional
+/** "is"/"="/"：" between a secret word and its value; adds the Chinese ones (是/为/設為/改成 …), with an optional
  *  adverb before them ("令牌现在是 …", "密码一般为 …") */
 const IS = String.raw`\s*(?:(?:都|就|也|一般|通常|现在|現在|目前|已经|已經|暂时|暫時|默认|默認|应该|應該)\s*)?(?:is|was|=|:|->|＝|：|是|为|為|设为|设置为|設為|設置為|改为|改成|改為|设成|設成)\s*["'\`“‘「『]?`
 /** Words that always name a secret ("my password is …", "seed phrase: …", "密码是 …", "助记词：…"). */
 const SECRET_NAMES = String.raw`\b(?:password|passwd|passphrase|pass ?code|pin(?: code)?|recovery (?:code|phrase)|seed phrase|mnemonic|otp|2fa code)\b|密码|密碼|口令|暗号|暗號|助记词|助記詞|恢复码|恢復碼|恢复短语|备用码|備用碼|验证码|驗證碼|动态码|動態碼|安全码|安全碼|PIN ?码|PIN ?碼`
-/** Words that may name a secret; the value must look like one (has a digit or symbol). "密钥/令牌/私钥/凭证" for BL-252. */
+/** Words that may name a secret; the value must look like one (has a digit or symbol). "密钥/令牌/私钥/凭证" for. */
 const KEY_NAMES = String.raw`\b(?:api[ _-]?key|access[ _-]?key|secret(?:[ _-]?key)?|auth(?:entication)?[ _-]?token|bearer token|token|private[ _-]?key|key)\b|密钥|密鑰|秘钥|秘鑰|金钥|金鑰|私钥|私鑰|令牌|权杖|權杖|凭证|憑證|凭据|憑據|访问码|訪問碼`
 // The value is the run of non-space, non-CJK characters right after the connector: "验证码是6位数字" has the value "6",
 // "令牌为空" none, "密码是 hunter22。" "hunter22".
@@ -115,7 +115,7 @@ function luhn(digits: string): boolean {
 export function memorySecretReason(text: string): string | undefined {
   if (PEM.test(text)) return 'it contains a private key or certificate'
   if (countSecrets(text) > 0) return 'it contains something that looks like an API key, token or password'
-  // every mention counts: "the password is stored in 1Password; the db password is hunter22" is refused (BL-252)
+  // every mention counts: "the password is stored in 1Password; the db password is hunter22" is refused
   for (const [, v] of text.matchAll(SECRET_WORD)) if (v!.length >= 3 && !PLAIN_WORD.test(v!)) return 'it looks like a password or passcode'
   for (const [, v] of text.matchAll(KEY_WORD)) {
     if (v!.length >= 6 && !PLAIN_WORD.test(v!) && /[\d!@#$%^&*+=]/.test(v!) && !/^(?:process\.env|os\.environ|\$|<|%)/.test(v!)) return 'it looks like a key or token'
@@ -148,13 +148,13 @@ function isItem(x: any): x is MemoryItem {
   return !!x && typeof x === 'object' && typeof x.id === 'string' && typeof x.text === 'string' && (x.scope === 'user' || x.scope === 'project') && typeof x.createdAt === 'string'
 }
 
-/** BL-115a: a memory the turn-end pass suggests; it is used only after the user accepts it */
+/** a memory the turn-end pass suggests; it is used only after the user accepts it */
 export interface MemoryCandidate {
   id: string
   text: string
   scope: MemoryScope
   project?: string
-  /** BL-MODE-7: the kind of chat it was said in; accepted, it is kept to that kind of chat */
+  /** the kind of chat it was said in; accepted, it is kept to that kind of chat */
   space?: MemorySpace
   kind: 'preference' | 'fact'
   /** 0..1; grows when the user says it again in another turn */
@@ -248,12 +248,12 @@ const inProject = (project: string, cwd: string) => {
   return c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep)
 }
 
-/** BL-MODE-7: a user memory reaches a chat of `space` when it has no space or the same one (no `space` = every memory) */
+/** a user memory reaches a chat of `space` when it has no space or the same one (no `space` = every memory) */
 export const memoryInSpace = (m: Pick<MemoryItem, 'space'>, space?: MemorySpace) => !space || !m.space || m.space === space
 
 /**
  * Memories that apply in `cwd`: every user memory plus the project memories of this folder (or a parent of it).
- * BL-MODE-7: with `space`, user memories of the other space (life memory in Coding, coding habits in Assistant) are left out.
+ * with `space`, user memories of the other space (life memory in Coding, coding habits in Assistant) are left out.
  */
 export function memoriesFor(home: string, cwd: string, space?: MemorySpace): MemoryItem[] {
   return loadMemories(home).filter((m) => (m.scope === 'user' && memoryInSpace(m, space)) || (m.project && inProject(m.project, cwd)))
@@ -268,7 +268,7 @@ export interface AddMemoryInput {
   sessionId?: string
   tags?: string[]
   pinned?: boolean
-  /** BL-MODE-7: user scope only */
+  /** user scope only */
   space?: MemorySpace
   now?: Date
 }
@@ -283,7 +283,7 @@ export function addMemory(home: string, i: AddMemoryInput): { memory: MemoryItem
   const project = scope === 'project' ? path.resolve(i.cwd!) : undefined
   const dup = list.find((m) => m.scope === scope && (scope === 'user' || (m.project && sameFolder(m.project, project!))) && m.text.toLowerCase() === text.toLowerCase())
   if (dup) {
-    // BL-MODE-7: the same fact said in the other kind of chat (or saved for both) now applies in both
+    // the same fact said in the other kind of chat (or saved for both) now applies in both
     if (scope === 'user' && dup.space && dup.space !== i.space) {
       const both = { ...dup }
       delete both.space
@@ -337,7 +337,7 @@ export function updateMemory(home: string, id: string, patch: { text?: string; s
     if (tags) cur.tags = tags
     else delete cur.tags
   }
-  // BL-MODE-7: null = both kinds of chat; a project memory has no space
+  // null = both kinds of chat; a project memory has no space
   if (patch.space !== undefined) {
     if (patch.space !== null && !isMemorySpace(patch.space)) throw new MemoryError('space must be "assistant", "coding" or null', 'bad-scope')
     if (patch.space && cur.scope !== 'user') throw new MemoryError('Only a memory for every project can be kept to Assistant or Coding chats.', 'bad-scope')
@@ -346,14 +346,14 @@ export function updateMemory(home: string, id: string, patch: { text?: string; s
   }
   // pinning is not an edit of the memory itself
   if (patch.text !== undefined || patch.scope !== undefined || patch.tags !== undefined || patch.space !== undefined) cur.updatedAt = now.toISOString()
-  // BL-352b: changing the words of a fact an agent saved counts as reviewing it
+  // changing the words of a fact an agent saved counts as reviewing it
   if (patch.text !== undefined && cur.source === 'agent') cur.reviewedAt = now.toISOString()
   list[i] = cur
   saveMemories(home, list)
   return cur
 }
 
-/** BL-330a: project-scoped tombstone; no raw memory text goes into the rejected list. */
+/** project-scoped tombstone; no raw memory text goes into the rejected list. */
 export const autoProjectRejectionKey = (cwd: string, text: string) => 'auto-project:' + createHash('sha256').update(path.resolve(cwd) + '\n' + text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex')
 
 /** Delete one memory; false when it wasn't there. */
@@ -362,7 +362,7 @@ export function deleteMemory(home: string, id: string): boolean {
 }
 
 /**
- * BL-167: put a just-forgotten memory back exactly as it was (same id, source, tags, pin, use count), for Undo.
+ * put a just-forgotten memory back exactly as it was (same id, source, tags, pin, use count), for Undo.
  * The text is checked again (secrets are still refused); an existing id or the same text in the same place
  * is not added twice (`duplicate`).
  */
@@ -398,7 +398,7 @@ export function restoreMemory(home: string, item: MemoryItem): { memory: MemoryI
   return { memory, duplicate: false }
 }
 
-/** BL-175: forget several memories at once (one write). Returns the forgotten ones as they were, for Undo. */
+/** forget several memories at once (one write). Returns the forgotten ones as they were, for Undo. */
 export function forgetMemories(home: string, ids: readonly string[]): MemoryItem[] {
   const want = new Set(ids.filter((x) => typeof x === 'string'))
   if (!want.size) return []
@@ -410,7 +410,7 @@ export function forgetMemories(home: string, ids: readonly string[]): MemoryItem
   return gone
 }
 
-/** BL-175: Undo for a bulk forget: `restoreMemory` for each; failures are listed (text start + reason), not thrown. */
+/** Undo for a bulk forget: `restoreMemory` for each; failures are listed (text start + reason), not thrown. */
 export function restoreMemories(home: string, items: readonly MemoryItem[]): { restored: number; duplicates: number; failed: string[] } {
   let restored = 0
   let duplicates = 0
@@ -427,7 +427,7 @@ export function restoreMemories(home: string, items: readonly MemoryItem[]): { r
 }
 
 /**
- * BL-176: Undo for an edit — put the memory back exactly as `before` (text, folder, tags, pin, dates).
+ * Undo for an edit — put the memory back exactly as `before` (text, folder, tags, pin, dates).
  * When it was forgotten since, it is restored instead. The text is checked again (secrets are still refused).
  */
 export function revertMemoryEdit(home: string, before: MemoryItem): { memory: MemoryItem; restored: boolean } {
@@ -448,7 +448,7 @@ export function revertMemoryEdit(home: string, before: MemoryItem): { memory: Me
   return { memory: back, restored: false }
 }
 
-/** BL-173: one memory's tags before a tag rename/merge/remove, so Undo can put them back */
+/** one memory's tags before a tag rename/merge/remove, so Undo can put them back */
 export interface MemoryTagsSnapshot {
   id: string
   tags?: string[]
@@ -468,7 +468,7 @@ export interface MemoryTagChange {
 const oneTag = (v: unknown): string => (typeof v === 'string' ? v.trim().toLowerCase().replace(/\s+/g, '-') : '')
 
 /**
- * BL-173: rename tag `from` to `to` on every memory that has it. When a memory already has `to`, the two become
+ * rename tag `from` to `to` on every memory that has it. When a memory already has `to`, the two become
  * one (merge). `to` = '' removes the tag everywhere. Throws `not-found` when no memory has `from`.
  */
 export function renameMemoryTag(home: string, from: string, to: string, now = new Date()): MemoryTagChange {
@@ -497,10 +497,10 @@ export function renameMemoryTag(home: string, from: string, to: string, now = ne
   return { changed: before.length, merged, to: b, before }
 }
 
-/** BL-173: remove a tag from every memory (the memories stay). */
+/** remove a tag from every memory (the memories stay). */
 export const removeMemoryTag = (home: string, tag: string, now = new Date()): MemoryTagChange => renameMemoryTag(home, tag, '', now)
 
-/** BL-173: Undo for a tag rename/merge/remove: put each memory's tags (and its last-changed time) back. Missing memories are skipped. */
+/** Undo for a tag rename/merge/remove: put each memory's tags (and its last-changed time) back. Missing memories are skipped. */
 export function restoreMemoryTags(home: string, items: MemoryTagsSnapshot[]): { restored: number } {
   if (!Array.isArray(items)) throw new MemoryError('Nothing to restore.', 'empty')
   const by = new Map(items.filter((x) => x && typeof x.id === 'string').map((x) => [x.id, x]))
@@ -555,7 +555,7 @@ export function saveCustomInstructions(home: string, text: string): { path: stri
   return { path: file, chars: t.trim().length }
 }
 
-/** BL-115a: with more memories than this, only pinned + the most useful go in the prompt; Recall finds the rest */
+/** with more memories than this, only pinned + the most useful go in the prompt; Recall finds the rest */
 export const MEMORY_PROMPT_SHOWN = 30
 
 /** Which memories go in the prompt: all of them when few; else pinned first, then the most used / newest. */
@@ -600,14 +600,14 @@ export function memoryPrompt(memories: MemoryItem[], o: { tool: boolean; recall?
   return lines.length ? `<memory>\n${lines.join('\n')}\n</memory>` : ''
 }
 
-/** BL-MODE-7: where a saved memory applies, for the Remember tool's answer */
+/** where a saved memory applies, for the Remember tool's answer */
 export const memoryWhere = (m: Pick<MemoryItem, 'scope' | 'space'>) => (m.scope === 'project' ? 'this project' : m.space === 'assistant' ? 'Assistant chats' : m.space === 'coding' ? 'Coding chats' : 'all projects')
 
 type RememberInput = { memory: string; scope?: MemoryScope; everywhere?: boolean; tags?: string[] }
 
 /**
  * `Remember`: save one durable fact to the user's long-term memory.
- * BL-MODE-7: `space` = the kind of chat it runs in. Assistant chats save life memory (only Assistant chats see it); Coding
+ * `space` = the kind of chat it runs in. Assistant chats save life memory (only Assistant chats see it); Coding
  * chats save user-wide habits for Coding chats only; `everywhere: true` saves for both. No space (bots, old hosts) = both.
  */
 export function createRememberTool(o: { home: string; cwd: string; sessionId?: string; space?: MemorySpace; onSaved?: (m: MemoryItem) => void }): AgentTool<RememberInput> {
@@ -654,7 +654,7 @@ export function saveMemoryEnabled(home: string, enabled: boolean): boolean {
   return enabled
 }
 
-/** BL-115a: memory settings in ~/.ode/settings.json (`memory.enabled`, `memory.autoLearn`, BL-182 `memory.pastChats`); other settings are kept. */
+/** memory settings in ~/.ode/settings.json (`memory.enabled`, `memory.autoLearn`, `memory.pastChats`); other settings are kept. */
 export function saveMemorySetting(home: string, patch: { enabled?: boolean; autoLearn?: boolean; pastChats?: boolean }): void {
   const file = path.join(home, '.ode', 'settings.json')
   let s: Record<string, unknown> = {}

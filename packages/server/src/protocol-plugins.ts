@@ -1,5 +1,5 @@
 import type { PluginCapabilities } from '@ode/core'
-// hooks, skills, plugins, marketplaces, roles, local models (BL-342)
+// hooks, skills, plugins, marketplaces, roles, local models
 
 /** POST /api/hooks/disabled */
 export interface HooksDisabledBody {
@@ -12,11 +12,11 @@ export interface SkillSummary {
   description: string
   path: string
   root?: string
-  /** BL-080 plugin skill */
+  /** plugin skill */
   plugin?: string
 }
 
-/** GET /api/plugins[?cwd=] (BL-080) */
+/** GET /api/plugins[?cwd=] */
 export interface PluginSummary {
   name: string
   version: string
@@ -33,10 +33,10 @@ export interface PluginSummary {
   agents: string[]
   mcpServers: string[]
   hasHooks: boolean
-  /** BL-080c hooks trust state */
+  /** hooks trust state */
   hooks: 'none' | 'untrusted' | 'trusted' | 'changed'
   hookCommands: Array<{ event: string; matcher?: string; command: string; supported?: boolean }>
-  /** BL-080c content digest */
+  /** content digest */
   digest: string
   missingEnv: string[]
   author?: string
@@ -48,16 +48,15 @@ export interface PluginSummary {
   commandInfo: Array<{ name: string; description: string; argumentHint?: string }>
   agentInfo: Array<{ name: string; description: string; tools: string[] }>
   errors: string[]
-  /** BL-080e */
   marketplace?: string
   updateAvailable?: boolean
   catalogVersion?: string
 }
-/** GET /api/marketplaces (BL-080e): an added plugin catalog */
+/** GET /api/marketplaces: an added plugin catalog */
 export interface MarketplaceSummary {
   name: string
   type: 'path' | 'git' | 'index'
-  /** folder, git URL[#ref], or public index path/URL (BL-385) */
+  /** folder, git URL[#ref], or public index path/URL */
   source: string
   commit?: string
   description?: string
@@ -70,10 +69,10 @@ export interface MarketplaceSummary {
 }
 export interface MarketplacesResponse {
   marketplaces: MarketplaceSummary[]
-  /** BL-381: user removed the shipped hi-starters catalog; Browse can offer Restore */
+  /** user removed the shipped hi-starters catalog; Browse can offer Restore */
   starterDismissed?: boolean
 }
-/** POST /api/marketplaces: a folder (absolute or ~), a git URL (`url#ref`), GitHub `owner/repo`, or a public index file/URL (BL-385) */
+/** POST /api/marketplaces: a folder (absolute or ~), a git URL (`url#ref`), GitHub `owner/repo`, or a public index file/URL */
 export interface MarketplaceAddBody {
   source: string
   ref?: string
@@ -92,7 +91,7 @@ export interface MarketplacePlugin {
   homepage?: string
   license?: string
   source: string
-  /** BL-385 digest */
+  /** digest */
   digest?: string
   installed?: { version?: string; status: PluginSummary['status']; marketplace?: string }
   updateAvailable: boolean
@@ -102,12 +101,12 @@ export interface MarketplacePluginsResponse {
   plugins: MarketplacePlugin[]
   errors: Array<{ marketplace: string; error: string }>
 }
-/** POST /api/plugins/:name/enabled (BL-081): the whole plugin, or one skill (short name) */
+/** POST /api/plugins/:name/enabled: the whole plugin, or one skill (short name) */
 export interface PluginEnabledBody {
   enabled: boolean
   skill?: string
 }
-/** POST /api/plugins/preview and /install (BL-080b): a local folder (absolute or ~), a git URL (`url#ref`), or `name@marketplace` (BL-080e) */
+/** POST /api/plugins/preview and /install: a local folder (absolute or ~), a git URL (`url#ref`), or `name@marketplace` */
 export interface PluginInstallBody {
   source: string
   ref?: string
@@ -115,10 +114,10 @@ export interface PluginInstallBody {
   digest?: string
   /** replace an installed plugin with the same name */
   force?: boolean
-  /** BL-080c: trust (and run) the hooks it ships, pinned to the installed files */
+  /** trust (and run) the hooks it ships, pinned to the installed files */
   trustHooks?: boolean
 }
-/** POST /api/plugins/:name/trust (BL-080c): trust or stop trusting a plugin's hooks. `digest` = the files you reviewed */
+/** POST /api/plugins/:name/trust: trust or stop trusting a plugin's hooks. `digest` = the files you reviewed */
 export interface PluginTrustBody {
   trusted: boolean
   digest?: string
@@ -139,7 +138,7 @@ export interface PluginPreviewResponse {
   commands: Array<{ name: string; description: string; argumentHint?: string }>
   agents: Array<{ name: string; description: string }>
   mcpServers: string[]
-  /** hook commands the plugin ships; they only run once trusted (BL-080c) */
+  /** hook commands the plugin ships; they only run once trusted */
   hookCommands: Array<{ event: string; matcher?: string; command: string; supported?: boolean }>
   missingEnv: string[]
   errors: string[]
@@ -147,7 +146,7 @@ export interface PluginPreviewResponse {
   installed?: { version?: string; commit?: string; source: string; digest: string; sameDigest: boolean }
 }
 export type PluginOpStep = 'fetch' | 'checkout' | 'read' | 'copy' | 'verify' | 'save'
-/** A running or finished install / update (BL-080b); poll GET /api/plugins/ops/:id */
+/** A running or finished install / update; poll GET /api/plugins/ops/:id */
 export interface PluginOp {
   id: string
   kind: 'install' | 'update'
@@ -171,7 +170,7 @@ export interface PluginOp {
 export interface PluginOpsResponse {
   ops: PluginOp[]
 }
-/** GET /api/roles?cwd= (BL-081): sub-agent roles a session in that workspace can use */
+/** GET /api/roles?cwd=: sub-agent roles a session in that workspace can use */
 export interface RoleSummary {
   name: string
   description: string
@@ -181,7 +180,7 @@ export interface RoleSummary {
   /** the role's own default model (role file `model:`) */
   model?: string
   path?: string
-  /** BL-051: model chosen in Settings → Sub-agents ("inherit" = follow the main model) */
+  /** model chosen in Settings → Sub-agents ("inherit" = follow the main model) */
   pinned?: string
   /** where the role's model comes from: Settings, the role file, or the main session */
   modelSource?: 'settings' | 'role' | 'main'
@@ -189,15 +188,15 @@ export interface RoleSummary {
 export interface RolesResponse {
   roles: RoleSummary[]
   errors: string[]
-  /** BL-051: the file Settings → Sub-agents writes (`agentModels`) */
+  /** the file Settings → Sub-agents writes (`agentModels`) */
   settingsFile?: string
-  /** BL-054b: `vision.relay` in effect for this workspace (all settings files merged) */
+  /** `vision.relay` in effect for this workspace (all settings files merged) */
   visionRelay?: string
-  /** BL-054b: `vision.relay` saved in the user settings file (what the page edits) */
+  /** `vision.relay` saved in the user settings file (what the page edits) */
   userVisionRelay?: string
 }
 /**
- * BL-282: GET/PUT /api/local-models — speed-ups for models on a local server (Ollama, LM Studio, LAN).
+ * GET/PUT /api/local-models — speed-ups for models on a local server (Ollama, LM Studio, LAN).
  * `saved` is what ~/.ode/settings.json holds; `effective` has the defaults filled in. maxPixels is
  * `vision.maxPixels` (all models; 0 = images as they are).
  */

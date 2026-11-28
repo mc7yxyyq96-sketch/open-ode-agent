@@ -53,7 +53,7 @@ async function collect(s: AsyncIterable<AgentEvent>) {
 }
 const userText = (m: any) => (Array.isArray(m.content) ? m.content.map((p: any) => p.text ?? p.content ?? '').join('') : String(m.content))
 
-describe('BL-136 helpers survive a restart (as a record)', () => {
+describe('helpers survive a restart (as a record)', () => {
   it('restore: a helper saved as running comes back stopped, cut off, with the text it had so far; nothing runs', () => {
     const h = new BackgroundHelpers()
     const ok = h.restore(
@@ -206,7 +206,7 @@ describe('BL-136 helpers survive a restart (as a record)', () => {
   })
 })
 
-describe('BL-137: unread reports', () => {
+describe('unread reports', () => {
   it('list()/get() mark ended helpers the agent has not been given yet; giving them is a "read" change', () => {
     const h = new BackgroundHelpers()
     h.restore(snap([{ info: info('h-1'), noticed: false }, { info: info('h-2'), noticed: true }, { info: info('h-3', { status: 'failed' }), noticed: false }]))

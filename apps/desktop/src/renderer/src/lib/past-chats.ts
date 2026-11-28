@@ -1,5 +1,5 @@
 /**
- * BL-183: read the PastChats tool's answers back into rows the transcript can show — a search as a short list of
+ * read the PastChats tool's answers back into rows the transcript can show — a search as a short list of
  * chats (title, day, where, how many messages matched, a snippet), an opened chat as a short transcript (who said
  * what, where lines were left out). The tool's text is written for the model; these parsers only read it.
  */
@@ -16,11 +16,11 @@ export interface PastChatHitView {
   /** words this chat has (only when no chat had all of them) */
   has?: string[]
   snippet?: string
-  /** BL-187: from the recap line under a hit — files changed (first few) and commands run */
+  /** from the recap line under a hit — files changed (first few) and commands run */
   done?: PastChatDoneView
 }
 
-/** BL-187: "changed a.ts, b.ts (+3 more) · ran 4 commands" read back */
+/** "changed a.ts, b.ts (+3 more) · ran 4 commands" read back */
 export interface PastChatDoneView {
   changed: string[]
   /** files changed beyond the ones named */
@@ -61,7 +61,7 @@ export interface PastChatReadView {
   last?: string
   messages: number
   lines: PastChatLineView[]
-  /** BL-187: "In that chat the agent changed … · ran N commands." (the first line after the head) */
+  /** "In that chat the agent changed … · ran N commands." (the first line after the head) */
   done?: PastChatDoneView
 }
 
@@ -96,7 +96,7 @@ export function parsePastChatSearch(output: string | undefined): PastChatSearchV
       hits.push(h)
     } else if (l.startsWith('  ') && hits.length) {
       const h = hits[hits.length - 1]!
-      // BL-186 put the recap line after the snippet
+      // put the recap line after the snippet
       const done = parsePastChatDone(l)
       if (done) {
         h.done = done
@@ -111,7 +111,7 @@ export function parsePastChatSearch(output: string | undefined): PastChatSearchV
 
 const READ_HEAD = /^Chat \[([0-9a-z-]{1,36})\] (?:"(.*)"|\(untitled\)) · (.+) · started (\d{4}-\d\d-\d\d)(?:, last (\d{4}-\d\d-\d\d))? · (\d+) messages$/i
 const GAP = /^… (\d+) (earlier |later )?lines left out …$/
-/** BL-250: "… N not-remembered message(s) left out …" */
+/** "… N not-remembered message(s) left out …" */
 const GAP_NOT_REM = /^… (\d+) not-remembered messages? left out …$/
 
 /** a PastChats `open` answer → the chat and its lines; undefined for anything else */
@@ -153,7 +153,7 @@ export function splitUsed(text: string): { text: string; used: string[] } {
   return { text: text.slice(0, m.index).trim(), used: m[1]!.split('; ').filter(Boolean) }
 }
 
-/** BL-187: one chat in a PastChats `recent` / `file` answer — its recap */
+/** one chat in a PastChats `recent` / `file` answer — its recap */
 export interface PastChatSummaryView {
   id: string
   title?: string
@@ -163,7 +163,7 @@ export interface PastChatSummaryView {
   messages: number
   /** file look-back: successful edits of that file */
   edits?: number
-  /** BL-188: of `edits`, shell commands (sed -i, mv, > file …) */
+  /** of `edits`, shell commands (sed -i, mv, > file …) */
   commandEdits?: number
   asked?: string
   done?: PastChatDoneView
@@ -201,7 +201,7 @@ export function parsePastChatList(output: string | undefined): PastChatListView 
       const c: PastChatSummaryView = { id: m[1]!, ...(m[2] !== undefined ? { title: m[2] } : {}), day: bits.shift() ?? '', messages: 0 }
       for (const b of bits) {
         const mm = /^(\d+) messages?$/.exec(b)
-        // BL-188: "3 edits of the file (1 by a command)" / "(by a command)" / "(all by commands)"
+        // "3 edits of the file (1 by a command)" / "(by a command)" / "(all by commands)"
         const ee = /^(\d+) edits? of the file(?: \((?:(\d+) by (?:a command|commands)|by a command|all by commands)\))?$/.exec(b)
         if (mm) c.messages = Number(mm[1])
         else if (ee) {
@@ -229,7 +229,7 @@ export function parsePastChatList(output: string | undefined): PastChatListView 
 }
 
 /**
- * BL-189: the full chat id for a past-chat card. The tool's text names chats by their first 8 characters; the app's chat
+ * the full chat id for a past-chat card. The tool's text names chats by their first 8 characters; the app's chat
  * list has the full ids. A full id is taken as is; a prefix must match exactly one chat.
  */
 export function resolvePastChatId(id: string, chats: ReadonlyArray<{ id: string }>): { id: string } | { error: 'missing' | 'ambiguous' } {

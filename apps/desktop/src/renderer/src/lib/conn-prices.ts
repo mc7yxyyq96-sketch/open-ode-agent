@@ -1,5 +1,5 @@
-// INV-6d3: the Connections page's price table — ¥ per 1M tokens in / cached in / out, per model or `*` (every
-// other model). The server keeps the same table (`Connection.prices`, INV-6d2) and checks it again; this file only
+// the Connections page's price table — ¥ per 1M tokens in / cached in / out, per model or `*` (every
+// other model). The server keeps the same table (`Connection.prices`) and checks it again; this file only
 // turns it into editable rows and back. Pure.
 import type { ConnectionSummary } from '@ode/server'
 import { isValidModelId } from '../../../../../../packages/core/src/provider/presets'

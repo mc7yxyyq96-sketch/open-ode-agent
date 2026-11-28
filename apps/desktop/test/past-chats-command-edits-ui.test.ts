@@ -1,4 +1,4 @@
-// BL-188: files changed by shell commands in past-chat file look-backs — "2 edits of the file (1 by a command)" in the
+// files changed by shell commands in past-chat file look-backs — "2 edits of the file (1 by a command)" in the
 // chat rows (read back from the tool text) and on the Memory preview cards
 // @vitest-environment jsdom
 import { pastChatTouchingText } from '@ode/core'
@@ -27,7 +27,7 @@ async function mount(el: any) {
   return box
 }
 
-describe('PastChats file look-back counts shell commands (BL-188)', () => {
+describe('PastChats file look-back counts shell commands', () => {
   it('reads "(N by a command)" back from the tool text', () => {
     const r = parsePastChatList(text([chat('aaaa1111-x', 3, 1), chat('bbbb2222-x', 1, 1), chat('cccc3333-x', 2, 2), chat('dddd4444-x', 2)]))!
     expect(r.chats.map((c) => [c.id, c.edits, c.commandEdits])).toEqual([
@@ -56,7 +56,7 @@ describe('PastChats file look-back counts shell commands (BL-188)', () => {
       ]),
     )
     await act(async () => (box.querySelector('.trow.pastchats .trow-head') as HTMLElement).click())
-    // BL-189: the command share is a chip; its tooltip keeps the whole sentence
+    // the command share is a chip; its tooltip keeps the whole sentence
     expect(box.querySelector('[data-testid="pc-recaps"] .pc-hit-meta')!.textContent).toContain('3 edits of the file')
     expect(box.querySelector('[data-testid="pc-recaps"] .pc-cmd-edit')!.textContent!.trim()).toBe('1 by a command')
     expect(box.querySelector('[data-testid="pc-recaps"] .pc-cmd-edit')!.getAttribute('title')).toBe('3 edits of the file (1 by a command)')

@@ -8,7 +8,7 @@ import type { CheckResult, GoalRecord, GoalRound } from './goal'
 
 export type ApprovalDecision = 'approve' | 'approve_always' | 'deny'
 /**
- * BL-280: where an "always" rule is kept: this chat only (session, the default), this project for everyone
+ * where an "always" rule is kept: this chat only (session, the default), this project for everyone
  * (project: .ode/settings.json), this project on this computer only (local: .ode/settings.local.json) or every
  * project (user: ~/.ode/settings.json). Same scopes as the Permissions page.
  */
@@ -22,7 +22,7 @@ export interface AgentRef {
   /** the parent's Task call that started it */
   toolCallId: string
   role: string
-  /** BL-115c: set when the sub-agent is a background helper ("h-1") */
+  /** set when the sub-agent is a background helper ("h-1") */
   helper?: string
 }
 
@@ -45,23 +45,23 @@ export type AgentEvent =
       reason: string
       /** Human-readable preview (diff for edits, command for bash). */
       preview?: string
-      /** rule that "allow for this session" would add (BL-280: also offered for some commands outside the sandbox) */
+      /** rule that "allow for this session" would add (also offered for some commands outside the sandbox) */
       suggestedRule?: string
       /**
-       * BL-091: the call runs outside the OS sandbox; the model's reason. Approve once only, unless suggestedRule is
-       * set (BL-280: a `BashOutsideSandbox(...)` rule for this kind of command; dangerous commands never get one)
+       * the call runs outside the OS sandbox; the model's reason. Approve once only, unless suggestedRule is
+       * set (a `BashOutsideSandbox(...)` rule for this kind of command; dangerous commands never get one)
        */
       outsideSandbox?: string
-      /** BL-098: a sensitive browser action (payment, send, sign-in, account change, delete); approve once only */
+      /** a sensitive browser action (payment, send, sign-in, account change, delete); approve once only */
       sensitive?: { category: string; reason: string; site?: string }
       /**
-       * BL-222: a built-in safety check asks (sudo, rm -rf, secret files, writes outside the workspace…). Rules and
+       * a built-in safety check asks (sudo, rm -rf, secret files, writes outside the workspace…). Rules and
        * auto mode can't skip it, so there is no "always" rule: approve_always counts as approve once.
        */
       safety?: true
-      /** BL-355b: structured draft for an outbound / irreversible ask (mail, push, post, MCP send…) */
+      /** structured draft for an outbound / irreversible ask (mail, push, post, MCP send…) */
       draft?: OutboundDraft
-      /** BL-270a: Auto-review looked first and still asks: its one-line reason (zh) */
+      /** Auto-review looked first and still asks: its one-line reason (zh) */
       review?: string
       agent?: AgentRef
     }
@@ -74,11 +74,11 @@ export type AgentEvent =
       message?: string
       /** rule added by approve_always */
       rule?: string
-      /** BL-280: where that rule was kept (unset = this chat) */
+      /** where that rule was kept (unset = this chat) */
       scope?: RuleScope
-      /** INV-7d: the outbound draft was approved with text the person changed */
+      /** the outbound draft was approved with text the person changed */
       edited?: true
-      /** BL-270a: allowed by Auto-review (decision 'allow'): its one-line reason (zh) */
+      /** allowed by Auto-review (decision 'allow'): its one-line reason (zh) */
       review?: string
       agent?: AgentRef
     }
@@ -92,7 +92,7 @@ export type AgentEvent =
   | { type: 'question.result'; requestId: string; toolCallId: string; reply: QuestionReply; aborted?: boolean }
   | {
       /**
-       * BL-094c: live output of a running tool call (ExternalAgent streams its CLI's stdout/stderr). `text` is the new
+       * live output of a running tool call (ExternalAgent streams its CLI's stdout/stderr). `text` is the new
        * output since the last event (append it); `elapsedMs` counts from the moment the tool started running. Not stored
        * in the transcript: the final `tool.result` carries the output.
        */
@@ -107,7 +107,7 @@ export type AgentEvent =
   | { type: 'tool.result'; toolCallId: string; name: string; output: string; isError: boolean; agent?: AgentRef; images?: ToolImage[]; imagesToModel?: boolean }
   | {
       /**
-       * BL-054b: the session's text-only model got descriptions of images from the relay model (`vision.relay`).
+       * the session's text-only model got descriptions of images from the relay model (`vision.relay`).
        * Emitted before a model call when images were newly described or failed; a `usage` event with `model` follows.
        */
       type: 'vision.relay'
@@ -126,7 +126,7 @@ export type AgentEvent =
       outputTokens: number
       /** input tokens served from the provider's prompt cache */
       cacheReadTokens?: number
-      /** input tokens written to the provider's prompt cache (Anthropic cache breakpoints, BL-052b) */
+      /** input tokens written to the provider's prompt cache (Anthropic cache breakpoints) */
       cacheWriteTokens?: number
       reasoningTokens?: number
       /** wall time of the model call (request to last token), for tokens/s */
@@ -170,7 +170,7 @@ export type AgentEvent =
       text: string
       /** stored index of the new user message (rewind target) */
       index: number
-      /** BL-054c: images attached to the steering messages (saved files; recorded on the new user message) */
+      /** images attached to the steering messages (saved files; recorded on the new user message) */
       images?: Array<ToolImage & { name?: string }>
     }
   | {
@@ -230,7 +230,7 @@ export type AgentEvent =
       status?: number
       message: string
       discarded: boolean
-      /** BL-301b: a longer wait for the connection to come back (the normal retries ran out mid-turn); `attempt` counts these waits */
+      /** a longer wait for the connection to come back (the normal retries ran out mid-turn); `attempt` counts these waits */
       resume?: true
     }
   | { /** a model call succeeded after `attempts` retries */ type: 'stream.recovered'; attempts: number }
@@ -244,11 +244,11 @@ export type AgentEvent =
       count: number
       action: 'warned' | 'stopped'
     }
-  /** BL-029a: plan mode saved the plan document (`document`: its text as written) */
+  /** plan mode saved the plan document (`document`: its text as written) */
   | { type: 'plan.saved'; plan: PlanRecord; document: string }
   /** the user started executing the plan (the mode has been switched; the turn follows) */
   | { type: 'plan.executed'; plan: PlanRecord; text: string }
-  /** BL-029b: a goal run started (the work turn follows) */
+  /** a goal run started (the work turn follows) */
   | { type: 'goal.started'; goal: GoalRecord }
   /** an acceptance round is verifying, or repairing the failures it found */
   | { type: 'goal.phase'; goal: GoalRecord; round: number; phase: 'verifying' | 'repairing' }
@@ -259,16 +259,16 @@ export type AgentEvent =
   /** the goal run ended: passed, failed (out of rounds), inconclusive, stopped or error */
   | { type: 'goal.finished'; goal: GoalRecord }
   | { type: 'error'; message: string }
-  /** BL-083: the turn ended well, so its ProposeExperience lessons were recorded as evidence (new candidates or +1 run) */
-  /** BL-115a: the turn-end pass suggested memories from the user's message (pending until the user accepts them) */
+  /** the turn ended well, so its ProposeExperience lessons were recorded as evidence (new candidates or +1 run) */
+  /** the turn-end pass suggested memories from the user's message (pending until the user accepts them) */
   | { type: 'memory.suggested'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; kind: 'preference' | 'fact'; confidence: number; seen: number; created: boolean }> }
-  /** BL-196: lessons in this turn's prompt kept coinciding with chats that ended badly, so they were retired automatically (undo brings them back) */
+  /** lessons in this turn's prompt kept coinciding with chats that ended badly, so they were retired automatically (undo brings them back) */
   | { type: 'experience.retired'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; failed: number; ok: number; reason: string }> }
-  /** BL-198: lessons changed while this turn ran (retired / deleted / edited / approved elsewhere); the prompt was rebuilt before the next step */
+  /** lessons changed while this turn ran (retired / deleted / edited / approved elsewhere); the prompt was rebuilt before the next step */
   | { type: 'experience.refreshed'; items: Array<{ id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }> }
-  /** BL-200: saved memories changed while this turn ran (added / edited / forgotten in the app or the terminal); the prompt was rebuilt before the next step. Memories this chat's own Remember saved are not listed (the agent already knows them). */
+  /** saved memories changed while this turn ran (added / edited / forgotten in the app or the terminal); the prompt was rebuilt before the next step. Memories this chat's own Remember saved are not listed (the agent already knows them). */
   | { type: 'memory.refreshed'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; change: 'added' | 'edited' | 'forgotten' | 'removed' }> }
-  /** BL-202: memory and/or lessons were switched on or off for this chat while this turn ran; applied from this step (counts = what the prompt now carries) */
+  /** memory and/or lessons were switched on or off for this chat while this turn ran; applied from this step (counts = what the prompt now carries) */
   | { type: 'learning.switched'; memory: boolean; experience: boolean; changed: Array<'memory' | 'experience'>; memories: number; lessons: number }
   | { type: 'experience.recorded'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }> }
   /** `blocked`: a UserPromptSubmit hook rejected the prompt (it was not stored or sent); `loop`: the loop guard stopped a repeating tool call */

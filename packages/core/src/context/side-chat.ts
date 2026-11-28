@@ -2,7 +2,7 @@ import { streamText, type LanguageModel, type ModelMessage } from 'ai'
 import { contextMessages, renderTranscript, type CompactionRecord } from './compact'
 
 /**
- * BL-114 side chat: a quick question about the open chat that does not become part of it.
+ * side chat: a quick question about the open chat that does not become part of it.
  * One model call, no tools, nothing stored: the main chat's history (clipped) goes in as reference
  * material, the answer streams back to the asker only. Spend is reported like any other call.
  */

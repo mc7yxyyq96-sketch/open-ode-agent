@@ -1,5 +1,5 @@
 /**
- * BL-330b: what each chat changed in memory. A turn takes a cheap snapshot of memory.json when it starts and compares
+ * what each chat changed in memory. A turn takes a cheap snapshot of memory.json when it starts and compares
  * it with memory.json when it ends; added / removed / edited memories are merged into that chat's entry in
  * `~/.ode/memory-sessions.json` (0600). Automatic project notes replace older "next step" / "last changes" notes and
  * drop the oldest at the cap: without this log those removals were invisible. Everything here is already in plain text
@@ -26,7 +26,7 @@ export interface MemorySessionChangeItem {
   text: string
   scope: MemoryItem['scope']
   project?: string
-  /** automatic project note (BL-330a) */
+  /** automatic project note */
   auto?: boolean
   /** edited: the text before */
   before?: string

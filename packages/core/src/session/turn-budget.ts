@@ -1,7 +1,7 @@
 /**
- * INV-6c: a per-turn budget. While a chat's turn runs, every priced model call adds to the turn's spend; once it
+ * a per-turn budget. While a chat's turn runs, every priced model call adds to the turn's spend; once it
  * reaches the budget the turn pauses before its next step and asks the user: continue (another budget's worth may
- * be spent before the next ask) or stop. Unlike the daily hard stop (BL-111) nothing is refused up front and the
+ * be spent before the next ask) or stop. Unlike the daily hard stop nothing is refused up front and the
  * user decides at the moment it matters. Pure bookkeeping; the server does the pausing.
  */
 export interface TurnBudgetAsk {

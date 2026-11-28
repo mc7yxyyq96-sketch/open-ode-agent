@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { caretPos, diskMoved, draftOf, EDIT_REFUSAL, editCounts, editDiff, gutterText, indentUnit, keepDraft } from '../src/renderer/src/lib/file-edit'
 import { ZH_CN } from '../src/renderer/src/i18n/zh-CN'
 
-// FE-a: the editable file panel's pure helpers (the server decides; these only show and explain)
-describe('FE-a file edit panel helpers', () => {
+// the editable file panel's pure helpers (the server decides; these only show and explain)
+describe('file edit panel helpers', () => {
   it('builds the save diff for <Diff>: new-side numbers, removed lines with old numbers, folded stretches', () => {
     const before = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n') + '\n'
     const after = before.replace('line 5\n', 'line five\n').replace('line 25\n', 'line 25\nadded\n')

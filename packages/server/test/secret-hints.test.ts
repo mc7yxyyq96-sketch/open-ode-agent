@@ -1,4 +1,4 @@
-// INV-7i: the keys only the vault knows reach the desktop as salted hashes (never the value) and are masked on screen;
+// the keys only the vault knows reach the desktop as salted hashes (never the value) and are masked on screen;
 // a numbered Read line of `.env` is masked.
 import { afterEach, describe, expect, it } from 'vitest'
 import { registerSecret, redactDisplay, redactKeyFormats, unregisterSecret } from '@ode/core'
@@ -11,7 +11,7 @@ const pieces = (t: string) => Array.from({ length: t.length - 9 }, (_, i) => t.s
 const leaks = (v: unknown, t = FAKE) => pieces(t).filter((p) => (typeof v === 'string' ? v : JSON.stringify(v)).includes(p))
 afterEach(() => unregisterSecret(VAULT))
 
-describe('INV-7i: secret hints, Read lines', () => {
+describe('secret hints, Read lines', () => {
   it('hints carry a salted hash and the length of a registered key, never the value; a new salt changes the hash', () => {
     registerSecret(VAULT)
     const h = secretHints('salt-a')

@@ -1,5 +1,5 @@
 /**
- * Memory export / import routes (BL-115a / BL-166 / BL-167), split out of memory-routes.ts (size cap) for BL-352e:
+ * Memory export / import routes, split out of memory-routes.ts (size cap) for
  *   GET  /api/memory/export            — memories + suggestions as JSON, plus `profile` (your profile document) when set
  *   GET  /api/memory/export?format=md  — readable Markdown notes; your profile first in its own block
  *   POST /api/memory/import            — { text, scope?, cwd?, dryRun?, profile?: merge|replace|skip }
@@ -11,9 +11,9 @@ import type { MemoryImportBody, MemoryImportResponse, MemoryMarkdownExport } fro
 type Fail = (c: { json: (b: unknown, s: 400 | 404) => Response }, e: unknown) => Response
 export function memoryTransferRoutes(app: Hono, d: { home: string; memoryChanged: () => void; memoryFail: Fail; absCwd: (v: unknown) => string | undefined | false }) {
   const { home, memoryChanged, memoryFail, absCwd } = d
-  /** BL-115a: memories (and pending suggestions) as JSON, for a download */
+  /** memories (and pending suggestions) as JSON, for a download */
   app.get('/api/memory/export', (c) => {
-    // BL-167: ?format=md = the memories as readable Markdown notes (re-importable; suggestions left out)
+    // ?format=md = the memories as readable Markdown notes (re-importable; suggestions left out)
     if (c.req.query('format') === 'md') {
       const memories = loadMemories(home)
       const profile = readProfile(home).text.trim()
@@ -22,7 +22,7 @@ export function memoryTransferRoutes(app: Hono, d: { home: string; memoryChanged
     }
     return c.json(exportMemories(home))
   })
-  /** BL-166: import memories from a file's text (our export, a JSON list, or Markdown notes); dryRun only previews */
+  /** import memories from a file's text (our export, a JSON list, or Markdown notes); dryRun only previews */
   app.post('/api/memory/import', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<MemoryImportBody>
     if (typeof b.text !== 'string') return c.json({ error: 'text must be the file contents' }, 400)
@@ -33,7 +33,7 @@ export function memoryTransferRoutes(app: Hono, d: { home: string; memoryChanged
     if (b.profile !== undefined && !PROFILE_IMPORT_MODES.includes(b.profile)) return c.json({ error: 'profile must be merge, replace or skip', code: 'bad-scope' }, 400)
     try {
       const r = importMemories(home, b.text, { ...(b.scope ? { scope: b.scope } : {}), ...(cwd ? { cwd } : {}), dryRun: b.dryRun === true, ...(b.profile ? { profile: b.profile } : {}) })
-      // BL-352e: a changed profile reaches running chats the same way (promptStale watches it)
+      // a changed profile reaches running chats the same way (promptStale watches it)
       const changed = r.added.length > 0 || profileImportChanges(r.profile)
       if (!r.dryRun && changed) memoryChanged()
       const res: MemoryImportResponse = r

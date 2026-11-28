@@ -1,5 +1,5 @@
 /**
- * BL-115a: `Recall` — search the user's long-term memories by words or tag, so the prompt only needs the pinned and
+ * `Recall` — search the user's long-term memories by words or tag, so the prompt only needs the pinned and
  * most useful ones. Ranking: matched query tokens weighted by rarity (idf), tag hits, pinned and use count as small
  * boosts. Read-only, no approval; each returned memory gets a use counted.
  */

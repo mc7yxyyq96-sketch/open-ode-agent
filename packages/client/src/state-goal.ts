@@ -1,8 +1,8 @@
-// BL-342-p15: goal status / history helpers of the chat state (moved verbatim from state.ts; state.ts re-exports them)
+// goal status / history helpers of the chat state (moved verbatim from state.ts; state.ts re-exports them)
 import type { GoalRecord, GoalRound } from '@ode/server'
 import type { ChatState } from './state'
 
-/** BL-029b: concrete failures in a round (failed criteria with evidence + failed checks) */
+/** concrete failures in a round (failed criteria with evidence + failed checks) */
 export function goalFailureCount(r: GoalRound | undefined): number {
   if (!r) return 0
   return r.criteria.filter((c) => c.status === 'fail' && c.evidence.trim()).length + r.checks.filter((c) => !c.ok).length

@@ -29,17 +29,17 @@ export interface SessionMeta {
   compactions?: CompactionRecord[]
   /** set by a code-only rewind: told to the model with the next user message, then cleared */
   rewindNote?: string
-  /** INV-2d: the agent shell's folder and variables (secret values never stored, only their hash) */
+  /** the agent shell's folder and variables (secret values never stored, only their hash) */
   shell?: ShellSnapshot
   /** sub-agent sessions: the parent session, its Task call and the role */
   parentId?: string
   parentToolCallId?: string
   agentRole?: string
-  /** BL-115c: the sub-agent ran as a background helper */
+  /** the sub-agent ran as a background helper */
   agentBackground?: boolean
-  /** NS-a: how many times you woke this sub-agent up with a follow-up message */
+  /** how many times you woke this sub-agent up with a follow-up message */
   agentFollowUps?: number
-  /** NS-d: sub-agent level (1 = a sub-agent of the main chat, 2 = its sub-agent, …) */
+  /** sub-agent level (1 = a sub-agent of the main chat, 2 = its sub-agent, …) */
   agentDepth?: number
   /** sub-agent sessions: how the run ended (written when the child finishes) */
   agentRun?: { status: 'done' | 'failed' | 'interrupted'; steps: number; toolCalls: number; inputTokens: number; outputTokens: number; durationMs: number }
@@ -53,126 +53,126 @@ export interface SessionMeta {
     at: string
     /** start of the user message the fork begins before (unset for a full copy) */
     prompt?: string
-    /** INV-2e: forked from just before this edit step (tool call id) */
+    /** forked from just before this edit step (tool call id) */
     step?: string
-    /** INV-2e: a new attempt in its own folder: a git worktree on a new branch, or a plain copy */
+    /** a new attempt in its own folder: a git worktree on a new branch, or a plain copy */
     attempt?: { kind: 'worktree' | 'copy'; folder: string; from: string; branch?: string }
   }
   /** pinned to the top of the session list (when) */
   pinnedAt?: string
   /** moved out of the main list into "Archived" (when); still searchable */
   archivedAt?: string
-  /** AR-a: archived by 自动归档 (unset = you archived it). New activity brings an auto-archived chat back. */
+  /** archived by 自动归档 (unset = you archived it). New activity brings an auto-archived chat back. */
   archivedBy?: 'auto'
-  /** AR-a: last brought back from Archived (by you or by new activity); the idle clock starts again here */
+  /** last brought back from Archived (by you or by new activity); the idle clock starts again here */
   restoredAt?: string
-  /** AR-a: you said "don't auto-archive this chat" (when) */
+  /** you said "don't auto-archive this chat" (when) */
   keepFromAutoArchive?: string
-  /** the session runs in an agent task worktree (BL-042): `cwd` is the worktree folder */
+  /** the session runs in an agent task worktree: `cwd` is the worktree folder */
   worktree?: { id: string; branch: string; /** main checkout */ root: string; base: string }
-  /** BL-029a: the latest plan presented in plan mode (document under `.ode/plans/`) */
+  /** the latest plan presented in plan mode (document under `.ode/plans/`) */
   plan?: PlanRecord
-  /** BL-029b: the latest goal run (objective, criteria, rounds, verdict) */
+  /** the latest goal run (objective, criteria, rounds, verdict) */
   goal?: GoalRecord
   /** earlier goal runs in this session, oldest first (capped); `goal` is the latest */
   pastGoals?: GoalRecord[]
-  /** BL-080b: the installed plugins picked for this session (unset = every enabled plugin) */
+  /** the installed plugins picked for this session (unset = every enabled plugin) */
   plugins?: string[]
-  /** BL-082: memory on/off for this session (unset = the memory.enabled setting, default on) */
+  /** memory on/off for this session (unset = the memory.enabled setting, default on) */
   memory?: boolean
-  /** BL-190: learned lessons (experience) on/off for this chat (unset = the experience.enabled setting; only works while memory is on) */
+  /** learned lessons (experience) on/off for this chat (unset = the experience.enabled setting; only works while memory is on) */
   experience?: boolean
-  /** BL-184: kept out of PastChats by the user (when); other chats never search or open it. Unset = it may be found. */
+  /** kept out of PastChats by the user (when); other chats never search or open it. Unset = it may be found. */
   keepOutOfPastChats?: string
   /**
-   * BL-238: lessons a turn recorded (the `experience.recorded` chip), oldest first, capped at LESSONS_RECORDED_MAX.
+   * lessons a turn recorded (the `experience.recorded` chip), oldest first, capped at LESSONS_RECORDED_MAX.
    * `index` is the stored message count when the turn ended, so a reopened chat shows the chip where the turn ended;
    * rewinds and forks keep only the entries at or before their cut.
    */
   lessonsRecorded?: LessonsRecordedEntry[]
   /**
-   * BL-242: the other lesson rows a chat showed while it worked — lessons retired automatically when the turn ended
+   * the other lesson rows a chat showed while it worked — lessons retired automatically when the turn ended
    * (`experience.retired`) and lessons changed elsewhere mid-turn (`experience.refreshed`), oldest first, capped at
    * LESSON_NOTICES_MAX. `index` is the stored message count at that moment (same meaning as in lessonsRecorded).
-   * BL-244: also saved memories changed mid-turn (`memory.refreshed`, type 'memory') and memory / lessons switched on or
+   * also saved memories changed mid-turn (`memory.refreshed`, type 'memory') and memory / lessons switched on or
    * off for the chat mid-turn (`learning.switched`, type 'switched'). Readers skip types they don't know.
    */
   lessonNotices?: LessonNoticeEntry[]
   /**
-   * BL-246: the user's messages that asked not to be remembered — with the composer's "Don't remember this message"
+   * the user's messages that asked not to be remembered — with the composer's "Don't remember this message"
    * switch (`by: 'switch'`) or by saying so in the message (`by: 'words'`, the NO_REMEMBER marker). Nothing from those
    * messages is suggested as a memory; clients tag them. `index` is the stored index of that user message. Oldest first,
    * capped at NOT_REMEMBERED_MAX; rewinds and forks keep only the messages they keep.
    */
   notRemembered?: NotRememberedEntry[]
-  /** BL-301a: checkpoint of the turn that is running (cleared when it ends; left behind by a crash) */
+  /** checkpoint of the turn that is running (cleared when it ends; left behind by a crash) */
   run?: RunMarker
   /** Set when a turn paused at its step cap. Cleared when the next turn starts. Continue resumes the same task. */
   stepPause?: { steps: number; at: string }
-  /** PS-a: the preset this chat switched to (a snapshot of its instructions and tool groups; mode / model / effort live above) */
+  /** the preset this chat switched to (a snapshot of its instructions and tool groups; mode / model / effort live above) */
   preset?: import('../agents/chat-presets').SessionPreset
   /** Session-scoped "Always allow" permission rules approved in this chat (kept across in-memory session rebuilds). */
   sessionRules?: string[]
-  /** WF-a: multi-stage gated workflow orchestration state (stages, 8-state tasks, gates, rework & pause state). */
+  /** multi-stage gated workflow orchestration state (stages, 8-state tasks, gates, rework & pause state). */
   workflow?: import('../agents/workflow').WorkflowState
 }
 
-/** BL-246: one user message that asked not to be remembered */
+/** one user message that asked not to be remembered */
 export interface NotRememberedEntry {
   index: number
   by: 'switch' | 'words'
 }
 
-/** BL-246: at most this many "not remembered" tags are kept per chat (the oldest are dropped) */
+/** at most this many "not remembered" tags are kept per chat (the oldest are dropped) */
 export const NOT_REMEMBERED_MAX = 200
 
-/** BL-246: add a message's "not remembered" tag (one per message: a later entry for the same index replaces it; capped) */
+/** add a message's "not remembered" tag (one per message: a later entry for the same index replaces it; capped) */
 export function withNotRemembered(prev: readonly NotRememberedEntry[] | undefined, entry: NotRememberedEntry, max = NOT_REMEMBERED_MAX): NotRememberedEntry[] {
   return [...(prev ?? []).filter((e) => e.index !== entry.index), entry].sort((a, b) => a.index - b.index).slice(-max)
 }
 
-/** BL-246: the tags that still belong to a conversation cut before stored message `index` (that message itself is gone) */
+/** the tags that still belong to a conversation cut before stored message `index` (that message itself is gone) */
 export function notRememberedBefore(list: readonly NotRememberedEntry[] | undefined, index: number): NotRememberedEntry[] {
   return (list ?? []).filter((e) => e.index < index)
 }
 
-/** BL-238: one turn's recorded lessons (same fields as the `experience.recorded` event's items) */
+/** one turn's recorded lessons (same fields as the `experience.recorded` event's items) */
 export interface LessonsRecordedEntry {
   index: number
   at: string
   items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }>
 }
 
-/** BL-238: at most this many turns' lesson chips are kept per chat (the oldest are dropped) */
+/** at most this many turns' lesson chips are kept per chat (the oldest are dropped) */
 export const LESSONS_RECORDED_MAX = 50
 
-/** BL-238: append a turn's lesson chip to the saved list (capped, oldest dropped) */
+/** append a turn's lesson chip to the saved list (capped, oldest dropped) */
 export function withLessonsRecorded(prev: readonly LessonsRecordedEntry[] | undefined, entry: LessonsRecordedEntry, max = LESSONS_RECORDED_MAX): LessonsRecordedEntry[] {
   return [...(prev ?? []), entry].slice(-max)
 }
 
-/** BL-238: the saved lesson chips that still belong to a conversation cut before stored message `index` */
+/** the saved lesson chips that still belong to a conversation cut before stored message `index` */
 export function lessonsRecordedUpTo(list: readonly LessonsRecordedEntry[] | undefined, index: number): LessonsRecordedEntry[] {
   return (list ?? []).filter((l) => l.index <= index)
 }
 
-/** BL-242: a saved lesson row other than "this chat taught" (same fields as the `experience.retired` / `experience.refreshed` events) */
+/** a saved lesson row other than "this chat taught" (same fields as the `experience.retired` / `experience.refreshed` events) */
 export type LessonNoticeEntry =
   | { index: number; at: string; type: 'retired'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; failed: number; ok: number; reason: string }> }
   | { index: number; at: string; type: 'refreshed'; items: Array<{ id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }> }
-  /** BL-244: saved memories changed while it worked (the `memory.refreshed` event's items) */
+  /** saved memories changed while it worked (the `memory.refreshed` event's items) */
   | { index: number; at: string; type: 'memory'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; change: 'added' | 'edited' | 'forgotten' | 'removed' }> }
-  /** BL-244: memory / lessons switched for this chat while it worked (the `learning.switched` event's fields) */
+  /** memory / lessons switched for this chat while it worked (the `learning.switched` event's fields) */
   | { index: number; at: string; type: 'switched'; memory: boolean; experience: boolean; changed: Array<'memory' | 'experience'>; memories: number; lessons: number }
 
-/** BL-244: longest memory text kept in a saved "memories changed" row (the row is a reminder, not a copy of the memory) */
+/** longest memory text kept in a saved "memories changed" row (the row is a reminder, not a copy of the memory) */
 export const LESSON_NOTICE_TEXT_MAX = 300
 
-/** BL-242: at most this many lesson rows (retired / changed) are kept per chat (the oldest are dropped) */
+/** at most this many lesson rows (retired / changed) are kept per chat (the oldest are dropped) */
 export const LESSON_NOTICES_MAX = 50
 
 /**
- * BL-242: append a lesson row to the saved list (capped, oldest dropped). A "changed while it worked" row at the same
+ * append a lesson row to the saved list (capped, oldest dropped). A "changed while it worked" row at the same
  * point as the previous one (nothing said in between) joins it, as the live rows fold; its items stay in order so each
  * client folds them the way it folds live events.
  */
@@ -184,7 +184,7 @@ export function withLessonNotice(prev: readonly LessonNoticeEntry[] | undefined,
     return list.slice(-max)
   }
   if (entry.type === 'memory') entry = { ...entry, items: entry.items.map((i) => (i.text.length > LESSON_NOTICE_TEXT_MAX ? { ...i, text: i.text.slice(0, LESSON_NOTICE_TEXT_MAX - 1) + '…' } : i)) }
-  // BL-244: back-to-back memory changes / switches at the same point join the previous row, as the live rows fold
+  // back-to-back memory changes / switches at the same point join the previous row, as the live rows fold
   if (entry.type === 'memory' && last?.type === 'memory' && last.index === entry.index) {
     list[list.length - 1] = { ...last, at: entry.at, items: [...last.items, ...entry.items] }
     return list.slice(-max)
@@ -197,7 +197,7 @@ export function withLessonNotice(prev: readonly LessonNoticeEntry[] | undefined,
   return [...list, entry].slice(-max)
 }
 
-/** BL-242: the saved lesson rows that still belong to a conversation cut before stored message `index` */
+/** the saved lesson rows that still belong to a conversation cut before stored message `index` */
 export function lessonNoticesUpTo(list: readonly LessonNoticeEntry[] | undefined, index: number): LessonNoticeEntry[] {
   return (list ?? []).filter((l) => l.index <= index)
 }
@@ -274,7 +274,7 @@ export class MemorySessionStore implements SessionStore {
     const s = this.sessions.get(id)
     if (!s) throw new Error(`Unknown session ${id}`)
     s.messages.push(...messages)
-    // AR-a: new activity brings an auto-archived chat back
+    // new activity brings an auto-archived chat back
     const wake = messages.length ? wakePatch(s.meta, new Date().toISOString()) : undefined
     if (wake) this.updateMeta(id, wake)
   }
@@ -287,7 +287,7 @@ export class MemorySessionStore implements SessionStore {
     Object.assign(s.meta, patch)
   }
   delete(id: string) {
-    this.checkpoints.dropFrom(id, Number.MIN_SAFE_INTEGER) // INV-2a: restore points too
+    this.checkpoints.dropFrom(id, Number.MIN_SAFE_INTEGER) // restore points too
     return this.sessions.delete(id)
   }
   truncate(id: string, count: number) {

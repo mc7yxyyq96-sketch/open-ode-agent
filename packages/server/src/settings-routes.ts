@@ -63,7 +63,7 @@ import type {
   LspActionResponse,
 } from './protocol'
 
-/** What settings routes need from `createApp` (split out of app.ts, BL-342). */
+/** What settings routes need from `createApp` (split out of app.ts). */
 export interface SettingsRouteDeps {
   home: string
   env: NodeJS.ProcessEnv
@@ -82,7 +82,7 @@ export interface SettingsRouteDeps {
 
 /**
  * Settings cluster: reply-language / spend / lsp / sandbox / roles /
- * local-models / vision relay / plugins list (BL-342 extract from createApp).
+ * local-models / vision relay / plugins list (extract from createApp).
  */
 export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
   const {
@@ -101,9 +101,9 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     resolveConnection,
   } = d
   stepLimitRoutes(app, { home, live })
-  autoReviewRoutes(app, { home }) // BL-270c
+  autoReviewRoutes(app, { home })
 
-  /** BL-112: the reply language (saved setting, the app's interface language, what new turns in `cwd` use) */
+  /** the reply language (saved setting, the app's interface language, what new turns in `cwd` use) */
   const replyLanguageRes = (cwd?: string): ReplyLanguageResponse => {
     const dir = cwd ? path.resolve(cwd) : home
     const user = loadSettings(home, home).replyLanguage ?? 'auto'
@@ -125,7 +125,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
       return c.json({ error: e.message }, 400)
     }
   })
-  /** BL-112: save replyLanguage in ~/.ode/settings.json and/or report the interface language; live sessions follow from their next turn */
+  /** save replyLanguage in ~/.ode/settings.json and/or report the interface language; live sessions follow from their next turn */
   app.put('/api/reply-language', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<ReplyLanguageBody> & Record<string, unknown>
     const extra = Object.keys(b).filter((k) => k !== 'replyLanguage' && k !== 'uiLocale')
@@ -149,12 +149,12 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json(replyLanguageRes(c.req.query('cwd') || undefined))
   })
 
-  /** BL-111: today's spend against the daily limit, and the saved limit */
+  /** today's spend against the daily limit, and the saved limit */
   app.get('/api/spend-limit', (c) => {
     const res: SpendLimitResponse = { status: spendNow(), settings: loadSettings(home, home).spendLimit ?? {}, settingsFile: userSettingsFile(home), ledgers: spendFiles() }
     return c.json(res)
   })
-  /** BL-111: Usage → Daily limit — only dailyCny, hardStop and (INV-6c) turnCny, in ~/.ode/settings.json */
+  /** Usage → Daily limit — only dailyCny, hardStop and turnCny, in ~/.ode/settings.json */
   app.put('/api/spend-limit', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<SpendLimitBody> & Record<string, unknown>
     const extra = Object.keys(b).filter((k) => k !== 'dailyCny' && k !== 'hardStop' && k !== 'turnCny')
@@ -169,7 +169,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
   })
 
 
-  /** BL-072c: Language servers — what's installed, what runs, Start / Restart / Stop, and the auto-diagnostics switch */
+  /** Language servers — what's installed, what runs, Start / Restart / Stop, and the auto-diagnostics switch */
   const lspDir = (q: unknown): string | undefined | { error: string } => {
     if (q === undefined || q === '') return undefined
     if (typeof q !== 'string') return { error: 'cwd must be an absolute path' }
@@ -203,7 +203,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
   })
   app.put('/api/lsp/settings', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as { autoDiagnostics?: unknown; autoDiagnosticsLevel?: unknown; cwd?: unknown }
-    // BL-072e: either or both of the switch and the level
+    // either or both of the switch and the level
     if (b.autoDiagnostics === undefined && b.autoDiagnosticsLevel === undefined) return c.json({ error: 'autoDiagnostics must be true or false' }, 400)
     if (b.autoDiagnostics !== undefined && typeof b.autoDiagnostics !== 'boolean') return c.json({ error: 'autoDiagnostics must be true or false' }, 400)
     if (b.autoDiagnosticsLevel !== undefined && b.autoDiagnosticsLevel !== 'errors' && b.autoDiagnosticsLevel !== 'warnings')
@@ -219,7 +219,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json(lspReply(cwd))
   })
 
-  /** BL-091: the OS sandbox for Bash — this machine's support and what new sessions in `cwd` get */
+  /** the OS sandbox for Bash — this machine's support and what new sessions in `cwd` get */
   app.get('/api/sandbox', (c) => {
     const q = c.req.query('cwd')
     if (q !== undefined && !path.isAbsolute(q)) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -240,7 +240,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json(res)
   })
 
-  /** BL-091: Settings → Sandbox — mode and network in ~/.ode/settings.json (writable folders stay hand-edited) */
+  /** Settings → Sandbox — mode and network in ~/.ode/settings.json (writable folders stay hand-edited) */
   app.put('/api/sandbox', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<SandboxBody> & Record<string, unknown>
     const extra = Object.keys(b).filter((k) => k !== 'mode' && k !== 'network')
@@ -255,11 +255,11 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     }
     // idle sessions pick it up on their next message; running turns keep theirs
     for (const l of live.values()) if (!l.busy) l.session = undefined
-    // BL-091c: no saved mode = this machine's default
+    // no saved mode = this machine's default
     return c.json({ mode: saved.mode ?? defaultSandbox(sandboxSupport(), env).mode, network: saved.network, source: saved.mode ? 'settings' : 'default' })
   })
 
-  /** BL-081: sub-agent roles (built-in, ~/.ode/agents, project, plugins) for a workspace */
+  /** sub-agent roles (built-in, ~/.ode/agents, project, plugins) for a workspace */
   app.get('/api/roles', (c) => {
     const cwd = c.req.query('cwd') ?? ''
     if (!path.isAbsolute(cwd)) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -289,7 +289,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json(res)
   })
 
-  /** BL-282: local model speed-ups (user settings file) */
+  /** local model speed-ups (user settings file) */
   const localModelsState = (): LocalModelsResponse => {
     const file = userSettingsFile(home)
     const saved = readLocalModelSettings(file) ?? {}
@@ -314,7 +314,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json(localModelsState())
   })
 
-  /** BL-054b: Settings → vision relay — the model that describes images for text-only models (null = off) */
+  /** Settings → vision relay — the model that describes images for text-only models (null = off) */
   app.put('/api/vision/relay', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as Partial<VisionRelayBody>
     if (b.model !== null && typeof b.model !== 'string') return c.json({ error: 'model must be a string or null' }, 400)
@@ -338,7 +338,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json({ model: saved ?? null })
   })
 
-  /** BL-051: Settings → Sub-agents — pin a model for a role in ~/.ode/settings.json (null = role default) */
+  /** Settings → Sub-agents — pin a model for a role in ~/.ode/settings.json (null = role default) */
   app.put('/api/roles/:name/model', async (c) => {
     const name = c.req.param('name')
     if (!/^[a-z][a-z0-9-]{0,39}$/.test(name)) return c.json({ error: 'invalid role name' }, 400)
@@ -365,7 +365,7 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     return c.json({ role: name, model: models[name] ?? null, agentModels: models })
   })
 
-  /** BL-080: installed plugins and what a workspace loads (read-only; manage with `agent plugin …`) */
+  /** installed plugins and what a workspace loads (read-only; manage with `agent plugin …`) */
   app.get('/api/plugins', (c) => {
     const cwdQ = c.req.query('cwd')
     if (cwdQ !== undefined && !path.isAbsolute(cwdQ)) return c.json({ error: 'cwd must be an absolute path' }, 400)

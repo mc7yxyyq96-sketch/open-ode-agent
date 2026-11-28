@@ -1,4 +1,4 @@
-/** BL-310c: merge / discard / ordered-merge for retained Split branches (never pushes). */
+/** merge / discard / ordered-merge for retained Split branches (never pushes). */
 import {
   mergeSplitBranch,
   discardSplitBranch,
@@ -24,7 +24,7 @@ import type { LiveSession } from './live-session'
 /** Builds the child runner for a re-run (live session or an injected fake); `null` = no runner wired (501). */
 export type SplitRerunRunner = (b: RerunSplitChildBody) => IsolatedTask | null
 
-/** BL-310c-rerun (tests/embedding): createApp option to run re-run children with a fake instead of a live session. */
+/** (tests/embedding): createApp option to run re-run children with a fake instead of a live session. */
 export interface SplitRerunOptions {
   splitRerunTask?: IsolatedTask
 }
@@ -59,7 +59,7 @@ export function splitRoutes(
   d: {
     dirOf: (q: unknown) => string | { error: string }
     gitFail: (c: any, e: unknown) => Response | Promise<Response>
-    /** BL-310c-rerun: how a re-run child executes (same IsolatedTask shape Split uses) */
+    /** how a re-run child executes (same IsolatedTask shape Split uses) */
     rerunner?: SplitRerunRunner
   },
 ) {

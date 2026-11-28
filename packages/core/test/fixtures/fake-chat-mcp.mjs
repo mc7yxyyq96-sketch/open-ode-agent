@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// INV-7d: a stand-in "WeCom" MCP server for tests and screenshots. send_message never reaches any real service: it
+// a stand-in "WeCom" MCP server for tests and screenshots. send_message never reaches any real service: it
 // only appends what it was given to the JSON-lines file in FAKE_OUTBOX (if set) and says it was sent.
 import fs from 'node:fs'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'

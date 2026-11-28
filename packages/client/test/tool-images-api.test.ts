@@ -79,7 +79,7 @@ const statusOf = async (p: Promise<unknown>) => {
   }
 }
 
-describe('tool images over the API (BL-061b)', () => {
+describe('tool images over the API', () => {
   it('streams images on tool.result, keeps them in history, and serves only recorded files', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id

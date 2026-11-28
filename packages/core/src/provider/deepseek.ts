@@ -31,7 +31,7 @@ export const DEEPSEEK_PRICES: Record<string, { hit: number; miss: number; out: n
 // legacy names are served by deepseek-flash and billed at the Flash price
 for (const alias of ['deepseek-chat', 'deepseek-reasoner', 'deepseek-v4-flash']) DEEPSEEK_PRICES[alias] = DEEPSEEK_PRICES['deepseek-flash']!
 
-/** BL-148: a model's list price in CNY per 1M tokens (off-peak), for showing next to a model in a picker */
+/** a model's list price in CNY per 1M tokens (off-peak), for showing next to a model in a picker */
 export interface ModelListPrice {
   /** input tokens that miss the cache */
   inCny: number
@@ -40,7 +40,7 @@ export interface ModelListPrice {
   outCny: number
 }
 
-/** BL-148: DeepSeek list price in CNY per 1M tokens (off-peak), or undefined for a model we have no price for */
+/** DeepSeek list price in CNY per 1M tokens (off-peak), or undefined for a model we have no price for */
 export function deepSeekListPriceCny(model: string): ModelListPrice | undefined {
   const p = DEEPSEEK_PRICES[model]
   if (!p) return undefined

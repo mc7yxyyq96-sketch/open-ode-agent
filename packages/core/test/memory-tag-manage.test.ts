@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addMemory, loadMemories, MemoryError, removeMemoryTag, renameMemoryTag, restoreMemoryTags } from '../src'
 
-// BL-173: rename / merge / remove a tag on every memory, with Undo
+// rename / merge / remove a tag on every memory, with Undo
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
@@ -17,7 +17,7 @@ const tmp = () => {
 const tagsOf = (home: string) => Object.fromEntries(loadMemories(home).map((m) => [m.text, m.tags ?? []]))
 const now = new Date('2026-10-31T23:00:00.000Z')
 
-describe('memory tag rename / merge / remove (BL-173)', () => {
+describe('memory tag rename / merge / remove', () => {
   it('renames in place, merges into an existing tag, and Undo puts tags and times back', () => {
     const home = tmp()
     addMemory(home, { text: 'Prefer pnpm', source: 'user', tags: ['tooling', 'ci'] })

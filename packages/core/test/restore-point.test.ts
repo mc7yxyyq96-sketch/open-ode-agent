@@ -17,7 +17,7 @@ import {
   type SessionStore,
 } from '../src'
 
-// INV-2a 「时光倒流」 slice 1: every rewind leaves a restore point, so it can be undone; nothing you edited is lost
+// 「时光倒流」 every rewind leaves a restore point, so it can be undone; nothing you edited is lost
 let dir: string
 const f = (n: string) => path.join(dir, n)
 const read = (n: string) => (fs.existsSync(f(n)) ? fs.readFileSync(f(n), 'utf8') : undefined)
@@ -42,7 +42,7 @@ async function run(store: SessionStore = new MemorySessionStore()) {
 }
 const state = () => [read('a.txt'), read('b.txt'), read('c.txt')]
 
-describe('INV-2a restore points', () => {
+describe('restore points', () => {
   it('undoes a code rewind exactly, and the undone edits can be rewound again', async () => {
     const { s, store, cps } = await run()
     const r = s.rewind(0, { code: true, conversation: false })
@@ -53,7 +53,7 @@ describe('INV-2a restore points', () => {
     expect(u).toMatchObject({ id: -1, kept: [], failed: [], conversation: false })
     expect(u.restored.map((p) => path.basename(p)).sort()).toEqual(['a.txt', 'b.txt', 'c.txt'])
     expect(state()).toEqual(['ALPHA 2\n', 'BRAVO\n', 'charlie\n'])
-    // INV-2c: the undo itself can be reversed (redo)
+    // the undo itself can be reversed (redo)
     expect(u.redo).toBe(-2)
     expect(listRestorePoints(cps, s.id)).toMatchObject([{ id: -2, kind: 'undo', undoes: 'rewind', toIndex: 0 }])
     expect(store.get(s.id)!.meta.rewindNote).toMatch(/undid a rewind/)

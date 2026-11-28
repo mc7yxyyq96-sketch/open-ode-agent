@@ -19,7 +19,7 @@ import {
   undoMemoryChange,
 } from '../src'
 
-// BL-174: the last terminal memory change, kept for `agent memory undo`
+// the last terminal memory change, kept for `agent memory undo`
 let home: string
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-mem-undo-'))
@@ -82,7 +82,7 @@ describe('memory undo', () => {
   })
 })
 
-// BL-178: one journal for the terminal and the app
+// one journal for the terminal and the app
 describe('memory undo: where it was made, settling and the summary', () => {
   it('keeps a known `via`, drops an unknown one, and summarises without paths', () => {
     const a = addMemory(home, { text: 'Prefer tabs', scope: 'user' }).memory

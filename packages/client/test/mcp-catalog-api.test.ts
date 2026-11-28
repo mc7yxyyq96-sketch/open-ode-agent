@@ -13,7 +13,7 @@ afterEach(async () => {
   for (const s of servers.splice(0)) await s.close()
 })
 
-describe('BL-383 MCP catalog API', () => {
+describe('MCP catalog API', () => {
   it('lists the catalog with categories and runners, and tests a server once', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-catalog-api-'))
     const bin = path.join(home, 'bin')
@@ -51,7 +51,7 @@ describe('BL-383 MCP catalog API', () => {
 
 })
 
-describe('BL-383b keyed presets + check-all', () => {
+describe('keyed presets + check-all', () => {
   it('lists needsKey/hasKey (never the value) and refuses a keyed check without a key', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-catalog-keyed-'))
     const bin = path.join(home, 'bin')
@@ -107,7 +107,7 @@ describe('BL-383b keyed presets + check-all', () => {
 })
 
 
-describe('BL-383c Slack multi-secret + workspace off + health', () => {
+describe('Slack multi-secret + workspace off + health', () => {
   it('lists Slack secrets, toggles workspace off, and records health without leaking secrets', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-catalog-383c-'))
     const project = path.join(home, 'proj')

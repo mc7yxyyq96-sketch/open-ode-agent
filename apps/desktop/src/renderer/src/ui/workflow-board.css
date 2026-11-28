@@ -1,4 +1,4 @@
-/* Slice 4 (WF-a): Multi-stage gated Workflow Board styles. Strict token usage only (no raw hex/rgb). */
+/* Multi-stage gated Workflow Board styles. Strict token usage only (no raw hex/rgb). */
 .wf-board {
   display: flex;
   flex-direction: column;

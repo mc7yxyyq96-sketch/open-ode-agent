@@ -15,7 +15,7 @@ import {
 } from '../src'
 
 /**
- * BL-052 recorded-fixture tests: each vendor's thinking controls and the way it needs thinking/signatures
+ * recorded-fixture tests: each vendor's thinking controls and the way it needs thinking/signatures
  * passed back on tool-call follow-ups. No live keys — fake fetch replays recorded-shape responses.
  */
 
@@ -74,7 +74,7 @@ function chatFetch() {
   return { bodies, fetch }
 }
 
-describe('BL-052 OpenAI-compatible vendor thinking', () => {
+describe('OpenAI-compatible vendor thinking', () => {
   const cases: [string, ThinkingLevel, Record<string, unknown>][] = [
     ['qwen', 'off', { enable_thinking: false }],
     ['qwen', 'low', { enable_thinking: true, thinking_budget: 2048 }],
@@ -138,7 +138,7 @@ const gemStep2 = gemSSE([
   { candidates: [{ content: { role: 'model', parts: [{ text: 'The file says hello.', thoughtSignature: 'SIG-TEXT-2' }] }, finishReason: 'STOP', index: 0 }], usageMetadata: gemUsage },
 ])
 
-describe('BL-052 Gemini', () => {
+describe('Gemini', () => {
   it('turns thoughts on, keeps the tool-call thoughtSignature and sends it back on the functionCall part', async () => {
     const bodies: any[] = []
     const urls: string[] = []
@@ -207,7 +207,7 @@ const antStep2 = ev([
   ['message_stop', {}],
 ])
 
-describe('BL-052 Anthropic', () => {
+describe('Anthropic', () => {
   it('sets a thinking budget and sends signed + redacted thinking back before the tool_use', async () => {
     const bodies: any[] = []
     const fetch = (async (_url: any, init: any) => {
@@ -246,7 +246,7 @@ describe('BL-052 Anthropic', () => {
   })
 })
 
-describe('BL-052 built-in native providers', () => {
+describe('built-in native providers', () => {
   it('built-in Anthropic and OpenAI send xhigh and max natively on GPT-6 / GPT-5.6 / Claude 5.x', async () => {
     const { createModel } = await import('../src')
     const bodies: any[] = []

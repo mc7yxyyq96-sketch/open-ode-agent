@@ -10,7 +10,7 @@ export interface SessionExport {
   filename: string
   mimeType: string
   content: string
-  /** BL-097b: how many secrets the export hid (0 when redaction is off) */
+  /** how many secrets the export hid (0 when redaction is off) */
   redacted: number
 }
 
@@ -106,7 +106,7 @@ export function sessionToJson(meta: SessionMeta, messages: ModelMessage[], now =
 }
 
 export interface ExportOptions {
-  /** BL-097: hide secrets (known key values and well-known key formats); default true */
+  /** hide secrets (known key values and well-known key formats); default true */
   redact?: boolean
 }
 

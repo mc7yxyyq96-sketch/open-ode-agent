@@ -1,6 +1,6 @@
-// @ts-nocheck — BL-342 mechanical extract of App.tsx find-bar + global shortcuts; App.tsx stays the typed owner.
+// @ts-nocheck — mechanical extract of App.tsx find-bar + global shortcuts; App.tsx stays the typed owner.
 /**
- * BL-342: find-in-session effects and global keyboard shortcuts
+ * find-in-session effects and global keyboard shortcuts
  * (extracted from App.tsx, no behavior change).
  * `useAppFindShortcuts(d)` registers the effects and returns `{ openFind, openHit, jumpToTurn }`.
  */

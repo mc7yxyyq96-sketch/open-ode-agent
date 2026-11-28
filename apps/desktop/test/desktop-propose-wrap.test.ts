@@ -1,4 +1,4 @@
-// BL-247: on the desktop a suggested lesson's title gets its own line (two lines at most) — always, not only when
+// on the desktop a suggested lesson's title gets its own line (two lines at most) — always, not only when
 // narrow — and the outcome is coloured: yellow for a retired match, red when it was not saved.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,7 +29,7 @@ const tool = (status: string, output?: string, isError = false) =>
     isError,
   }) as any
 
-describe('BL-247 desktop: suggested lesson rows wrap', () => {
+describe('desktop: suggested lesson rows wrap', () => {
   it('always wraps ProposeExperience titles onto their own line', () => {
     expect(proposeRowWraps('ProposeExperience')).toBe(true)
     expect(proposeRowWraps('Read')).toBe(false)

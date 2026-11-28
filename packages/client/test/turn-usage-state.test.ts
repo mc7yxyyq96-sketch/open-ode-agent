@@ -1,8 +1,8 @@
-// INV-6b: the chat state counts the running turn's own model calls (from its turn.start), for the live spend chip.
+// the chat state counts the running turn's own model calls (from its turn.start), for the live spend chip.
 import { describe, expect, it } from 'vitest'
 import { applyEvent, emptyState } from '../src'
 
-describe('turn usage (INV-6b)', () => {
+describe('turn usage', () => {
   it('starts at zero on turn.start, adds every model call (sub-agents too) and keeps the last turn after done', () => {
     let st = applyEvent(emptyState(), { type: 'usage', inputTokens: 900, outputTokens: 10, seq: 1 })
     expect(st.turn).toBeUndefined()

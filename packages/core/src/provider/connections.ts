@@ -1,5 +1,5 @@
 /**
- * BL-050a: saved provider connections in `<home>/.ode/connections.json`.
+ * saved provider connections in `<home>/.ode/connections.json`.
  * The file never holds keys: a key is either in the environment (`keyEnv`) or kept by the desktop
  * app in the OS keychain and handed to the server in memory (`ConnectionKeys`).
  */
@@ -32,13 +32,13 @@ export interface Connection {
   updatedAt: string
   /** last model refresh */
   refreshedAt?: string
-  /** BL-282b: 'self-hosted' / 'cloud' chosen by the user; absent = decided from the URL and models */
+  /** 'self-hosted' / 'cloud' chosen by the user; absent = decided from the URL and models */
   deploy?: Exclude<DeployMode, 'auto'>
   /** optional context window override (tokens) for models on this connection */
   contextWindow?: number
-  /** INV-6d2: ¥ per 1M tokens the user pays on this connection (per model, or `*`), so its spend can be counted */
+  /** ¥ per 1M tokens the user pays on this connection (per model, or `*`), so its spend can be counted */
   prices?: ConnPrices
-  /** BL-291: sticky session-affinity cache routing (default true when unset; false disables affinity headers & body keys) */
+  /** sticky session-affinity cache routing (default true when unset; false disables affinity headers & body keys) */
   sessionAffinity?: boolean
 }
 
@@ -50,13 +50,13 @@ export interface ConnectionInput {
   keyEnv?: string | null
   models?: ConnectionModel[]
   enabled?: boolean
-  /** BL-282b: 'auto' or null clears the choice */
+  /** 'auto' or null clears the choice */
   deploy?: DeployMode | null
   /** optional context window override (tokens); null clears it */
   contextWindow?: number | null
-  /** INV-6d2: the connection's price table; null or {} clears it */
+  /** the connection's price table; null or {} clears it */
   prices?: ConnPrices | null
-  /** BL-291: sticky session-affinity cache routing; null resets to default (true) */
+  /** sticky session-affinity cache routing; null resets to default (true) */
   sessionAffinity?: boolean | null
 }
 
@@ -78,7 +78,7 @@ export function listConnections(home: string): Connection[] {
   try {
     const j = readDataJson(connectionsPath(home))
     const raw = Array.isArray(j?.connections) ? (j.connections as Connection[]).filter((c) => c && typeof c.id === 'string') : []
-    // BL-MINIMAX-M3: rewrite retired model ids (e.g. MiniMax-M2 → MiniMax-M3.1-Flash) and persist once
+    // rewrite retired model ids (e.g. MiniMax-M2 → MiniMax-M3.1-Flash) and persist once
     let dirty = false
     const list = raw.map((c) => {
       const m = migrateModelList(c.models ?? [], c.preset, c.baseURL)
@@ -264,7 +264,7 @@ export interface ProbeResult {
   latencyMs: number
   status?: number
   error?: string
-  /** BL-273c: why it failed (or `empty`: it answered but listed no models), so a client can say it in its own language */
+  /** why it failed (or `empty`: it answered but listed no models), so a client can say it in its own language */
   kind?: ProbeKind
 }
 export type ProbeKind = 'auth' | 'not-found' | 'html' | 'not-json' | 'http' | 'timeout' | 'unreachable' | 'empty'
@@ -446,7 +446,7 @@ export const BUILTIN_AFFINITY_ENV: Record<'openai' | 'anthropic' | 'deepseek', s
 }
 
 /**
- * BL-050b: env additions for the built-in providers from their saved connections: stored keys
+ * env additions for the built-in providers from their saved connections: stored keys
  * (as `builtinKeyEnv`), a key in the connection's own variable (`agent connections key DeepSeek --env MY_DS_KEY`,
  * which Settings already counts as connected) as the vendor variable, a changed base URL (proxy, regional
  * endpoint) as `*_BASE_URL`, plus a changed wire protocol as `*_PROTOCOL`. Values already in `env` win;
@@ -473,7 +473,7 @@ export function builtinConnectionEnv(home: string, keys: ConnectionKeys | undefi
   return out
 }
 
-/** BL-050b: resolver for `conn:<id>` models (enabled models only; key from memory or env). */
+/** resolver for `conn:<id>` models (enabled models only; key from memory or env). */
 export function connectionResolver(home: string, keys: ConnectionKeys | undefined, env: NodeJS.ProcessEnv): (id: string) => ResolvedConnection | undefined {
   return (id) => {
     const c = listConnections(home).find((x) => x.id === id)

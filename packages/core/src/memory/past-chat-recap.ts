@@ -1,10 +1,10 @@
 /**
- * BL-186: recaps for earlier chats — what was asked, which files were changed, how many commands ran and how it ended —
+ * recaps for earlier chats — what was asked, which files were changed, how many commands ran and how it ended —
  * built from the stored messages without a model call (¥0). Used by `PastChats` to list recent chats ("what did we do
  * here lately?"), to find the chats that changed a file ("who touched src/upload.ts?"), and as a one-line summary on
  * search hits and opened chats. Same privacy as the rest of PastChats: only chats `pastChatEligible` allows, tool
  * output never read except to tell a failed edit from a real one, every text through the secret redactor.
- * BL-250: the "asked" line skips not-remembered user messages (same as PastChats search/open).
+ * the "asked" line skips not-remembered user messages (same as PastChats search/open).
  */
 import path from 'node:path'
 import type { ModelMessage } from 'ai'
@@ -29,7 +29,7 @@ export interface PastChatRecap {
   changed: string[]
   /** how many different files were changed */
   changedCount: number
-  /** BL-188: how many of those were changed only by shell commands (sed -i, mv, > file …), not by Edit/Write */
+  /** how many of those were changed only by shell commands (sed -i, mv, > file …), not by Edit/Write */
   byCommand?: number
   /** Bash commands run */
   commands: number
@@ -47,9 +47,9 @@ export interface PastChatSummary {
   when: string
   here: boolean
   recap: PastChatRecap
-  /** file look-back: how many successful edits of that file the chat made (BL-188: commands included) */
+  /** file look-back: how many successful edits of that file the chat made (commands included) */
   edits?: number
-  /** BL-188: how many of `edits` were shell commands */
+  /** how many of `edits` were shell commands */
   commandEdits?: number
 }
 
@@ -80,11 +80,11 @@ function textOf(m: ModelMessage): string {
 export interface PastChatFileChange {
   /** successful Edit/Write/MultiEdit/NotebookEdit calls on the file */
   edits: number
-  /** BL-188: successful shell commands that clearly changed it (see `commandChangedFiles`) */
+  /** successful shell commands that clearly changed it (see `commandChangedFiles`) */
   commands: number
 }
 
-/** BL-188: every file a chat changed — by edit tools or by shell commands that clearly change files — in first-change order */
+/** every file a chat changed — by edit tools or by shell commands that clearly change files — in first-change order */
 export function pastChatFileChanges(messages: ModelMessage[], cwd: string): Map<string, PastChatFileChange> {
   const calls: Array<{ id: string; files: string[]; kind: 'edits' | 'commands' }> = []
   const failed = new Set<string>()
@@ -116,7 +116,7 @@ export function pastChatFileChanges(messages: ModelMessage[], cwd: string): Map<
   return out
 }
 
-/** absolute paths of the files a chat changed, with how many changes each (in first-change order; BL-188: commands count too) */
+/** absolute paths of the files a chat changed, with how many changes each (in first-change order; commands count too) */
 export function pastChatChangedFiles(messages: ModelMessage[], cwd: string): Map<string, number> {
   return new Map([...pastChatFileChanges(messages, cwd)].map(([f, e]) => [f, e.edits + e.commands]))
 }
@@ -133,7 +133,7 @@ export function pastChatRecap(meta: Pick<SessionMeta, 'cwd' | 'notRemembered'>, 
   let outcome: string | undefined
   let commands = 0
   let toolCalls = 0
-  // BL-250: the "asked" line skips user messages tagged not-remembered so private one-shots don't leak into recaps
+  // the "asked" line skips user messages tagged not-remembered so private one-shots don't leak into recaps
   const skip = notRememberedIndexes(meta)
   messages.forEach((m, i) => {
     if (m.role === 'user' && !asked && !skip.has(i)) {

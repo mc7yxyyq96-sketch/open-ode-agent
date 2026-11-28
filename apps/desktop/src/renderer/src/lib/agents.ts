@@ -21,11 +21,11 @@ export type AgentRow = {
   toolCalls?: number
   /** tool calls finished so far (live) */
   steps: number
-  /** NS-c: times the user woke it up with a follow-up; where it runs now (a woken-up child runs as helper h-N) */
+  /** times the user woke it up with a follow-up; where it runs now (a woken-up child runs as helper h-N) */
   followUps?: number
   live?: 'foreground' | 'helper'
   helper?: string
-  /** NS-d: a sub-agent of a sub-agent: its level (2, 3) and the one that started it */
+  /** a sub-agent of a sub-agent: its level (2, 3) and the one that started it */
   depth?: number
   parentAgentId?: string
 }
@@ -64,7 +64,7 @@ export function agentRows(items: ChatItem[], stored: SubagentSummary[] = []): Ag
   for (const t of taskItems(items)) {
     const a = t.agent
     const s = byId.get(a.id)
-    // BL-094c: an external Task asks for its own approval (the ExternalAgent run), not a child's
+    // an external Task asks for its own approval (the ExternalAgent run), not a child's
     const awaiting = t.status === 'awaiting' || a.items.some((c) => c.status === 'awaiting')
     const running = a.status === 'running'
     const live: AgentRow = {
@@ -83,7 +83,7 @@ export function agentRows(items: ChatItem[], stored: SubagentSummary[] = []): Ag
       ...(s?.live ? { live: s.live, ...(s.helper ? { helper: s.helper } : {}) } : {}),
       steps: running ? a.items.filter((c) => c.status !== 'running' && c.status !== 'awaiting').length : (a.toolCalls ?? s?.toolCalls ?? a.items.length),
     }
-    // NS-c: the Task card shows the first run; a woken-up child runs again as a helper (the server knows)
+    // the Task card shows the first run; a woken-up child runs again as a helper (the server knows)
     if (s?.live === 'helper' && !running && !awaiting) live.state = 'running'
     if (seen.has(a.id)) rows[rows.findIndex((r) => r.id === a.id)] = live
     else rows.push(live), seen.add(a.id)
@@ -91,7 +91,7 @@ export function agentRows(items: ChatItem[], stored: SubagentSummary[] = []): Ag
   // Match the order of the Task cards in the transcript (parallel children are
   // often created in the same millisecond, so createdAt alone is ambiguous).
   const order = new Map(taskItems(items).map((t, i) => [t.agent.id, i] as const))
-  // NS-d: a sub-agent's own sub-agents stay right under it (the server lists them in tree order)
+  // a sub-agent's own sub-agents stay right under it (the server lists them in tree order)
   const parentOf = new Map(rows.map((r) => [r.id, r.parentAgentId] as const))
   const keyOf = (id: string): number => {
     let at: string | undefined = id
@@ -178,7 +178,7 @@ export function childTranscript(messages: unknown[]): { brief?: string; items: C
   return { brief, items: out }
 }
 
-/** NS-d: the open sub-agent's parents, outermost first (for the breadcrumb) */
+/** the open sub-agent's parents, outermost first (for the breadcrumb) */
 export function agentChain(rows: Pick<AgentRow, 'id' | 'parentAgentId'>[], id: string): string[] {
   const byId = new Map(rows.map((r) => [r.id, r] as const))
   const out: string[] = []
@@ -186,7 +186,7 @@ export function agentChain(rows: Pick<AgentRow, 'id' | 'parentAgentId'>[], id: s
   return out
 }
 
-/** NS-c: a follow-up you sent shows as what you wrote, not core's wrapper around it */
+/** a follow-up you sent shows as what you wrote, not core's wrapper around it */
 export const followUpText = (text: string) => /^\[Follow-up from the user, who read your transcript\]\n([\s\S]*?)\n\nDo what it asks \(more work if needed\)/.exec(text)?.[1] ?? text
 
 /** Refetch key for an open transcript: changes whenever the live child makes progress. */
@@ -203,5 +203,5 @@ export function awaitingChildren(items: ChatItem[], id: string | undefined): Too
   return taskItems(items).find((x) => x.agent.id === id)?.agent.items.filter((c) => c.status === 'awaiting') ?? []
 }
 
-/** BL-094c: a Task run by an external CLI has no child session to open; its card in the chat is the transcript. */
+/** a Task run by an external CLI has no child session to open; its card in the chat is the transcript. */
 export const isExternalRow = (r: Pick<AgentRow, 'model'> | undefined) => !!r?.model?.startsWith('external/')

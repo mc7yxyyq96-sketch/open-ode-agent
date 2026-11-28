@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// Deleting a chat over the API drops the git refs its rewind restore points were kept as (INV-2g); they used to stay in
+// Deleting a chat over the API drops the git refs its rewind restore points were kept as; they used to stay in
 // the repository for good once the chat (and its restore points) were gone
 let dir: string
 let home: string

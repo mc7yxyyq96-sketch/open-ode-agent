@@ -19,7 +19,7 @@ import {
   type InboxItem,
 } from '../src/renderer/src/lib/notify'
 
-// BL-084: notification decisions, the inbox reducer, badges and settings.
+// notification decisions, the inbox reducer, badges and settings.
 
 const base = { sessionId: 'b', title: 'Check the refund path', cwd: '/w/shop', at: '2026-10-29T17:00:00.000Z' }
 const wait = (over: Partial<Extract<ActivityEvent, { kind: 'waiting' }>> = {}): ActivityEvent => ({ ...base, kind: 'waiting', attention: 'approval', requestId: 'r1', text: 'Run: npm test', ...over })
@@ -125,7 +125,7 @@ describe('badges and marks', () => {
 
 describe('system notifications', () => {
   it('only in the background by default', () => {
-    expect(systemNotice(wait(), DEFAULT_NOTIFY, bg, name)).toEqual({ sessionId: 'b', kind: 'approval', title: 'Approval needed — Check the refund path · shop', body: 'Run: npm test', tag: 'r1' }) // INV-7i: the request id, so the notice can be withdrawn
+    expect(systemNotice(wait(), DEFAULT_NOTIFY, bg, name)).toEqual({ sessionId: 'b', kind: 'approval', title: 'Approval needed — Check the refund path · shop', body: 'Run: npm test', tag: 'r1' }) // the request id, so the notice can be withdrawn
     expect(systemNotice(wait(), DEFAULT_NOTIFY, away, name)).toBeNull()
     expect(systemNotice(wait(), { ...DEFAULT_NOTIFY, when: 'away' }, away, name)).not.toBeNull()
     expect(systemNotice(wait(), { ...DEFAULT_NOTIFY, when: 'away' }, here, name)).toBeNull()

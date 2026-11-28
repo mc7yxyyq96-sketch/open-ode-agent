@@ -23,7 +23,7 @@ const notices: SavedLessonNotice[] = [
   { index: 3, type: 'future', items: [{ id: 'x' }] } as any,
 ]
 
-describe('BL-244: computer', () => {
+describe('computer', () => {
   it('rows go where they happened, in saved order at the same point; empty, later and unknown ones are skipped; memory changes fold', () => {
     const { items } = historyToItems(msgs as any, [], undefined, [], [], notices)
     expect(items.map((i) => i.kind)).toEqual(['user', 'assistant', 'learning-switched', 'experience-retired', 'user', 'assistant', 'memory-refreshed'])

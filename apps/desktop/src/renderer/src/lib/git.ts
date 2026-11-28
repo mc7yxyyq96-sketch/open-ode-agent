@@ -2,7 +2,7 @@ import type { GitFile, GitStatus } from '@ode/server'
 import { t, tmap, tn } from '../i18n'
 import { splitDirBase } from './paths'
 
-/** Pure helpers behind the Git panel and the header branch chip (BL-040). */
+/** Pure helpers behind the Git panel and the header branch chip. */
 
 export type GitSection = 'conflicted' | 'staged' | 'unstaged' | 'untracked'
 export const SECTION_LABEL: Record<GitSection, string> = tmap({ conflicted: 'Merge conflicts', staged: 'Staged', unstaged: 'Changes', untracked: 'Untracked' })

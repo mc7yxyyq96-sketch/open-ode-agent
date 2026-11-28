@@ -40,11 +40,11 @@ import { forkTooltip } from '../lib/fork'
 import { goalBadge, railGoal, type RailGoal } from '../lib/goal'
 import { hitWhere, matchCount, snippetParts } from '../lib/find'
 import { footFit, footSplit, monogram, railLabel, railListMin } from '../lib/sidebar'
-import { openAutoArchive } from '../lib/auto-archive' // AR-a
+import { openAutoArchive } from '../lib/auto-archive'
 import { t } from '../i18n'
 
 export const projectName = (cwd: string) => cwd.split(/[\\/]/).filter(Boolean).pop() ?? cwd
-/** BL-115e: where a session lives — its project folder */
+/** where a session lives — its project folder */
 export const placeName = (s: { cwd: string }) => projectName(s.cwd)
 
 const ACTION_ICON: Record<SessionAction, ReactNode> = {
@@ -135,11 +135,11 @@ export function Sidebar({
   pastChats,
   learning,
 }: {
-  /** BL-191: memory / "Learn from experience" settings: offer "Turn lessons off/on for this chat" */
+  /** memory / "Learn from experience" settings: offer "Turn lessons off/on for this chat" */
   learning?: { memory: boolean; lessons: boolean }
-  /** BL-185: other chats can look back at earlier chats (memory + PastChats on): offer "Keep out of past chats" */
+  /** other chats can look back at earlier chats (memory + PastChats on): offer "Keep out of past chats" */
   pastChats?: boolean
-  /** BL-102d: show the 56px icon rail instead of the full list */
+  /** show the 56px icon rail instead of the full list */
   rail?: boolean
   /** why it's a rail: you collapsed it, or the window is too narrow */
   railWhy?: 'you' | 'auto' | null
@@ -152,7 +152,7 @@ export function Sidebar({
   /** keep the full sidebar open even in narrow windows */
   onPin?(): void
   onClosePeek?(): void
-  /** BL-084: finished runs you haven't looked at yet */
+  /** finished runs you haven't looked at yet */
   marks?: Map<string, 'done' | 'failed'>
   sessions: SessionSummary[]
   hits?: SessionSummary[]
@@ -175,7 +175,7 @@ export function Sidebar({
   canNew: boolean
   disabled: boolean
   footer?: ReactNode
-  /** BL-212: footer icons that fold into a More menu when the footer runs out of room (rendered before `footer`) */
+  /** footer icons that fold into a More menu when the footer runs out of room (rendered before `footer`) */
   footActions?: FootAction[]
 }) {
   const [confirm, setConfirm] = useState<string>()
@@ -477,7 +477,7 @@ export function Sidebar({
 
 type Status = 'approval' | 'question' | 'busy' | 'done' | 'failed'
 const STATUS_LABEL: Record<Status, string> = { approval: 'needs your approval', question: 'has a question for you', busy: 'running', done: 'finished — not seen yet', failed: 'failed — not seen yet' }
-/** BL-029f: the latest goal around a rail monogram: one arc per acceptance round, plus a corner glyph once decided. */
+/** the latest goal around a rail monogram: one arc per acceptance round, plus a corner glyph once decided. */
 function RailGoalRing({ goal }: { goal: RailGoal }) {
   return (
     <>
@@ -495,7 +495,7 @@ function RailGoalRing({ goal }: { goal: RailGoal }) {
   )
 }
 
-/** BL-212: one sidebar footer icon; `rank` 0 folds last, `keep` never folds. */
+/** one sidebar footer icon; `rank` 0 folds last, `keep` never folds. */
 export type FootAction = {
   id: string
   icon: ReactNode
@@ -512,7 +512,7 @@ export type FootAction = {
 }
 
 /**
- * BL-212: the footer row (full sidebar, `x`) or column (rail, `y`). Icons that don't fit fold into a
+ * the footer row (full sidebar, `x`) or column (rail, `y`). Icons that don't fit fold into a
  * More menu, least used first, so the version button / Expand never get pushed out of view.
  */
 /**
@@ -604,7 +604,7 @@ function SideFoot({ axis, actions: all = [], sessions = 0, children }: { axis: '
 /** How many recent sessions the rail lists (pinned first; ones that need you are always included). */
 const RAIL_MAX = 12
 
-/** BL-102d: the folded sidebar. Same actions as the full one, one monogram per recent session. */
+/** the folded sidebar. Same actions as the full one, one monogram per recent session. */
 function RailNav({
   sessions,
   activeId,
@@ -634,7 +634,7 @@ function RailNav({
   canNew: boolean
   disabled: boolean
   footer?: ReactNode
-  /** BL-212: footer icons that fold into a More menu when the footer runs out of room (rendered before `footer`) */
+  /** footer icons that fold into a More menu when the footer runs out of room (rendered before `footer`) */
   footActions?: FootAction[]
 }) {
   const list = useMemo(() => {

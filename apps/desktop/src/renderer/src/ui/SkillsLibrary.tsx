@@ -1,4 +1,4 @@
-// BL-382a / BL-386: skills library — layers, create / edit / import / export / remove, switch built-ins
+// skills library — layers, create / edit / import / export / remove, switch built-ins
 import type { AgentClient } from '@ode/client'
 import type { LibrarySkillSummary, SkillImportPreview, SkillLibraryResponse, SkillTrashEntry, SkillTrashResponse } from '@ode/server'
 import { CircleAlert, Download, FolderInput, FolderOpen, Info, Pencil, Plus, Search, Sparkles, Trash2, Upload, X } from 'lucide-react'
@@ -25,7 +25,7 @@ export function SkillsLibraryView(p: SkillsLibraryProps) {
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState<LibrarySkillSummary | null>(null)
-  // BL-395j: removed / replaced skills + the last removal's Undo
+  // removed / replaced skills + the last removal's Undo
   const [trash, setTrash] = useState<SkillTrashResponse>()
   const [trashOpen, setTrashOpen] = useState(false)
   const [undo, setUndo] = useState<{ id: string; name: string } | null>(null)
@@ -64,7 +64,7 @@ export function SkillsLibraryView(p: SkillsLibraryProps) {
       setBusy(null)
     }
   }
-  /** BL-395j: put a trashed skill back where it was */
+  /** put a trashed skill back where it was */
   async function restore(x: { id: string; name: string }) {
     if (!cwd) return
     setBusy(`rs:${x.id}`)
@@ -106,7 +106,7 @@ export function SkillsLibraryView(p: SkillsLibraryProps) {
       setBusy(null)
     }
   }
-  /** BL-395g: the shown built-ins in one save */
+  /** the shown built-ins in one save */
   async function bulkBuiltins(names: string[], enabled: boolean) {
     if (!names.length) return
     setBusy('bulk')
@@ -217,7 +217,7 @@ export function SkillsLibraryView(p: SkillsLibraryProps) {
           <div>{q ? t('No skills match “{q}”', { q }) : t('No skills yet')}</div>
         </div>
       )}
-      {/* BL-395j: above the layers so it is seen right after a removal (collapsed otherwise) */}
+      {/* above the layers so it is seen right after a removal (collapsed otherwise) */}
       {trash && <SkillsTrashSection items={trash.items} days={trash.days} busy={busy} open={trashOpen} onToggle={() => setTrashOpen((v) => !v)} onRestore={(x) => void restore(x)} onPurge={(x) => void purge(x)} />}
       {groups.map(({ layer, skills }) => (
         <section key={layer} className="skl-group" data-layer={layer}>

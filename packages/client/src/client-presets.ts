@@ -1,4 +1,4 @@
-// PS-a 预设 (desktop and tests share these). Kept off client.ts (size cap).
+// 预设 (desktop and tests share these). Kept off client.ts (size cap).
 import type { ApplyPresetBody, ApplyPresetResponse, PresetPreviewResponse, PresetsResponse, SavePresetBody, SavePresetResponse, SessionPresetResponse } from '@ode/server'
 import { AutoReviewClientMethods } from './client-auto-review'
 

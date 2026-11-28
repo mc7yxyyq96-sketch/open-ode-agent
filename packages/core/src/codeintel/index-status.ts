@@ -1,5 +1,5 @@
 /**
- * BL-070c: the code index as something a person can look at and reset — what this process holds for a folder,
+ * the code index as something a person can look at and reset — what this process holds for a folder,
  * its on-disk cache file, the whole cache folder, and the parse workers — plus "rebuild" and "clear".
  * Clearing only ever deletes this module's own cache files (`<hash>.json` in the repo-map cache folder).
  */
@@ -26,11 +26,11 @@ export interface CodeIndexStatus {
   limits: { maxFiles: number; maxFileBytes: number }
   /** a rebuild of this folder is running */
   rebuilding: boolean
-  /** BL-MODE-6: a background warm-up (coding chat opened on this folder) is running */
+  /** a background warm-up (coding chat opened on this folder) is running */
   warming: boolean
-  /** BL-070c watch: how the index is kept fresh between tool calls */
+  /** watch: how the index is kept fresh between tool calls */
   watch: CodeIndexWatchStatus
-  /** BL-070c: which declaration parser loads use (`ODE_REPO_MAP_PARSER`) */
+  /** which declaration parser loads use (`ODE_REPO_MAP_PARSER`) */
   parser: CodeIndexParserStatus
 }
 
@@ -47,7 +47,7 @@ export interface CodeIndexParserStatus {
   grammars?: string[]
 }
 
-/** BL-070c: parser status (only touches tree-sitter when the setting asks for it) */
+/** parser status (only touches tree-sitter when the setting asks for it) */
 export async function codeIndexParserStatus(): Promise<CodeIndexParserStatus> {
   const setting = repoMapParser()
   if (setting === 'scanner') return { setting, active: 'scanner' }
@@ -144,7 +144,7 @@ export async function clearCodeIndex(rootIn?: string): Promise<{ files: number; 
   return { files: before.folders, bytes: before.bytes }
 }
 
-// ---- BL-MODE-6: warm the code index when a project is opened in a coding chat ----
+// ---- warm the code index when a project is opened in a coding chat ----
 
 /** What `warmCodeIndex` did: started a background build, one is already running, the index is held, or why not. */
 export interface CodeIndexWarm {

@@ -1,5 +1,5 @@
 /**
- * BL-387b: shape what a plugin brings (skills / commands / agents / MCP / hooks)
+ * shape what a plugin brings (skills / commands / agents / MCP / hooks)
  * for Browse cards and the installer preview — nothing is executed.
  */
 import fs from 'node:fs'

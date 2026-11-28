@@ -8,7 +8,7 @@ import { t as tr } from '../i18n'
 export type ToolImageSource = {
   load: (path: string) => Promise<string>
   vision?: boolean
-  /** BL-054b: relay model for a text-only session (images are described by it) */
+  /** relay model for a text-only session (images are described by it) */
   relay?: string
   /** readable model name for chips */
   label?: (id: string) => string
@@ -105,7 +105,7 @@ export function ToolImages({ t }: { t: ToolItem }) {
   return <ImageStrip className={t.name === 'generate_image' ? 'timgs gen' : 'timgs'} images={images} chip={chip} />
 }
 
-/** BL-054: the images a user message carried. */
+/** the images a user message carried. */
 export function UserImages({ images }: { images: ToolImageInfo[] }) {
   const src = useContext(ToolImageContext)
   const many = images.length > 1
@@ -113,7 +113,7 @@ export function UserImages({ images }: { images: ToolImageInfo[] }) {
   return <ImageStrip className="timgs uimgs" images={images} chip={chip} />
 }
 
-/** INV-1b: before / after screenshots of an acceptance card (no "model saw it" chip). */
+/** before / after screenshots of an acceptance card (no "model saw it" chip). */
 export function FrameStrip({ images }: { images: ToolImageInfo[] }) {
   return <ImageStrip className="timgs proof-shots" images={images} />
 }

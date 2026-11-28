@@ -6,7 +6,7 @@ import { addMemory } from '@ode/core'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-202: PATCH memory / experience while a turn runs reaches the running chat before its next step
+// PATCH memory / experience while a turn runs reaches the running chat before its next step
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -26,7 +26,7 @@ function collect(c: AgentClient, id: string) {
   return { events, done }
 }
 
-describe('BL-202 switch memory / lessons mid-turn over the API', () => {
+describe('switch memory / lessons mid-turn over the API', () => {
   it('memory off during a turn: accepted (no 409), pending until the next step, then learning.switched + session.updated', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lsw-home-'))
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'lsw-ws-'))

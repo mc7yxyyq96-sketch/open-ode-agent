@@ -1,4 +1,4 @@
-// INV-6d2: a relay / OpenAI-compatible connection priced from the user's own price table (¥ per 1M tokens).
+// a relay / OpenAI-compatible connection priced from the user's own price table (¥ per 1M tokens).
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -11,7 +11,7 @@ const conns = [
 ]
 const u = { inputTokens: 1_000_000, cacheReadTokens: 500_000, outputTokens: 100_000 }
 
-describe('INV-6d2 connection price table', () => {
+describe('connection price table', () => {
   it('a model entry wins over *, * covers the rest, other providers have none', () => {
     expect(connPriceFor('conn:c_relay', 'big-model', conns)).toEqual({ in: 10, out: 40 })
     expect(connPriceFor('conn:c_relay', 'small', conns)).toEqual({ in: 2, cachedIn: 0.2, out: 8 })

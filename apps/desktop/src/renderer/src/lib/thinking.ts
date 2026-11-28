@@ -30,7 +30,7 @@ export function parseThinkId(id: string): Thinking | null | undefined {
 
 /**
  * Levels the chosen provider supports (from /api/config), in display order. With a model, that model's own
- * limits apply (BL-052b `modelThinking`: GLM-5 always thinks, Gemini 3 has low/high only, …).
+ * limits apply (`modelThinking`: GLM-5 always thinks, Gemini 3 has low/high only, …).
  */
 export function levelsFor(providers: { id: string; thinking?: string[]; modelThinking?: Record<string, string[]> }[], provider?: string, model?: string): Thinking[] {
   const p = providers.find((x) => x.id === provider)

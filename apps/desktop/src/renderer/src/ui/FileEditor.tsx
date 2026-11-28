@@ -1,4 +1,4 @@
-// FE-a: the editable file panel. Opened from the code peek (BL-106) with 「编辑」. You type in a plain editor with line
+// the editable file panel. Opened from the code peek with 「编辑」. You type in a plain editor with line
 // numbers; 「检查改动并保存」 (⌘/Ctrl+S) shows the diff first; the save names the version you opened, so if the agent or
 // another editor changed the file meanwhile nothing is written — you get 「比较」 / 「重新载入」 instead. Every save is a
 // 时光倒流 restore point: 「撤销这次保存」 puts the file back in one step (and it is in the chat's timeline too). Secrets,

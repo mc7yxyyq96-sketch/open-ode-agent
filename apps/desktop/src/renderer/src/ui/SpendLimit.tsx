@@ -1,4 +1,4 @@
-// BL-111: daily spend limit — the Usage dialog card and the transcript notes. Warn-only by default; the user
+// daily spend limit — the Usage dialog card and the transcript notes. Warn-only by default; the user
 // can turn on a hard stop that refuses new paid requests once today's spend reaches the limit.
 import type { AgentClient, ChatItem } from '@ode/client'
 import type { SpendLimitResponse } from '@ode/server'
@@ -55,7 +55,7 @@ export function SpendNote({ item, onOpenUsage }: { item: Spend; onOpenUsage?: ()
 export function SpendLimitCard({ client, tick, folderFiltered }: { client: AgentClient; tick?: unknown; folderFiltered?: boolean }) {
   const [data, setData] = useState<SpendLimitResponse>()
   const [draft, setDraft] = useState('')
-  const [turnDraft, setTurnDraft] = useState('') // INV-6c
+  const [turnDraft, setTurnDraft] = useState('')
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
   const show = useCallback((r: SpendLimitResponse) => {

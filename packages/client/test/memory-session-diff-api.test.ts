@@ -6,7 +6,7 @@ import { diffMemorySnapshots, recordMemorySessionChange } from '@ode/core'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-330b: GET /api/memory carries the per-chat memory diff, with chat existence, filtered by cwd
+// GET /api/memory carries the per-chat memory diff, with chat existence, filtered by cwd
 let home: string
 const servers: RunningServer[] = []
 beforeEach(() => {

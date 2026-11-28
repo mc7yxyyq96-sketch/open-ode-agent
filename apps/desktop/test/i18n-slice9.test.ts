@@ -10,7 +10,7 @@ const zh = () => _resetLocale({ pref: 'zh-CN' })
 const footer = '[build agent · done · 2 tool calls · 3.3k tokens · 1.6s · session 0f3a9c1e-1111-2222-3333-444455556666]'
 const report = `Fixed the rounding in src/cart.mjs.\n\n${footer}`
 
-describe('BL-107b slice 9: core text in the UI language', () => {
+describe('core text in the UI language', () => {
   it('leaves everything byte-identical in English', () => {
     const brief = planBrief('Add a test', [{ id: 'fix', role: 'build', description: 'fix rounding', status: 'done', report } as never], ['test passes'])
     expect(localizeReport(report)).toBe(report)

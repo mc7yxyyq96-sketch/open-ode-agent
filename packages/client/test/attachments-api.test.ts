@@ -68,7 +68,7 @@ function until(c: AgentClient, id: string, type: string) {
 const err = (p: Promise<unknown>) => p.then(() => undefined, (e) => e as ApiError)
 const b64 = (w: number, h: number) => png(w, h).toString('base64')
 
-describe('image attachments over the API (BL-054)', () => {
+describe('image attachments over the API', () => {
   it('saves attachments, announces them on turn.start, keeps them in history and serves them', async () => {
     const c = await boot({ turns: [[{ text: 'a grey picture' }]] })
     const id = (await c.createSession({ cwd: dir, provider: 'mock' })).meta.id
@@ -127,7 +127,7 @@ describe('image attachments over the API (BL-054)', () => {
 
     const done = until(c, id, 'done')
     await c.send(id, 'hi')
-    // BL-054c: without a delivery a busy session still refuses; with one the images ride along (queue-images-api)
+    // without a delivery a busy session still refuses; with one the images ride along (queue-images-api)
     const busy = await err(c.send(id, 'and this', undefined, [{ data: b64(2, 2) }]))
     expect(busy?.status).toBe(409)
     await done

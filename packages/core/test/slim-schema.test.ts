@@ -1,4 +1,4 @@
-// BL-309: smaller tool definitions (P2): the schema copy sent to the model drops keywords that only cost tokens
+// smaller tool definitions (P2): the schema copy sent to the model drops keywords that only cost tokens
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -68,7 +68,7 @@ describe('tool definitions sent to the model', () => {
     for (const q of ['one', 'two']) for await (const _ of s.send(q));
     const tools = model.calls[0]!.tools as Array<{ name: string; description: string; inputSchema: any }>
     expect(tools.length).toBeGreaterThanOrEqual(20)
-    // budget: 25,054 chars (6,270 tokens) before BL-309; do not creep back up
+    // budget: 25,054 chars (6,270 tokens) before; do not creep back up
     expect(JSON.stringify(tools).length).toBeLessThanOrEqual(21_000)
     expect(JSON.stringify(model.calls[1]!.tools)).toBe(JSON.stringify(tools))
     for (const t of tools) {

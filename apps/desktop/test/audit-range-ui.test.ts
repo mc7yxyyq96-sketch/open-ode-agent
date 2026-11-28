@@ -1,4 +1,4 @@
-// BL-227: Permissions → Decisions gets a time range, a search box, day headers and an "All chats" view
+// Permissions → Decisions gets a time range, a search box, day headers and an "All chats" view
 // (every chat's decisions grouped by chat, each with an "open chat" button and a "Show n more" cap).
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -90,7 +90,7 @@ async function mount(o: { loadAll?: () => Promise<PermissionAuditAllResponse>; o
   return { box, click, type, flush, unmount: () => act(async () => root.unmount()) }
 }
 
-describe('audit range/search helpers (BL-227)', () => {
+describe('audit range/search helpers', () => {
   it('range starts: last hour, local midnight, 7 and 30 days; none for all time', () => {
     expect(rangeStart('any', NOW)).toBeUndefined()
     expect(rangeStart('hour', NOW)).toBe(NOW - 3_600_000)
@@ -156,7 +156,7 @@ describe('audit range/search helpers (BL-227)', () => {
   })
 })
 
-describe('audit panel: range, search, day headers, all chats (BL-227)', () => {
+describe('audit panel: range, search, day headers, all chats', () => {
   it('this chat: rows sit under day headers, newest day first', async () => {
     const { box, unmount } = await mount()
     const days = [...box.querySelectorAll('section.audit-day')]

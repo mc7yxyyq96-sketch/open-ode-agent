@@ -1,16 +1,16 @@
-// BL-352e: memory export / import wire types (split out of protocol-memory.ts, which is at its size cap; re-exported there)
+// memory export / import wire types (split out of protocol-memory.ts, which is at its size cap; re-exported there)
 import type { ProfileImportResult } from '@ode/core'
 import type { MemoryEntry } from './protocol-memory'
 
-/** BL-167: GET /api/memory/export?format=md */
+/** GET /api/memory/export?format=md */
 export interface MemoryMarkdownExport {
   markdown: string
   count: number
-  /** BL-352e: the Markdown also carries your profile */
+  /** the Markdown also carries your profile */
   profile?: boolean
 }
 
-/** BL-166: POST /api/memory/import — a Ode Agent export, a JSON list, or Markdown/plain notes (one memory per bullet/line) */
+/** POST /api/memory/import — a Ode Agent export, a JSON list, or Markdown/plain notes (one memory per bullet/line) */
 export interface MemoryImportBody {
   text: string
   /** force every memory to one scope (project uses cwd) */
@@ -19,7 +19,7 @@ export interface MemoryImportBody {
   cwd?: string
   /** only say what would happen */
   dryRun?: boolean
-  /** BL-352e: a profile in the file: merge into yours (default), replace yours, or leave yours alone */
+  /** a profile in the file: merge into yours (default), replace yours, or leave yours alone */
   profile?: 'merge' | 'replace' | 'skip'
 }
 
@@ -33,6 +33,6 @@ export interface MemoryImportResponse {
   candidatesIgnored: number
   total: number
   max: number
-  /** BL-352e: only when the file carries a profile document */
+  /** only when the file carries a profile document */
   profile?: ProfileImportResult
 }

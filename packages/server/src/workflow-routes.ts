@@ -1,4 +1,4 @@
-// Slice 4 (WF-a): Multi-stage gated workflow state & action HTTP routes.
+// Multi-stage gated workflow state & action HTTP routes.
 import {
   applyWorkflowAction,
   ChildTalkError,

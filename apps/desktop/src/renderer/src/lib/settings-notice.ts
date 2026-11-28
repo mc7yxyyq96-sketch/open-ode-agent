@@ -1,5 +1,5 @@
 /**
- * BL-104: segments for the transcript's settings-change row. Uses the live provider list so a
+ * segments for the transcript's settings-change row. Uses the live provider list so a
  * connection renamed later shows its current name, and a deleted one says so. Pure (unit-tested).
  */
 import { modeLabel, onOffLabel, providerName, thinkingLabel, type SessionSettings, type SettingsChange, type SettingsField } from '@ode/client'
@@ -19,7 +19,7 @@ export interface NoticeSegment {
   tint?: string
   /** mode id, for the mode colour/icon */
   mode?: string
-  /** BL-194: memory / lessons now on (true) or off (false) */
+  /** memory / lessons now on (true) or off (false) */
   on?: boolean
 }
 
@@ -56,7 +56,7 @@ export function noticeSegments(c: SettingsChange, providers: PickerProvider[]): 
     const f = was('thinking')
     out.push({ field: 'thinking', key: t('Thinking'), value: t(thinkingLabel(c.now.thinking)), ...(f ? { from: t(thinkingLabel(f.thinking)) } : {}) })
   }
-  // BL-194: memory / lessons for this chat (only ever a change: "Memory: On → Off")
+  // memory / lessons for this chat (only ever a change: "Memory: On → Off")
   for (const field of ['memory', 'experience'] as const) {
     const now = c.now[field]
     if (!c.changed.includes(field) || typeof now !== 'boolean') continue
@@ -89,7 +89,7 @@ export function seedSettings(d: { mode: string; meta: { model: string; thinking?
     model,
     ...(p?.label ? { providerLabel: p.label } : {}),
     ...(d.meta.thinking ? { thinking: d.meta.thinking } : {}),
-    // BL-194: so the first memory / lessons change after opening shows as a change
+    // so the first memory / lessons change after opening shows as a change
     ...(typeof d.memory === 'boolean' ? { memory: d.memory } : {}),
     ...(typeof d.experience === 'boolean' ? { experience: typeof d.memory === 'boolean' && !d.memory ? false : d.experience } : {}),
   }

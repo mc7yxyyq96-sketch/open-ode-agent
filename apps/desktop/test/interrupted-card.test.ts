@@ -1,4 +1,4 @@
-// BL-301b: text of the "Continue" card
+// text of the "Continue" card
 import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
 import { continueText, interruptedDetail, interruptedError, interruptedHead, showInterrupted, type InterruptedInfo } from '../src/renderer/src/lib/interrupted'
@@ -33,7 +33,7 @@ describe('interrupted card text', () => {
     expect(showInterrupted(info(), true)).toBe(false)
     expect(showInterrupted(undefined, false)).toBe(false)
   })
-  it('BL-301b: a turn the model connection gave up on says so, keeps the error as hover text, and has zh', () => {
+  it('a turn the model connection gave up on says so, keeps the error as hover text, and has zh', () => {
     const m = info({ cause: 'model', phase: 'model', pending: [], step: 2, error: 'Connection dropped (ECONNRESET) (gave up after 4 retries)' })
     expect(interruptedHead(m, now)).toMatch(/^The model connection dropped and the turn stopped · 7:40\s?AM$/)
     expect(interruptedDetail(m)).toBe('Working on “run the tests” · stopped at step 2 · your work so far is kept')

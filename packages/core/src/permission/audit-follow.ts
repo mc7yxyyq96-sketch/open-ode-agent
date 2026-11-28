@@ -1,6 +1,6 @@
 /**
- * BL-228: follow the permission audit log as it grows (`agent permissions log --follow`). A cheap poller: one stat per
- * call, then only the new bytes are read. Copes with the BL-097b rotation (the live file is renamed to
+ * follow the permission audit log as it grows (`agent permissions log --follow`). A cheap poller: one stat per
+ * call, then only the new bytes are read. Copes with the rotation (the live file is renamed to
  * `permissions.1.jsonl` and a fresh one starts: the rest of the old file is read first), a truncated or deleted file,
  * a log that doesn't exist yet, and a line that is half written (kept until its newline arrives). Torn or foreign
  * lines are skipped, as in readPermissionAudit.

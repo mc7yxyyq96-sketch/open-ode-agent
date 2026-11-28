@@ -1,4 +1,4 @@
-// BL-395j: the skills library's "Recently removed" section — removed / replaced skills come back with one click
+// the skills library's "Recently removed" section — removed / replaced skills come back with one click
 import type { SkillTrashEntry } from '@ode/server'
 import { ChevronDown, ChevronRight, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'

@@ -8,7 +8,7 @@ import { SwipeRow } from './SwipeRow'
 import { modKey } from './hooks'
 import { UNDO_MS, focusAfter, quote, withoutPending, type PendingRemoval, type RemovalKind } from '../lib/swipe-remove'
 import { durationLabel, kindTitle, playChime, type InboxItem, type NoticeKind, type NotifySettings, type Waiting } from '../lib/notify'
-import { maskReply } from '../lib/mask' // INV-7i
+import { maskReply } from '../lib/mask'
 
 export type InboxTab = 'activity' | 'settings'
 
@@ -19,7 +19,7 @@ const ICON: Record<NoticeKind, ReactNode> = {
   failed: <CircleX size={15} />,
 }
 
-/** BL-084: the bell in the header. Badge = sessions waiting on you + finished runs you haven't seen. */
+/** the bell in the header. Badge = sessions waiting on you + finished runs you haven't seen. */
 export function BellButton({ count, waiting, muted, open, onClick }: { count: number; waiting: boolean; muted: boolean; open: boolean; onClick(): void }) {
   return (
     <button
@@ -41,7 +41,7 @@ export function Inbox(p: {
   onTab(t: InboxTab): void
   items: InboxItem[]
   waiting: Waiting[]
-  /** INV-7g: GET /api/waiting — one row per request, masked */
+  /** GET /api/waiting — one row per request, masked */
   now?: WaitingResponse
   viewing?: string
   settings: NotifySettings
@@ -49,14 +49,14 @@ export function Inbox(p: {
   onOpen(sessionId: string): void
   onReadAll(): void
   onClear(): void
-  /** BL-154: take these Activity rows away for good (after their Undo ran out); falls back to onClear for a full clear */
+  /** take these Activity rows away for good (after their Undo ran out); falls back to onClear for a full clear */
   onRemove?(ids: string[]): void
   onTest(): void
   onClose(): void
   project(cwd: string): string
 }) {
   const root = useRef<HTMLDivElement>(null)
-  // BL-154: a removal waits UNDO_MS behind an Undo bar before the server (or the local list) is told
+  // a removal waits UNDO_MS behind an Undo bar before the server (or the local list) is told
   const [pending, setPending] = useState<PendingRemoval>()
   const pendingRef = useRef<PendingRemoval | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -264,7 +264,7 @@ function Activity(p: Parameters<typeof Inbox>[0] & { history: InboxItem[]; remov
                       </span>
                       <span className="inbox-title ellipsis">{i.title}</span>
                     </span>
-                    <span className="inbox-text ellipsis">{i.text ? maskReply(i.requestId ? askLine(i.text) : i.text) /* INV-7i: a reply's start can quote a key */ : ''}</span>
+                    <span className="inbox-text ellipsis">{i.text ? maskReply(i.requestId ? askLine(i.text) : i.text) /* a reply's start can quote a key */ : ''}</span>
                     <span className="inbox-meta">
                       {p.project(i.cwd)} · {relTime(i.at)}
                       {i.durationMs !== undefined && i.durationMs >= 1000 && ` · ${t('took {time}', { time: durationLabel(i.durationMs) })}`}
@@ -282,7 +282,7 @@ function Activity(p: Parameters<typeof Inbox>[0] & { history: InboxItem[]; remov
   )
 }
 
-/** INV-7g: 待处理 — GET /api/waiting, one row per approval / question */
+/** 待处理 — GET /api/waiting, one row per approval / question */
 function WaitingNow(p: Parameters<typeof Inbox>[0] & { list: WaitingResponse['items'] }) {
   return (
     <section data-testid="bell-waiting">

@@ -1,4 +1,4 @@
-/** BL-070: `RepoMap` tool — a ranked, token-budgeted skeleton of the codebase. */
+/** `RepoMap` tool — a ranked, token-budgeted skeleton of the codebase. */
 import { z } from 'zod'
 import fs from 'node:fs'
 import path from 'node:path'

@@ -1,5 +1,5 @@
 /**
- * BL-355b: shape a structured draft preview for an outbound / irreversible permission ask so the UI can show
+ * shape a structured draft preview for an outbound / irreversible permission ask so the UI can show
  * "this will be sent to X: …" with Edit / Send / Cancel instead of a generic Allow Bash prompt.
  * Clean-room: heuristics for common shell / MCP forms only; never executes anything.
  */

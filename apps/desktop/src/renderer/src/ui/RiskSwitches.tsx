@@ -5,15 +5,15 @@ import type { AgentClient } from '@ode/client'
 import { getLocale, t } from '../i18n'
 import { cancelRisk, askRiskConsent, closeRiskPanel, confirmRisk, openRiskPanel, refreshRisk, riskIndicator, riskText, riskUi, turnRiskOff, type RiskSwitch } from '../lib/risk'
 import { RiskConsentDialog } from './RiskConsentDialog'
-import { AutoArchiveHost } from './AutoArchive' // AR-a: rides along too
-import { PresetsHost } from './Presets' // PS-a 预设: and this one
+import { AutoArchiveHost } from './AutoArchive' // rides along too
+import { PresetsHost } from './Presets' // 预设: and this one
 
 type RiskClient = Pick<AgentClient, 'riskSwitches' | 'enableRiskSwitch' | 'disableRiskSwitch'>
 
 const viaName = (v?: string) => (v === 'cli' ? t('terminal') : t('desktop'))
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString(getLocale() === 'zh-CN' ? 'zh-CN' : undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '')
 
-/** SA-17: the persistent indicator while a switch is on (red), or while Full access waits for its one-time confirm */
+/** the persistent indicator while a switch is on (red), or while Full access waits for its one-time confirm */
 export function RiskIndicator(props: { on: RiskSwitch[]; reconfirm: RiskSwitch[]; onOpen(): void; inBar?: boolean }) {
   const { on, reconfirm } = props
   const where = props.inBar ? ' in-bar' : ''

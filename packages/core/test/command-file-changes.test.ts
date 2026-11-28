@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { commandChangedFiles, shellWords } from '../src'
 
-// BL-188: files a shell command changes, read from the text only
+// files a shell command changes, read from the text only
 const D = '/w/proj'
 const f = (cmd: string, cwd = D) => commandChangedFiles(cmd, cwd)
 

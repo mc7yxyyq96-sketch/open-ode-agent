@@ -64,7 +64,7 @@ function collect(c: AgentClient, id: string, until: (e: WireEvent) => boolean, o
 
 
 
-// BL-027: Agents panel data — per-child list with stored run stats, child transcripts, live attribution.
+// Agents panel data — per-child list with stored run stats, child transcripts, live attribution.
 const script: MockScript = {
   turns: [
     [

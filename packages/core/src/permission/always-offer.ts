@@ -1,12 +1,12 @@
 /**
- * INV-7c: when an approval may be answered "Always allow" — the one rule the desktop card, the phone's 待批准 page and
+ * when an approval may be answered "Always allow" — the one rule the desktop card, the phone's 待批准 page and
  * the server's phone check share (pure: no Node imports, so the renderer can use it via `@ode/core/always-offer`).
  *
  * Core already decides the hard part: it only puts `suggestedRule` on a request when saving that rule would really
- * let the same call through (`PermissionEngine.reusableRule`; never for dangerous commands, BL-280 for a few commands
- * outside the sandbox). On top of that the cards never offer "always" for: sensitive website actions (BL-098), core's
- * safety checks (BL-222), outbound drafts (BL-355b: you read each one), and running outside the sandbox without a
- * rule (BL-091b).
+ * let the same call through (`PermissionEngine.reusableRule`; never for dangerous commands, for a few commands
+ * outside the sandbox). On top of that the cards never offer "always" for: sensitive website actions, core's
+ * safety checks, outbound drafts (you read each one), and running outside the sandbox without a
+ * rule.
  */
 export interface AlwaysOfferInput {
   suggestedRule?: string
@@ -17,13 +17,13 @@ export interface AlwaysOfferInput {
   draft?: unknown
 }
 
-/** `rule`: a plain card's "Always allow" (kept for this chat); `outside`: BL-280 "Always allow this kind" outside the sandbox */
+/** `rule`: a plain card's "Always allow" (kept for this chat); `outside`: "Always allow this kind" outside the sandbox */
 export interface AlwaysOffer {
   kind: 'rule' | 'outside'
   rule: string
 }
 
-/** BL-222: reasons from core's built-in safety checks (asked every time; rules and auto mode can't skip them) */
+/** reasons from core's built-in safety checks (asked every time; rules and auto mode can't skip them) */
 export function isSafetyReason(reason: string | undefined): boolean {
   if (!reason) return false
   return (
@@ -32,7 +32,7 @@ export function isSafetyReason(reason: string | undefined): boolean {
   )
 }
 
-/** an outbound draft the card shows (BL-355b): then the card is the draft's Send / Cancel, never "always" */
+/** an outbound draft the card shows: then the card is the draft's Send / Cancel, never "always" */
 export function draftShown(d: unknown): boolean {
   const x = d as { body?: unknown; tool?: unknown; why?: unknown } | null | undefined
   return !!x && typeof x.body === 'string' && typeof x.tool === 'string' && typeof x.why === 'string'

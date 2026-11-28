@@ -4,7 +4,7 @@ import type { PickerProvider } from '../lib/model-picker'
 import { noticeLabel, noticeSegments, type NoticeSegment } from '../lib/settings-notice'
 import { MODE_ICON } from './Composer'
 
-/** BL-194: memory = lightbulb (struck when off), lessons = cap — the same marks as the composer chip */
+/** memory = lightbulb (struck when off), lessons = cap — the same marks as the composer chip */
 function segIcon(s: NoticeSegment) {
   if (s.field === 'mode') return MODE_ICON[s.mode ?? '']
   if (s.field === 'model') return <Cpu size={13} />
@@ -13,7 +13,7 @@ function segIcon(s: NoticeSegment) {
   return <Brain size={13} />
 }
 
-/** BL-104: transcript row for a mode / model / thinking change (only what changed; old value struck). */
+/** transcript row for a mode / model / thinking change (only what changed; old value struck). */
 export function SettingsNotice({ change, providers }: { change: SettingsChange; providers: PickerProvider[] }) {
   const segs = noticeSegments(change, providers)
   if (!segs.length) return null

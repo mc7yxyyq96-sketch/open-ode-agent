@@ -1,4 +1,4 @@
-// BL-340e: the start of a turn (SessionStart / UserPromptSubmit hooks, hidden reminders, the stored user message,
+// the start of a turn (SessionStart / UserPromptSubmit hooks, hidden reminders, the stored user message,
 // the run marker, the not-remembered tag) and its end without tool calls (steer continue, Stop hook continue, plan
 // saved from the answer) moved from loop.ts to engine/turn-start.ts and engine/turn-end.ts.
 // The golden transcripts below were recorded with the code still inside loop.ts; the split must replay them exactly
@@ -71,7 +71,7 @@ async function play(name: string, script: MockScript, sends: Send[], extra: Reco
 const promptHook = `if grep -qi password; then echo "Prompts must not contain passwords." >&2; exit 2; fi; echo "Current sprint: S42"`
 const PLAN = '# Plan: tidy the files\n\n1. Read a.txt and note what it holds.\n2. Rename a.txt to alpha.txt so the name says what it is.\n3. Update every reference to the old name in the project.\n4. Run the tests and report.'
 
-describe('turn start / end (BL-340e golden transcripts)', () => {
+describe('turn start / end ( golden transcripts)', () => {
   it('SessionStart + UserPromptSubmit hooks: a blocked prompt, then context on the next prompt', async () => {
     const { got, want } = await play('hooks-start', [{ text: 'first' }, { text: 'second' }], [
       { text: 'my password is hunter2' }, { text: 'what are we working on?' }, { text: 'and now?' },

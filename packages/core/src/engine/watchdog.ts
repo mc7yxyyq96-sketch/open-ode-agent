@@ -1,4 +1,4 @@
-// BL-301c: tool hang watchdog. A tool that never returns (a stuck MCP server, a shell child that ignores the kill,
+// tool hang watchdog. A tool that never returns (a stuck MCP server, a shell child that ignores the kill,
 // a browser page that never answers) used to freeze the whole turn: "stop" did nothing because the loop waited for the
 // tool result forever. `guardedExecute` runs a tool and stops waiting when
 //   - the turn is aborted and the tool has not ended within `abortGraceMs` (default 3 s), or

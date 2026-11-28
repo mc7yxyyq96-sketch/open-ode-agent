@@ -1,4 +1,4 @@
-// BL-355b: helpers for the outbound draft-preview card (pure; unit-tested).
+// helpers for the outbound draft-preview card (pure; unit-tested).
 // Keep this UI-side: do not import runtime values from @ode/core (that pulls Node into the renderer).
 import type { OutboundDraft } from '@ode/core'
 import { t } from '../i18n'

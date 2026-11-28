@@ -1,4 +1,4 @@
-// BL-246: "Don't remember this message" over the server, the phone gateway and in the phone page
+// "Don't remember this message" over the server, the phone gateway and in the phone page
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -61,7 +61,7 @@ function collect(c: AgentClient, id: string, until: (e: WireEvent) => boolean, o
 const questions = [{ question: 'Which format?', options: [{ label: 'CSV' }, { label: 'JSON' }] }]
 const script: MockStep[] = [{ text: 'One thing first.', toolCalls: [{ name: 'AskUserQuestion', input: { questions } }] }, { text: 'Done.' }]
 
-describe('BL-246 over the server', () => {
+describe('over the server', () => {
   it('a message sent with the switch on is tagged live and in the saved chat; queued ones keep the switch until they run', async () => {
     const { c } = await boot(script)
     const { id } = (await c.createSession({ cwd: home, provider: 'mock' })).meta

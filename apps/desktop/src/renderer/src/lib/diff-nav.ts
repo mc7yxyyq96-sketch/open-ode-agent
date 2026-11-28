@@ -1,4 +1,4 @@
-// BL-103: finding your way around a long diff — change blocks, next/previous change, an overview
+// finding your way around a long diff — change blocks, next/previous change, an overview
 // minimap and the "Change 3 of 8" readout. Pure functions; Diff.tsx feeds them row geometry.
 
 /** One rendered diff row as navigation sees it: which sides changed and its line number. */

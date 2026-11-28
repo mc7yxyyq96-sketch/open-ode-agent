@@ -15,7 +15,7 @@ import {
   type ToolContext,
 } from '../src'
 
-// BL-072e: warnings level, per-step batching, per-server wait budgets
+// warnings level, per-step batching, per-server wait budgets
 const SERVER = path.join(__dirname, 'fixtures', 'fake-lsp', 'server.mjs')
 const spec = (o: Partial<LspServerSpec> = {}): LspServerSpec => ({
   id: 'typescript', name: 'fake-lsp', extensions: ['.ts'], commands: [{ command: process.execPath, args: [SERVER] }], install: 'npm i -g fake-lsp', fallback: 'npx tsc --noEmit', ...o,
@@ -42,7 +42,7 @@ afterEach(async () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-describe('warnings level (BL-072e)', () => {
+describe('warnings level', () => {
   it('errors only by default; warnings level lists new warnings after the errors', async () => {
     const cart = path.join(dir, 'src/cart.ts')
     const ctx = ctxWith()
@@ -108,7 +108,7 @@ describe('warnings level (BL-072e)', () => {
   })
 })
 
-describe('per-step batching (BL-072e)', () => {
+describe('per-step batching', () => {
   const run = async (step: any[], o: { level?: 'errors' | 'warnings' } = {}) => {
     const model = new ScriptedMockModel({ turns: [[
       { toolCalls: [{ name: 'Read', input: { file_path: 'src/cart.ts' } }, { name: 'Read', input: { file_path: 'src/price.ts' } }] },

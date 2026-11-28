@@ -99,7 +99,7 @@ beforeEach(() => {
   clearAffinityMemory()
 })
 
-describe('BL-291 privacy-preserving key derivation & sub-agent root resolution', () => {
+describe('privacy-preserving key derivation & sub-agent root resolution', () => {
   it('derives deterministic non-reversible aff_<32 hex> keys isolated per endpoint scope', () => {
     const sessionId = 'sess_secret_local_chat_99'
     const scopeA = affinityScopeOf({ id: 'c_one', baseURL: 'https://relay-a.example.test/v1/' })
@@ -191,7 +191,7 @@ describe('BL-291 privacy-preserving key derivation & sub-agent root resolution',
   })
 })
 
-describe('BL-291 multi-protocol sticky routing & concurrency safety', () => {
+describe('multi-protocol sticky routing & concurrency safety', () => {
   it('injects headers + prompt_cache_key + conversationAffinity on custom OpenAI-compatible relays and isolates concurrent sub-agents', async () => {
     const home = tmpHome()
     const conn = addConnection(home, {
@@ -347,7 +347,7 @@ describe('BL-291 multi-protocol sticky routing & concurrency safety', () => {
   })
 })
 
-describe('BL-291 transparent 400/422 unknown-field fallback & BoundedMap origin memory', () => {
+describe('transparent 400/422 unknown-field fallback & BoundedMap origin memory', () => {
   it('strips a rejected conversationAffinity field on 400, retries once with headers intact, and remembers the origin', async () => {
     const home = tmpHome()
     const conn = addConnection(home, {
@@ -543,7 +543,7 @@ describe('BL-291 transparent 400/422 unknown-field fallback & BoundedMap origin 
   })
 })
 
-describe('BL-291 connection persistence & Relay Doctor reporting', () => {
+describe('connection persistence & Relay Doctor reporting', () => {
 
   it('end-to-end createSession: child sub-agent shares its parent session sticky affinity key across real turns', async () => {
     const home = tmpHome()

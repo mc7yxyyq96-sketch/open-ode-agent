@@ -20,7 +20,7 @@ export function bashToolDescription(shell: ShellInfo = currentShell(), platform:
     `${bashShellSentence(shell, platform)} Default timeout ${DEFAULT_BASH_TIMEOUT / 1000}s; output over ~30KB is truncated. ` +
     'For long-running commands (servers, watchers, builds) use run_in_background: true ' +
     `(job id at once; BashOutput reads, KillBash stops). ${bg} ` +
-    // INV-2d: the agent shell keeps a folder and variables between calls (only via state-only commands)
+    // the agent shell keeps a folder and variables between calls (only via state-only commands)
     'Commands of only `cd`/`export`/`unset` (&& or ;) set the folder (inside the project) and env of later calls.'
   )
 }
@@ -28,7 +28,7 @@ export function bashToolDescription(shell: ShellInfo = currentShell(), platform:
 export const bashTool = defineTool({
   name: 'Bash',
   kind: 'exec',
-  // BL-211: names the shell commands really run in (Windows: Git Bash or PowerShell); read when the tools are sent
+  // names the shell commands really run in (Windows: Git Bash or PowerShell); read when the tools are sent
   get description() {
     return bashToolDescription()
   },
@@ -51,7 +51,7 @@ export const bashTool = defineTool({
   }),
   preview: (i, ctx) => `${i.run_in_background ? '(background) ' : ''}${typeof i.outside_sandbox === 'string' && sandboxOn(ctx) ? '(outside the sandbox) ' : ''}$ ${i.command}`,
   async execute(i, ctx) {
-    // INV-2d: `cd` / `export` / `unset` only: the agent shell's state changes (nothing runs)
+    // `cd` / `export` / `unset` only: the agent shell's state changes (nothing runs)
     const state = !i.run_in_background ? ctx.shell?.run(i.command) : undefined
     if (state) return state
     const cwd = ctx.shell?.cwd() ?? ctx.cwd
@@ -82,7 +82,7 @@ export const bashTool = defineTool({
       return { output: hint(backgroundStartText(early ?? job, r.output), failed), isError: failed }
     }
     const timeout = Math.min(i.timeout ?? DEFAULT_BASH_TIMEOUT, MAX_BASH_TIMEOUT)
-    // SA-01: past this point a still-running command becomes a background job instead of being killed
+    // past this point a still-running command becomes a background job instead of being killed
     const handAt = ctx.jobs ? autoBackgroundAt(ctx.autoBackground, i.timeout, timeout) : undefined
     return new Promise<{ output: string; isError: boolean }>((resolve) => {
       const startedAt = new Date().toISOString()
@@ -124,7 +124,7 @@ export const bashTool = defineTool({
       }
       child.on('error', onError)
       child.on('close', onClose)
-      // SA-01: the same process carries on as a job (no restart); a stop before this point still kills the whole tree
+      // the same process carries on as a job (no restart); a stop before this point still kills the whole tree
       const handOver = () => {
         const jobs = ctx.jobs
         if (!jobs || !ctx.autoBackground || ctx.signal?.aborted || child.exitCode !== null || child.signalCode !== null || !jobs.hasRoom) return // stays in the foreground until its timeout
@@ -142,7 +142,7 @@ export const bashTool = defineTool({
   },
 })
 
-/** the environment of an agent command: the host's extras, then the agent shell's variables (INV-2d) */
+/** the environment of an agent command: the host's extras, then the agent shell's variables */
 const bashEnv = (ctx: ToolContext) => ctx.shell?.applyEnv(childEnv(ctx.commandEnv?.())) ?? childEnv(ctx.commandEnv?.())
 
 const sandboxOn = (ctx: ToolContext) => !!ctx.sandbox && ctx.sandbox.policy.mode !== 'full'

@@ -1,10 +1,10 @@
 /**
- * BL-395j: removed skills go to a trash you can restore from, instead of being deleted.
+ * removed skills go to a trash you can restore from, instead of being deleted.
  *   ~/.ode/skills-trash/<name>-<YYYYMMDD-HHMMSS>/   the skill folder as it was (SKILL.md + its files)
  *   ~/.ode/skills-trash/index.json                  where each one came from (scope, project folder, when, why)
  * Remove in the app / phone / CLI and a forced replace (import --force, Save as skill over an existing one) all move the
  * old folder here. Restore puts it back where it was (never over a skill of the same name). The trash keeps the newest
- * SKILL_TRASH_MAX entries for SKILL_TRASH_DAYS days. Folders the CLI kept before the index existed (BL-395i) are listed as
+ * SKILL_TRASH_MAX entries for SKILL_TRASH_DAYS days. Folders the CLI kept before the index existed are listed as
  * your skills. Only folders inside the trash are ever deleted for good, and only by prune or "Delete for good".
  */
 import fs from 'node:fs'

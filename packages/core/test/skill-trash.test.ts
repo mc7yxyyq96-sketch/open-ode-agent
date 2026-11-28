@@ -1,4 +1,4 @@
-// BL-395j: removed / replaced skills go to ~/.ode/skills-trash and can be restored
+// removed / replaced skills go to ~/.ode/skills-trash and can be restored
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -18,7 +18,7 @@ import {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const mine = (home: string, n: string) => path.join(home, '.ode', 'skills', n, 'SKILL.md')
 
-describe('BL-395j skills trash', () => {
+describe('skills trash', () => {
   it('trash → list → restore puts the same files back; a name clash is refused', () => {
     const home = tmp('st-home-')
     const cwd = tmp('st-cwd-')
@@ -101,7 +101,7 @@ describe('BL-395j skills trash', () => {
     const home = tmp('st-home-')
     const cwd = tmp('st-cwd-')
     const root = skillTrashDir(home)
-    // BL-395i copy without an index entry
+    // copy without an index entry
     fs.mkdirSync(path.join(root, 'old-one-20261101-120000'), { recursive: true })
     fs.writeFileSync(path.join(root, 'old-one-20261101-120000', 'SKILL.md'), '---\nname: old-one\ndescription: legacy\n---\nx')
     expect(listTrashedSkills({ home, cwd })).toEqual([expect.objectContaining({ name: 'old-one', scope: 'user', removedAt: '2026-11-01T12:00:00.000Z', reason: 'removed' })])

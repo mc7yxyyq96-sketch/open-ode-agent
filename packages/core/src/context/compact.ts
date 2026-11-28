@@ -22,7 +22,7 @@ export interface CompactionRecord {
   beforeTokens: number
   afterTokens: number
   at: string
-  /** BL-307: goal anchor at compact time so the next pass only scans messages after `index` */
+  /** goal anchor at compact time so the next pass only scans messages after `index` */
   anchor?: GoalAnchor
 }
 
@@ -86,7 +86,7 @@ export function autoCompactLimit(window: number, threshold: number, reservedOutp
 /**
  * Rough token estimate: ~4 chars per token for ASCII, ~1 token per CJK / other wide char.
  * Only used when the provider hasn't reported usage for the current context.
- * BL-307: large pure-ASCII strings (tool I/O, code) use length/4 after a dense 1024-point sample —
+ * large pure-ASCII strings (tool I/O, code) use length/4 after a dense 1024-point sample —
  * exact walk up to 8 KB avoids missing localized CJK blocks while keeping 40 MB Write payloads < 5 ms.
  */
 export function estimateTokens(text: string): number {
@@ -135,7 +135,7 @@ function estimateEncryptedReasoningTokens(p: any): number {
   return 0
 }
 
-/** Per-message estimate without building a full messageText() string (BL-307). */
+/** Per-message estimate without building a full messageText string. */
 export function estimateMessageTokens(m: ModelMessage): number {
   const c: unknown = (m as { content?: unknown }).content
   if (typeof c === 'string') return estimateTokens(c) + 4
@@ -212,7 +212,7 @@ export function goalAnchor(messages: ModelMessage[], prev?: GoalAnchor, todos?: 
 export interface TranscriptOptions {
   /** characters kept per tool call input / tool result (default 1500 / 2000) */
   clip?: { call: number; result: number }
-  /** BL-282: also keep the transcript within this many estimated tokens (CJK text is ~1 token per character) */
+  /** also keep the transcript within this many estimated tokens (CJK text is ~1 token per character) */
   maxTokens?: number
 }
 
@@ -231,7 +231,7 @@ export function renderTranscript(messages: ModelMessage[], maxChars = 240_000, o
     }
     for (const p of m.content as any[]) {
       if (p.type === 'text' && p.text) lines.push(`[${m.role}] ${p.text}`)
-      // BL-054: attached images stay on disk; the summary keeps where they are
+      // attached images stay on disk; the summary keeps where they are
       if (p.type === 'text' && Array.isArray(p.providerOptions?.agent?.images))
         for (const i of p.providerOptions.agent.images) if (typeof i?.path === 'string') lines.push(`[${m.role} attached image] ${i.path}`)
       if (p.type === 'text') continue

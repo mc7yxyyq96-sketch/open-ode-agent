@@ -1,5 +1,5 @@
 /**
- * BL-277a: how many sub-agents (Task calls, foreground and background helpers) may run at once.
+ * how many sub-agents (Task calls, foreground and background helpers) may run at once.
  *
  * Saved as `subagentParallel` in the user's ~/.ode/settings.json. `0` / unset = automatic (the old behaviour:
  * read-only roles unlimited, roles that change things share 3 slots, 8 Task calls per turn). 1–10 = at most that many

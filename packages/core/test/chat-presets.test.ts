@@ -1,4 +1,4 @@
-// PS-a 预设 (pure parts): a preset never carries a dangerous switch, a project file only tightens, a switch is planned
+// 预设 (pure parts): a preset never carries a dangerous switch, a project file only tightens, a switch is planned
 // with every change and refusal named, tool groups only switch tools off.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -17,7 +17,7 @@ afterEach(() => fs.rmSync(home, { recursive: true, force: true }))
 
 const now: ChatSettingsNow = { model: 'mock/a', mode: 'default', toolsOff: [] }
 
-describe('PS-a sanitize', () => {
+describe('sanitize', () => {
   it('drops every dangerous key and names it', () => {
     const r = sanitizePreset({ name: ' x ', mode: 'fullAccess', autoReview: true, screen: true, sandbox: { mode: 'full' }, permissions: { allow: ['Bash'] }, tools: ['computer_*'], weird: 1, toolsOff: ['shell', 'nope'] })
     expect(r.preset).toMatchObject({ name: 'x', toolsOff: ['shell'] })
@@ -30,7 +30,7 @@ describe('PS-a sanitize', () => {
     expect(sanitizePreset({ name: 'x', model: 'no-slash' }).dropped[0]!.key).toBe('model')
   })
 
-  it('never carries the Auto-review model (BL-270e), named as a dangerous key', () => {
+  it('never carries the Auto-review model, named as a dangerous key', () => {
     const r = sanitizePreset({ name: 'x', model: 'mock/a', autoReviewModel: 'mock/cheap' })
     expect(r.preset).toMatchObject({ name: 'x', model: 'mock/a' })
     expect(JSON.stringify(r.preset)).not.toContain('autoReviewModel')
@@ -54,7 +54,7 @@ describe('PS-a sanitize', () => {
   })
 })
 
-describe('PS-a Auto-review (BL-270c) is never part of a preset', () => {
+describe('Auto-review is never part of a preset', () => {
   it('not saved (by hand or from a chat), not loaded from your file or a project file, not applied', () => {
     // save by hand
     const s = saveUserPreset(home, { name: 'mine', autoReview: true, mode: 'auto' })
@@ -83,7 +83,7 @@ describe('PS-a Auto-review (BL-270c) is never part of a preset', () => {
   })
 })
 
-describe('PS-a the Auto-review model (BL-270e) is never part of a preset', () => {
+describe('the Auto-review model is never part of a preset', () => {
   it('autoReviewModel is dropped on save, save-from-chat, your file, a project file and apply', () => {
     const s = saveUserPreset(home, { name: 'cheap', autoReviewModel: 'mock/cheap', mode: 'plan' })
     expect('preset' in s && s.dropped).toEqual([{ key: 'autoReviewModel', reason: PRESET_FORBIDDEN_KEYS.autoReviewModel }])
@@ -107,7 +107,7 @@ describe('PS-a the Auto-review model (BL-270e) is never part of a preset', () =>
   })
 })
 
-describe('PS-a user presets file', () => {
+describe('user presets file', () => {
   it('save / replace / delete; built-in names refused; file is private', () => {
     expect(saveUserPreset(home, { name: 'review' })).toMatchObject({ code: 'builtin' })
     expect(saveUserPreset(home, { name: '写代码' })).toMatchObject({ code: 'builtin' })
@@ -128,7 +128,7 @@ describe('PS-a user presets file', () => {
   })
 })
 
-describe('PS-a project presets only tighten', () => {
+describe('project presets only tighten', () => {
   it('new project preset: mode capped at ask first, no model / effort', () => {
     const t = tightenProjectPreset({ id: 'x', name: 'x', mode: 'auto', model: 'mock/b', thinking: 'max', source: 'project' }, undefined)
     expect(t).toMatchObject({ mode: 'default', source: 'project', readOnly: true })
@@ -156,7 +156,7 @@ describe('PS-a project presets only tighten', () => {
   })
 })
 
-describe('PS-a plan', () => {
+describe('plan', () => {
   const ctx = { hasModel: (m: string) => m !== 'mock/gone', codingModel: () => 'coder', levels: (m: string) => (m === 'mock/coder' ? (['off', 'high'] as const) : (['off', 'low'] as const)) }
   it('lists tighter / looser changes, never plans Full access, keeps a missing model', () => {
     const r = planPreset({ ...now, mode: 'fullAccess' }, { id: 'x', name: 'x', model: 'mock/gone', source: 'user' }, ctx)
@@ -174,7 +174,7 @@ describe('PS-a plan', () => {
   })
 })
 
-describe('PS-a tools and prompt', () => {
+describe('tools and prompt', () => {
   it('tool groups only switch tools off', () => {
     expect(presetToolAllow([])).toBeUndefined()
     const allow = presetToolAllow(['shell', 'mcp', 'web'])!

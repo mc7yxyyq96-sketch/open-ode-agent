@@ -7,8 +7,8 @@ const oa: PickerProvider = { id: 'openai', models: ['gpt-5'], available: false, 
 const kimi: PickerProvider = { id: 'conn:c_k', label: 'Kimi', models: ['kimi-k2'], available: true, connection: { id: 'c_k', preset: 'kimi', protocol: 'openai-chat', tint: '#4f6bed', enabled: true } }
 const all = [ds, oa, kimi]
 
-describe('Settings → Sub-agents model choices (BL-051)', () => {
-  it('builds defaults first, then the usable models by provider (keyless providers left out, t186u)', () => {
+describe('Settings → Sub-agents model choices', () => {
+  it('builds defaults first, then the usable models by provider (keyless providers left out)', () => {
     const g = roleModelGroups(all, {}, 'deepseek/deepseek-flash')
     expect(g.map((x) => x.label)).toEqual(['Defaults', 'DeepSeek', 'Kimi'])
     expect(g[0]!.options).toEqual([

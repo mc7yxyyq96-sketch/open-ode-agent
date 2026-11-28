@@ -1,5 +1,5 @@
 /**
- * BL-190: what a chat learns from and with — saved memories and learned lessons (experience).
+ * what a chat learns from and with — saved memories and learned lessons (experience).
  *
  * Each chat can keep its own switch for both (SessionMeta.memory / .experience); unset follows the user's settings.
  * Lessons only work while memory is on, so a chat with memory off never gets lessons, whatever its lessons switch says.

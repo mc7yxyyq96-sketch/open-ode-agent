@@ -17,7 +17,7 @@ const hit = (line: number, indent: number, before: [number, string, number][] = 
   after: after.map(([line, text, indent]) => ({ line, text, indent })),
 })
 
-describe('BL-106e context rows', () => {
+describe('context rows', () => {
   it('orders hits and context, shares lines once, marks gaps and makes indentation relative', () => {
     const rows = contextRows([
       hit(3, 4, [[1, 'a', 2], [2, 'b', 4]], [[4, 'c', 6], [5, 'd', 4]]),
@@ -46,7 +46,7 @@ describe('BL-106e context rows', () => {
   })
 })
 
-describe('BL-106e recent searches', () => {
+describe('recent searches', () => {
   it('newest first, deduped, typing-extensions collapse, capped', () => {
     let l = pushRecent([], { q: 'cart' })
     l = pushRecent(l, { q: 'cartTotal' })

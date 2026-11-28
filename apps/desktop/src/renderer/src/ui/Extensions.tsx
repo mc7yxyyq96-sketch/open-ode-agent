@@ -1,4 +1,4 @@
-// BL-081 Extensions page: plugins, skills, MCP servers and sub-agent roles in one place, with a detail page per plugin.
+// Extensions page: plugins, skills, MCP servers and sub-agent roles in one place, with a detail page per plugin.
 import type { AgentClient } from '@ode/client'
 import type { McpResponse, PluginOp, PluginPreviewResponse, PluginSummary, PluginsResponse, RoleSummary, SkillSummary } from '@ode/server'
 import { ArrowLeft, Blocks, BookMarked, Boxes, Bot, Check, CircleAlert, ClipboardCopy, Download, FolderGit2, KeyRound, LayoutGrid, MessageSquareText, Package, Plug, Plus, RefreshCw, RotateCw, Search, Sparkles, SquareSlash, Trash2, TriangleAlert, Webhook, X } from 'lucide-react'
@@ -34,7 +34,7 @@ export interface ExtensionsProps {
   skills?: SkillSummary[]
   used?: Set<string>
   initialCategory?: ExtCategory
-  /** BL-386: open directly on the Skills library pane */
+  /** open directly on the Skills library pane */
   initialLibrary?: boolean
   /** put text in the composer and close the page */
   onUse(text: string): void
@@ -58,7 +58,7 @@ export function ExtensionsPage(p: ExtensionsProps) {
   const [adding, setAdding] = useState(false)
   // the source the installer was opened with
   const [library, setLibrary] = useState(!!p.initialLibrary)
-  // BL-383: MCP catalog view
+  // MCP catalog view
   const [catalog, setCatalog] = useState(false)
   const [installFrom, setInstallFrom] = useState<string>()
   const searchRef = useRef<HTMLInputElement>(null)
@@ -145,7 +145,7 @@ export function ExtensionsPage(p: ExtensionsProps) {
   }
   const goto = (id: string | null) => (setAdding(false), setInstallFrom(undefined), setOpen(id))
   const addPlugin = (from?: string) => (setOpen(null), setInstallFrom(from), setAdding(true))
-  /** BL-387b: one-click Update from the Plugins list (runs updatePlugin). */
+  /** one-click Update from the Plugins list (runs updatePlugin). */
   async function quickUpdate(name: string) {
     setBusy(`update:${name}`)
     try {

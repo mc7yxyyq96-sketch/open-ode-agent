@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../i18n'
 import { longTaskChoiceLabel } from '../lib/long-tasks'
 
-/** SA-03 / SA-04: Usage → Long tasks. Long commands move to the background (chats 60 s, bots 10 s), wake, bot resume. */
+/** Usage → Long tasks. Long commands move to the background (chats 60 s, bots 10 s), wake, bot resume. */
 export function LongTasksCard({ client }: { client: AgentClient }) {
   const [data, setData] = useState<LongTasksView>()
   const [error, setError] = useState<string>()

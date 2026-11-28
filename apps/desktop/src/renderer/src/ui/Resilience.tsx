@@ -25,7 +25,7 @@ function useCountdown(at: number, live: boolean): number {
   return Math.max(0, at - now)
 }
 
-/** A model call failed and is retried with backoff (BL-030); collapses to a quiet line once it recovers. */
+/** A model call failed and is retried with backoff; collapses to a quiet line once it recovers. */
 export function RetryCard({ item }: { item: Retry }) {
   const waiting = item.state === 'waiting'
   const left = useCountdown(item.retryAt, waiting)
@@ -74,7 +74,7 @@ export function RetryCard({ item }: { item: Retry }) {
   )
 }
 
-/** The loop guard saw the same tool call with the same result over and over (BL-030). */
+/** The loop guard saw the same tool call with the same result over and over. */
 export function LoopNote({ item }: { item: Loop }) {
   if (item.action === 'warned')
     return (

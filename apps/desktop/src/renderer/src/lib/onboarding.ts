@@ -1,4 +1,4 @@
-// BL-203b: the first-run tour (language & look → connect a model → you stay in control → crash reports & feedback).
+// the first-run tour (language & look → connect a model → you stay in control → crash reports & feedback).
 // Pure helpers: what is saved on this device, when the tour opens by itself, what the connect step says, and the
 // About page's "Crash reports & feedback" lines.
 import type { ConfigResponse } from '@ode/server'
@@ -56,7 +56,7 @@ export function diagSummary(d: DiagState | undefined): { on: boolean; title: str
   }
 }
 
-/** BL-203j: one row per saved note in About: what kind, a one-line preview. */
+/** one row per saved note in About: what kind, a one-line preview. */
 const FEEDBACK_KIND_LABEL: Record<string, string> = { bug: 'Something broke', idea: 'Idea', other: 'Other' }
 export function feedbackLine(f: FeedbackEntry): { kind: string; preview: string; at: string } {
   const preview = f.text.replace(/\s+/g, ' ').trim()
@@ -66,7 +66,7 @@ export function feedbackLine(f: FeedbackEntry): { kind: string; preview: string;
 /** One line per crash, newest first. */
 export const crashLine = (c: CrashReport) => ({ source: t(SOURCE_LABEL[c.source] ?? 'Other'), what: c.kind, message: c.message, at: c.at })
 
-/** BL-203i: the "Native crash dumps" block: shown once there is something to say (dumps saved, or the switch on). */
+/** the "Native crash dumps" block: shown once there is something to say (dumps saved, or the switch on). */
 export function dumpSummary(d: DiagState | undefined): { show: boolean; tone: 'ok' | 'warn' | 'off'; title: string; detail: string } {
   const dumps = d?.dumps ?? []
   const mode = d?.native ?? 'off'

@@ -41,7 +41,7 @@ function branch(name: string, file: string, body: string) {
   return b
 }
 
-describe('Split merge API (BL-310c)', () => {
+describe('Split merge API', () => {
   it('merges and discards retained branches; ordered merge returns conflict help', async () => {
     const s = await startServer({ home, env: { ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: { turns: [[{ text: 'hi' }]] } as any }, heartbeatMs: 50 })
     servers.push(s)
@@ -70,7 +70,7 @@ describe('Split merge API (BL-310c)', () => {
   })
 })
 
-describe('Split re-run API (BL-310c-rerun)', () => {
+describe('Split re-run API', () => {
   it('re-runs one child via the injected runner: new agent/split-rerun-* branch, old branch kept, then merge works', async () => {
     const s = await startServer({
       home, env: { ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: { turns: [[{ text: 'hi' }]] } as any }, heartbeatMs: 50,

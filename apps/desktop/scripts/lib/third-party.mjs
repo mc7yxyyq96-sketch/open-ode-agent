@@ -1,4 +1,4 @@
-// BL-203e: third-party notices that ship inside the installers (resources/THIRD_PARTY_NOTICES.txt + a JSON list for
+// third-party notices that ship inside the installers (resources/THIRD_PARTY_NOTICES.txt + a JSON list for
 // About → Open-source licenses). Walks the packages the desktop app can bundle (its dependencies, the bundled
 // devDependencies such as React, and every @ode/* workspace package's dependencies, recursively, following the
 // pnpm layout) and collects each one's license id, LICENSE/COPYING text and NOTICE text. Over-including is fine,

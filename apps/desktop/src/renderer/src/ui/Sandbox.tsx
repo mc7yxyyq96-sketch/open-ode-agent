@@ -1,4 +1,4 @@
-// BL-091b: Settings → Sandbox. Mode, network, backend status (with the fix), and the paths a sandboxed command can write.
+// Settings → Sandbox. Mode, network, backend status (with the fix), and the paths a sandboxed command can write.
 import type { AgentClient } from '@ode/client'
 import type { SandboxResponse } from '@ode/server'
 import { Check, CircleAlert, Globe, Lock, PencilLine, Shield, ShieldAlert, ShieldCheck, ShieldOff, X } from 'lucide-react'
@@ -74,7 +74,7 @@ export function SandboxPage({ client, cwd, home, onChange, onClose }: Props) {
   const broken = !!data && !data.support.available
   const tighter = data && workspaceTightened(data)
   const file = data?.settingsFile && workspacePath(data.settingsFile, undefined, home)
-  // BL-209: the saved mode can't start here (Windows): commands run unsandboxed and ask first; one click fixes it
+  // the saved mode can't start here (Windows): commands run unsandboxed and ask first; one click fixes it
   const fallback = data && sandboxFallback(data)
   const recommended = data && recommendedMode(data)
   const netOn = off ? !!data?.user.network : !!data?.policy.network

@@ -8,7 +8,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { type ToolItem } from './lib/group'
 import { builtinCommands, parseSlash, skillPrompt, type PathEntry, type SlashCommand } from './lib/picker'
-// BL-090c: pages and dialogs load on first use (not parsed before the first paint)
+// pages and dialogs load on first use (not parsed before the first paint)
 import { ConnectionsPage, ExtensionsPage, GitPanel, ReviewDialog, RoleModelsPage, SandboxPage, CodeIndexPage, LanguageServersPage, SecuritySettingsPage, UsageDialog } from './ui/LazyPages'
 import { SideChatPanel } from './ui/SideChat'
 import { sideCount, sideDelta, sideDone, sideFail, sideHistory, sideStart, sideToComposer, type SideMsg } from './lib/side-chat'
@@ -83,7 +83,7 @@ import { crumbTitleTip, planTopbar, textW } from './lib/topbar'
 import { defaultPick, newSessionPlugins, pickChip, pickNotice, pickRows, samePick, saveDefaultPick, type PluginPick } from './lib/session-plugins'
 import { SessionPlugins } from './ui/SessionPlugins'
 import { NOTIFY_KEY, badgeCount, activityNotice, loadSecretHints, rememberNotice, badgeTitle, chimeFor, inboxApply, inboxClear, inboxOpen, inboxReadAll, parseNotifySettings, playChime, sessionMarks, waitingList, type InboxItem, type NotifySettings, type SystemNotice } from './lib/notify'
-import { bellCount, useWaitingBell } from './ui/app-waiting' // INV-7g
+import { bellCount, useWaitingBell } from './ui/app-waiting'
 import { forkOrigin, forkPoints } from './lib/fork'
 import type { SessionAction } from './lib/sessions'
 import { FindBar } from './ui/FindBar'
@@ -120,13 +120,13 @@ const LAST = 'agent.lastSession'
 const DIFF = 'agent.diffMode'
 const short = (p: string, home?: string) => (home && p.startsWith(home) ? '~' + p.slice(home.length) : p)
 
-/** BL-084: an OS notification through the main process (click → focus + open the session), or the web API as a fallback */
+/** an OS notification through the main process (click → focus + open the session), or the web API as a fallback */
 function showSystemNotice(n: SystemNotice, silent: boolean, onClick: (sessionId: string) => void) {
   const bridge = window.agent?.notify
   if (bridge) return void bridge.show({ title: n.title, body: n.body, sessionId: n.sessionId || undefined, silent, ...(n.tag ? { tag: n.tag } : {}) }).catch(() => {})
   if (typeof Notification === 'undefined' || Notification.permission === 'denied') return
   try {
-    const w = rememberNotice(n.tag, new Notification(n.title, { body: n.body, silent, ...(n.tag ? { tag: n.tag } : {}) })) // INV-7i: withdrawn once answered
+    const w = rememberNotice(n.tag, new Notification(n.title, { body: n.body, silent, ...(n.tag ? { tag: n.tag } : {}) })) // withdrawn once answered
     w.onclick = () => (window.focus(), n.sessionId && onClick(n.sessionId))
   } catch {
     /* notifications unavailable */
@@ -148,7 +148,7 @@ export function App() {
   const [client, setClient] = useState<AgentClient>()
   const [config, setConfig] = useState<ConfigResponse>()
   const [sessions, setSessions] = useState<SessionSummary[]>([])
-  // BL-203b: the first-run tour (step shown, or null) and the local crash-report / feedback state
+  // the first-run tour (step shown, or null) and the local crash-report / feedback state
   const [tour, setTour] = useState<number | null>(null)
   const diag = useDiagnostics()
   const tourStep = (n: number) => (setTour(n), saveTour(localStorage, { ...loadTour(localStorage), step: n }))
@@ -165,7 +165,7 @@ export function App() {
   const [renaming, setRenaming] = useState<string>()
   const viewRef = useRef<string | undefined>(undefined)
   const { draft, setDraft, setShownDraft, attachments, setAttachments, files: attachedFiles, setFiles: setAttachedFiles, switchTarget, migrateHomeDraft, dropSession } = useSessionDrafts(detail?.meta.id, viewRef)
-  // BL-246: the chat whose next message goes out with "Don't remember this message" on (one message, then it resets)
+  // the chat whose next message goes out with "Don't remember this message" on (one message, then it resets)
   const [noRememberFor, setNoRememberFor] = useState<string | null>(null)
   const attachSeq = useRef(0)
   const [saveAsSkill, setSaveAsSkill] = useState<{ text: string } | null>(null)
@@ -180,7 +180,7 @@ export function App() {
     subRef.current?.close()
     subRef.current = undefined
   }
-  /** BL-stream-leak: bumps on every open/home so a slower getSession cannot clobber a newer view */
+  /** bumps on every open/home so a slower getSession cannot clobber a newer view */
   const openGen = useRef(0)
   const scroller = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
@@ -188,18 +188,18 @@ export function App() {
   const composer = useRef<ComposerHandle>(null)
   const stick = useRef(true)
   const threadRef = useRef<HTMLDivElement>(null)
-  // BL-096c: find in session (Mod+F or a sidebar search hit)
+  // find in session (Mod+F or a sidebar search hit)
   const [find, setFind] = useState<{ sid: string; q: string; index?: number; matches?: MessageMatch[]; cur: number; loading?: boolean; focus: number }>()
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<SessionSummary[]>()
   const [panel, setPanel] = useState<PanelId | null>(null)
   const panelRef = useRef<PanelId | null>(null)
   panelRef.current = panel
-  // BL-218: the last outside edit of a chat's permission rules (the Permissions panel's Rules view shows it)
+  // the last outside edit of a chat's permission rules (the Permissions panel's Rules view shows it)
   const [rulesEvent, setRulesEvent] = useState<{ sid: string; seq: number; e: OutsideRulesEvent }>()
   const rulesSeq = useRef(0)
   const resize = usePanelResize(panel)
-  // BL-102d: the sidebar folds to an icon rail in narrow windows (or when you collapse it)
+  // the sidebar folds to an icon rail in narrow windows (or when you collapse it)
   const [sidePref, setSidePrefRaw] = useState<SidebarPref>(() => parseSidebarPref(localStorage.getItem(SIDEBAR_PREF_KEY)))
   const [peek, setPeek] = useState(false)
   const [searchFocus, setSearchFocus] = useState(0)
@@ -224,14 +224,14 @@ export function App() {
   }
   const [mcp, setMcp] = useState<{ cwd: string; data?: McpResponse; error?: string }>()
   const [skills, setSkills] = useState<{ cwd: string; list: SkillSummary[]; sid?: string; pick?: string }>()
-  // BL-080d: installed plugins for the folder (the per-session picker) and a PATCH in flight
+  // installed plugins for the folder (the per-session picker) and a PATCH in flight
   const [plugins, setPlugins] = useState<{ cwd: string; data: PluginsResponse }>()
   const [pickSaving, setPickSaving] = useState(false)
   const [pickDefaultTick, setPickDefaultTick] = useState(0)
   const [restarting, setRestarting] = useState<string>()
   const [hooks, setHooks] = useState<{ cwd: string; data?: HooksResponse; error?: string }>()
   const [hooksBusy, setHooksBusy] = useState(false)
-  // BL-040: full git status from the server (header chip, Git tab badge, Git panel); undefined while loading
+  // full git status from the server (header chip, Git tab badge, Git panel); undefined while loading
   const [git, setGit] = useState<GitStatus | null | undefined>(undefined)
   const [gitFocus, setGitFocus] = useState(0)
   // fill the composer and focus it; the user reads and sends (never auto-sent)
@@ -243,7 +243,7 @@ export function App() {
       ta?.setSelectionRange(text.length, text.length)
     })
   }
-  // BL-114 side chat: per-session threads in memory only (never saved, never added to the chat)
+  // side chat: per-session threads in memory only (never saved, never added to the chat)
   const [sideThreads, setSideThreads] = useState<Record<string, SideMsg[]>>({})
   const sideAborts = useRef(new Map<string, AbortController>())
   const setSide = (sid: string, f: (m: SideMsg[]) => SideMsg[]) => setSideThreads((all) => ({ ...all, [sid]: f(all[sid] ?? []) }))
@@ -266,8 +266,8 @@ export function App() {
   const [gitDraftKey, setGitDraftKey] = useState(0)
   const [wtNewKey, setWtNewKey] = useState(0)
   const [workspace, setWorkspace] = useState<WorkspaceState>()
-  const [overlay, setOverlay] = useState<null | { kind: 'security' } | { kind: 'palette'; q?: string } | { kind: 'keys' } | { kind: 'rewind'; index: number; /** INV-2b: a tool call id */ step?: string } | { kind: 'timeline' } | { kind: 'usage' } | { kind: 'extensions'; cat?: ExtCategory; library?: boolean } | { kind: 'connections' } | { kind: 'roleModels' } | { kind: 'review'; scope: ReviewScope; index?: number; path?: string } | { kind: 'goal'; draft: GoalDraft } | { kind: 'sandbox' } | { kind: 'codeIndex' } | { kind: 'languageServers' } | { kind: 'memory'; tab?: MemoryTab } | { kind: 'goToFile' } | { kind: 'about'; licenses?: boolean } | { kind: 'feedback'; from?: 'about' }>(null)
-  // BL-112: which language the agent replies in; the server learns the interface language from us
+  const [overlay, setOverlay] = useState<null | { kind: 'security' } | { kind: 'palette'; q?: string } | { kind: 'keys' } | { kind: 'rewind'; index: number; /** a tool call id */ step?: string } | { kind: 'timeline' } | { kind: 'usage' } | { kind: 'extensions'; cat?: ExtCategory; library?: boolean } | { kind: 'connections' } | { kind: 'roleModels' } | { kind: 'review'; scope: ReviewScope; index?: number; path?: string } | { kind: 'goal'; draft: GoalDraft } | { kind: 'sandbox' } | { kind: 'codeIndex' } | { kind: 'languageServers' } | { kind: 'memory'; tab?: MemoryTab } | { kind: 'goToFile' } | { kind: 'about'; licenses?: boolean } | { kind: 'feedback'; from?: 'about' }>(null)
+  // which language the agent replies in; the server learns the interface language from us
   const [reply, setReply] = useState<ReplyLanguageResponse>()
   useEffect(() => {
     if (client) void client.setReplyLanguage({ uiLocale: lang.locale }, detail?.meta.cwd).then(setReply, () => {})
@@ -279,11 +279,11 @@ export function App() {
       (e) => setError(e.message),
     )
   }
-  // BL-041: review comments not yet sent, per session (kept while the dialog is closed)
+  // review comments not yet sent, per session (kept while the dialog is closed)
   const [reviewNotes, setReviewNotes] = useState<Record<string, DraftComment[]>>({})
   const [diffMode, setDiffModeState] = useState<DiffMode>(() => (localStorage.getItem(DIFF) === 'split' ? 'split' : 'unified'))
   const setDiffMode = (m: DiffMode) => (setDiffModeState(m), localStorage.setItem(DIFF, m))
-  // BL-084: notifications. Every session's activity (not just the open one) feeds the inbox, the sidebar and OS notifications.
+  // notifications. Every session's activity (not just the open one) feeds the inbox, the sidebar and OS notifications.
   const [notify, setNotifyState] = useState<NotifySettings>(() => parseNotifySettings(localStorage.getItem(NOTIFY_KEY)))
   const setNotify = (n: NotifySettings) => (setNotifyState(n), localStorage.setItem(NOTIFY_KEY, JSON.stringify(n)))
   const [inbox, setInbox] = useState<InboxItem[]>([])
@@ -291,7 +291,7 @@ export function App() {
   const closeInbox = useCallback(() => setInboxTab(null), [])
   const notifyRef = useRef(notify)
   notifyRef.current = notify
-  // BL-375: quick-ask window → open session or shortcut sheet
+  // quick-ask window → open session or shortcut sheet
   useEffect(() => {
     const qa = window.agent?.quickAsk
     if (!qa) return
@@ -318,7 +318,7 @@ export function App() {
         const cfg = await c.config()
         setConfig(cfg)
         setClient(c)
-        // feat/model-picker + BL-MODE-6: new chats start with the last model + effort picked on this device
+        // feat/model-picker + new chats start with the last model + effort picked on this device
         const start = newChatPick(localStorage, cfg.providers, cfg.defaultProvider)
         if (start) setPick(start)
         const list = await c.listSessions()
@@ -336,10 +336,10 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const { waitingNow, loadWaiting } = useWaitingBell(client) // INV-7g: the bell's 待处理 = /api/waiting, reloaded with the list below
+  const { waitingNow, loadWaiting } = useWaitingBell(client) // the bell's 待处理 = /api/waiting, reloaded with the list below
   const refreshList = useCallback(async (c = client) => c && (void loadWaiting(c), setSessions(await c.listSessions())), [client, loadWaiting])
 
-  // BL-084: the server-wide activity stream (reconnects); background sessions update the sidebar and notify
+  // the server-wide activity stream (reconnects); background sessions update the sidebar and notify
   const openRef = useRef<(id: string) => void>(() => {})
   useEffect(() => {
     if (!client) return
@@ -361,10 +361,10 @@ export function App() {
           const s = notifyRef.current
           const chime = chimeFor(e, s, ctx)
           if (chime) playChime(chime, s.volume)
-          const n = activityNotice(e, s, ctx, projectName) // INV-7i: + an answered request's notice withdrawn
+          const n = activityNotice(e, s, ctx, projectName) // + an answered request's notice withdrawn
           if (n) showSystemNotice(n, !!chime || !s.sound, (id) => openRef.current(id))
         },
-        { onOpen: () => (refresh(), void loadSecretHints(client)) }, // INV-7i: vault-only keys masked on screen
+        { onOpen: () => (refresh(), void loadSecretHints(client)) }, // vault-only keys masked on screen
       )
       sub.done.catch(() => {}).finally(() => {
         if (!stop) retry = setTimeout(connect, 2000)
@@ -442,7 +442,7 @@ export function App() {
     await refreshList(client)
   }
 
-  /** BL-185: keep a chat out of past chats / let it back in; the open chat's detail and the list follow */
+  /** keep a chat out of past chats / let it back in; the open chat's detail and the list follow */
   async function setKeptOut(id: string, keep: boolean) {
     if (!client) return
     const title = sessions.find((s) => s.id === id)?.title || (detail?.meta.id === id ? detail.meta.title : undefined) || t('session')
@@ -452,7 +452,7 @@ export function App() {
     await refreshList(client)
   }
 
-  /** BL-191: lessons on/off for one chat (matching the setting goes back to following it); the open chat's detail and the list follow */
+  /** lessons on/off for one chat (matching the setting goes back to following it); the open chat's detail and the list follow */
   async function setChatLessons(id: string, on: boolean | null) {
     if (!client) return
     const title = sessions.find((s) => s.id === id)?.title || (detail?.meta.id === id ? detail.meta.title : undefined) || t('session')
@@ -464,7 +464,7 @@ export function App() {
   const chatLessonsRef = useRef(setChatLessons)
   chatLessonsRef.current = setChatLessons
 
-  /** BL-189: "Open" on a past-chat card (transcript rows, Memory page): short ids resolve against the chat list */
+  /** "Open" on a past-chat card (transcript rows, Memory page): short ids resolve against the chat list */
   async function openPastChat(id: string, title?: string) {
     if (!client) return
     const r = resolvePastChatId(id, sessions)
@@ -495,7 +495,7 @@ export function App() {
     try {
       if (a === 'pin' || a === 'unpin') await client.pin(id, a === 'pin')
       else if (a === 'keep-out' || a === 'let-in') {
-        // BL-185: keep this chat out of what other chats can look back at (the chat itself is not changed)
+        // keep this chat out of what other chats can look back at (the chat itself is not changed)
         await setKeptOut(id, a === 'keep-out')
         return
       } else if (a === 'lessons-off' || a === 'lessons-on') {
@@ -576,7 +576,7 @@ export function App() {
   }
   const cwd = detail?.meta.cwd
   const home = config?.home
-  // BL-106: code peek — file:line links in tool cards / answers open a read-only viewer in the side panel
+  // code peek — file:line links in tool cards / answers open a read-only viewer in the side panel
   const [peekHist, setPeekHist] = useState<PeekHistory>({ stack: [], at: -1 })
   const peekTarget = peekHist.stack[peekHist.at]
   const [gotoFiles, setGotoFiles] = useState<{ cwd: string; files?: string[]; error?: string }>()
@@ -589,7 +589,7 @@ export function App() {
     } catch {}
   }, [])
   const peekCtx = useMemo(() => ({ open: openPeek, cwd, sessionId: detail?.meta.id }), [openPeek, cwd, detail?.meta.id])
-  // BL-106b: live refresh — the open file reloads as soon as a tool in the running turn edits it
+  // live refresh — the open file reloads as soon as a tool in the running turn edits it
   const peekEdits = useMemo(() => (panel === 'file' ? editKey(state.items, peekTarget?.path, cwd) : ''), [panel, state.items, peekTarget?.path, cwd])
   // another folder: the old file history no longer applies
   const peekCwd = useRef(cwd)
@@ -602,7 +602,7 @@ export function App() {
   useEffect(() => {
     ;(window as any).__peekOpen = openPeek
   }, [openPeek])
-  // BL-106d: "Search in files" — state lives here so it survives the peek round trip; the tab shows once used
+  // "Search in files" — state lives here so it survives the peek round trip; the tab shows once used
   const [search, setSearch] = useState<SearchState>()
   const openSearch = useCallback((q?: string, opts?: Parameters<typeof handOff>[1]) => {
     setSearch((s) => {
@@ -629,7 +629,7 @@ export function App() {
       (e) => setGotoFiles({ cwd, error: e instanceof Error ? e.message : String(e) }),
     )
   }, [client, cwd])
-  // BL-091b: the sandbox new commands in this workspace get (composer chip, Settings → Sandbox)
+  // the sandbox new commands in this workspace get (composer chip, Settings → Sandbox)
   const [sandbox, setSandbox] = useState<SandboxResponse>()
   const sandboxFor = useRef<string | undefined>(undefined)
   sandboxFor.current = cwd ?? home
@@ -639,7 +639,7 @@ export function App() {
     void client.sandbox(at).then((r) => sandboxFor.current === at && setSandbox(r), () => {})
   }, [client, cwd, home])
   const onSandboxChange = useCallback((r: SandboxResponse) => setSandbox(r), [])
-  // BL-082: saved memories this workspace's chats see (composer chip, Settings → Memory); refreshed after each turn (Remember)
+  // saved memories this workspace's chats see (composer chip, Settings → Memory); refreshed after each turn (Remember)
   const [memory, setMemory] = useState<MemoryResponse>()
   const memoryFor = useRef<string | undefined>(undefined)
   memoryFor.current = cwd
@@ -654,12 +654,12 @@ export function App() {
     const at = cwd
     void client.memory(at).then((r) => memoryFor.current === at && setMemory(r), () => {})
   }, [client, cwd])
-  /** BL-201: memories changed while the agent works — re-read them so the chat row and the chip are current */
+  /** memories changed while the agent works — re-read them so the chat row and the chip are current */
   const memRefreshedKey = useMemo(() => memoryRefreshKey(state.items), [structKey])
   useEffect(() => {
     if (memRefreshedKey) reloadMemory()
   }, [reloadMemory, memRefreshedKey])
-  // BL-115c slice 3: "Continue when helpers finish" (one user setting; read when helpers show up)
+  // "Continue when helpers finish" (one user setting; read when helpers show up)
   const [helperAuto, setHelperAutoState] = useState<boolean>()
   const hasHelpers = state.helpers.length > 0
   useEffect(() => {
@@ -674,7 +674,7 @@ export function App() {
     },
     [client],
   )
-  // BL-083b: the experience store (end-of-turn chips, palette, composer badge); refreshed after each turn
+  // the experience store (end-of-turn chips, palette, composer badge); refreshed after each turn
   const [experience, setExperience] = useState<ExperienceResponse>()
   const experienceFor = useRef<string | undefined>(undefined)
   experienceFor.current = cwd
@@ -686,7 +686,7 @@ export function App() {
   useEffect(() => {
     if (!state.busy) void loadExperience()
   }, [loadExperience, state.busy])
-  /** BL-199: the lessons changed while the agent works — re-read them so the chat row's Undo and the chip are current */
+  /** the lessons changed while the agent works — re-read them so the chat row's Undo and the chip are current */
   const refreshedKey = useMemo(() => experienceRefreshKey(state.items), [structKey])
   useEffect(() => {
     if (refreshedKey) void loadExperience()
@@ -705,7 +705,7 @@ export function App() {
     },
     [client, loadExperience],
   )
-  /** BL-197: undo a lesson the chat retired automatically (it is used again from the next message) */
+  /** undo a lesson the chat retired automatically (it is used again from the next message) */
   const undoRetiredExperience = useCallback(
     async (id: string) => {
       if (!client) return
@@ -732,7 +732,7 @@ export function App() {
     if (plugins?.cwd !== cwd) loadPlugins(cwd)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, cwd])
-  // skills follow the session's plugin pick (BL-080d): reload on folder, session or pick change
+  // skills follow the session's plugin pick: reload on folder, session or pick change
   const skSid = detail?.meta.id
   const pickKey = JSON.stringify(detail?.meta.plugins ?? null)
   const loadSkills = useCallback(
@@ -795,7 +795,7 @@ export function App() {
     } else void send(st.prompt)
   }
 
-  // INV-2: rewind / fork / chat reload live in ui/app-rewind.tsx
+  // rewind / fork / chat reload live in ui/app-rewind.tsx
   const { reloadChat, forkAt, rewindOverlay } = appRewind({ client, detail, cwd, busy: !!state.busy, setOverlay, setError, setDraft, composer, refreshList, loadGit, open, reload: (id: string, items: ChatItem[]) => viewRef.current === id && dispatch({ t: 'history', items }) })
 
   async function open(c: AgentClient, id: string) {
@@ -814,7 +814,7 @@ export function App() {
       if (lastUser >= 0) messages = messages.slice(0, lastUser)
     }
     const compactions = (d.meta.compactions ?? []).filter((c) => c.index <= messages.length)
-    // BL-238: the lesson chips this chat's turns recorded come back where each turn ended
+    // the lesson chips this chat's turns recorded come back where each turn ended
     const h = historyToItems(messages as any, compactions, d.meta.goal, d.meta.pastGoals, (d.meta.lessonsRecorded ?? []).filter((l) => l.index <= messages.length), (d.meta.lessonNotices ?? []).filter((l) => l.index <= messages.length), (d.meta.notRemembered ?? []).filter((l) => l.index < messages.length))
     const dUsage = (d as { usage?: ChatState['usage'] }).usage
     dispatch({ t: 'reset', s: { ...emptyState(), ...(dUsage ? { usage: dUsage } : {}), items: withStepPause(h.items, d.meta.stepPause), todos: h.todos, busy: d.busy, context: d.context, queue: d.queue ?? [], jobs: d.jobs ?? [], helpers: d.helpers ?? [], plan: d.meta.plan, goal: d.meta.goal, pastGoals: d.meta.pastGoals, settings: seedSettings(d, config?.providers ?? []) } })
@@ -824,7 +824,7 @@ export function App() {
     setPick({ provider: provider!, model: rest.join('/'), thinking: (d.meta.thinking as ThinkingLevel | undefined) ?? null })
     localStorage.setItem(LAST, id)
     stick.current = true
-    // BL-194: the memory / lessons this view last knew (a session.updated that differs re-reads the switches)
+    // the memory / lessons this view last knew (a session.updated that differs re-reads the switches)
     let learnSeen: { memory?: boolean; experience?: boolean } = { memory: d.memory, experience: d.experience }
     const onEvent = bindSessionStream({
       sessionId: id,
@@ -833,7 +833,7 @@ export function App() {
       getViewId: () => viewRef.current,
       onEvent: (e) => {
         dispatch({ t: 'event', e })
-        // BL-218: a settings file was edited outside the panel: the Rules view reloads and says what changed; a broken
+        // a settings file was edited outside the panel: the Rules view reloads and says what changed; a broken
         // file is worth a notice even with the panel closed (the chat keeps its old rules until it's fixed)
         if (e.type === 'permissions.rules') {
           setRulesEvent({ sid: id, seq: ++rulesSeq.current, e })
@@ -841,17 +841,17 @@ export function App() {
         }
         // goal events too: the sidebar's goal chip follows the rounds
         if (e.type === 'done' || e.type === 'turn.start' || e.type === 'goal.started' || e.type === 'goal.phase' || e.type === 'goal.finished') void refreshList(c)
-        // BL-301b: a turn the model connection gave up on offers "Continue" (the marker is written as the turn closes)
+        // a turn the model connection gave up on offers "Continue" (the marker is written as the turn closes)
         if (e.type === 'done' && e.reason === 'error') setTimeout(() => void c.getSession(id).then((d) => setDetail((x) => (x && x.meta.id === id ? { ...x, interrupted: d.interrupted } : x)), () => {}), 300)
         if (e.type === 'session.updated') {
-          // BL-194: memory / lessons changed somewhere else: re-read this chat's switches so the Memory chip,
+          // memory / lessons changed somewhere else: re-read this chat's switches so the Memory chip,
           // the chat menu and Settings → Experience follow without reopening the chat
           setDetail((x) => (x ? { ...x, mode: e.mode, learningPending: e.learningPending, meta: { ...x.meta, model: e.model, thinking: e.thinking } } : x))
           if (learnChanged(learnSeen, e)) {
             learnSeen = { memory: e.memory, experience: e.experience }
             void refreshLearning(c, id)
           }
-          // BL-148: the composer's model chip follows a change made elsewhere, not just the thinking level
+          // the composer's model chip follows a change made elsewhere, not just the thinking level
           const [ep, ...em] = e.model.split('/')
           setPick((p) => (p ? { ...p, ...(ep && em.length ? { provider: ep, model: em.join('/') } : {}), thinking: e.thinking ?? null } : p))
         }
@@ -866,7 +866,7 @@ export function App() {
     })
   }
 
-  /** BL-194: take the chat's memory / lessons switches from the server (after a change made elsewhere) */
+  /** take the chat's memory / lessons switches from the server (after a change made elsewhere) */
   async function refreshLearning(c: AgentClient, id: string) {
     const d = await c.getSession(id).catch(() => undefined)
     if (!d) return
@@ -926,7 +926,7 @@ export function App() {
       />
     ) : null
 
-  /** `worktree`: BL-042, run the new session in its own git worktree + branch made from `dir` */
+  /** `worktree`:, run the new session in its own git worktree + branch made from `dir` */
   async function newSession(dirIn?: string, worktree?: { name: string }, prefillText?: string) {
     if (!client || !config) return
     const dir = dirIn ?? (await window.agent.pickDirectory?.())
@@ -934,7 +934,7 @@ export function App() {
     try {
       const np = newPick.pickFor()
       const keep = np?.thinking && levelsFor(config.providers, np.provider, np.model).includes(np.thinking)
-      // BL-080d: the folder's saved plugin pick, minus plugins removed since
+      // the folder's saved plugin pick, minus plugins removed since
       const saved = defaultPick(localStorage, dir)
       let chosen: string[] | undefined
       if (saved) {
@@ -978,7 +978,7 @@ export function App() {
     })
   }
 
-  // BL-301b: the card after a crash: Continue sends "continue", Not now closes the open tool calls (a normal message does that too)
+  // the card after a crash: Continue sends "continue", Not now closes the open tool calls (a normal message does that too)
   function dropInterrupted(id: string) {
     setDetail((x) => (x && x.meta.id === id && x.interrupted ? { ...x, interrupted: undefined } : x))
   }
@@ -998,8 +998,8 @@ export function App() {
     if (detail.interrupted) dropInterrupted(sid)
     // while the agent works a message is queued for after the turn, or steers it
     const delivery = state.busy ? (deliveryIn ?? 'queue') : undefined
-    // BL-054c: images ride along on queued and steering messages too
-    // BL-246: the switch goes with this one message (only when the chat still uses memory)
+    // images ride along on queued and steering messages too
+    // the switch goes with this one message (only when the chat still uses memory)
     const sendOpts = noRememberArmed(noRememberFor, sid) && offerNoRemember(memoryChip(memory, detail)) ? { remember: false } : {}
     const sentNoRemember = () => sendOpts.remember === false && setNoRememberFor((v) => (v === sid ? null : v))
     if (atts.length && !text && !docs.length) {
@@ -1041,14 +1041,14 @@ export function App() {
       sentNoRemember()
       atts.forEach((a) => URL.revokeObjectURL(a.url))
     } catch (e: any) {
-      // BL-111: hard stop at the daily limit refused it; the draft stays so it can be sent after the reset
+      // hard stop at the daily limit refused it; the draft stays so it can be sent after the reset
       setError(e?.code === 'spend_limit' ? t('Not sent: today’s paid spend reached your daily limit and hard stop is on. Raise the limit or turn hard stop off in Usage, or send after midnight.') : e.message)
       if (textIn === undefined) setDraft(text, sid) // back into the chat it was written in, also when another one is open now
       if (atts.length) setAttachments(atts, sid)
       if (docs.length) setAttachedFiles(docs, sid)
     }
   }
-  /** BL-041: review comments go out as a steer while a turn runs (else a new turn); the composer draft is left alone */
+  /** review comments go out as a steer while a turn runs (else a new turn); the composer draft is left alone */
   async function sendReview(text: string): Promise<boolean> {
     if (!client || !detail) return false
     stick.current = true
@@ -1061,7 +1061,7 @@ export function App() {
     }
   }
   const stop = () => client && detail && client.abort(detail.meta.id)
-  /** BL-246: turn "Don't remember this message" on / off for this chat's next message */
+  /** turn "Don't remember this message" on / off for this chat's next message */
   function toggleNoRemember() {
     if (!detail) return
     const sid = detail.meta.id
@@ -1088,7 +1088,7 @@ export function App() {
         await client.answer(detail.meta.id, item.permission.requestId, { decision, message, ...(scope ? { scope } : {}) })
         return true
       } catch (e: any) {
-        // BL-220: answered already (a double press) — the card closes on its own
+        // answered already (a double press) — the card closes on its own
         if (isAlreadyAnswered(e)) return true
         setError(e.message)
         return false
@@ -1110,7 +1110,7 @@ export function App() {
     [client, detail],
   )
 
-  /** BL-029a: run the saved plan in an editing mode (the server switches the mode and starts the turn) */
+  /** run the saved plan in an editing mode (the server switches the mode and starts the turn) */
   async function executePlan(mode: PlanExecuteMode) {
     if (!client || !detail) return
     try {
@@ -1121,7 +1121,7 @@ export function App() {
       setError(e.message)
     }
   }
-  /** BL-029b: start Goal mode (the server switches the mode and drives work → verify → repair) */
+  /** start Goal mode (the server switches the mode and drives work → verify → repair) */
   async function startGoal(body: StartGoalBody) {
     if (!client || !detail) return
     stick.current = true
@@ -1136,7 +1136,7 @@ export function App() {
   }
   async function setMode(mode: string) {
     if (!client || !detail) return
-    if (mode === 'fullAccess' && !(await ensureRiskSwitch(client, 'full-access'))) return // SA-17: the Full access risk switch, confirmed once
+    if (mode === 'fullAccess' && !(await ensureRiskSwitch(client, 'full-access'))) return // the Full access risk switch, confirmed once
     try {
       setDetail(await client.updateSession(detail.meta.id, { mode: mode as any }))
     } catch (e: any) {
@@ -1170,7 +1170,7 @@ export function App() {
   // follow the stream unless the user scrolled up (synchronous on structural turns, RAF-coalesced during token deltas)
   const onTranscriptScroll = useStickyStreamScroll(scroller, stick, state.items, state.busy, structKey)
 
-  // ---- sub-agents (BL-027) ----
+  // ---- sub-agents ----
   const sid = detail?.meta.id
   const imageSource = useMemo<ToolImageSource | undefined>(
     () =>
@@ -1179,11 +1179,11 @@ export function App() {
         : undefined,
     [client, sid, detail?.vision, detail?.visionRelay, config?.providers],
   )
-  // BL-342-p16: sub-agents (Agents panel) + permission audit state → ui/app-subagents.ts
+  // sub-agents (Agents panel) + permission audit state → ui/app-subagents.ts
   const { agentsStored, setAgentSel, agentTx, now, rowsAgents, agentsTab, loadAgents, loadTranscript, openAgent, tx, selRow, childTalk } = useAppSubAgents({ client, sid, panel, setPanel, items: state.items, structKey, busy: state.busy })
   const { auditHere, loadAudit, permViewReq, setPermViewReq } = useAppPermissionAudit({ client, sid, panel, items: state.items, busy: state.busy })
   const planG = useMemo(() => planGraph(state.items), [structKey])
-  // BL-029a: the saved plan document (plan mode → PresentPlan)
+  // the saved plan document (plan mode → PresentPlan)
   const planLatest = useMemo(() => latestPlanId(state.items), [structKey])
   const planWaiting = planPending(state.plan, detail?.mode ?? '')
   const [planCardVisible, setPlanCardVisible] = useState(false)
@@ -1201,7 +1201,7 @@ export function App() {
   const pendingKind = pending ? (pending.question ? 'question' : 'approval') : undefined
   // the agent is blocked on the user: badge the title and, if the window is in the background, notify
   const pendingKey = pending ? (pending.question?.requestId ?? pending.permission?.requestId ?? pending.id) : undefined
-  // BL-084: what waits on you across sessions → bell, dock/taskbar badge, window title ("● (2) Agent")
+  // what waits on you across sessions → bell, dock/taskbar badge, window title ("● (2) Agent")
   const waiting = useMemo(() => waitingList(sessions, inbox), [sessions, inbox])
   const marks = useMemo(() => sessionMarks(inbox), [inbox])
   const badge = bellCount(inbox, badgeCount([], waiting, detail?.meta.id), waitingNow, detail?.meta.id)
@@ -1228,7 +1228,7 @@ export function App() {
     [structKey],
   )
   const rows = useCachedGroupRows(state.items, structKey)
-  // BL-260: earlier edits of a batched step ↔ the check on its last edit
+  // earlier edits of a batched step ↔ the check on its last edit
   const stepLinks = useMemo(() => stepDiagLinks(state.items, cwd), [structKey, cwd])
   const stepEdits = useCallback((id: string) => editsByFile(stepLinks, id), [stepLinks])
   const last = state.items[state.items.length - 1]
@@ -1266,7 +1266,7 @@ export function App() {
   const hb = hooksBadge(hooks?.cwd === cwd ? hooks?.data : undefined)
   const ab = auditBadge(auditHere?.data)
 
-  // header: side-panel tabs + how much chrome fits next to the session title (BL-102)
+  // header: side-panel tabs + how much chrome fits next to the session title
   const topbarRef = useRef<HTMLElement>(null)
   const topbarW = useContentWidth(topbarRef)
   const modeLayout = useModeLayout({
@@ -1299,7 +1299,7 @@ export function App() {
     branch: chip ? (wtChip ? wtChip.label : chip.label) : '',
   })
 
-  // BL-342: find-bar effects + global shortcuts (extracted)
+  // find-bar effects + global shortcuts (extracted)
   const { openFind, openHit } = useAppFindShortcuts({
     client,
     setNotice, setDraft,
@@ -1503,7 +1503,7 @@ export function App() {
         canNew={!!cwd}
         disabled={!client}
         footActions={[
-          // BL-212: rank 0 folds into "More" last; theme and language always stay
+          // rank 0 folds into "More" last; theme and language always stay
           { id: 'theme', keep: true, rank: -1, icon: <ThemeIcon size={15} />, label: t('Change theme'), title: `${t('Theme: {name}', { name: t(theme.pref === 'system' ? 'match system' : theme.pref) })} (${modKey()}⇧L)`, onClick: () => theme.cycle() },
           { id: 'keys', rank: 5, icon: <Keyboard size={15} />, label: t('Keyboard shortcuts'), title: t('Keyboard shortcuts (?)'), onClick: () => setOverlay({ kind: 'keys' }) },
           { id: 'memory', keep: true, rank: -2, icon: <Brain size={15} />, label: t('Memory & instructions'), title: memoryChip(memory, detail)?.title ?? t('Memory & instructions'), on: !!readyCount(experience), className: 'side-memory', testid: 'side-memory', onClick: () => setOverlay({ kind: 'memory', ...(readyCount(experience) ? { tab: 'experience' as const } : {}) }) },
@@ -1570,7 +1570,7 @@ export function App() {
                       className="crumb-title"
                       data-testid="crumb-title"
                       onDoubleClick={() => detail && setRenaming(detail.meta.id)}
-                      // BL-210: the full title on hover (it is cut short in a narrow header)
+                      // the full title on hover (it is cut short in a narrow header)
                       title={crumbTitleTip(title, !!detail)}
                     >
                       {cur?.pinnedAt && <Pin size={11} className="crumb-pin" aria-label={t('Pinned')} />}
@@ -1856,7 +1856,7 @@ export function App() {
                   awaiting={awaitingChildren(state.items, selRow.id)}
                   renderItems={renderRows}
                   onBack={() => setAgentSel(null)}
-                  onRefresh={() => loadTranscript(selRow.id)} talk={childTalk} // NS-c
+                  onRefresh={() => loadTranscript(selRow.id)} talk={childTalk}
                 />
               ) : (
                 <AgentsPanel helperOf={helperMap.byAgent} rows={rowsAgents} plan={planG} now={now} onOpen={setAgentSel} onRefresh={() => sid && loadAgents(sid)} loading={agentsStored?.loading} onModels={() => setOverlay({ kind: 'roleModels' })} />

@@ -89,14 +89,14 @@ export const Composer = forwardRef<
     disabled: boolean
     /** the agent waits on the user: a tool approval or an AskUserQuestion */
     pending?: 'approval' | 'question'
-    /** BL-091b: the pending approval is to run a command outside the sandbox (allow once / deny only) */
+    /** the pending approval is to run a command outside the sandbox (allow once / deny only) */
     escalation?: boolean
-    /** BL-091b: sandbox chip next to the mode chip (undefined hides it) */
+    /** sandbox chip next to the mode chip (undefined hides it) */
     sandbox?: SandboxChip
     onSandbox?: () => void
-    /** BL-082: memory chip (undefined hides it) */
+    /** memory chip (undefined hides it) */
     memory?: MemoryChip
-    /** BL-246: the "Don't remember this message" switch (undefined hides it) */
+    /** the "Don't remember this message" switch (undefined hides it) */
     noRemember?: { armed: boolean; onToggle(): void }
     onMemory?: () => void
     mode?: string
@@ -120,9 +120,9 @@ export const Composer = forwardRef<
     onOpenFolder(): void
     onNewHere?: () => void
     onSkills(): void
-    /** BL-386: save selection / last reply as a skill */
+    /** save selection / last reply as a skill */
     onSaveAsSkill?(): void
-    /** BL-054: images waiting to be sent with the next message */
+    /** images waiting to be sent with the next message */
     attachments?: Attachment[]
     /** non-image files (PDF, CSV, Markdown, JSON, code) dropped or picked into the composer */
     attachedFiles?: DroppedFileChip[]
@@ -132,10 +132,10 @@ export const Composer = forwardRef<
     onRemoveFile?(id: string): void
     /** does the session's model see images (undefined = unknown) */
     vision?: boolean
-    /** BL-054b: relay model that describes images for a text-only model */
+    /** relay model that describes images for a text-only model */
     visionRelay?: string
     relayName?: (id: string) => string
-    /** BL-composer-slim: layout prefs folded into the + menu */
+    /** layout prefs folded into the + menu */
     layout?: {
       coding: CodingLayout
       setCoding(layout: CodingLayout): void
@@ -294,12 +294,12 @@ export const Composer = forwardRef<
       : `Nothing matches “${trig.query}”`
 
   const modelName = (p.model ?? '').split('|').slice(1).join('|')
-  // BL-050b: one group per provider / saved connection (enabled models only); feat/model-picker: one popover
-  // t261u: the menu lists connected models only; the pill still names a current model that is no longer connected
+  // one group per provider / saved connection (enabled models only); feat/model-picker: one popover
+  // the menu lists connected models only; the pill still names a current model that is no longer connected
   const modelItems = modelPickerItems(p.providers, p.model, { coding: true, connectedOnly: true })
   const modelGone = !!p.model?.includes('|') && !modelItems.some((it) => it.id === p.model)
   const chipModel = modelChipLabel(p.providers, p.model) || modelName
-  // t189u: the chip shows a short name (no vendor prefix / variant tail); the full one is in the tooltip
+  // the chip shows a short name (no vendor prefix / variant tail); the full one is in the tooltip
   const chipShort = shortModelName(modelChipShort(p.providers, p.model) || chipModel)
   const levels = p.thinkingLevels ?? []
   const effortChip = !!(p.setThinking && levels.length >= 2)
@@ -311,10 +311,10 @@ export const Composer = forwardRef<
   const shownThink = think ?? (defLevel && levels.includes(defLevel) ? defLevel : restThink)
   const mode = p.mode ?? 'default'
   const u = p.usage
-  // BL-102b: fold the bottom row's chrome when the chat column is narrow (side panel open)
+  // fold the bottom row's chrome when the chat column is narrow (side panel open)
   const barRef = useRef<HTMLDivElement>(null)
   const barW = useContentWidth(barRef)
-  // t189u: the plan estimates widths; when the real row still overflows (fonts, extra chips), fold further by the
+  // the plan estimates widths; when the real row still overflows (fonts, extra chips), fold further by the
   // measured excess until it fits. Reset whenever the row width changes.
   const [slack, setSlack] = useState(0)
   const slackW = useRef(0)
@@ -342,7 +342,7 @@ export const Composer = forwardRef<
     mode: MODE_LABEL[mode] ?? mode,
     model: chipShort,
     think: shownThink ? t(THINKING_INFO[shownThink].label) : '',
-    effortChip: false, // t246u: the level sits inside the model pill
+    effortChip: false, // the level sits inside the model pill
     ring: p.context ? `${Math.round(((p.context.tokens || 0) / Math.max(1, p.context.window || 1)) * 100)}%` : '',
     usage: '', // ui-simple: the token / cost readout is in the context ring's tooltip
     deliver: showDeliver,
@@ -358,7 +358,7 @@ export const Composer = forwardRef<
     noRememberArmed: !!(p.noRemember?.armed && !onBar.noRemember),
     layout: p.layout ? { coding: p.layout.coding } : undefined,
   })
-  // BL-210: the strip repeated the approval/question card right above it; now it shows only while the card is out
+  // the strip repeated the approval/question card right above it; now it shows only while the card is out
   // of view, with a button that brings it back. Screen readers still hear the status line.
   const strip = showPendingStrip(p.pending, pendingCard.inView)
   const jumpBtn = pendingCard.hasCard && (
@@ -492,7 +492,7 @@ export const Composer = forwardRef<
             if (dismissed) setDismissed(null)
           }}
           onPaste={(e) => {
-            // BL-054: pasted pictures become attachments; pasted text is left to the textarea
+            // pasted pictures become attachments; pasted text is left to the textarea
             const files = fileList(e.clipboardData?.files).filter((f) => f.type.startsWith('image/'))
             if (!files.length || !canAttach) return
             e.preventDefault()

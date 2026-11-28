@@ -1,8 +1,8 @@
-// BL-111 daily-limit notes + INV-6c per-turn budget card, folded into the transcript; kept out of state.ts (BL-342 cap)
+// daily-limit notes + per-turn budget card, folded into the transcript; kept out of state.ts (cap)
 import type { SpendLimitStatus, TurnBudgetAsk } from '@ode/core'
 
 /**
- * INV-6c: the turn reached its per-turn budget. `paused`: waiting for the user (continue / stop); `continued` / `stopped`:
+ * the turn reached its per-turn budget. `paused`: waiting for the user (continue / stop); `continued` / `stopped`:
  * answered; `ended`: the turn ended another way while paused (Stop, closed). One card per pause, updated in place.
  */
 export type TurnBudgetItem = { kind: 'turn-budget'; id: string; action: 'paused' | 'continued' | 'stopped' | 'ended' } & TurnBudgetAsk

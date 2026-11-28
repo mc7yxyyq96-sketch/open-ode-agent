@@ -1,4 +1,4 @@
-// BL-050a: Connections page: pick a provider preset, set the endpoint, keep the key in the OS keychain,
+// Connections page: pick a provider preset, set the endpoint, keep the key in the OS keychain,
 // choose models and test. Keys are handed to the main process and never come back to the renderer.
 import type { AgentClient } from '@ode/client'
 import type { ConnectionSummary } from '@ode/server'

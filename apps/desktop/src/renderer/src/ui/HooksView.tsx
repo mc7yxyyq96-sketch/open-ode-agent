@@ -9,7 +9,7 @@ import { Spinner } from './Tool'
 import { t as tr, tn } from '../i18n'
 import { tj } from '../i18n/react'
 
-/** Where a hook is configured (BL-107b: shown translated). */
+/** Where a hook is configured (shown translated). */
 export const SCOPE: Record<string, string> = { project: 'project', local: 'local', user: 'user' }
 
 const ms = fmtMs

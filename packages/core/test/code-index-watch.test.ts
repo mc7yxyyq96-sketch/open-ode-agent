@@ -50,7 +50,7 @@ afterEach(async () => {
   for (const d of [dir, other]) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('code index watch mode (BL-070c)', () => {
+describe('code index watch mode', () => {
   it('is exported from @ode/core', () => {
     expect(typeof core.noteCodeChanges).toBe('function')
     expect(typeof core.configureCodeIndexWatch).toBe('function')

@@ -1,4 +1,4 @@
-// BL-310a/b: isolated Task orchestration + per-file diff preview; merge/discard of retained branches = BL-310c (UI/API; tool itself never merges).
+// /b: isolated Task orchestration + per-file diff preview; merge/discard of retained branches = (UI/API; tool itself never merges).
 import { randomUUID } from 'node:crypto'
 import { createWorktree, type WorktreeInfo } from '../git/worktree'
 import { runGit } from '../git'

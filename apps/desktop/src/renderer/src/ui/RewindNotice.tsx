@@ -7,7 +7,7 @@ import { serverError } from '../lib/core-text'
 import { relPath } from '../lib/rewind'
 import { ShellChangeList, shellLine } from './ShellChange'
 
-/** INV-2a 「时光倒流」: the line a rewind leaves in the chat, with "Undo rewind" while its restore point is there; INV-2c: "Redo" once undone. */
+/** 「时光倒流」: the line a rewind leaves in the chat, with "Undo rewind" while its restore point is there; "Redo" once undone. */
 export function RewindNotice(props: { info: RewindNoticeInfo; client?: AgentClient; sessionId?: string; cwd?: string; busy: boolean; onDone?(r: UndoRewindResponse): void }) {
   const { info, client, sessionId, cwd, busy, onDone } = props
   const [working, setWorking] = useState(false)
@@ -75,7 +75,7 @@ export function RewindNotice(props: { info: RewindNoticeInfo; client?: AgentClie
   )
 }
 
-/** INV-2d: `· 终端：回到 sub · 2 个变量`, with the full list on hover */
+/** `· 终端：回到 sub · 2 个变量`, with the full list on hover */
 function ShellNote(props: { change: NonNullable<RewindNoticeInfo['shell']> }) {
   return (
     <span className="rwn-shell" data-rwn-shell>

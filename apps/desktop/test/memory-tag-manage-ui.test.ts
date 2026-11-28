@@ -1,4 +1,4 @@
-// BL-173: Memory page — Manage tags (rename / merge / remove on every memory, with Undo) and the kept tag filter
+// Memory page — Manage tags (rename / merge / remove on every memory, with Undo) and the kept tag filter
 // @vitest-environment jsdom
 import type { MemoryEntry, MemoryResponse, MemoryTagChangeResponse } from '@ode/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ afterEach(() => (_resetLocale({ pref: 'en' }), (document.body.innerHTML = ''), l
 const m = (id: string, text: string, tags?: string[]): MemoryEntry => ({ id, text, scope: 'user', source: 'user', createdAt: '2026-10-30T10:00:00.000Z', ...(tags ? { tags } : {}) })
 const items = () => [m('mem_a', 'Use pnpm', ['tooling']), m('mem_b', 'Vitest, fast tests', ['tests', 'tooling']), m('mem_c', 'Prices in cents', ['data'])]
 
-describe('tag manage helpers (BL-173)', () => {
+describe('tag manage helpers', () => {
   it('plans a rename, a merge, and refuses bad names (en + zh)', () => {
     expect(tagRenamePlan(items(), 'tooling', ' Dev Tools ')).toEqual({ kind: 'rename', from: 'tooling', to: 'dev-tools', n: 2 })
     expect(tagRenamePlan(items(), 'tooling', '#tests')).toEqual({ kind: 'merge', from: 'tooling', to: 'tests', n: 2, into: 1, both: 1 })
@@ -96,7 +96,7 @@ async function mount() {
   return { box, client, onClose, $, $$, click, type, key, tagsOf, unmount }
 }
 
-describe('Memory page — Manage tags (BL-173)', () => {
+describe('Memory page — Manage tags', () => {
   it('renames a tag everywhere, then Undo puts it back', async () => {
     const u = await mount()
     await u.click(u.$('.mem-tagbar-manage'))

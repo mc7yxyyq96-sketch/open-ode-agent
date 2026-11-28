@@ -21,9 +21,9 @@ export interface HookCommand {
   command: string
   /** seconds (default 60) */
   timeout?: number
-  /** BL-080c: the plugin that ships this hook (set by the plugin loader, not read from settings) */
+  /** the plugin that ships this hook (set by the plugin loader, not read from settings) */
   plugin?: string
-  /** BL-080c: extra env for this command (plugins: CLAUDE_PLUGIN_ROOT / ODE_PLUGIN_ROOT) */
+  /** extra env for this command (plugins: CLAUDE_PLUGIN_ROOT / ODE_PLUGIN_ROOT) */
   env?: Record<string, string>
 }
 export interface HookMatcher {
@@ -42,7 +42,7 @@ export interface HookRun {
   matcher?: string
   toolName?: string
   toolCallId?: string
-  /** BL-080c: set for hooks a plugin ships */
+  /** set for hooks a plugin ships */
   plugin?: string
   outcome: HookOutcomeKind
   exitCode: number | null
@@ -142,7 +142,7 @@ export function execHook(command: string, input: string, o: { cwd: string; timeo
     let timedOut = false
     let aborted = false
     let done = false
-    // BL-209: /bin/sh doesn't exist on Windows: use the command shell there (Git Bash, else PowerShell), no console window
+    // /bin/sh doesn't exist on Windows: use the command shell there (Git Bash, else PowerShell), no console window
     const win = process.platform === 'win32'
     const argv = win ? shellCommand(command) : { file: '/bin/sh', args: ['-c', command] }
     const child = spawn(argv.file, argv.args, { cwd: o.cwd, env: o.env ?? hookEnv(o.cwd), ...commandSpawnOptions(), stdio: ['pipe', 'pipe', 'pipe'] })

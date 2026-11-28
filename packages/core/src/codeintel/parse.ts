@@ -1,5 +1,5 @@
 /**
- * BL-070b: one file → its RepoMap record (declarations, imports, identifiers). Kept free of the rest of core so
+ * one file → its RepoMap record (declarations, imports, identifiers). Kept free of the rest of core so
  * the parse worker (`parse-worker.ts`) only loads the scanner.
  */
 import { promises as fsp } from 'node:fs'
@@ -19,11 +19,11 @@ export interface RepoFile {
   /** distinct identifiers used in the file (code only) */
   idents: string[]
   /**
-   * BL-070c: parsed with tree-sitter turned on (`'tree-sitter'`; absent = scanner). Set even when that file fell back
+   * parsed with tree-sitter turned on (`'tree-sitter'`; absent = scanner). Set even when that file fell back
    * to the scanner, so a cache entry is reused only by a load with the same parser setting.
    */
   parser?: 'tree-sitter'
-  /** BL-070c: tree-sitter was on but this file's declarations came from the scanner (syntax errors / no grammar) */
+  /** tree-sitter was on but this file's declarations came from the scanner (syntax errors / no grammar) */
   fallback?: true
 }
 
@@ -76,7 +76,7 @@ export interface ParseJob {
   id: number
   root: string
   items: Array<{ rel: string; lang: CodeLang; mtimeMs: number; size: number }>
-  /** BL-070c: parse with tree-sitter (the worker loads the runtime + grammars first; scanner if that fails) */
+  /** parse with tree-sitter (the worker loads the runtime + grammars first; scanner if that fails) */
   parser?: RepoMapParser
 }
 

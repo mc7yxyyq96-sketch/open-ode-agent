@@ -26,7 +26,7 @@ function repo() {
 }
 const home = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wts-home-'))
 
-describe('BL-044: worktree sessions get the main checkout deny rules', () => {
+describe('worktree sessions get the main checkout deny rules', () => {
   it('finds the main checkout folder for a worktree (and sub-folder), nothing elsewhere', async () => {
     const d = repo()
     const w = await createWorktree(d, { name: 'one' })

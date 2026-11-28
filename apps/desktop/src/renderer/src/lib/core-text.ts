@@ -1,5 +1,5 @@
 /**
- * BL-107b slice 9: text that @ode/core writes for the model (sub-agent briefs and report footers, tool
+ * text that @ode/core writes for the model (sub-agent briefs and report footers, tool
  * results) and error messages the local server returns are English on purpose: the model and the CLI read
  * them. The desktop shows them in the UI language by matching the known shapes and re-filling the pieces
  * (ids, paths, numbers, the model's own words). English is returned untouched, and anything unknown passes
@@ -109,7 +109,7 @@ const TOOL_FIRST_LINE: Rule[] = [
   [/^Background jobs are not available in this session(?:; run the command without run_in_background)?\.$/, () => tr('Background jobs are not available in this session.')],
 ]
 
-// BL-107b slice 10: core background-job words (tools/background.ts describeJob): "running for 2m 5s", "exited 0 after 3s"…
+// core background-job words (tools/background.ts describeJob): "running for 2m 5s", "exited 0 after 3s"…
 const JOB_SRC = '(running for|killed after|exited (-?\\d+) after|ended by (\\S+) after) ((?:\\d+m )?\\d+s)|failed to start'
 const JOB_RE = new RegExp(`^(?:${JOB_SRC})$`)
 /** describeJob's text in the UI language ("已运行 1 秒", "3 秒后退出（退出码 0）"); unknown text as is. */
@@ -223,7 +223,7 @@ export function localizeToolOutput(text: string, tool?: string): string {
 /**
  * The header of the language-server note core appends to an edit ("Diagnostics after this edit (tsserver):
  * 1 new error + 2 errors, 1 new warning (3 more were already there before)", without brackets) in the UI language.
- * BL-072e: also "after this edit and the 2 before it in this step" and "after the earlier edit in this step".
+ * also "after this edit and the 2 before it in this step" and "after the earlier edit in this step".
  */
 export function localizeDiagHead(head: string): string {
   const m = /^Diagnostics after (this edit(?: and the (one|\d+) before it in this step)?|the (?:(\d+) )?earlier edits? in this step) \((.*)\): (.+?)(?: \((\d+) more (?:was|were) already there before\))?$/.exec(head)
@@ -314,7 +314,7 @@ export function serverError(msg: string | undefined | null): string {
   if (KNOWN.has(s)) return tr(s)
   const shaped = apply(SERVER_SHAPES, s)
   if (shaped !== undefined) return shaped
-  // BL-240: core's lesson (experience) errors, e.g. approving one that isn't ready
+  // core's lesson (experience) errors, e.g. approving one that isn't ready
   const lesson = experienceErrorText(s)
   if (lesson !== undefined) return lesson
   return msg.replace(INNER, (_, pre: string, known: string) => pre + tr(known))

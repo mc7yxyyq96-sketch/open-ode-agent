@@ -29,7 +29,7 @@ export const TASK_TOOL = 'Task'
 /** first words of every sub-agent system prompt (the mock provider keys on this) */
 export const SUBAGENT_PREAMBLE = 'You are a sub-agent'
 
-/** PS-a: shared with chat presets (agents/chat-presets.ts) */
+/** shared with chat presets (agents/chat-presets.ts) */
 export const ROLE_READ_TOOLS = ['Read', 'Grep', 'Glob', 'RepoMap', 'CodeOutline', 'CodeSymbol', 'CodeImpact', 'CodeCalls', 'Diagnostics', 'FindReferences', 'GoToDefinition', 'TypeInfo', 'Symbols']
 export const ROLE_SHELL_TOOLS = ['Bash', 'BashOutput', 'KillBash']
 const READ = ROLE_READ_TOOLS
@@ -167,7 +167,7 @@ export function loadAgentRoles(cwd: string, home = os.homedir()): LoadedRoles {
 }
 
 /** Never handed to a child: no nesting, and children can't stop to ask the user. */
-// BL-115c: helper tools act on the parent's helpers, so a child never gets them either
+// helper tools act on the parent's helpers, so a child never gets them either
 const NEVER = new Set([
   'Split',
   TASK_TOOL,

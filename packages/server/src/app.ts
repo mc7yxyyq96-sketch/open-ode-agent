@@ -105,7 +105,7 @@ import { turnBudgetRoutes, turnGate } from './turn-budget-gate'
 import { createLocalReach } from './local-reach'
 import { enterpriseRoutes } from './enterprise-routes'
 import { mcpCatalogRoutes } from './mcp-catalog-routes'
-import { autoArchiveRoutes } from './auto-archive-routes'; import { presetRoutes, presetSessionOpts } from './preset-routes'; import { sessionReviewOpts } from './session-auto-review' // PS-a, BL-270c
+import { autoArchiveRoutes } from './auto-archive-routes'; import { presetRoutes, presetSessionOpts } from './preset-routes'; import { sessionReviewOpts } from './session-auto-review'
 import { createLiveSessionEvictor, dedupeEnsureSession, sessionUsageTotals } from './live-session-runtime'
 import { builtinProviderModels, coldContextUsage, corsOriginFor, createWorkspaceMcp, isValidModelThinking, modelLevelsFor, resolveBuiltinBackings } from './session-helpers'
 import { cors } from 'hono/cors'
@@ -133,7 +133,7 @@ export interface AppOptions extends SplitRerunOptions, SkillRouteOptions {
   enterprise?: EnterpriseRuntime
   /** re-apply a policy saved on the settings page in this process (absent: the page says a restart is needed) */
   enterpriseApply?: (policy: EnterprisePolicy) => EnterpriseRuntime
-  /** BL-072c: language-server pool shared by sessions and the Language servers page (default: the process-wide pool) */
+  /** language-server pool shared by sessions and the Language servers page (default: the process-wide pool) */
   lspPool?: LspPool
   /** bearer token; every request without it gets 401 */
   token: string
@@ -157,27 +157,27 @@ export interface AppOptions extends SplitRerunOptions, SkillRouteOptions {
   /** allowed Host header values; set by startServer to 127.0.0.1:<port> / localhost:<port> */
   allowedHosts?: () => string[]
   heartbeatMs?: number
-  /** BL-114: a side-chat answer is stopped after this long (default 180 s) */
+  /** a side-chat answer is stopped after this long (default 180 s) */
   sideChatTimeoutMs?: number
   /**
-   * BL-218: how often open chats look for permission rules changed in their settings files outside the Permissions
+   * how often open chats look for permission rules changed in their settings files outside the Permissions
    * panel (default 1500 ms; 0 = no timer — every permission check, rules request and new turn still looks first)
    */
   rulesWatchMs?: number
-  /** BL-383b tests only: how a catalog server is tested (default starts it once) */
+  /** tests only: how a catalog server is tested (default starts it once) */
   mcpCheckServer?: (name: string, config: McpServerConfig, env: NodeJS.ProcessEnv) => Promise<McpCheckResult>
-  /** BL-136: how long tool-by-tool helper updates wait before they are saved (default 800 ms; starts/ends save at once) */
+  /** how long tool-by-tool helper updates wait before they are saved (default 800 ms; starts/ends save at once) */
   helperSaveDelayMs?: number
-  /** BL-115c: how long an idle session waits after its helpers ended before it continues on its own (default 1.5 s) */
+  /** how long an idle session waits after its helpers ended before it continues on its own (default 1.5 s) */
   helperContinueDelayMs?: number
   /** TTL (ms) before idle non-busy LiveSessions with 0 subscribers are evicted from memory (default 15 min; 0 = off) */
   idleSessionTtlMs?: number
   /** clock (tests) */
   now?: () => number
-  /** BL-112: the client's interface language at start (the app updates it with PUT /api/reply-language) */
+  /** the client's interface language at start (the app updates it with PUT /api/reply-language) */
   uiLocale?: string
   /**
-   * BL-050a: connection keys held in memory (the desktop main process fills this from the OS keychain).
+   * connection keys held in memory (the desktop main process fills this from the OS keychain).
    * Never written to disk or returned by any route; a stored key for a DeepSeek/OpenAI/Anthropic
    * connection makes that built-in provider available.
    */
@@ -210,10 +210,10 @@ export function createApp(o: AppOptions) {
       })
   const store: SessionStore = o.store ?? opened!.store
   const migration = opened?.migration
-  if (opened) setTimeout(() => autoPruneSnapshots(store.checkpoints), 5000).unref() // INV-2g: rewind snapshots under their caps (records only)
+  if (opened) setTimeout(() => autoPruneSnapshots(store.checkpoints), 5000).unref() // rewind snapshots under their caps (records only)
   /** one MCP manager per workspace, shared by its sessions */
   const mcp = new Map<string, McpManager>()
-  /** BL-080: installed + enabled plugins for a workspace (workspace `enabledPlugins` overrides the global switch) */
+  /** installed + enabled plugins for a workspace (workspace `enabledPlugins` overrides the global switch) */
   const pluginsFor = (cwd: string, only?: string[]) => resolvePlugins({ home, enabledPlugins: loadSettings(cwd, home).enabledPlugins, env, ...(only ? { only } : {}) })
   function mcpFor(cwd: string): McpManager {
     let m = mcp.get(cwd)
@@ -223,13 +223,13 @@ export function createApp(o: AppOptions) {
     }
     return m
   }
-  /** `only`: a session's plugin pick (BL-080d), so the Skills panel shows what that session loads */
+  /** `only`: a session's plugin pick, so the Skills panel shows what that session loads */
   const skillsFor = (cwd: string, only?: string[]) => {
     const base = loadSkills(o.skillDirs ?? defaultSkillDirs(cwd, home))
     const names = new Set(base.map((s) => s.name))
     return [...base, ...pluginSkills(pluginsFor(cwd, only).plugins).filter((s) => !names.has(s.name))]
   }
-  /** BL-080d: a `plugins` body field → the deduped pick, null (= every enabled plugin), or an error message */
+  /** a `plugins` body field → the deduped pick, null (= every enabled plugin), or an error message */
   const pickPlugins = (v: unknown, allowNull: boolean): { picked?: string[] | null; error?: string } => {
     if (v === null && allowNull) return { picked: null }
     if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) return { error: allowNull ? 'plugins must be a list of plugin names or null' : 'plugins must be a list of plugin names' }
@@ -248,14 +248,14 @@ export function createApp(o: AppOptions) {
     return { ...r, model: enterprise.wrapModel(r.model, baseURL) }
   }
   const live = new Map<string, LiveSession>()
-  /** filled by permissionRoutes (BL-342); ensureSession / followRules call these at request time */
+  /** filled by permissionRoutes; ensureSession / followRules call these at request time */
   let applyRuleChange: import('./permission-routes').ApplyRuleChange
   let ruleFiles: import('./permission-routes').RuleFilesFn
-  /** BL-112: the interface language the app reported (replyLanguage "auto" follows it) */
+  /** the interface language the app reported (replyLanguage "auto" follows it) */
   let uiLocale = normalizeLocale(o.uiLocale)
   const replyFor = (cwd: string) => resolveReplyLanguage(loadSettings(cwd, home).replyLanguage, uiLocale)
 
-  /** BL-084: cross-session activity for notifications */
+  /** cross-session activity for notifications */
   const activityListeners = new Set<(a: ActivityEvent) => void>()
   function announce(l: LiveSession, a: Record<string, unknown> & { kind: ActivityEvent['kind'] }) {
     if (!activityListeners.size) return
@@ -265,7 +265,7 @@ export function createApp(o: AppOptions) {
     for (const f of activityListeners) f(ev)
   }
   function watch(l: LiveSession): LiveSession {
-    // BL-136: the helper list outlives the app (as a record; helpers do not run again)
+    // the helper list outlives the app (as a record; helpers do not run again)
     l.helperSaves = persistHelpers(l.helpers, { home, sessionId: () => l.id, ...(o.helperSaveDelayMs !== undefined ? { delayMs: o.helperSaveDelayMs } : {}) })
     l.observer = (e) => {
       switch (e.type) {
@@ -297,7 +297,7 @@ export function createApp(o: AppOptions) {
         case 'done': {
           if (l.activity !== 'turn' || (e as { agent?: unknown }).agent) return
           l.waiting.clear()
-          const summary = doneSummary(l.lastAnswer) // INV-7i: keys masked before markdown is stripped
+          const summary = doneSummary(l.lastAnswer) // keys masked before markdown is stripped
           return announce(l, {
             kind: 'turn.done',
             reason: e.reason,
@@ -308,7 +308,7 @@ export function createApp(o: AppOptions) {
         }
       }
     }
-    // BL-115c: a background helper's own events (approvals, tool calls, usage) go out on the session stream
+    // a background helper's own events (approvals, tool calls, usage) go out on the session stream
     l.helpers.onEvent((e) => {
       if (e.type === 'usage') {
         const costUSD = usageCost(l, e)
@@ -328,11 +328,11 @@ export function createApp(o: AppOptions) {
       }
       l.emit(e, {}, e.type === 'permission.request' || e.type === 'permission.result' || e.type === 'subagent.start' || e.type === 'subagent.done')
     })
-    // BL-115c / SA-02: finished helpers and background jobs are folded in by a short automatic turn while the chat is idle
+    // finished helpers and background jobs are folded in by a short automatic turn while the chat is idle
     l.autoContinue = wireAutoContinue(l, { home, live, helpersAutoContinue, spendBlocked: (x) => !!spendGate(x)?.blocked, runTurn, ...(o.helperContinueDelayMs !== undefined ? { delayMs: o.helperContinueDelayMs } : {}) })
     return l
   }
-  /** BL-115c: helpers.autoContinue in ~/.ode/settings.json (default off) */
+  /** helpers.autoContinue in ~/.ode/settings.json (default off) */
   function helpersAutoContinue(): boolean {
     try {
       return loadSettings(home, home).helpers?.autoContinue ?? false
@@ -348,9 +348,9 @@ export function createApp(o: AppOptions) {
     const extra = builtinConnectionEnv(home, connectionKeys, env)
     return Object.keys(extra).length ? { ...env, ...extra } : env
   }
-  /** BL-050b: `conn:<id>` lookups (with the key, server-side only) */
+  /** `conn:<id>` lookups (with the key, server-side only) */
   const resolveConnection = connectionResolver(home, connectionKeys, env)
-  const reach = createLocalReach() // t261u: keyless model servers that are not running stay out of the pickers
+  const reach = createLocalReach() // keyless model servers that are not running stay out of the pickers
   /** the egress guard's `allowModelHosts`: every saved connection's endpoint plus built-in base URL overrides */
   const syncModelUrls = () => {
     if (!enterprise) return
@@ -410,7 +410,7 @@ export function createApp(o: AppOptions) {
     return { version: VERSION, home, providers, modes: PERMISSION_MODES, defaultProvider: defaultProviderOf(providers, !!env.ODE_MOCK_SCRIPT, typeof o.defaultProvider === 'function' ? o.defaultProvider() : o.defaultProvider), ...(opened?.setAside ? { sessionsSetAside: opened.setAside } : {}) }
   }
 
-  /** BL-104: the name people know a provider by (saved connection name, else none: clients name built-ins) */
+  /** the name people know a provider by (saved connection name, else none: clients name built-ins) */
   function providerLabelFor(provider: string): string | undefined {
     const conns = listConnections(home)
     if (provider.startsWith('conn:')) return conns.find((c) => c.id === provider.slice(5))?.name
@@ -420,11 +420,11 @@ export function createApp(o: AppOptions) {
     l.session ? l.session.contextUsage() : coldContextUsage({ home, cwd: l.cwd, provider: l.provider, model: l.model, messages: s?.messages ?? [], compactions: s?.meta.compactions, vision: visionFor(l), resolveConnection })
   function settingsEvent(l: LiveSession): ServerEvent {
     const label = providerLabelFor(l.provider)
-    // BL-194: memory / lessons as they are for this chat now (so an open phone sheet or the desktop chip follows)
+    // memory / lessons as they are for this chat now (so an open phone sheet or the desktop chip follows)
     const learn = learnNow(l)
     return { type: 'session.updated', mode: l.mode, model: `${l.provider}/${l.model}`, ...(label ? { providerLabel: label } : {}), ...(l.thinking ? { thinking: l.thinking } : {}), ...learn, ...(l.session?.learningPending ? { learningPending: true as const } : {}), context: contextFor(l) }
   }
-  /** BL-194: is memory / are lessons on for this chat right now (built session first, else its switches + settings) */
+  /** is memory / are lessons on for this chat right now (built session first, else its switches + settings) */
   function learnNow(l: LiveSession): { memory: boolean; experience: boolean } {
     try {
       return { memory: l.session ? l.session.memory : (l.memory ?? memoryEnabled()), experience: learningFor(l).experience ?? false }
@@ -440,7 +440,7 @@ export function createApp(o: AppOptions) {
     return isProviderId(p) ? { provider: p, model: id.slice(i + 1) } : { provider: 'deepseek', model: DEFAULT_MODELS.deepseek }
   }
 
-  /** BL-052: saved connections + per-model overrides offer the thinking levels of that model */
+  /** saved connections + per-model overrides offer the thinking levels of that model */
   const levelsFor = (p: ProviderId, model?: string): ThinkingLevel[] => modelLevelsFor({ home, provider: p, model, resolveConnection })
   const validThinking = (p: ProviderId, t: unknown, model?: string): t is ThinkingLevel => isValidModelThinking({ home, provider: p, model, resolveConnection }, t)
   const evictor = createLiveSessionEvictor(live, { ttlMs: o.idleSessionTtlMs, now: o.now })
@@ -459,7 +459,7 @@ export function createApp(o: AppOptions) {
     if (Array.isArray(s.meta.plugins)) nl.plugins = s.meta.plugins
     if (typeof s.meta.memory === 'boolean') nl.memory = s.meta.memory
     if (typeof s.meta.experience === 'boolean') nl.experience = s.meta.experience
-    // BL-136: helpers from an earlier run (ended ones as they were; running ones as cut off)
+    // helpers from an earlier run (ended ones as they were; running ones as cut off)
     nl.helpers.restore(loadHelperSnapshot(home, id))
     nl.queue = loadQueue(home, id) // queued messages survive a quit / crash
     evictor.touch(nl)
@@ -467,7 +467,7 @@ export function createApp(o: AppOptions) {
     return nl
   }
 
-  // BL-091: probe bubblewrap / sandbox-exec once per server
+  // probe bubblewrap / sandbox-exec once per server
   let sandboxProbe: SandboxSupport | undefined
   const sandboxSupport = () => (sandboxProbe ??= detectSandbox({ env }))
 
@@ -499,18 +499,18 @@ export function createApp(o: AppOptions) {
       modelId: m.id,
       cwd: l.cwd,
       ...(l.worktree ? { worktree: l.worktree } : {}),
-      mode: l.mode, fullAccessGate: fullAccessGate(home), // SA-20: Full access only while its risk switch is on
+      mode: l.mode, fullAccessGate: fullAccessGate(home), // Full access only while its risk switch is on
       rules: settings.permissions,
       store,
       sessionId: l.id,
       skillDirs: o.skillDirs,
       home,
       ...sessionStepLimit(settings), ...sessionTaskLimits(settings.subagentParallel), autoBackground: sessionAutoBackground({}, settings.longCommands),
-      ...presetSessionOpts(l, store), // PS-a: the chat's preset (instructions, tool groups off)
+      ...presetSessionOpts(l, store), // the chat's preset (instructions, tool groups off)
       extraTools: [
         ...manager.tools({
           exclude: (() => {
-            // BL-080b: servers of plugins this chat did not pick
+            // servers of plugins this chat did not pick
             const ex = new Set<string>()
             if (l.plugins) for (const k of Object.keys(pluginMcpServers(pluginsFor(l.cwd).plugins.filter((p) => !l.plugins!.includes(p.name))))) ex.add(k)
             return ex.size ? ex : undefined
@@ -525,8 +525,8 @@ export function createApp(o: AppOptions) {
       ...(settings.localModels ? { localModels: settings.localModels } : {}),
       jobs: l.jobs,
       helpers: l.helpers,
-      // BL-091c: an unset mode means workspace-write (network off) where the sandbox works
-      // BL-209: a saved mode that can't start here, or a system with no OS sandbox (Windows): commands run without one, and each asks first
+      // an unset mode means workspace-write (network off) where the sandbox works
+      // a saved mode that can't start here, or a system with no OS sandbox (Windows): commands run without one, and each asks first
       ...((r) => ({ sandbox: r.policy, ...((why) => (why ? { execApproval: why } : {}))(execApprovalFor(r)) }))(resolveSandbox(enterprise ? enterpriseSandboxSettings(settings.sandbox, enterprise.policy) : settings.sandbox, undefined, { home, support: sandboxSupport(), env })),
       ...(enterprise?.sessionDefaults().outboundGate ? { outboundGate: true } : {}), // enterprise mode: anything that leaves the computer asks first
       sandboxSupport: sandboxSupport(),
@@ -537,21 +537,21 @@ export function createApp(o: AppOptions) {
       plugins: pluginsFor(l.cwd, l.plugins).plugins,
       resolveModel: modelResolver(modelOpts, makeModel),
       roleModels: settings.agentModels,
-      // BL-082: Remember tool + saved memories in the prompt (per-session switch, else the setting; on by default)
+      // Remember tool + saved memories in the prompt (per-session switch, else the setting; on by default)
       memory: l.memory ?? settings.memory?.enabled ?? true,
-      // BL-083: experience store follows memory; experience.enabled=false turns only it off
-      // BL-190: a chat's own lessons switch beats the setting
+      // experience store follows memory; experience.enabled=false turns only it off
+      // a chat's own lessons switch beats the setting
       experience: l.experience ?? settings.experience?.enabled ?? true,
-      // BL-196: lessons that keep coinciding with chats that end badly are retired (experience.autoRetire, default on)
+      // lessons that keep coinciding with chats that end badly are retired (experience.autoRetire, default on)
       experienceAutoRetire: () => loadSettings(l.cwd, home).experience?.autoRetire ?? true,
-      // BL-115a: suggest memories from what the user says (memory.autoLearn, default on)
+      // suggest memories from what the user says (memory.autoLearn, default on)
       memoryAutoLearn: settings.memory?.autoLearn ?? true,
-      // BL-182: PastChats searches and reads earlier chats (memory.pastChats, default on)
+      // PastChats searches and reads earlier chats (memory.pastChats, default on)
       pastChats: settings.memory?.pastChats ?? true,
       ...(autoDiagnosticsOn(settings, env) ? { autoDiagnostics: true, autoDiagnosticsLevel: autoDiagnosticsLevel(settings, env) } : {}),
       lsp: lspPool,
       ...((rl) => (rl ? { replyLanguage: rl } : {}))(resolveReplyLanguage(settings.replyLanguage, uiLocale)),
-      // BL-280: "always allow" kept in a settings file; it shows (and can be removed) in the Permissions panel
+      // "always allow" kept in a settings file; it shows (and can be removed) in the Permissions panel
       saveRule: (rule, scope) => {
         const r = applyRuleChange(l, undefined, { list: 'allow', source: scope, rule })
         if ('error' in r) throw new Error(r.error)
@@ -562,11 +562,11 @@ export function createApp(o: AppOptions) {
     })
   }
 
-  /** BL-218: the settings files permission rules are read from, user → project → project local */
+  /** the settings files permission rules are read from, user → project → project local */
   const ruleFilePaths = (cwd: string) => ruleFiles(cwd).map((f) => f.path)
 
   /**
-   * BL-218: the chat's engine follows its settings files from now on: an edit made by hand (or by git, or another
+   * the chat's engine follows its settings files from now on: an edit made by hand (or by git, or another
    * app) applies from the next permission check, keeping the chat's own "Allow always" rules; a broken file keeps
    * the rules in force. Open views hear about it through a `permissions.rules` event.
    */
@@ -596,7 +596,7 @@ export function createApp(o: AppOptions) {
     }
   }
 
-  /** BL-218: check active/subscribed sessions' rule files and sweep expired idle non-busy sessions */
+  /** check active/subscribed sessions' rule files and sweep expired idle non-busy sessions */
   function syncAllRules() {
     for (const x of live.values()) if (x.busy || x.listeners.size > 0) x.rulesFollower?.check()
     evictor.sweep()
@@ -612,7 +612,7 @@ export function createApp(o: AppOptions) {
   const emitQueue = (l: LiveSession) => (saveQueue(home, l.id, pendingItems(l)), l.emit({ type: 'queue.updated', items: pendingItems(l) }))
   const steerable = (l: LiveSession) => l.busy && l.activity === 'turn' && !!l.session?.acceptsSteer
 
-  /** BL-111: ledgers the daily limit counts (this server's usage log + the ODE_SPEND_LEDGER mirror) */
+  /** ledgers the daily limit counts (this server's usage log + the ODE_SPEND_LEDGER mirror) */
   const spendFiles = () => {
     const m = spendLedgerPath()
     const files = usageFile ? [path.resolve(usageFile)] : []
@@ -632,7 +632,7 @@ export function createApp(o: AppOptions) {
   /** after a turn or compaction: start the next queued message, unless the work was stopped or failed */
   function drainQueue(l: LiveSession) {
     if (l.busy || !l.queue.length || !l.session) return
-    // BL-111: hard stop holds: queued messages wait (the user can send them after the reset or a higher limit)
+    // hard stop holds: queued messages wait (the user can send them after the reset or a higher limit)
     const st = spendGate(l)
     if (st?.blocked) return l.emit({ type: 'spend.limit', action: 'refused', status: st })
     const next = l.queue.shift()!
@@ -641,7 +641,7 @@ export function createApp(o: AppOptions) {
   }
 
   const hookLogFile = path.join(home, '.ode', 'logs', 'hooks.jsonl')
-  /** BL-097: every permission decision, one JSONL line each (redacted) */
+  /** every permission decision, one JSONL line each (redacted) */
   const auditFile = auditLogPath(home)
   const usageFile = o.usageLog === undefined ? usageLogPath(home) : o.usageLog
   /** provider/model a usage event was spent on: a sub-agent may run on another model */
@@ -652,7 +652,7 @@ export function createApp(o: AppOptions) {
   }
   function usageCost(l: LiveSession, e: Extract<AgentEvent, { type: 'usage' }>) {
     const u = usageModel(l, e)
-    return usageCostUSD(u.provider, u.model, e, u.provider.startsWith('conn:') ? listConnections(home) : []) // INV-6d2: a connection's own price table
+    return usageCostUSD(u.provider, u.model, e, u.provider.startsWith('conn:') ? listConnections(home) : []) // a connection's own price table
   }
   function logUsage(l: LiveSession, e: Extract<AgentEvent, { type: 'usage' }>, costUSD?: number) {
     if (!usageFile) return
@@ -677,13 +677,13 @@ export function createApp(o: AppOptions) {
 
   async function runTurn(l: LiveSession, text: string, start?: (signal: AbortSignal) => AsyncGenerator<AgentEvent>, images: AttachedImage[] = [], remember = true, context?: string[]): Promise<string | undefined> {
     const s = l.session!
-    // BL-112: a settings file edited since the session started (replyLanguage) applies from this turn
+    // a settings file edited since the session started (replyLanguage) applies from this turn
     try {
       s.setReplyLanguage(replyFor(l.cwd))
     } catch {
       /* invalid settings JSON: keep the current language; the error shows elsewhere */
     }
-    // BL-115c: a message from the user (not an automatic follow-up) starts the auto-continue count over
+    // a message from the user (not an automatic follow-up) starts the auto-continue count over
     if (!parseHelperContinue(text)) l.autoContinue?.userTurn()
     l.busy = true
     l.activity = 'turn'
@@ -693,16 +693,16 @@ export function createApp(o: AppOptions) {
     const meta = store.get(l.id)?.meta
     const title = text.replace(/\s+/g, ' ').trim().slice(0, 80) || (images.length ? `Image: ${images[0].name ?? 'attachment'}` : '')
     if (meta && !meta.title && title) store.updateMeta(l.id, { title })
-    // BL-246: the user's "Don't remember this message" switch (or saying so) tags the message; goal / plan runs aren't tagged
+    // the user's "Don't remember this message" switch (or saying so) tags the message; goal / plan runs aren't tagged
     const notRemembered = start ? undefined : !remember ? 'switch' : NO_REMEMBER.test(text) ? 'words' : undefined
     l.emit({ type: 'turn.start', text, index: store.get(l.id)?.messages.length, ...(images.length ? { images } : {}), ...(notRemembered ? { notRemembered } : {}) })
-    // BL-218: a rule file edited by hand since the last look is reported before the turn's first tool call
+    // a rule file edited by hand since the last look is reported before the turn's first tool call
     l.rulesFollower?.check()
-    const gate = turnGate(l, { spendGate, turnCny: loadSettings(home, home).spendLimit?.turnCny, env }) // BL-111 daily limit + INV-6c per-turn budget
+    const gate = turnGate(l, { spendGate, turnCny: loadSettings(home, home).spendLimit?.turnCny, env }) // daily limit + per-turn budget
     gate.note()
     try {
       for await (const e of (start ? start(l.controller.signal) : s.send(text, { signal: l.controller.signal, ...(images.length ? { images } : {}), ...(remember ? {} : { remember: false, dontRemember: true }), ...(context?.length ? { context } : {}) })) as AsyncGenerator<AgentEvent>) {
-        await gate.hold(e) // INV-6c: may wait here for continue / stop
+        await gate.hold(e) // may wait here for continue / stop
         if (gate.endedByLimit(e)) {
           reason = 'blocked'
           continue
@@ -724,7 +724,7 @@ export function createApp(o: AppOptions) {
           l.agentCost.delete(e.agentId)
         }
         if (e.type === 'steer.applied') emitQueue(l)
-        // BL-202: the memory / lessons switch reached the running chat (clients drop "from the agent's next step")
+        // the memory / lessons switch reached the running chat (clients drop "from the agent's next step")
         if (e.type === 'learning.switched') l.emit(settingsEvent(l))
         if (e.type === 'steer.unapplied') {
           // not lost: they wait at the front of the queue for the user to send, edit or drop
@@ -745,8 +745,8 @@ export function createApp(o: AppOptions) {
       l.busy = false
       l.activity = undefined
       l.controller = undefined
-      l.buffer = trimIdleBuffer(l.buffer) // BL-303c: idle chats don't hold megabytes of replay
-      // BL-202: a switch asked for after the last step is applied as the turn ends
+      l.buffer = trimIdleBuffer(l.buffer) // idle chats don't hold megabytes of replay
+      // a switch asked for after the last step is applied as the turn ends
       if (l.learnAsked) {
         l.learnAsked = false
         l.emit(settingsEvent(l))
@@ -790,7 +790,7 @@ export function createApp(o: AppOptions) {
 
   app.use('*', async (c, next) => {
     if (c.req.method === 'OPTIONS') return next()
-    // DNS-rebinding guard: only answer to the loopback host names we bound.
+    // D guard: only answer to the loopback host names we bound.
     const hosts = o.allowedHosts?.()
     if (hosts && !hosts.includes(c.req.header('host') ?? '')) return c.json({ error: 'bad host' }, 403)
     const auth = c.req.header('authorization') ?? ''
@@ -825,7 +825,7 @@ export function createApp(o: AppOptions) {
   const { pluginSummary } = pluginRoutes(app, { home, env, live, store, skillsFor })
   skillRoutes(app, home, o, skillsFor)
 
-  // ---- BL-050a: provider connections ----
+  // ---- provider connections ----
   const notifyKeysChanged = () => {
     syncModelUrls()
     for (const l of live.values()) if (!l.busy) l.session = undefined
@@ -924,23 +924,23 @@ export function createApp(o: AppOptions) {
     return { meta: s.meta, mode: l.mode, busy: l.busy, messages: s.messages, queue: pendingItems(l), jobs: l.jobList(), helpers: l.helpers.list(), vision: visionFor(l), ...relayFor(l), memory: l.session ? l.session.memory : (l.memory ?? settingsForView(home, home).memory?.enabled ?? true), ...(l.memory !== undefined ? { memoryOverride: l.memory } : {}), ...learningFor(l), ...(l.session?.learningPending ? { learningPending: true } : {}), ...interruptedFor(l, s), context: contextFor(l, s), usage: sessionUsageTotals(usageFile, l.id, l.spend) }
   }
 
-  /** BL-301b: a turn cut off by a crash or quit that nobody runs now (the desktop offers "Continue") */
+  /** a turn cut off by a crash or quit that nobody runs now (the desktop offers "Continue") */
   const interruptedFor = (l: LiveSession, s: NonNullable<ReturnType<typeof store.get>>): Pick<SessionDetail, 'interrupted'> => {
     if (l.busy) return {}
     const r = interruptedRun(s.meta, s.messages, { live: false })
     return r ? { interrupted: r } : {}
   }
 
-  /** BL-190: lessons for this chat (on = memory on and lessons on), the chat's own switch, and why they're off */
+  /** lessons for this chat (on = memory on and lessons on), the chat's own switch, and why they're off */
   const learningFor = (l: LiveSession): Pick<SessionDetail, 'experience' | 'experienceOverride' | 'experienceBlockedByMemory' | 'learningSettings'> => {
     const settings = settingsForView(l.cwd, home)
     const c = chatLearning({ memory: l.session ? l.session.memory : l.memory, experience: l.experience }, settings)
-    // BL-193: the settings the chat follows when it has no switch of its own (so a phone can go back to "follow the setting")
+    // the settings the chat follows when it has no switch of its own (so a phone can go back to "follow the setting")
     const learningSettings = { memory: settingsForView(home, home).memory?.enabled ?? true, experience: settings.experience?.enabled ?? true }
     return { experience: l.session ? l.session.experience : c.experience, ...(l.experience !== undefined ? { experienceOverride: l.experience } : {}), ...(c.experienceBlockedByMemory ? { experienceBlockedByMemory: true } : {}), learningSettings }
   }
 
-  /** BL-054b: the relay a text-only session uses (built session, else settings) */
+  /** the relay a text-only session uses (built session, else settings) */
   function relayFor(l: LiveSession): { visionRelay?: string } {
     if (l.session) return l.session.visionRelay ? { visionRelay: l.session.visionRelay } : {}
     if (visionFor(l)) return {}
@@ -952,7 +952,7 @@ export function createApp(o: AppOptions) {
     }
   }
 
-  /** BL-061b: does this session's model get tool images as pictures (same rule the core session uses) */
+  /** does this session's model get tool images as pictures (same rule the core session uses) */
   function visionFor(l: LiveSession): boolean {
     if (l.session) return l.session.vision
     let enabled: boolean | undefined
@@ -964,7 +964,7 @@ export function createApp(o: AppOptions) {
 
 
   ;({ applyRuleChange, ruleFiles } = permissionRoutes(app, { home, live, store, getLive, auditFile, env, sandboxSupport }))
-  turnBudgetRoutes(app, { live }) // INV-6c
+  turnBudgetRoutes(app, { live })
 
   sessionBodyRoutes(app, {
     home,
@@ -1002,9 +1002,9 @@ export function createApp(o: AppOptions) {
     validThinking,
   })
   sessionRoutes(app, { store, live, getLive, detail, gitFail, activityListeners, heartbeatMs: o.heartbeatMs, home })
-  approvalsRoutes(app, { live, store }) // INV-7a: GET /api/approvals
-  const autoArchive = autoArchiveRoutes(app, { home, store, live, activityListeners, now: o.now }) // AR-a 自动归档 (off by default; startup + daily)
-  presetRoutes(app, { home, store, getLive, ensureSession, config }) // PS-a 预设
+  approvalsRoutes(app, { live, store }) // GET /api/approvals
+  const autoArchive = autoArchiveRoutes(app, { home, store, live, activityListeners, now: o.now }) // 自动归档 (off by default; startup + daily)
+  presetRoutes(app, { home, store, getLive, ensureSession, config }) // 预设
   const enterpriseView = enterpriseRoutes(app, {
     home,
     env,
@@ -1016,14 +1016,14 @@ export function createApp(o: AppOptions) {
       for (const l of live.values()) if (!l.busy) l.session = undefined
     },
   })
-  riskRoutes(app, { home, metas: () => store.list(), defaultMode: () => loadSettings(home, home).permissions?.defaultMode }) // SA-16: risk switches
+  riskRoutes(app, { home, metas: () => store.list(), defaultMode: () => loadSettings(home, home).permissions?.defaultMode }) // risk switches
 
-  // BL-218: open chats notice rule files edited outside the panel even while idle (views refresh on the event)
+  // open chats notice rule files edited outside the panel even while idle (views refresh on the event)
   const rulesWatchMs = o.rulesWatchMs ?? 1500
   const rulesTimer = rulesWatchMs > 0 ? setInterval(syncAllRules, rulesWatchMs) : undefined; rulesTimer?.unref?.()
 
   async function close() {
-    clearInterval(rulesTimer); autoArchive.close(); enterpriseView.close() // AR-a: the sweep timer
+    clearInterval(rulesTimer); autoArchive.close(); enterpriseView.close() // the sweep timer
     for (const l of live.values()) l.controller?.abort()
     await Promise.all([...live.values()].map((l) => l.dispose({ quit: true })))
     // let aborted turns flush their last messages before the store closes
@@ -1032,7 +1032,7 @@ export function createApp(o: AppOptions) {
     ;(store as any).close?.()
   }
 
-  /** BL-160: hear every activity line (turn start / waiting / done) in-process */
+  /** hear every activity line (turn start / waiting / done) in-process */
   const onActivity = (fn: (a: ActivityEvent) => void) => {
     activityListeners.add(fn)
     return () => void activityListeners.delete(fn)

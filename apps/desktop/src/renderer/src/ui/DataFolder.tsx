@@ -1,4 +1,4 @@
-// BL-203h: About → Data folder. Where Ode Agent keeps its settings, saved keys and crash reports, and (after the
+// About → Data folder. Where Ode Agent keeps its settings, saved keys and crash reports, and (after the
 // one-time move from the old "@ode/desktop" folder) where the old copy is, kept untouched as a backup.
 import { ArchiveRestore, CircleAlert, CircleCheck, FolderOpen, HardDrive } from 'lucide-react'
 import { useEffect, useState } from 'react'

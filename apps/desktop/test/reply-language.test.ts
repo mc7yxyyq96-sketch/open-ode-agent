@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
 import { languageMenuItems, parseLangMenuId, replyChoiceLabel, REPLY_CHOICES, replySetting, replySummary, replyTagName } from '../src/renderer/src/lib/reply-language'
 
-// BL-112: sidebar language menu (interface + agent replies) and palette entries
+// sidebar language menu (interface + agent replies) and palette entries
 const res = (o: object = {}) => ({ setting: 'auto', settingsFile: '/h/.ode/settings.json', ...o }) as any
 afterEach(() => _resetLocale())
 

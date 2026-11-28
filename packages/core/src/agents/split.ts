@@ -11,7 +11,7 @@ export const splitInput = z.object({
   concurrency: z.number().int().min(1).max(3).default(3),
 })
 export type SplitInput = z.infer<typeof splitInput>
-/** One changed file in a Split child (BL-310b). Caps live in SPLIT_CHANGES_MAX. */
+/** One changed file in a Split child. Caps live in SPLIT_CHANGES_MAX. */
 export interface SplitFileChange {
   path: string
   status: 'added' | 'modified' | 'deleted'
@@ -26,7 +26,7 @@ export const SPLIT_DIFF_MAX_CHARS = 6000
 export interface SplitTaskState {
   id: string
   description: string
-  /** Child brief on re-run results only (BL-310c-rerun); Split cards read it from the tool input. */
+  /** Child brief on re-run results only; Split cards read it from the tool input. */
   prompt?: string
   status: 'queued' | 'running' | 'done' | 'failed' | 'interrupted'
   branch?: string
@@ -34,9 +34,9 @@ export interface SplitTaskState {
   files?: number
   additions?: number
   deletions?: number
-  /** Per-file +/- list for the Parallel run card (BL-310b). */
+  /** Per-file +/- list for the Parallel run card. */
   changes?: SplitFileChange[]
-  /** Capped unified diff preview for the Parallel run card (BL-310b). */
+  /** Capped unified diff preview for the Parallel run card. */
   diff?: string
   tests: 'not-reported' | 'passed' | 'failed' | 'not-run'
   report?: string

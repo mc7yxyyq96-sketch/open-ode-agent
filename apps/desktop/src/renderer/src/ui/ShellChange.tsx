@@ -2,7 +2,7 @@ import type { ShellChange } from '@ode/core'
 import { KeyRound, SquareTerminal } from 'lucide-react'
 import { t, tn } from '../i18n'
 
-/** INV-2d: what a rewind changes (or changed) in the agent shell: its folder and variables; secret values are never shown */
+/** what a rewind changes (or changed) in the agent shell: its folder and variables; secret values are never shown */
 export function ShellChangeList(props: { change: ShellChange }) {
   const { change } = props
   const dir = (d: string) => d || t('(project folder)')

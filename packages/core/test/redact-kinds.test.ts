@@ -1,4 +1,4 @@
-// INV-7j: the phone gateway redacts each string by the kind of content it is (as the desktop shows it): a command by
+// the phone gateway redacts each string by the kind of content it is (as the desktop shows it): a command by
 // command rules, a tool's output by output rules, a reply by key formats + registered values only — so ordinary code
 // in a reply or a Read is left as written, and every fake key is still hidden.
 import { afterEach, describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ const leaks = (v: unknown) => [FAKE, GH, VAULT].flatMap(pieces).filter((p) => JS
 const env = {}
 afterEach(() => unregisterSecret())
 
-describe('INV-7j: redaction by kind of content', () => {
+describe('redaction by kind of content', () => {
   it('ordinary code and Markdown in a reply / a Read stay as written', () => {
     const code = "const token = getToken()\nconst key = 'budget'\nexport PORT=3000\nif (password === input) login({ user, password })\nsecret: string"
     expect(redactReply(code, { env })).toBe(code)

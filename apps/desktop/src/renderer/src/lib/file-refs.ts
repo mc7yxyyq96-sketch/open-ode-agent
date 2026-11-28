@@ -1,4 +1,4 @@
-// BL-106: find `path:line` references in tool output and answers so they can open the code peek panel.
+// find `path:line` references in tool output and answers so they can open the code peek panel.
 // Pure helpers (no React); the panel lives in ui/FilePeek.tsx.
 import { fuzzy } from './fuzzy'
 
@@ -185,15 +185,15 @@ export interface PeekTarget extends FileRef {
   markLabel?: string
   /** bump to re-centre the same target */
   nonce?: number
-  /** BL-106c: where the peek was opened from, so its head can offer a way back */
+  /** where the peek was opened from, so its head can offer a way back */
   from?: PeekFrom
-  /** BL-106c: a caveat shown above the code (e.g. staged line numbers that moved in the working tree) */
+  /** a caveat shown above the code (e.g. staged line numbers that moved in the working tree) */
   note?: string
-  /** BL-106d: open the find bar with this query (a result from Search in files) */
+  /** open the find bar with this query (a result from Search in files) */
   find?: { q: string; opts: { caseSensitive?: boolean; wholeWord?: boolean; regex?: boolean } }
 }
 
-/** BL-106c: the Git panel, or the review dialog at a scope/turn/file */
+/** the Git panel, or the review dialog at a scope/turn/file */
 export type PeekFrom = { kind: 'git' } | { kind: 'search' } | { kind: 'review'; scope: 'turn' | 'session' | 'tree'; index?: number; path?: string }
 
 export interface PeekHistory {

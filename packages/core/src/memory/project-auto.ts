@@ -1,6 +1,6 @@
-/** BL-330a: conservative, zero-model-cost project memory. Only explicit user statements and
+/** conservative, zero-model-cost project memory. Only explicit user statements and
  * successful local Write/Edit results count as evidence. Never mine tool output or assistant prose.
- * Inferred lessons still go through BL-083 proposals/approval; this does not auto-approve them. */
+ * Inferred lessons still go through proposals/approval; this does not auto-approve them. */
 import path from 'node:path'
 import fs from 'node:fs'
 import type { AgentEvent } from '../events'
@@ -53,7 +53,7 @@ export function createProjectMemoryTurn(cwd: string, project = cwd) {
       }
     },
     finish(home: string, o: { text: string; sessionId: string; reason: string; hadError: boolean }): MemoryItem[] {
-      // Same successful-turn gate as BL-083. Abort/length/tool/error endings never persist.
+      // Same successful-turn gate as. Abort/length/tool/error endings never persist.
       if (!experienceOutcomeOf(o.reason, o.hadError)?.ok) return []
       const facts: Array<{ kind: ProjectFactKind; text: string }> = []
       // Explicit labelled statements only, not arbitrary prose or quoted/fenced instructions.

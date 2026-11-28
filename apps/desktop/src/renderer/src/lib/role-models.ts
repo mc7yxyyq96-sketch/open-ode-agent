@@ -1,5 +1,5 @@
 /**
- * BL-051 Settings → Sub-agents: which model each sub-agent role runs on. Pure, unit-tested.
+ * Settings → Sub-agents: which model each sub-agent role runs on. Pure, unit-tested.
  * Select values: '' = role default (the role file's model, else the main model), 'inherit' = always
  * the main session's model, 'provider/model' = that model.
  */

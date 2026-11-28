@@ -1,4 +1,4 @@
-// BL-257: the Symbols tool's text answer → a tree (one file) or a file-grouped list (a project search) for the tool card.
+// the Symbols tool's text answer → a tree (one file) or a file-grouped list (a project search) for the tool card.
 // The text stays the model's answer; this only reads it. Anything it can't read falls back to the plain output.
 
 /** LSP kind words as the core prints them (longest first so "enum member" wins over "enum") */

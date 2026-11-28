@@ -51,12 +51,12 @@ import { planMeta } from '../src/renderer/src/lib/plan-doc'
 import { matchChip, matchCount } from '../src/renderer/src/lib/find'
 import { SERVER_ERRORS } from '../src/renderer/src/lib/core-text'
 
-// BL-107a: zh-CN / English UI. The English text is the key; the catalogue is checked against the sources.
+// zh-CN / English UI. The English text is the key; the catalogue is checked against the sources.
 
 afterEach(() => _resetLocale())
 
 const SRC = join(__dirname, '../src/renderer/src')
-// BL-107b(3c): shared/ helpers take a translator (`tr`) too; their literals need entries as well
+// (3c): shared/ helpers take a translator (`tr`) too; their literals need entries as well
 const SHARED = join(__dirname, '../src/shared')
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -90,7 +90,7 @@ const DYNAMIC = [
   'needs your approval', 'has a question for you', 'running', 'finished — not seen yet', 'failed — not seen yet',
   'you', 'agent', 'tool', 'folder',
   'Actions', 'Sessions', 'Skills', 'MCP tools', 'Settings',
-  // BL-MODE-8 palette / workbench chrome 'Workbench',
+  // palette / workbench chrome 'Workbench',
   ...presetGroups(PROVIDER_PRESETS).map((g) => g.label),
   ...PROVIDER_PRESETS.map((p) => p.blurb),
   'Sandboxed', 'Sandboxed · net', 'Read-only', 'No sandbox', 'Sandbox off', 'Sandbox unavailable',
@@ -104,8 +104,8 @@ const DYNAMIC = [
   'Turn off {name}', 'Turn on {name}', 'Turn off skill {name}', 'Turn on skill {name}',
   'Connected', 'Failed', 'Disabled', 'Connecting',
   'Explain this codebase', 'Review my changes', 'Run the tests and fix failures', 'Set up tests', 'Write a README', 'Plan a change',
-  // BL-107b slice 8: server-built best-of reasons
-  // BL-107b slice 2: transcript chrome
+  // server-built best-of reasons
+  // transcript chrome
   ...Object.values(VERB).flatMap((v) => [v[0], v[1], `Didn’t ${v[2]}`, `Couldn’t ${v[2]}`]),
   'You said:', 'Not written', 'Not applied',
   ...FIXED_REASONS,
@@ -114,7 +114,7 @@ const DYNAMIC = [
   ...Object.values(ROLE_NAME),
   "Review this turn's changes and comment on lines", "Open this sub-agent's transcript in the side panel",
   'Starts once {deps} reports done; its report is added to the brief.', 'Starts once {deps} report done; their reports are added to the brief.',
-  // BL-107b slice 3a: side panels, jobs, search, permissions, tool outcomes
+  // side panels, jobs, search, permissions, tool outcomes
   'at the top', 'at the bottom',
   'Match case (Alt+C)', 'Whole word (Alt+W)', 'Regular expression (Alt+R)',
   ...AUDIT_FILTERS.flatMap((f) => [f.label, f.title]),
@@ -122,7 +122,7 @@ const DYNAMIC = [
   ...Object.values(KIND),
   ...Object.values(MCP_STATUS),
   'Running', 'Needs approval', 'Done', 'Failed', 'Stopped',
-  // BL-107b slice 3b: Git panel, worktrees, hooks, review, usage, sandbox, goal
+  // Git panel, worktrees, hooks, review, usage, sandbox, goal
   ...Object.values(SECTION_LABEL),
   ...Object.values(KIND_LABEL),
   'Changes',
@@ -135,26 +135,26 @@ const DYNAMIC = [
   'passed', 'failed', 'inconclusive', 'current', 'repairing',
   'Asks before each edit and command', 'Edits files freely, asks before commands', 'Runs unattended (deny rules still apply)',
   'This turn', 'This session', 'Working tree',
-  // BL-107b slice 3c: browser panel, GitHub views, palette hints, session action errors
+  // browser panel, GitHub views, palette hints, session action errors
   'Open', 'Search', 'Running', 'Yours',
   'pin', 'unpin', 'archive', 'unarchive', 'fork', 'copy', 'export',
-  // BL-107b slice 3d: code peek, code tool args, plugin hooks, role models, external agents
+  // code peek, code tool args, plugin hooks, role models, external agents
   'Outside this workspace', 'Hidden: looks like a secrets file', 'Blocked by a deny rule', 'File not found', 'Not a file', 'Binary file',
   'Match case (Alt+C)', 'Whole word (Alt+W)', 'Regular expression (Alt+R)',
   'reference', 'references', 'definition', 'definitions', 'problem', 'problems', 'match', 'matches', 'call', 'calls', 'declaration', 'declarations', 'location', 'locations',
   'callees', 'both', 'Unclosed quote in the editor command',
   'added', 'modified', 'deleted', 'renamed',
-  // BL-109d: Evals page 'feature', 'refactor', 'tests', 'question', 'config', 'docs', 'hard', 'smoke',
+  // Evals page 'feature', 'refactor', 'tests', 'question', 'config', 'docs', 'hard', 'smoke',
   ...Object.values(STEP_LABEL),
-  // BL-107b slice 5: notification kinds
+  // notification kinds
   ...Object.values(KIND_TITLE),
-  // BL-107b slice 6: downloads, find bar, rewind, PDF dialog, settings notice
+  // downloads, find bar, rewind, PDF dialog, settings notice
   ...Object.values(FIND_ROLE),
   ...REWIND_MODES.flatMap((m) => [m.label, m.hint]),
   ...Object.values(FILE_BADGE).map((b) => b.label),
   ...Object.values(MODE_LABELS),
   ...['off', 'low', 'medium', 'high', 'xhigh', 'max', undefined].map((x) => thinkingLabel(x)),
-  // BL-107b slice 7: sketch tools, plan states, widget blocked kinds, best-of, plan modes, PDF summary tokens
+  // sketch tools, plan states, widget blocked kinds, best-of, plan modes, PDF summary tokens
   ...PLAN_STATE_COUNT_KEYS,
   'smallest', 'cheapest', 'fastest',
   ...PLAN_MODES.flatMap((m) => [m.label, m.hint]),
@@ -267,7 +267,7 @@ describe('provider order', () => {
   })
 })
 
-describe('BL-107b(1) pages', () => {
+describe('(1) pages', () => {
   it('tj keeps nodes inside one translated sentence (word order follows the language)', async () => {
     const { tj } = await import('../src/renderer/src/i18n/react')
     const { renderToStaticMarkup } = await import('react-dom/server')
@@ -289,7 +289,7 @@ describe('BL-107b(1) pages', () => {
   })
 })
 
-describe('BL-107b(2) chat transcript', () => {
+describe('(2) chat transcript', () => {
   const tool = (name: string, o: Record<string, unknown> = {}) => ({ kind: 'tool', id: name + Math.random(), name, input: {}, status: 'done', ...o }) as never
   it('translates the permission reasons the server sends, leaves unknown ones alone', async () => {
     const { permReason } = await import('../src/renderer/src/lib/transcript-text')
@@ -330,7 +330,7 @@ describe('BL-107b(2) chat transcript', () => {
     expect(roleName('custom-role')).toBe('Custom-role')
     expect(agentStats({ items: [], toolCalls: 1, tokens: 1200 } as never)).toBe('1 次工具调用 · 1.2k 个 token')
   })
-  it('side panels, jobs, search and tool outcomes read in Chinese (BL-107b slice 3a)', async () => {
+  it('side panels, jobs, search and tool outcomes read in Chinese', async () => {
     const { duration, jobsChip } = await import('../src/renderer/src/lib/jobs')
     const { codeToolOutcome } = await import('../src/renderer/src/lib/code-tools')
     const { searchSummary, skippedNote } = await import('../src/renderer/src/lib/search')
@@ -362,7 +362,7 @@ describe('BL-107b(2) chat transcript', () => {
   })
 })
 
-describe('BL-107b(3b) Git, hooks, usage, sandbox, goal', () => {
+describe('(3b) Git, hooks, usage, sandbox, goal', () => {
   it('panel helpers read in Chinese and keep their English', async () => {
     const { commitPlan, branchChip, SECTION_LABEL } = await import('../src/renderer/src/lib/git')
     const { outcomeLabel } = await import('../src/renderer/src/lib/hooks-panel')
@@ -392,7 +392,7 @@ describe('BL-107b(3b) Git, hooks, usage, sandbox, goal', () => {
   })
 })
 
-describe('BL-107b(3c) browser panel and GitHub views in Chinese', () => {
+describe('(3c) browser panel and GitHub views in Chinese', () => {
   const _tab = (agent?: string) => ({ id: 1, url: 'http://localhost:5173/', title: 'App', agent }) as never
   it('browser copy follows the language, English stays the default', () => {
     const _refused = { code: -102, description: 'ERR_CONNECTION_REFUSED', url: 'http://localhost:5173/' }
@@ -404,7 +404,7 @@ describe('BL-107b(3c) browser panel and GitHub views in Chinese', () => {
   })
 })
 
-describe('BL-107b(3d) code peek, tool args, hooks, role models and external agents in Chinese', () => {
+describe('(3d) code peek, tool args, hooks, role models and external agents in Chinese', () => {
   const rel = (p: string) => p
   it('English stays the default', () => {
     expect(findCount(0, 3, false, 'x')).toBe('1 of 3')
@@ -452,7 +452,7 @@ describe('BL-107b(3d) code peek, tool args, hooks, role models and external agen
   })
 })
 
-describe('BL-107b(4) images, vision relay, plugin installer, marketplace notes and the lesson chip in Chinese', () => {
+describe('(4) images, vision relay, plugin installer, marketplace notes and the lesson chip in Chinese', () => {
   const relay = { model: 'mock/vision', described: ['a.png', 'b.png'], failed: [], cached: 0, durationMs: 1200, tokens: 1800 }
   const lesson = { id: 'x1', title: 'Typecheck before tests', kind: 'lesson', status: 'candidate', runs: 1, created: true } as never
   const op = { kind: 'install', status: 'done', name: 'test-pilot', plugin: { name: 'test-pilot', version: '2.1.0' } } as never
@@ -502,7 +502,7 @@ describe('BL-107b(4) images, vision relay, plugin installer, marketplace notes a
   })
 })
 
-describe('BL-107b(5) notifications, usage chip, plugin errors and the session plugin picker in Chinese', () => {
+describe('(5) notifications, usage chip, plugin errors and the session plugin picker in Chinese', () => {
   const done = (o: object = {}) => ({ kind: 'turn.done', sessionId: 's', reason: 'end', ...o }) as never
   const res = { installed: [{ name: 'shop', version: '1.0.0', description: '', status: 'enabled', skills: ['a', 'b'], commands: ['c'], agents: [], mcpServers: [] }, { name: 'docs', version: '1.0.0', description: '', status: 'enabled', skills: [], commands: [], agents: [], mcpServers: [] }] as never, loaded: ['shop', 'docs'], skipped: [] }
   const rows = pickRows(res, null)
@@ -580,7 +580,7 @@ describe('BL-107b(5) notifications, usage chip, plugin errors and the session pl
   })
 })
 
-describe('BL-107b(6) downloads, PDF, find, queue, rewind, marketplace, settings notice', () => {
+describe('(6) downloads, PDF, find, queue, rewind, marketplace, settings notice', () => {
   afterEach(() => _resetLocale())
   const NOW = 1_000_000
   const _held = (o: Partial<Download> = {}): Download =>
@@ -606,7 +606,7 @@ describe('BL-107b(6) downloads, PDF, find, queue, rewind, marketplace, settings 
   })
 })
 
-describe('BL-107b(7) plan graph, plan doc, sketch, widget, PDF summary, joiner', () => {
+describe('(7) plan graph, plan doc, sketch, widget, PDF summary, joiner', () => {
   afterEach(() => _resetLocale())
   const g = { nodes: [{ state: 'done' }, { state: 'running' }, { state: 'awaiting' }] } as never
   const _blocked = [

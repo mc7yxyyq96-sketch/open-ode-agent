@@ -12,7 +12,7 @@ afterEach(async () => {
 })
 const tmp = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p))
 
-describe('BL-382a skills library API', () => {
+describe('skills library API', () => {
   it('lists layers, creates, imports with preview, exports, removes, and switches a built-in off', async () => {
     const home = tmp('sl-home-')
     const cwd = tmp('sl-cwd-')
@@ -71,7 +71,7 @@ describe('BL-382a skills library API', () => {
 })
 
 
-describe('BL-386 skills library edit + from-chat API', () => {
+describe('skills library edit + from-chat API', () => {
   it('reads, edits (bumps version), drafts and saves from chat', async () => {
     const home = tmp('sl386-home-')
     const cwd = tmp('sl386-cwd-')

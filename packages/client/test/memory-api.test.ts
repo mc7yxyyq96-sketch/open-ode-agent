@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-082: Settings → Memory over the API, and the per-session memory switch
+// Settings → Memory over the API, and the per-session memory switch
 
 const servers: RunningServer[] = []
 afterEach(async () => {
@@ -31,7 +31,7 @@ function until(c: AgentClient, id: string, type: string) {
 const tmp = (p: string) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)))
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('memory over the API (BL-082)', () => {
+describe('memory over the API', () => {
   it('lists, adds, edits, deletes and clears memories; saves the switch and custom instructions', async () => {
     const home = tmp('mem-api-home-')
     const dir = tmp('mem-api-')

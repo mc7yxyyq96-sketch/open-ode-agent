@@ -19,7 +19,7 @@ import type {
   WorkspaceResponse,
 } from './protocol'
 
-/** Workspace file list / peek / search / profile (split out of app.ts, BL-342). */
+/** Workspace file list / peek / search / profile (split out of app.ts). */
 export function filesRoutes(app: Hono, d: { home: string }): void {
   const { home } = d
 
@@ -37,7 +37,7 @@ export function filesRoutes(app: Hono, d: { home: string }): void {
     return c.json(await p)
   })
 
-  /** BL-106: one file for the desktop code peek; refusals (secret, deny rule, outside, missing, binary) are 200s with ok:false */
+  /** one file for the desktop code peek; refusals (secret, deny rule, outside, missing, binary) are 200s with ok:false */
   app.get('/api/file', (c) => {
     const cwdQ = c.req.query('cwd') ?? ''
     if (!path.isAbsolute(cwdQ)) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -51,7 +51,7 @@ export function filesRoutes(app: Hono, d: { home: string }): void {
     } catch {}
     return c.json(peekFile(cwd, file, { rules }) satisfies FilePeekResponse)
   })
-  /** BL-106c: size + mtime only (same refusals), polled by the peek to pick up edits made outside the agent */
+  /** size + mtime only (same refusals), polled by the peek to pick up edits made outside the agent */
   app.get('/api/file/stat', (c) => {
     const cwdQ = c.req.query('cwd') ?? ''
     if (!path.isAbsolute(cwdQ)) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -66,7 +66,7 @@ export function filesRoutes(app: Hono, d: { home: string }): void {
     return c.json(peekStat(cwd, file, { rules }) satisfies FileStatResponse)
   })
 
-  /** BL-106d: "Search in files" (literal by default; secret files and Read deny rules are left out and counted) */
+  /** "Search in files" (literal by default; secret files and Read deny rules are left out and counted) */
   app.get('/api/search/files', async (c) => {
     const cwdQ = c.req.query('cwd') ?? ''
     if (!path.isAbsolute(cwdQ)) return c.json({ error: 'cwd must be an absolute path' }, 400)
@@ -82,7 +82,7 @@ export function filesRoutes(app: Hono, d: { home: string }): void {
     const ctxQ = c.req.query('ctx')
     const context = ctxQ === undefined ? 0 : Number(ctxQ)
     if (!Number.isInteger(context) || context < 0 || context > MAX_SEARCH_CONTEXT) return c.json({ error: `ctx must be 0..${MAX_SEARCH_CONTEXT}` }, 400)
-    // BL-106e: a newer keystroke aborts this request; stop ripgrep with it
+    // a newer keystroke aborts this request; stop ripgrep with it
     const r = await searchFiles(cwd, { query: q, regex: flag('regex'), caseSensitive: flag('case'), wholeWord: flag('word'), include: c.req.query('include'), exclude: c.req.query('exclude'), context, rules, signal: c.req.raw.signal })
     return c.json({ cwd, ...r } satisfies SearchFilesResponse)
   })

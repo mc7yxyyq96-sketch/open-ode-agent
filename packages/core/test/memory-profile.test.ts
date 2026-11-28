@@ -1,4 +1,4 @@
-// BL-352b: the user's profile document and the review of facts the agent saved on its own
+// the user's profile document and the review of facts the agent saved on its own
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -9,7 +9,7 @@ let home: string
 beforeEach(() => void (home = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-profile-'))))
 afterEach(() => fs.rmSync(home, { recursive: true, force: true }))
 
-describe('BL-352b profile document', () => {
+describe('profile document', () => {
   it('saves, reads back, tidies, removes when empty', () => {
     expect(readProfile(home)).toEqual({ text: '' })
     const d = saveProfile(home, 'Name: Yu\r\nLives in: New York   \n\n\n\nLikes short answers')
@@ -37,7 +37,7 @@ describe('BL-352b profile document', () => {
   })
 })
 
-describe('BL-352b review of learned facts', () => {
+describe('review of learned facts', () => {
   it('lists agent-saved facts, pending until kept or edited', () => {
     const a = addMemory(home, { text: 'Uses pnpm workspaces', source: 'agent', sessionId: 's-a', now: new Date('2026-11-08T01:00:00Z') }).memory
     const b = addMemory(home, { text: 'Prefers small commits', source: 'agent', sessionId: 's-chat', now: new Date('2026-11-08T02:00:00Z') }).memory

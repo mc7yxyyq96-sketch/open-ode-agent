@@ -47,7 +47,7 @@ function spy(model: ScriptedMockModel) {
   return seen
 }
 
-describe('steering messages with images (BL-054c)', () => {
+describe('steering messages with images', () => {
   it('a steer with images reaches a vision model as pictures and is recorded on the user message', async () => {
     const f = path.join(dir, 'mock-up.png')
     fs.writeFileSync(f, png(4, 3))

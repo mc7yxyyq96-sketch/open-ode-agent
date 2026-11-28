@@ -1,4 +1,4 @@
-// BL-251: the agent's Remember calls in words on the desktop — the fact on its own line, what came of it (saved · this
+// the agent's Remember calls in words on the desktop — the fact on its own line, what came of it (saved · this
 // project / already saved / refused in red with why), and an open card with the fact instead of the text for the model.
 // The outputs come from the real core tool (temp home), so a change to its wording breaks this test.
 import fs from 'node:fs'
@@ -21,7 +21,7 @@ const run = async (memory: string, scope?: 'user' | 'project') => (await (tool a
 const FACT = 'Staging deploys from the release branch with pnpm deploy:staging, never from main'
 const row = (status: string, output: string | undefined, memory = FACT, isError = false) => ({ id: 'r1', name: 'Remember', input: { memory, scope: 'project' }, status, output, isError }) as any
 
-describe('BL-251 desktop: Remember rows in words', () => {
+describe('desktop: Remember rows in words', () => {
   it('parses what the core tool answers', async () => {
     const saved = await run(FACT, 'project')
     expect(parseRememberOutput(saved.output)).toMatchObject({ state: 'saved', scope: 'project', text: FACT })

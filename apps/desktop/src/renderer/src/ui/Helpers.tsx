@@ -27,19 +27,19 @@ function useNow(on: boolean) {
 export type HelperActions = {
   onStop(id: string): Promise<unknown>
   onSteer(id: string, text: string): Promise<unknown>
-  /** resolves false when the answer did not reach the server (BL-225: the row unlocks again) */
+  /** resolves false when the answer did not reach the server (the row unlocks again) */
   onAnswer(item: ToolItem, d: Decision): void | Promise<boolean | void>
   /** open the helper's child transcript in the Agents panel */
   onOpen(agentId: string): void
   /** put text in the composer */
   onUseReport?(text: string): void
-  /** BL-115c slice 3: "Continue when helpers finish" (undefined while unknown → switch hidden) */
+  /** "Continue when helpers finish" (undefined while unknown → switch hidden) */
   autoContinue?: boolean
   onAutoContinue?(on: boolean): void
 }
 
 /**
- * BL-115c slice 2: background helpers (Task run_in_background) — a chip under the composer that opens a live
+ * background helpers (Task run_in_background) — a chip under the composer that opens a live
  * list of helper cards (status, activity, approvals, steer, stop, report). Helpers outlive turns, so this is
  * where the user follows them while chatting about something else.
  */
@@ -133,7 +133,7 @@ export function HelpersPopover({ helpers, items, onClose, ...act }: { helpers: H
   )
 }
 
-/** BL-115c slice 3: the slim line where the chat picked up finished helpers' reports on its own (or didn't). */
+/** the slim line where the chat picked up finished helpers' reports on its own (or didn't). */
 export function AutoContinueLine({ item }: { item: { helpers: string[]; skipped?: 'limit' | 'spend' } }) {
   const line = autoContinueLine(item)
   return (
@@ -282,7 +282,7 @@ export function HelperCard({ h, now, approvals, stopping, onStop, onSteer, onAns
   )
 }
 
-/** BL-225: one approval row in a helper card — guarded against a fast second press like the chat card (BL-220) */
+/** one approval row in a helper card — guarded against a fast second press like the chat card */
 export function HelperApprovalRow({ item, onAnswer }: { item: ToolItem; onAnswer: HelperActions['onAnswer'] }) {
   const l = approvalLine(item)
   const p = useApprovalPress()

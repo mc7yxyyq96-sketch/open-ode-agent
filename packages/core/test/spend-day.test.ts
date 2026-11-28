@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SPEND_TZ, dayStart, ledgerDaySpend, readUsage, recordUsage, spendDay, spendLedgerPath, spendTimeZone, spendWindow, zoneLabel, zoneOffsetMin, type UsageRecord } from '../src'
 
-// BL-109e: daily caps follow the Pacific day, not the machine clock (UTC on the box)
+// daily caps follow the Pacific day, not the machine clock (UTC on the box)
 const rec = (at: string, o: Partial<UsageRecord> = {}): UsageRecord => ({ at, source: 'cli', pid: 1, provider: 'deepseek', model: 'deepseek-flash', cwd: '/w', inputTokens: 10, outputTokens: 1, costUSD: 0.01, ...o })
 
 describe('spend day (America/Los_Angeles)', () => {

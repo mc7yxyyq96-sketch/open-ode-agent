@@ -1,4 +1,4 @@
-// AR-a 自动归档: wire types (protocol.ts is at its cap). Nothing here ever deletes a chat.
+// 自动归档: wire types (protocol.ts is at its cap). Nothing here ever deletes a chat.
 import type { ArchiveKeepReason, ArchivePlanItem, AutoArchiveSettings, AutoArchiveSweep } from '@ode/core'
 
 export type { ArchiveKeepReason, ArchivePlanItem, AutoArchiveSettings }

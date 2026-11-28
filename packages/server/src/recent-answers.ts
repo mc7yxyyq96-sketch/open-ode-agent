@@ -1,12 +1,12 @@
-// BL-220: remembers the approvals / questions a chat answered lately. A second answer to the same request (a double
+// remembers the approvals / questions a chat answered lately. A second answer to the same request (a double
 // tap, or two windows answering at the same moment) gets a clear 409 `already_answered` with what the first answer
-// was, so clients can say "already answered" instead of showing "no such pending request". INV-7a: also when each
+// was, so clients can say "already answered" instead of showing "no such pending request". also when each
 // approval was asked.
 import { redactDisplayDeep } from '@ode/core'
 import type { AlreadyAnsweredResponse } from './protocol'
 
 const KEEP = 200
-/** INV-7g: also whether a draft was approved with changed text (修改后批准) */
+/** also whether a draft was approved with changed text (修改后批准) */
 type Kept = Omit<AlreadyAnsweredResponse, 'error' | 'code'> & { edited?: true }
 
 type Ev = { type: string; requestId?: string; decision?: string; reply?: unknown; aborted?: boolean; edited?: true }
@@ -18,7 +18,7 @@ export class RecentAnswers {
   /** looks at an emitted event; keeps permission / question results */
   note(e: Ev) {
     if (!e.requestId) return
-    if (e.type === 'permission.request' || e.type === 'question.request') return this.keep(this.asked, e.requestId, this.now()) // INV-7e: questions too
+    if (e.type === 'permission.request' || e.type === 'question.request') return this.keep(this.asked, e.requestId, this.now()) // questions too
     if (e.type === 'permission.result') {
       this.put(e.requestId, { kind: 'approval', ...(e.decision ? { decision: e.decision } : {}), ...(e.edited ? { edited: true as const } : {}), at: new Date(this.now()).toISOString() })
     } else if (e.type === 'question.result') {
@@ -27,14 +27,14 @@ export class RecentAnswers {
     }
   }
   /**
-   * INV-7e: extra wire fields for an event about to go out: a question.result's reply is shown masked (core
+   * extra wire fields for an event about to go out: a question.result's reply is shown masked (core
    * redactDisplayDeep; the model still gets what was typed)
    */
   tag(e: Ev): { reply?: unknown } {
     if (e.type === 'question.result') return e.reply ? { reply: redactDisplayDeep(e.reply).value } : {}
     return {}
   }
-  /** INV-7a: when this approval was asked (ms), if this chat asked it lately */
+  /** when this approval was asked (ms), if this chat asked it lately */
   askedAt(requestId: string): number | undefined {
     return this.asked.get(requestId)
   }

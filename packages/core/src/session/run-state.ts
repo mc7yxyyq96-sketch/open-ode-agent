@@ -1,5 +1,5 @@
 /**
- * BL-301a: run checkpoint. A turn leaves a small marker in the session meta (`run`) after every step, and clears it when
+ * run checkpoint. A turn leaves a small marker in the session meta (`run`) after every step, and clears it when
  * the turn ends (done, error, abort). If the process dies mid-turn (app crash, kill, power loss) the marker stays, so the
  * next start can tell "this chat has an unfinished turn" and the history can be repaired: a crash between the assistant
  * message (with tool calls) and the tool results leaves orphan tool calls, which every provider rejects with a 400.
@@ -24,9 +24,9 @@ export interface RunMarker {
   pending: string[]
   /** first words of the prompt, for the "continue" card */
   prompt: string
-  /** BL-301b: the turn ended because the model connection kept failing (the process is fine; the turn is over) */
+  /** the turn ended because the model connection kept failing (the process is fine; the turn is over) */
   cause?: 'model'
-  /** BL-301b: the last connection error, for the card */
+  /** the last connection error, for the card */
   error?: string
 }
 
@@ -40,9 +40,9 @@ export interface InterruptedRun {
   /** tool calls that never got a result */
   pending: Array<{ toolCallId: string; toolName: string }>
   prompt: string
-  /** BL-301b: `crash` = the app stopped mid-turn; `model` = the model connection kept failing and the turn gave up */
+  /** `crash` = the app stopped mid-turn; `model` = the model connection kept failing and the turn gave up */
   cause: 'crash' | 'model'
-  /** BL-301b: the last connection error (cause `model`) */
+  /** the last connection error (cause `model`) */
   error?: string
 }
 
@@ -55,21 +55,21 @@ export const INTERRUPTED_RESULT = 'Error: Interrupted — the app stopped before
 export const INTERRUPTED_NOTE =
   'The previous turn was cut off (the app or the model connection stopped, not the user). Tool calls that had no result were marked as interrupted. Check the current state (files, git status) before repeating any of them, then carry on.'
 
-/** BL-301b: hidden note for the model after a turn that ended because the model connection failed */
+/** hidden note for the model after a turn that ended because the model connection failed */
 export const MODEL_DROPPED_NOTE =
   'The previous turn stopped because the connection to the model kept failing (not the user). Everything done so far is in the history above. Check the current state before repeating anything, then carry on.'
 
 export const RUN_ERROR_MAX = 300
 
 /**
- * SA-04 (idea from dsh-superagent's recovery note; our words): added to the note above when the cut-off turn had already
- * called something that leaves this computer (the BL-355 outbound list: push, e-mail, GitHub, web services, publish,
+ * (idea from dsh-superagent's recovery note; our words): added to the note above when the cut-off turn had already
+ * called something that leaves this computer (the outbound list: push, e-mail, GitHub, web services, publish,
  * ssh / scp, cloud, sending MCP tools), so the model checks before doing it a second time.
  */
 export const RECOVERY_CHECK_NOTE =
   'That turn had already started actions that reach outside this computer (for example a push, a message, a post or a deploy). Before repeating any of them, check the working directory, git status and the remote (or the other side) to see whether it already happened, and never send or publish the same thing twice.'
 
-/** SA-04: did the cut-off turn (from the stored user message `from` on) call a tool that leaves this computer? */
+/** did the cut-off turn (from the stored user message `from` on) call a tool that leaves this computer? */
 export function cutTurnWentOutside(messages: readonly ModelMessage[], from?: number): boolean {
   let start = from ?? -1
   if (start < 0) for (let i = messages.length - 1; i >= 0; i--) if (messages[i]!.role === 'user') { start = i; break }
@@ -157,7 +157,7 @@ export function interruptedRun(
   const me = opts.pid ?? process.pid
   const alive = opts.alive ?? pidAlive
   const run = meta.run
-  // a model-failure marker belongs to a turn that is over, whoever wrote it (BL-301b)
+  // a model-failure marker belongs to a turn that is over, whoever wrote it
   if (run && run.cause !== 'model' && run.pid !== me && alive(run.pid)) return undefined
   const names = new Map(orphanToolCalls(messages).map((c) => [c.toolCallId, c] as const))
   const pending = [...names.values()]
@@ -190,7 +190,7 @@ export function createRunCheckpoint(store: MetaStore, id: string) {
     mark(m: RunMarker | Partial<RunMarker> | undefined) {
       try {
         if (m === undefined) {
-          // BL-301b: a turn the model connection gave up on keeps its marker (cause `model`), so the chat offers "Continue"
+          // a turn the model connection gave up on keeps its marker (cause `model`), so the chat offers "Continue"
           if (cur && failed) store.updateMeta(id, { run: { ...cur, phase: 'model', pending: [], cause: 'model', error: failed.slice(0, RUN_ERROR_MAX), updatedAt: new Date().toISOString() } })
           else if (cur) store.updateMeta(id, { run: undefined })
           cur = failed = undefined
@@ -206,7 +206,7 @@ export function createRunCheckpoint(store: MetaStore, id: string) {
         /* the checkpoint is best effort */
       }
     },
-    /** BL-301b: the model connection gave up for good (retryable error): the turn's end keeps a `model` marker */
+    /** the model connection gave up for good (retryable error): the turn's end keeps a `model` marker */
     fail(message: string) {
       failed = message || 'The model connection failed'
     },
@@ -225,7 +225,7 @@ export function createRunCheckpoint(store: MetaStore, id: string) {
 }
 
 /**
- * BL-301b: "Not now" on the Continue card. Closes the orphan tool calls and clears the marker, so the chat is clean and the
+ * "Not now" on the Continue card. Closes the orphan tool calls and clears the marker, so the chat is clean and the
  * card does not come back. Returns false when there was nothing to repair (or a live process owns the turn).
  */
 export function dismissInterrupted(

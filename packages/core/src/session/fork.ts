@@ -16,11 +16,11 @@ export interface ForkInput {
   newId?: string
   /** title for the new session; default "<source title> (fork)" */
   title?: string
-  /** INV-2e: cut at this stored message instead (mid-turn, before a model reply; `index` = the user message it belongs to) */
+  /** cut at this stored message instead (mid-turn, before a model reply; `index` = the user message it belongs to) */
   at?: number
-  /** INV-2e: false = don't copy checkpoints (the caller copies them with paths moved to the new folder) */
+  /** false = don't copy checkpoints (the caller copies them with paths moved to the new folder) */
   checkpoints?: boolean
-  /** INV-2e: extra `forkedFrom` fields (the step and the new folder) */
+  /** extra `forkedFrom` fields (the step and the new folder) */
   origin?: Pick<NonNullable<SessionMeta['forkedFrom']>, 'step' | 'attempt'>
 }
 
@@ -66,12 +66,12 @@ export function forkSession(o: ForkInput): ForkResult {
     title: o.title ?? `${baseTitle} (fork)`,
     ...(m.mode ? { mode: m.mode } : {}),
     ...(m.thinking ? { thinking: m.thinking } : {}),
-    // BL-184: a copy of a private chat stays private (memory off / kept out of PastChats)
+    // a copy of a private chat stays private (memory off / kept out of PastChats)
     ...(typeof m.memory === 'boolean' ? { memory: m.memory } : {}),
-    // BL-190: the copy keeps this chat's lessons switch too
+    // the copy keeps this chat's lessons switch too
     ...(typeof m.experience === 'boolean' ? { experience: m.experience } : {}),
     ...(m.keepOutOfPastChats ? { keepOutOfPastChats: m.keepOutOfPastChats } : {}),
-    // BL-080b: the copy keeps the plugins picked for this chat (unset = every enabled plugin)
+    // the copy keeps the plugins picked for this chat (unset = every enabled plugin)
     ...(Array.isArray(m.plugins) ? { plugins: [...m.plugins] } : {}),
     ...(Array.isArray(m.sessionRules) && m.sessionRules.length ? { sessionRules: [...m.sessionRules] } : {}),
     forkedFrom: { id: m.id, index, title: m.title, at: now, ...(index < total ? { prompt: userText(src.messages[index]).slice(0, 200) } : {}), ...o.origin },
@@ -91,12 +91,12 @@ export function forkSession(o: ForkInput): ForkResult {
   if (messages.length) o.store.append(meta.id, ...messages)
   const compactions = (m.compactions ?? []).filter((c) => c.index <= cut)
   if (compactions.length) o.store.updateMeta(meta.id, { compactions: structuredClone(compactions) })
-  // BL-238: the copy keeps the lesson chips of the turns it copies
+  // the copy keeps the lesson chips of the turns it copies
   const lessons = lessonsRecordedUpTo(m.lessonsRecorded, cut)
   if (lessons.length) o.store.updateMeta(meta.id, { lessonsRecorded: structuredClone(lessons) })
   const notices = lessonNoticesUpTo(m.lessonNotices, cut)
   if (notices.length) o.store.updateMeta(meta.id, { lessonNotices: structuredClone(notices) })
-  // BL-246: the copied messages keep their "not remembered" tags
+  // the copied messages keep their "not remembered" tags
   const notRem = notRememberedBefore(m.notRemembered, cut)
   if (notRem.length) o.store.updateMeta(meta.id, { notRemembered: structuredClone(notRem) })
   // the model's own limit (named when it refused the source as too long) is a fact about the model, the copy keeps it

@@ -1,5 +1,5 @@
 /**
- * BL-SKILLHUB: pluggable skill-store sources (browse / search / detail / install).
+ * pluggable skill-store sources (browse / search / detail / install).
  * SkillHub (Tencent skillhub.cn) is the first source; more can register later.
  */
 import type { SkillImportPreview } from './library'

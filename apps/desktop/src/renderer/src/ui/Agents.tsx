@@ -9,7 +9,7 @@ import { localizeBrief } from '../lib/core-text'
 import { Md } from './Code'
 import { PlanGraph } from './PlanGraph'
 import { Spinner } from './Tool'
-import { ChildComposer, ChildCrumbs, type ChildTalkProps } from './ChildTalk' // NS-c
+import { ChildComposer, ChildCrumbs, type ChildTalkProps } from './ChildTalk'
 import { useSessionWorkflow, type WorkflowClientLike } from '../lib/workflow'
 import { WorkflowBoard } from './WorkflowBoard'
 
@@ -38,7 +38,7 @@ function StateChip({ state }: { state: AgentState }) {
 function Facts({ r, now, full }: { r: AgentRow; now: number; full?: boolean }) {
   const model = shortModel(r.model)
   const cost = fmtCost(r.costUSD)
-  // BL-094c: an external CLI's tokens and steps aren't ours to count
+  // an external CLI's tokens and steps aren't ours to count
   const ext = isExternalRow(r)
   const tok = ext ? undefined : fmtTokens(r.tokens)
   const calls = ext ? 0 : (r.toolCalls ?? r.steps)
@@ -79,7 +79,7 @@ export function AgentsPanel({
   workflow,
   onWorkflowAction,
 }: {
-  /** BL-115c: agent id → background helper id */
+  /** agent id → background helper id */
   helperOf?: Map<string, string>
   rows: AgentRow[]
   now: number
@@ -88,9 +88,9 @@ export function AgentsPanel({
   loading?: boolean
   /** the session's delegation DAG, when tasks depend on each other */
   plan?: Graph
-  /** BL-051: open Settings → Sub-agents models */
+  /** open Settings → Sub-agents models */
   onModels?(): void
-  /** WF-a: optional explicit client/session/workflow overrides (auto-resolved in desktop app when omitted) */
+  /** optional explicit client/session/workflow overrides (auto-resolved in desktop app when omitted) */
   client?: WorkflowClientLike
   sessionId?: string
   workflow?: WorkflowState | null
@@ -191,7 +191,7 @@ export function AgentTranscript({
   renderItems(items: ChatItem[]): ReactNode
   onBack(): void
   onRefresh(): void
-  /** NS-c: talk to it (steer / wake up / stop) — off for an external CLI's run */
+  /** talk to it (steer / wake up / stop) — off for an external CLI's run */
   talk?: ChildTalkProps
 }) {
   return (

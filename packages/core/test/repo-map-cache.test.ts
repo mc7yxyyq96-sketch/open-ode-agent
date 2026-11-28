@@ -44,7 +44,7 @@ afterEach(async () => {
   fs.rmSync(cacheDir, { recursive: true, force: true })
 })
 
-describe('RepoMap disk cache (BL-070b)', () => {
+describe('RepoMap disk cache', () => {
   it('writes nothing while off', async () => {
     repo()
     const m = await buildRepoMap(dir)
@@ -173,7 +173,7 @@ describe('RepoMap disk cache (BL-070b)', () => {
   })
 })
 
-describe('RepoMap parse workers (BL-070b)', () => {
+describe('RepoMap parse workers', () => {
   const loader = () => import.meta.resolve('tsx')
 
   it('parse job: one entry per item, null for unreadable files', async () => {

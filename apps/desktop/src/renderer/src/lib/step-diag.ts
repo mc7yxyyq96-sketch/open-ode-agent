@@ -1,4 +1,4 @@
-// BL-260: in a step with several edits core checks the files once, after the last edit (BL-072e), and the problems are
+// in a step with several edits core checks the files once, after the last edit, and the problems are
 // appended to that last edit's result only. This links each earlier edit of the step to that check, so its card can
 // mark its own diff rows and list its own file's problems (or say the file came out clean). Pure (no React).
 import type { ChatItem } from '@ode/client'
@@ -26,14 +26,14 @@ export interface StepDiagLink {
   parsed: boolean
   /** a later edit of the step changed the same file: line numbers no longer match this card's diff */
   later: boolean
-  /** BL-261: a MoveFile / RenameSymbol (many files): every file of the check, and the files later edits of the step changed */
+  /** a MoveFile / RenameSymbol (many files): every file of the check, and the files later edits of the step changed */
   all?: DiagFile[]
   laterPaths?: string[]
   /** the files that MoveFile / RenameSymbol touched (normalized) */
   touched?: string[]
 }
 
-/** BL-261: the files a MoveFile / RenameSymbol result touched (where they are now, and where moved ones were) */
+/** the files a MoveFile / RenameSymbol result touched (where they are now, and where moved ones were) */
 function opsPaths(it: ToolLike): string[] {
   const v = parseFileOpsOutput(it.name, splitAutoDiagnostics(it.output).body)
   return v ? v.files.flatMap((f) => [f.path, ...(f.from ? [f.from] : [])]) : []
@@ -64,7 +64,7 @@ export function stepDiagLinks(items: readonly ItemLike[], cwd?: string): Map<str
     // files changed after the one being looked at (newest first): the check card's own file when it succeeded
     const ok = !it.isError && it.status === 'done'
     const laterFiles = new Set<string>(checkPath && ok ? [norm(checkPath, cwd)] : [])
-    // BL-261: the check is itself a MoveFile / RenameSymbol: every file it touched counts as changed later
+    // the check is itself a MoveFile / RenameSymbol: every file it touched counts as changed later
     if (!checkPath && ok) for (const t of opsPaths(it)) laterFiles.add(norm(t, cwd))
     let need = diag.earlier
     for (let j = i - 1; j >= 0 && need > 0; j--) {
@@ -76,7 +76,7 @@ export function stepDiagLinks(items: readonly ItemLike[], cwd?: string): Map<str
       need--
       const p = ONE_FILE.has(e.name) ? filePath(e) : undefined
       if (!p) {
-        // BL-261: a MoveFile / RenameSymbol card marks the files of its tree itself
+        // a MoveFile / RenameSymbol card marks the files of its tree itself
         const touched = opsPaths(e).map((t) => norm(t, cwd))
         out.set(e.id, { checkId: it.id, ...(checkPath ? { checkPath } : {}), diag, parsed: !!files, later: false, ...(files ? { all: files } : {}), laterPaths: [...laterFiles], touched })
         for (const t of touched) laterFiles.add(t)
@@ -98,7 +98,7 @@ export function editsByFile(links: ReadonlyMap<string, StepDiagLink>, checkId: s
   for (const [id, l] of links) {
     if (l.checkId !== checkId) continue
     if (l.file && !out.has(l.file.path)) out.set(l.file.path, id)
-    // BL-261: a MoveFile / RenameSymbol: the listed files of its tree no later edit changed again
+    // a MoveFile / RenameSymbol: the listed files of its tree no later edit changed again
     if (l.all) for (const f of l.all) if (!out.has(f.path) && l.touched?.some((t) => sameFile(f.path, t)) && !l.laterPaths?.some((t) => sameFile(f.path, t))) out.set(f.path, id)
   }
   return out

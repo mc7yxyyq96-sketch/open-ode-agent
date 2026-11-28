@@ -1,6 +1,6 @@
 /**
- * BL-213: permission rules for Windows shells. On Windows without Git Bash the Bash tool runs commands in
- * Windows PowerShell (BL-209), and goal checks run in cmd.exe. Their syntax is not bash: in PowerShell `\` is a
+ * permission rules for Windows shells. On Windows without Git Bash the Bash tool runs commands in
+ * Windows PowerShell, and goal checks run in cmd.exe. Their syntax is not bash: in PowerShell `\` is a
  * plain path character and the backtick is the escape, `{ … }` script blocks and `$( … )` / `@( … )` hold more
  * commands, `&` at the start is the call operator, and command names are case-insensitive with many aliases
  * (`rm`, `del`, `ri` are all Remove-Item). The bash splitter got these wrong: every backslash path or backtick
@@ -290,7 +290,7 @@ const isParam = (w: string, full: string, min = 1) => {
 }
 
 /**
- * BL-213: the built-in safety checks for PowerShell / cmd commands (they always ask, like `sudo` or `rm -rf` in
+ * the built-in safety checks for PowerShell / cmd commands (they always ask, like `sudo` or `rm -rf` in
  * bash). `subs` are the split commands, `whole` the full line. Returns the reason, or null.
  */
 export function windowsSafetyCheck(subs: string[], whole: string, shell: Exclude<CommandShell, 'bash'>): string | null {

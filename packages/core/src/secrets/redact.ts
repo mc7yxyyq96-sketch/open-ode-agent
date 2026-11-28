@@ -1,5 +1,5 @@
 /**
- * BL-097: secret redaction for logs, transcripts and exports.
+ * secret redaction for logs, transcripts and exports.
  *
  * Two layers:
  * - exact values: the user's real keys (secret-looking environment variables, keys handed to the server by the
@@ -74,7 +74,7 @@ export function registerSecret(value: string | undefined | null): void {
   if (v && v.length >= MIN_SECRET_LENGTH && !registered.has(v)) (registered.add(v), changed.forEach((f) => f()))
 }
 
-// INV-7j: told when a new value is registered (never which one) — the desktop's secret hints are reloaded right away
+// told when a new value is registered (never which one) — the desktop's secret hints are reloaded right away
 const changed = new Set<() => void>()
 export function onSecretsChanged(f: () => void): () => void {
   changed.add(f)
@@ -99,11 +99,11 @@ function knownValues(env: NodeJS.ProcessEnv | undefined): string[] {
   return [...new Set([...registered, ...envValues])].sort((a, b) => b.length - a.length)
 }
 
-/** INV-7i: the exact values every redaction hides (registered key-vault values + secret env values). Server-side only:
+/** the exact values every redaction hides (registered key-vault values + secret env values). Server-side only:
  * the desktop gets salted hashes of these (`/api/secret-hints`), never the values. */
 export const knownSecretValues = (env?: NodeJS.ProcessEnv): string[] => knownValues(env)
 
-/** INV-7i: only well-known key formats (no `NAME=value` guess, no address hiding) — for prose and code a person reads,
+/** only well-known key formats (no `NAME=value` guess, no address hiding) — for prose and code a person reads,
  * where a guess would change ordinary code (`token: getToken()`). */
 export function redactKeyFormats(text: string): string {
   if (!text) return text

@@ -1,4 +1,4 @@
-// BL-054b: vision relay — the transcript row for a relay pass and the Settings card that picks the relay model.
+// vision relay — the transcript row for a relay pass and the Settings card that picks the relay model.
 import type { AgentClient, ChatItem } from '@ode/client'
 import { CircleAlert, ScanText } from 'lucide-react'
 import { useState } from 'react'

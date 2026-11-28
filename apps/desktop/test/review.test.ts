@@ -36,7 +36,7 @@ describe('reviewPoints', () => {
   })
 })
 
-describe('changedPaths (BL-072d)', () => {
+describe('changedPaths', () => {
   it('lists every file a rename or move touched, both sides of a move', () => {
     const out = "Moved src/cart.ts → src/shop/cart.ts; updated 3 import edits in 2 files (tsserver)\n\nsrc/cart.ts → src/shop/cart.ts (moved, 2 edits)\n   1 - import { a } from './price'\n   1 + import { a } from '../price'\n\nsrc/main.ts (1 edit)\n   1 - x\n   1 + y\n\nsrc/old.ts (deleted)\n\nsrc/n.md (new file, 0 lines)"
     expect(changedPaths('MoveFile', { from: 'src/cart.ts' }, out)).toEqual(['src/cart.ts', 'src/shop/cart.ts', 'src/main.ts', 'src/old.ts', 'src/n.md'])

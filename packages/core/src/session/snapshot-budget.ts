@@ -1,5 +1,5 @@
 /**
- * INV-2g 「时光倒流」 slice 7: storage caps for the rewind snapshots. Checkpoints, step records and restore points share
+ * 「时光倒流」 storage caps for the rewind snapshots. Checkpoints, step records and restore points share
  * content-addressed blobs; this keeps them under a per-chat and a global budget and drops restore points past an age cap.
  * Only checkpoint *records* are removed (oldest first: restore points before message checkpoints, the newest message of
  * a chat always stays); a blob goes only when no record points at it any more (the store's own prune), and files on

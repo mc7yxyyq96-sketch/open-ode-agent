@@ -1,5 +1,5 @@
 /**
- * Sidebar icon rail (BL-102d). In a window too small for the full sidebar, a 320px side panel and a
+ * Sidebar icon rail. In a window too small for the full sidebar, a 320px side panel and a
  * 440px chat column (under ~1024px with a panel open, under ~760px without), the sidebar folds to a
  * 56px rail on its own: brand, New session, Open folder, Search, one monogram per recent session
  * (with its status dot) and the footer icons. The chat gets the 208px back.
@@ -83,7 +83,7 @@ export function railLabel(s: { title?: string; project: string; status?: string;
 
 
 /**
- * BL-212: the sidebar footer folds its least-used icons into a "More" menu when they don't fit:
+ * the sidebar footer folds its least-used icons into a "More" menu when they don't fit:
  * across the 264px full sidebar (8 icons + the version button overflowed it) and down the rail in a
  * short window (the icons used to squeeze the session list to nothing and push Expand off-screen).
  */

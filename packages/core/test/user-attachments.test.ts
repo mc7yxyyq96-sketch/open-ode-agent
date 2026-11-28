@@ -55,7 +55,7 @@ beforeEach(() => {
 
 const userMsg = (text: string, images: ToolImage[]): ModelMessage => ({ role: 'user', content: [{ type: 'text', text, providerOptions: { agent: { images } } }] }) as any
 
-describe('user image attachments (BL-054)', () => {
+describe('user image attachments', () => {
   it('sniffs the type from the bytes', () => {
     expect(sniffImageType(png(2, 2))).toBe('image/png')
     expect(sniffImageType(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]))).toBe('image/jpeg')
@@ -123,7 +123,7 @@ describe('user image attachments (BL-054)', () => {
     expect(report.attached).toBe(0)
   })
 
-  it('BL-105: notes and file parts use the original name the user attached, not the stored file name', () => {
+  it('notes and file parts use the original name the user attached, not the stored file name', () => {
     const f = path.join(dir, 'mvx1-abc.png')
     fs.writeFileSync(f, png(4, 3))
     const img = { path: f, mediaType: 'image/png', width: 4, height: 3, name: 'login [error].png' } as ToolImage

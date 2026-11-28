@@ -29,7 +29,7 @@ const res = (
   settingsFile: '/home/me/.ode/settings.json',
 })
 
-describe('sandbox chip (BL-091b)', () => {
+describe('sandbox chip', () => {
   it('names the mode, network and broken setups', () => {
     expect(sandboxChip(undefined)).toBeUndefined()
     expect(sandboxChip(res())).toMatchObject({ label: 'Sandboxed', tone: 'on' })
@@ -64,7 +64,7 @@ describe('sandbox chip (BL-091b)', () => {
   })
 })
 
-describe('Settings → Sandbox helpers (BL-091b)', () => {
+describe('Settings → Sandbox helpers', () => {
   it('backend status: ready, unverified, or broken with a copyable fix', () => {
     expect(backendStatus(res().support)).toMatchObject({ tone: 'ok', title: 'bubblewrap is ready', detail: '/usr/bin/bwrap' })
     expect(backendStatus({ available: true, backend: 'seatbelt', unverified: true })).toMatchObject({ tone: 'warn', detail: 'not verified on this platform yet' })
@@ -100,7 +100,7 @@ describe('Settings → Sandbox helpers (BL-091b)', () => {
   })
 })
 
-describe('"outside the sandbox" approvals (BL-091b)', () => {
+describe('"outside the sandbox" approvals', () => {
   it('the live request carries the agent’s reason; it is an allow-once escalation', () => {
     let st = emptyState()
     st = applyEvent(st, { type: 'tool.call', toolCallId: 't1', name: 'Bash', input: { command: 'touch ../x', outside_sandbox: 'write next to the repo' } } as any)
@@ -128,7 +128,7 @@ describe('"outside the sandbox" approvals (BL-091b)', () => {
   })
 })
 
-describe('sandbox on by default (BL-091c)', () => {
+describe('sandbox on by default', () => {
   const broken = { mode: 'full' as const, reason: 'bubblewrap (bwrap) is not installed', fix: 'Install it: sudo apt install bubblewrap · sudo dnf install bubblewrap' }
 
   it('default vs your choice', () => {

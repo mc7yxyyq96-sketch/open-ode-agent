@@ -1,4 +1,4 @@
-// SA-17: desktop side of the risk switches. One small store (the list from the computer, the dialog that is open, the
+// desktop side of the risk switches. One small store (the list from the computer, the dialog that is open, the
 // panel) so App.tsx only renders <RiskSwitchesHost> and calls ensureRiskSwitch() before picking Full access.
 import type { AgentClient } from '@ode/client'
 import type { RiskSwitchEntry, RiskSwitchesResponse } from '@ode/server'

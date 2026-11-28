@@ -1,4 +1,4 @@
-// BL-189: open an earlier chat from its past-chat card — chat rows (recap cards, search hits, an opened chat) and the
+// open an earlier chat from its past-chat card — chat rows (recap cards, search hits, an opened chat) and the
 // Settings → Memory preview; the "by a command" chip; the wider preview; short ids resolved against the chat list
 // @vitest-environment jsdom
 import type { MemoryResponse, PastChatsRecentResponse, PastChatsResponse } from '@ode/server'
@@ -41,7 +41,7 @@ const rows = () =>
     createElement(ToolRow, { key: 4, t: { id: 'd', name: 'PastChats', status: 'done', input: { open: '3f9a1c27' }, output: READ } as any, cwd: CWD }),
   ])
 
-describe('short chat ids → the chat to open (BL-189)', () => {
+describe('short chat ids → the chat to open', () => {
   const list = [{ id: '8b2d6e40-1a3f-4e5c-8d9b-2c7f0a1e3b22' }, { id: '8b2d6e41-0000-4000-8000-000000000000' }, { id: '3f9a1c27-5b2e-4c1d-9a7e-0d4c1e2b7a11' }]
   it('resolves unique prefixes and full ids; says when a chat is gone or the prefix is shared', () => {
     expect(resolvePastChatId('3f9a1c27', list)).toEqual({ id: '3f9a1c27-5b2e-4c1d-9a7e-0d4c1e2b7a11' })
@@ -55,7 +55,7 @@ describe('short chat ids → the chat to open (BL-189)', () => {
   })
 })
 
-describe('"Open" on past-chat cards in the chat (BL-189)', () => {
+describe('"Open" on past-chat cards in the chat', () => {
   it('recap cards, search hits and an opened chat get an Open button that opens that chat', async () => {
     const open = vi.fn()
     const u = await render(createElement(PastChatOpenContext.Provider, { value: open }, rows()))
@@ -130,7 +130,7 @@ const typeInto = async (input: HTMLInputElement, v: string) => {
   await act(async () => void (await new Promise((r) => setTimeout(r, 20))))
 }
 
-describe('Settings → Memory preview: open a chat, wider preview (BL-189)', () => {
+describe('Settings → Memory preview: open a chat, wider preview', () => {
   it('Recent and Search cards open the chat with its full id; the preview spans the whole row', async () => {
     const client = fakeClient()
     const onOpenSession = vi.fn()

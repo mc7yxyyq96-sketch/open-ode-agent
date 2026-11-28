@@ -1,4 +1,4 @@
-// BL-252: the memory / lesson secret check also understands Chinese ("密码是 …", "令牌：…", "部署令牌 <token>").
+// the memory / lesson secret check also understands Chinese ("密码是 …", "令牌：…", "部署令牌 <token>").
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -54,7 +54,7 @@ const fine = [
   '令牌是 $GITHUB_TOKEN（从环境变量读）',
 ]
 
-describe('BL-252 Chinese secret words', () => {
+describe('Chinese secret words', () => {
   for (const [s, why] of secrets) it(`refuses: ${s}`, () => expect(memorySecretReason(s)).toMatch(why))
   for (const s of fine) it(`allows: ${s}`, () => expect(memorySecretReason(s)).toBeUndefined())
 

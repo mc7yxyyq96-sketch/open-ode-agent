@@ -4,7 +4,7 @@ import path from 'node:path'
 import { generateText, type LanguageModel } from 'ai'
 
 /**
- * Local git service for the Git panel (BL-040): status, stage/unstage, per-file diff, commit and an
+ * Local git service for the Git panel: status, stage/unstage, per-file diff, commit and an
  * AI-drafted commit message. Git always runs with an argv array (never a shell), with prompts and
  * optional locks off. There is deliberately no push, pull, reset or discard here.
  */
@@ -52,7 +52,7 @@ export type GitErrorCode =
   | 'empty-message'
   | 'conflicts'
   | 'failed'
-  // worktrees (BL-042)
+  // worktrees
   | 'not-found'
   | 'no-commits'
   | 'dirty'

@@ -1,4 +1,4 @@
-/* BL-270c: Auto-review row on the Permissions panel (tokens only) */
+/* Auto-review row on the Permissions panel (tokens only) */
 .chat-review {
   display: flex;
   flex-direction: column;

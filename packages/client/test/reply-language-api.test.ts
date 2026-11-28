@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-112: the agent replies in the interface language (no network: DeepSeek over a fake fetch that records the prompt)
+// the agent replies in the interface language (no network: DeepSeek over a fake fetch that records the prompt)
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -55,7 +55,7 @@ async function turn(c: AgentClient, id: string, text: string) {
   await done
 }
 
-describe('BL-112 reply language API', () => {
+describe('reply language API', () => {
   it('defaults to auto with no hint; the reported interface language turns it on for live sessions', async () => {
     const fake = fakeDeepSeek()
     const c = await boot(fake.fetch)

@@ -1,4 +1,4 @@
-// session detail, rewind, fork, model choices, permissions, jobs (BL-342: split out of protocol.ts; types only, re-exported by protocol.ts)
+// session detail, rewind, fork, model choices, permissions, jobs (split out of protocol.ts; types only, re-exported by protocol.ts)
 import type { CommandExplanation, CommandShell, AuditSummary, PermissionAuditEntry, JobInfo, HelperInfo, PermissionMode, ProviderId, QuestionReply, Session, SessionMeta, ThinkingLevel, InterruptedRun } from '@ode/core'
 import type { QueueItem } from './protocol-chat'
 
@@ -13,7 +13,7 @@ export interface SessionDetail {
   queue: QueueItem[]
   /** background shell jobs (Bash run_in_background), newest last */
   jobs: JobInfo[]
-  /** BL-115c: background helpers (Task run_in_background), oldest first */
+  /** background helpers (Task run_in_background), oldest first */
   helpers?: HelperInfo[]
   /** context size and window (present once the session has been built) */
   context?: { tokens: number; window: number; threshold: number }
@@ -21,23 +21,23 @@ export interface SessionDetail {
   usage?: { inputTokens: number; outputTokens: number; cacheReadTokens: number; costUSD: number }
   /** the model gets tool images (screenshots) as pictures; false = text-only, it gets the file paths */
   vision?: boolean
-  /** BL-054b: text-only model with a vision relay: images are described by this model first */
+  /** text-only model with a vision relay: images are described by this model first */
   visionRelay?: string
-  /** BL-082: saved memories + Remember tool are on for this session */
+  /** saved memories + Remember tool are on for this session */
   memory?: boolean
-  /** BL-082: set when the session overrides the memory.enabled setting */
+  /** set when the session overrides the memory.enabled setting */
   memoryOverride?: boolean
-  /** BL-190: learned lessons (approved experience + ProposeExperience) are on for this session (needs memory on) */
+  /** learned lessons (approved experience + ProposeExperience) are on for this session (needs memory on) */
   experience?: boolean
-  /** BL-190: set when the session overrides the experience.enabled setting */
+  /** set when the session overrides the experience.enabled setting */
   experienceOverride?: boolean
-  /** BL-190: lessons would be on, but memory is off in this chat, so they are off too */
+  /** lessons would be on, but memory is off in this chat, so they are off too */
   experienceBlockedByMemory?: boolean
-  /** BL-193: the memory.enabled / experience.enabled settings a chat without its own switch follows */
+  /** the memory.enabled / experience.enabled settings a chat without its own switch follows */
   learningSettings?: { memory: boolean; experience: boolean }
-  /** BL-202: memory / lessons were switched while a turn runs; the agent picks it up before its next step */
+  /** memory / lessons were switched while a turn runs; the agent picks it up before its next step */
   learningPending?: boolean
-  /** BL-301b: the last turn was cut off by a crash / quit (nobody runs it now); the desktop shows a "Continue" card */
+  /** the last turn was cut off by a crash / quit (nobody runs it now); the desktop shows a "Continue" card */
   interrupted?: InterruptedRun
 }
 
@@ -56,7 +56,7 @@ export interface ForkBody {
   index?: number
   title?: string
 }
-/** BL-061b take-over: hand a built-in browser tab to a session, or take it back with `session: null` */
+/** take-over: hand a built-in browser tab to a session, or take it back with `session: null` */
 export interface BrowserOwnerBody {
   session: string | null
 }
@@ -87,16 +87,16 @@ export interface CreateSessionBody {
   thinking?: ThinkingLevel
   /** run the session in a new task worktree of the repo at `cwd` (`name` labels it and names the branch) */
   worktree?: { name?: string; base?: string }
-  /** BL-080b: only these installed plugins (names) for this session; unset = every enabled plugin for the workspace */
+  /** only these installed plugins (names) for this session; unset = every enabled plugin for the workspace */
   plugins?: string[]
-  /** BL-082: memory on/off for this session (unset = the memory.enabled setting) */
+  /** memory on/off for this session (unset = the memory.enabled setting) */
   memory?: boolean
-  /** BL-190: learned lessons on/off for this session (unset = the experience.enabled setting) */
+  /** learned lessons on/off for this session (unset = the experience.enabled setting) */
   experience?: boolean
 }
 
 
-/** BL-146: one model that may be picked, with the thinking levels it accepts (empty = no thinking control) */
+/** one model that may be picked, with the thinking levels it accepts (empty = no thinking control) */
 export interface ModelChoiceModel {
   id: string
   thinking: ThinkingLevel[]
@@ -105,12 +105,12 @@ export interface ModelChoiceModel {
   description?: string
   badge?: string
   thinkingDefault?: ThinkingLevel
-  /** BL-148: list price in CNY per 1M tokens (off-peak); unset = not known (most connections) */
+  /** list price in CNY per 1M tokens (off-peak); unset = not known (most connections) */
   price?: { inCny: number; cachedInCny: number; outCny: number }
-  /** BL-148: costs nothing (the mock / test model) */
+  /** costs nothing (the mock / test model) */
   free?: boolean
 }
-/** BL-146: a provider this computer can use right now (key set / connection on) and its enabled models */
+/** a provider this computer can use right now (key set / connection on) and its enabled models */
 export interface ModelChoice {
   provider: string
   /** saved connection name, if any (clients name built-ins themselves) */
@@ -118,13 +118,13 @@ export interface ModelChoice {
   defaultModel: string
   models: ModelChoiceModel[]
 }
-/** BL-146: what may be picked — no key names, folders or connection details */
+/** what may be picked — no key names, folders or connection details */
 export interface ModelChoicesResponse {
   choices: ModelChoice[]
   /** what a new chat gets when nothing is picked */
   defaultProvider?: string
   defaultModel?: string
-  /** BL-148: DeepSeek peak hours right now — listed DeepSeek prices are doubled */
+  /** DeepSeek peak hours right now — listed DeepSeek prices are doubled */
   peakNow?: boolean
 }
 
@@ -140,13 +140,13 @@ export interface UpdateSessionBody {
   pinned?: boolean
   /** move to / out of "Archived" (clears pinned); allowed while a turn runs */
   archived?: boolean
-  /** BL-080d: only these installed plugins from the next turn on; null = every enabled plugin (409 during a turn) */
+  /** only these installed plugins from the next turn on; null = every enabled plugin (409 during a turn) */
   plugins?: string[] | null
-  /** BL-082: memory on/off for this session; null = follow the memory.enabled setting (409 during a turn) */
+  /** memory on/off for this session; null = follow the memory.enabled setting (409 during a turn) */
   memory?: boolean | null
-  /** BL-190: learned lessons on/off for this session; null = follow the experience.enabled setting (409 during a turn) */
+  /** learned lessons on/off for this session; null = follow the experience.enabled setting (409 during a turn) */
   experience?: boolean | null
-  /** BL-184: true = other chats' PastChats never search or open this chat; false = it may be found again (allowed while a turn runs) */
+  /** true = other chats' PastChats never search or open this chat; false = it may be found again (allowed while a turn runs) */
   keepOutOfPastChats?: boolean
 }
 
@@ -157,20 +157,20 @@ export interface ExportResponse {
   filename: string
   mimeType: string
   content: string
-  /** BL-097b: secrets hidden in `content` */
+  /** secrets hidden in `content` */
   redacted: number
 }
 
-/** BL-097: GET /api/sessions/:id/permissions — the session's permission audit trail (sub-agents included), oldest first */
+/** GET /api/sessions/:id/permissions — the session's permission audit trail (sub-agents included), oldest first */
 export interface PermissionAuditResponse {
   sessionId: string
   entries: PermissionAuditEntry[]
   summary: AuditSummary
-  /** BL-234: older decisions of this session not sent (ask again with `?until=` the oldest one's time) */
+  /** older decisions of this session not sent (ask again with `?until=` the oldest one's time) */
   earlier?: number
 }
 
-/** BL-227: one chat named in GET /api/permissions (title from the session store; `missing` when it was deleted) */
+/** one chat named in GET /api/permissions (title from the session store; `missing` when it was deleted) */
 export interface PermissionAuditChat {
   id: string
   title?: string
@@ -178,26 +178,26 @@ export interface PermissionAuditChat {
   missing?: boolean
 }
 
-/** BL-227: GET /api/permissions?limit= — the permission audit trail of every chat, oldest first */
+/** GET /api/permissions?limit= — the permission audit trail of every chat, oldest first */
 export interface PermissionAuditAllResponse {
   entries: PermissionAuditEntry[]
   summary: AuditSummary
   chats: PermissionAuditChat[]
-  /** BL-234: older decisions not sent (ask again with `?until=` the oldest one's time) */
+  /** older decisions not sent (ask again with `?until=` the oldest one's time) */
   earlier?: number
 }
 
-/** BL-214: where a permission rule comes from */
+/** where a permission rule comes from */
 export type PermissionRuleSource = 'user' | 'project' | 'local' | 'session'
 
-/** BL-214: one rule in force for a session */
+/** one rule in force for a session */
 export interface PermissionRuleEntry {
   list: 'allow' | 'ask' | 'deny'
   rule: string
   source: PermissionRuleSource
 }
 
-/** BL-214: GET /api/sessions/:id/permissions/rules — the rules in force for this chat (settings files + "don't ask again" + bot) */
+/** GET /api/sessions/:id/permissions/rules — the rules in force for this chat (settings files + "don't ask again" + bot) */
 export interface PermissionRulesResponse {
   sessionId: string
   mode: PermissionMode
@@ -208,17 +208,17 @@ export interface PermissionRulesResponse {
   files: Array<{ source: 'user' | 'project' | 'local'; path: string; exists: boolean }>
   /** commands must be approved one by one (the chosen sandbox can't start here) */
   execApproval?: string
-  /** BL-218: a settings file whose rules can't be used now (`kept`: the chat keeps the rules it had before) */
+  /** a settings file whose rules can't be used now (`kept`: the chat keeps the rules it had before) */
   rulesError?: PermissionRulesError
 }
 
-/** BL-218: a rule in one of the lists (no source) */
+/** a rule in one of the lists (no source) */
 export interface PermissionRuleListed {
   list: 'allow' | 'ask' | 'deny'
   rule: string
 }
 
-/** BL-218: why a settings file's permission rules can't be used (bad JSON, a bad rule) */
+/** why a settings file's permission rules can't be used (bad JSON, a bad rule) */
 export interface PermissionRulesError {
   file: string
   message: string
@@ -227,14 +227,14 @@ export interface PermissionRulesError {
   kept?: boolean
 }
 
-/** BL-216: a rule to add or take out, and where it lives ("session" = only this chat, until it closes) */
+/** a rule to add or take out, and where it lives ("session" = only this chat, until it closes) */
 export interface PermissionRuleRef {
   list: 'allow' | 'ask' | 'deny'
   rule: string
   source: 'user' | 'project' | 'local' | 'session'
 }
 
-/** BL-216: POST /api/sessions/:id/permissions/rules/change — remove and/or add one rule; answers with fresh rules. */
+/** POST /api/sessions/:id/permissions/rules/change — remove and/or add one rule; answers with fresh rules. */
 export interface PermissionRuleChangeBody {
   remove?: PermissionRuleRef
   add?: PermissionRuleRef
@@ -247,14 +247,14 @@ export interface PermissionRuleChangeResponse extends PermissionRulesResponse {
   wrote: string[]
 }
 
-/** BL-214: POST /api/sessions/:id/permissions/check — what would happen if the agent ran `command` now (nothing is run) */
+/** POST /api/sessions/:id/permissions/check — what would happen if the agent ran `command` now (nothing is run) */
 export interface PermissionCheckBody {
   /**
-   * a shell command, or (BL-217) a tool call: `Edit(src/app.ts)`, `Read(.env)`, `WebFetch(https://…)` or just the
+   * a shell command, or a tool call: `Edit(src/app.ts)`, `Read(.env)`, `WebFetch(https://…)` or just the
    * address, `mcp__server__tool`. The answer's explanation.call is set for tool calls.
    */
   command: string
-  /** BL-217: check this tool instead of reading `command` (then `command` is its target: a path, address or command) */
+  /** check this tool instead of reading `command` (then `command` is its target: a path, address or command) */
   tool?: string
   /** default: the shell commands run in on this computer */
   shell?: CommandShell
@@ -272,15 +272,15 @@ export interface PermissionAnswerBody {
   decision: 'approve' | 'approve_always' | 'deny'
   message?: string
   /**
-   * BL-280: where an "always" rule is kept — this chat (session, the default), this project (project / local) or
+   * where an "always" rule is kept — this chat (session, the default), this project (project / local) or
    * every project (user). A rule that can't be saved there stays in this chat.
    */
   scope?: 'session' | 'project' | 'local' | 'user'
-  edit?: { body: string } // INV-7d: approve an outbound draft with this text (only drafts; core answerProblem checks it)
+  edit?: { body: string } // approve an outbound draft with this text (only drafts; core answerProblem checks it)
 }
 
 /**
- * BL-220: answering an approval / question that was answered a moment ago (a double tap, or two windows
+ * answering an approval / question that was answered a moment ago (a double tap, or two windows
  * answering together) → 409 with `code: 'already_answered'` and what the answer was, instead of a bare 404.
  */
 export interface AlreadyAnsweredResponse {

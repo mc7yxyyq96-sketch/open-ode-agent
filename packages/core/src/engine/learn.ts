@@ -1,4 +1,4 @@
-// BL-340b: memory / lessons (experience) state of one session, moved out of the `createSession` closure.
+// memory / lessons (experience) state of one session, moved out of the `createSession` closure.
 // No behavior change: the code is the same, only the `let` variables became fields of one object.
 import { createProjectMemoryTurn } from '../memory/project-auto'
 import { diffMemorySnapshots, memorySnapshot, recordMemorySessionChange, type MemorySnapshot } from '../memory/session-diff'
@@ -11,7 +11,7 @@ import { type LessonNoticeEntry, withLessonNotice, withLessonsRecorded, type Ses
 import type { AgentTool, ToolRegistry } from '../tools'
 import type { SessionOptions } from './types'
 
-/** BL-198: lessons in the prompt that changed since it was built */
+/** lessons in the prompt that changed since it was built */
 export type ExpChange = { id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }
 export type MemChange = { id: string; text: string; scope: 'user' | 'project'; change: 'added' | 'edited' | 'forgotten' | 'removed' }
 type NoticeInput = LessonNoticeEntry extends infer E ? (E extends LessonNoticeEntry ? Omit<E, 'index' | 'at'> : never) : never
@@ -35,7 +35,7 @@ export interface LearnDeps {
 }
 
 /**
- * BL-082 / BL-083 / BL-196..202: long-term memory and the experience store for one session.
+ * ..202: long-term memory and the experience store for one session.
  * Memory / lessons can be switched for this chat while a turn runs (`setLearning`); the switch is applied before the
  * agent's next step. Project memories belong to the main checkout, also from a worktree.
  */
@@ -48,39 +48,39 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
   const memHome = o.home ?? os.homedir()
   const memProject = o.worktree?.root ?? o.cwd
   const projectTurn = createProjectMemoryTurn(o.cwd, memProject)
-  /** BL-330b: memory.json at turn start, compared at turn end for the per-chat change log */
+  /** memory.json at turn start, compared at turn end for the per-chat change log */
   let turnSnapshot: MemorySnapshot | undefined
   const memSpace: MemorySpace | undefined = 'coding'
-  /** BL-202: the memory / lesson tools this session registered itself (hidden from the model while switched off) */
+  /** the memory / lesson tools this session registered itself (hidden from the model while switched off) */
   const memToolNames = new Set<string>()
   const expToolNames = new Set<string>()
   let memoryShown = ''
-  /** BL-200: memories in the prompt now (id → text/scope), every memory id that applied, and memory.json's stamp when it was built */
+  /** memories in the prompt now (id → text/scope), every memory id that applied, and memory.json's stamp when it was built */
   let memShownMap = new Map<string, { text: string; scope: 'user' | 'project' }>()
   let memAllIds = new Set<string>()
   let memStamp = ''
   const memFileStamp = () => stampOf(memoryFile(memHome))
-  // BL-083: experience store (lessons staged during a turn become evidence only when it ends well)
+  // experience store (lessons staged during a turn become evidence only when it ends well)
   let experienceOn = memoryOn && expWanted
   const expStage: ExperienceStage = { proposals: [] }
-  /** BL-202: a memory / lessons switch asked for while a turn runs, applied before the next step */
+  /** a memory / lessons switch asked for while a turn runs, applied before the next step */
   let learnSwitchPending = false
-  /** BL-352b: the user's profile document (every chat and bot while memory is on) */
+  /** the user's profile document (every chat and bot while memory is on) */
   const profileText = () => (memoryOn ? readProfile(memHome).text : '')
   let profileShown = ''
   const memoryItems = () => (memoryOn ? memoriesFor(memHome, memProject, memSpace) : [])
   const experienceRules = () => (experienceOn ? activeRulesFor(memHome, memProject) : [])
   let expShown = ''
-  // BL-196: retired rules with a reason are named in the prompt so the agent doesn't bring them back
+  // retired rules with a reason are named in the prompt so the agent doesn't bring them back
   const experienceRetired = () => (experienceOn ? retiredRulesFor(memHome, memProject) : [])
-  /** BL-198: the retired/deleted list also changes when only a reason is added */
+  /** the retired/deleted list also changes when only a reason is added */
   const expRetiredKey = (items: ReturnType<typeof experienceRetired>) => items.map((m) => `${m.id}:${m.updatedAt}:${m.why.reason ?? ''}`).join('|')
   let expRetiredShown = ''
-  /** BL-198: rules in the prompt now (id → title, updatedAt) and the experience file's stamp when it was built */
+  /** rules in the prompt now (id → title, updatedAt) and the experience file's stamp when it was built */
   let expShownRules = new Map<string, { title: string; updatedAt: string }>()
   let expStamp = ''
   const expFileStamp = () => stampOf(experienceFile(memHome))
-  /** BL-196/198: active rules this turn's prompt carried (their outcome is noted at the end); follows a mid-turn refresh */
+  /** active rules this turn's prompt carried (their outcome is noted at the end); follows a mid-turn refresh */
   let turnRules: string[] = []
 
   const registerTools = () => {
@@ -91,11 +91,11 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     }
     if (!memoryOn) return
     if (!registry.get(REMEMBER_TOOL)) add(memToolNames, createRememberTool({ home: memHome, cwd: memProject, sessionId: id, ...(memSpace ? { space: memSpace } : {}) }))
-    // BL-115a: Recall searches every memory that applies here (the prompt shows only pinned + most useful when there are many)
+    // Recall searches every memory that applies here (the prompt shows only pinned + most useful when there are many)
     if (!registry.get(RECALL_TOOL)) add(memToolNames, createRecallTool({ home: memHome, cwd: memProject, ...(memSpace ? { space: memSpace } : {}) }))
-    // BL-182: episodic recall over earlier chats (top-level chats only; this chat and memory-off chats are left out)
+    // episodic recall over earlier chats (top-level chats only; this chat and memory-off chats are left out)
     if (o.pastChats !== false && !registry.get(PAST_CHATS_TOOL)) add(memToolNames, createPastChatsTool({ store, cwd: memProject, sessionId: id }))
-    // BL-083: lessons follow memory
+    // lessons follow memory
     if (experienceOn && !registry.get(PROPOSE_EXPERIENCE_TOOL)) add(expToolNames, createProposeExperienceTool({ stage: expStage, home: memHome, cwd: memProject }))
   }
   registerTools()
@@ -128,7 +128,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
   }
 
   /**
-   * BL-200: memories the user added / edited / forgot (app, phone, terminal, another chat) since the prompt was built.
+   * memories the user added / edited / forgot (app, phone, terminal, another chat) since the prompt was built.
    * Only what changes the prompt counts; memories this chat's own Remember saved are left out (the agent already knows
    * them; they join the prompt at the next message as before), so they never force a mid-turn rebuild.
    */
@@ -164,7 +164,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     return out
   }
 
-  /** BL-242: keep a retired / changed-lesson row with the chat so reopening it shows it where it happened; BL-244: and the memories-changed / switched rows */
+  /** keep a retired / changed-lesson row with the chat so reopening it shows it where it happened; and the memories-changed / switched rows */
   function saveLessonNotice(n: NoticeInput) {
     try {
       const cur = store.get(id)
@@ -175,7 +175,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
   }
 
   /**
-   * BL-202: apply a memory / lessons switch asked for with `setLearning` (undefined = nothing moved). Tools are added the
+   * apply a memory / lessons switch asked for with `setLearning` (undefined = nothing moved). Tools are added the
    * first time memory / lessons come on; switched off they stay registered but are hidden from the model and refused.
    */
   function applySwitch(): { changed: Array<'memory' | 'experience'> } | undefined {
@@ -238,7 +238,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
       profileShown = profileText()
       return { items, rules, retired, profile: profileShown }
     },
-    /** BL-082: memories saved since the prompt was built apply from the next turn */
+    /** memories saved since the prompt was built apply from the next turn */
     promptStale: () => (memoryOn && (memoryKey(memoryItems()) !== memoryShown || profileText() !== profileShown)) || (experienceOn && (expKey(experienceRules()) !== expShown || expRetiredKey(experienceRetired()) !== expRetiredShown)),
     /** start of a turn: staged lessons are cleared and the rules the prompt carries are noted as used */
     startTurn() {
@@ -260,7 +260,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
       }
     },
     /**
-     * BL-198/200: lessons or memories changed while a turn runs (the user retired / deleted / edited / approved a lesson,
+     * lessons or memories changed while a turn runs (the user retired / deleted / edited / approved a lesson,
      * or added / edited / forgot a memory, in the app, the phone or the terminal): the prompt is rebuilt once before the
      * next step (`rebuild`), so the agent follows the new set right away instead of at the next message. Cheap when
      * nothing changed (one stat each of experience.json and memory.json).
@@ -337,7 +337,7 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
             const rec = recordSuccessfulRun(memHome, { sessionId: id, cwd: memProject, proposals: staged })
             const items = rec.filter((r) => !r.repeat).map((r) => ({ id: r.item.id, kind: r.item.kind, title: r.item.title, status: r.item.status, runs: experienceRuns(r.item), ready: experienceReady(r.item), created: r.created }))
             if (items.length) {
-              // BL-238: keep the chip with the chat so reopening it (computer or phone) shows it where the turn ended
+              // keep the chip with the chat so reopening it (computer or phone) shows it where the turn ended
               try {
                 const cur = store.get(id)
                 if (cur) store.updateMeta(id, { lessonsRecorded: withLessonsRecorded(cur.meta.lessonsRecorded, { index: cur.messages.length, at: new Date().toISOString(), items }) })

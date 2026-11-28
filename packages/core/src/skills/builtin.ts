@@ -1,5 +1,5 @@
 /**
- * BL-382a/b: skills that ship with Ode Agent (original text, MIT with the rest of the repo). They are written to
+ * /b: skills that ship with Ode Agent (original text, MIT with the rest of the repo). They are written to
  * `~/.ode/skills-builtin/<name>/SKILL.md` by `syncBuiltinSkills` (see library.ts) so the normal loader, the Skill
  * tool and Read all work on real files. Keep descriptions short: every one costs prompt tokens in every chat.
  */

@@ -1,4 +1,4 @@
-// BL-309: the tool definitions are the biggest fixed part of every request (26 tools ≈ 6,270 tokens
+// the tool definitions are the biggest fixed part of every request (26 tools ≈ 6,270 tokens
 // vs 682 for the system prompt). z.toJSONSchema writes a lot of keywords no model needs; the tool
 // runner validates the real input with zod anyway, so the copy that goes to the model drops them:
 //   - `additionalProperties: false` on every object

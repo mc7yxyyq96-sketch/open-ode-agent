@@ -1,7 +1,7 @@
-// @ts-nocheck — BL-342 mechanical extract of App.tsx chat item renderers; App.tsx stays the typed owner.
+// @ts-nocheck — mechanical extract of App.tsx chat item renderers; App.tsx stays the typed owner.
 import { SplitCard } from './Split'
 /**
- * BL-342: chat transcript item / row renderers (extracted from App.tsx, no behavior change).
+ * chat transcript item / row renderers (extracted from App.tsx, no behavior change).
  * `buildChatRenderers(d)` returns `{ renderItem, renderRows }`; App.tsx owns state and wires the deps bag.
  */
 import { goalById, goalRunning, QUESTION_TOOL, TASK_TOOL, type ChatItem } from '@ode/client'
@@ -105,7 +105,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
     return withStepRewind(<SubTranscriptRows items={items} cwd={cwd} depCtx={rowDepCtx} renderItem={renderItem} onOpenPlan={() => setPanel('plan')} />)
   }
 
-  /** INV-2b: edit cards get 「回到这一步之前」 for steps the server still has (re-read after each turn / rewind / undo) */
+  /** edit cards get 「回到这一步之前」 for steps the server still has (re-read after each turn / rewind / undo) */
   function withStepRewind(children: ReactNode) {
     const stepKey = stepRewindKey ?? `${state.items.length}:${state.items.filter((i: ChatItem) => i.kind === 'notice' && i.rewind?.undone).length}`
     return <StepRewindProvider client={client} sessionId={detail?.meta.id} refreshKey={stepKey} busy={!!state.busy} onOpen={(index, step) => setOverlay({ kind: 'rewind', index, step })}>{children}</StepRewindProvider>
@@ -168,7 +168,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
           return (
             <Fragment key={it.id}>
               <AgentCard t={it} renderSteps={renderRowsInner} onOpen={openAgent} helperId={helperMap.byCall.get(it.id)} />
-              <FollowUpCards list={helperMap.followUps.get(it.id)} onOpen={openAgent} /> {/* NS-c */}
+              <FollowUpCards list={helperMap.followUps.get(it.id)} onOpen={openAgent} /> {}
             </Fragment>
           )
         if (it.name === PLAN_TOOL && it.status !== 'error' && it.status !== 'denied')

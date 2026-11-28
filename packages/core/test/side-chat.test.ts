@@ -33,7 +33,7 @@ async function run(gen: AsyncGenerator<SideChatEvent, { text: string; aborted: b
   }
 }
 
-describe('side chat (BL-114)', () => {
+describe('side chat', () => {
   it('checks the question and history', () => {
     expect(checkSideChat({ question: '  ' })).toBe('empty')
     expect(checkSideChat({})).toBe('empty')

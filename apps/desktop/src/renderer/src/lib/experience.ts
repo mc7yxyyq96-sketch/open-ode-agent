@@ -1,4 +1,4 @@
-// BL-083b: Settings → Memory → Experience and the end-of-turn lesson chip — grouping, labels and badges
+// Settings → Memory → Experience and the end-of-turn lesson chip — grouping, labels and badges
 // (pure logic, tested in test/experience-ui.test.ts)
 import type { ExperienceRecordedItem, ExperienceRefreshedItem, ExperienceRetiredItem } from '@ode/client'
 import type { ExperienceEntry, ExperienceImportResponse, ExperienceResponse, ExperienceTombstoneEntry } from '@ode/server'
@@ -69,7 +69,7 @@ export const ACTION: Record<string, string> = {
   restored: 'Restored',
   imported: 'Imported',
 }
-/** "Approved by you", "Proposed by the agent", BL-197 "Retired automatically" */
+/** "Approved by you", "Proposed by the agent", "Retired automatically" */
 export const historyLabel = (h: { action: string; by: 'agent' | 'user'; auto?: unknown }) =>
   h.action === 'retired' && h.auto ? t('Retired automatically') : ACTION[h.action] ? t(`${ACTION[h.action]} ${h.by === 'user' ? 'by you' : 'by the agent'}`) : `${h.action} ${h.by === 'user' ? t('by you') : t('by the agent')}`
 
@@ -123,7 +123,7 @@ export function withLessons(chip: MemoryChip | undefined, r: Pick<ExperienceResp
   return { ...chip, ready: n, title: `${chip.title} ${tn(n, '{n} lesson is ready for your approval.', '{n} lessons are ready for your approval.')}` }
 }
 
-// ---- BL-181: Export / Import on the Experience page ----
+// ---- Export / Import on the Experience page ----
 
 export type ExperienceExportPick = 'active' | 'here' | 'all'
 export interface ExperienceExportChoice {
@@ -218,9 +218,9 @@ export function experienceImportNote(r: Pick<ExperienceImportResponse, 'added' |
   return s
 }
 
-// ---- BL-191: lessons for one chat (the composer chip, the chat ⋯ menu, Memory → Experience "This chat") ----
+// ---- lessons for one chat (the composer chip, the chat ⋯ menu, Memory → Experience "This chat") ----
 
-/** what the session detail says about lessons (BL-190 server fields) */
+/** what the session detail says about lessons (server fields) */
 export interface ChatLessonsDetail {
   memory?: boolean
   experience?: boolean
@@ -267,7 +267,7 @@ export function chatLessonsAction(s: { memory?: boolean; experience?: boolean },
   return (s.experience ?? o.lessons) ? { id: 'lessons-off', label: 'Turn lessons off for this chat' } : { id: 'lessons-on', label: 'Turn lessons on for this chat' }
 }
 
-// ---- BL-197: evidence of harm on the Experience page and in the chat (BL-196 server fields) ----
+// ---- evidence of harm on the Experience page and in the chat (server fields) ----
 
 type HarmRule = ExperienceResponse['harm']
 const DEFAULT_HARM: HarmRule = { minFails: 3, ratio: 2 }
@@ -351,7 +351,7 @@ export function retiredLines(items: ExperienceRetiredItem[], live?: Pick<Experie
   })
 }
 
-// ---------- BL-199: deleted lessons' reasons and lessons that change while a chat works ----------
+// ---------- deleted lessons' reasons and lessons that change while a chat works ----------
 
 /** what the Delete box says about a reason: a retired lesson's own reason carries over when you leave it empty */
 export interface DeleteReasonHint {
@@ -446,12 +446,12 @@ export function experienceRefreshKey(items: ReadonlyArray<{ kind: string; id: st
 }
 
 /**
- * BL-238: changes whenever the chat shows a different set of lesson chips (a reopened chat gets fresh chip ids), so the
+ * changes whenever the chat shows a different set of lesson chips (a reopened chat gets fresh chip ids), so the
  * chips are matched against the lessons as they are now — e.g. one approved from the phone since the turn ended
  */
 export function experienceChipsKey(items: ReadonlyArray<{ kind: string; id: string }>): string {
   const parts: string[] = []
-  // BL-242: saved "retired automatically" rows also say whether the lesson is back in use or deleted since
+  // saved "retired automatically" rows also say whether the lesson is back in use or deleted since
   for (const it of items) if (it.kind === 'experience' || it.kind === 'experience-retired') parts.push(it.id)
   return parts.join(';')
 }

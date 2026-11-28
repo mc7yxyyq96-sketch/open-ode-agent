@@ -1,4 +1,4 @@
-// INV-7g: the bell's 待处理 group (GET /api/waiting: approvals and questions, one row per request, masked by the
+// the bell's 待处理 group (GET /api/waiting: approvals and questions, one row per request, masked by the
 // server). Pure helpers; ui/app-waiting.ts loads the list when the activity stream moves.
 import type { WaitingItem, WaitingResponse } from '@ode/server'
 import { t as tr } from '../i18n'
@@ -17,13 +17,13 @@ export function waitingLine(it: WaitingItem, seen?: string): string {
   const i = (it.input ?? {}) as Record<string, unknown>
   if (typeof i.command === 'string') return tr('Run: {command}', { command: i.command.replace(/\s+/g, ' ').trim().slice(0, 140) })
   const f = i.file_path ?? i.path ?? i.notebook_path
-  if (typeof f === 'string') return FILE_VERB[it.name] ? tr(FILE_VERB[it.name]!, { file: base(f) }) : `${it.name} ${base(f)}` // INV-7h: in the app's language
+  if (typeof f === 'string') return FILE_VERB[it.name] ? tr(FILE_VERB[it.name]!, { file: base(f) }) : `${it.name} ${base(f)}` // in the app's language
   if (it.draft) return tr('Send a message')
   return seen ? askLine(seen) : it.name
 }
 
-/** the server's English line of a waiting request (waiting-text.ts) in the app's language: “Run: …” (INV-7g), and
- * INV-7h the other asks — a question, a file to write / edit, a page to open, a tool */
+/** the server's English line of a waiting request (waiting-text.ts) in the app's language: “Run: …”, and
+ * the other asks — a question, a file to write / edit, a page to open, a tool */
 export function askLine(text: string): string {
   let m = /^Run: ([\s\S]*)$/.exec(text)
   if (m) return tr('Run: {command}', { command: m[1]! })

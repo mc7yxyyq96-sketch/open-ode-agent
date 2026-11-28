@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { filterAuditEntries, parseAuditSince, summarizeAudit, type PermissionAuditEntry } from '../src/permission/audit'
 
-// BL-226: filters and summary behind `agent permissions log`
+// filters and summary behind `agent permissions log`
 const base: PermissionAuditEntry = { at: '2026-11-01T18:00:00.000Z', sessionId: 'aaaa1111', toolCallId: '1', tool: 'Bash', kind: 'exec', subject: 'npm test', outcome: 'allowed', by: 'rule', reason: 'allowed by rule Bash(npm test*)', mode: 'default' }
 const log: PermissionAuditEntry[] = [
   base,
@@ -11,7 +11,7 @@ const log: PermissionAuditEntry[] = [
 ]
 const ids = (l: PermissionAuditEntry[]) => l.map((e) => e.toolCallId)
 
-describe('audit query (BL-226)', () => {
+describe('audit query', () => {
   it('summary counts safety checks', () => {
     expect(summarizeAudit(log)).toEqual({ total: 4, allowed: 2, denied: 1, asked: 2, byUser: 3, safety: 1 })
   })

@@ -1,4 +1,4 @@
-// BL-310c: merge / discard retained Split branches (worktrees already cleaned). Never pushes.
+// merge / discard retained Split branches (worktrees already cleaned). Never pushes.
 import fs from 'node:fs'
 import path from 'node:path'
 import { runGit, GitError } from '../git'

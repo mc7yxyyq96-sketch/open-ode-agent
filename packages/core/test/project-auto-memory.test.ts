@@ -20,7 +20,7 @@ const finish = (text: string, reason = 'stop', hadError = false) => createProjec
 const statements = '项目约定：使用 pnpm，不用 npm\n踩坑：测试前先构建共享包\n下次继续：补上登录边界测试'
 const session = (extra: Partial<SessionOptions> = {}) => createSession({ cwd, home, model: new ScriptedMockModel({ turns: [[{ text: '完成。' }]] }), memory: true, skillDirs: [], ...extra })
 
-describe('BL-330a automatic project memory', () => {
+describe('automatic project memory', () => {
   it('two real mock-provider sessions: 0 → 4 facts, injected compactly without extra model calls', async () => {
     const before = session()
     expect(before.system.text).not.toContain('[convention]')
@@ -36,7 +36,7 @@ describe('BL-330a automatic project memory', () => {
     const cost = estimateTokens(second.system.text) - estimateTokens(before.system.text)
     expect(cost).toBeGreaterThan(0)
     expect(cost).toBeLessThan(250)
-    console.log(`BL-330a two-session recall 0 → ${saved.length}; prompt estimate +${cost} tokens; extra model calls 0`)
+    console.log(`two-session recall 0 → ${saved.length}; prompt estimate +${cost} tokens; extra model calls 0`)
     await drain(second.send('继续'))
     expect(loadMemories(home)).toHaveLength(4)
   })
@@ -55,7 +55,7 @@ describe('BL-330a automatic project memory', () => {
     expect(finish('Maybe this project uses yarn?\nDoes this project use npm?\nThis project uses yarn?\n本项目使用 npm 吗？')).toHaveLength(0)
   })
 
-  it.each(['aborted', 'error', 'max_steps', 'loop', 'length'])('never learns from %s endings (BL-083 outcome gate)', (reason) => {
+  it.each(['aborted', 'error', 'max_steps', 'loop', 'length'])('never learns from %s endings ( outcome gate)', (reason) => {
     finish(statements, reason)
     expect(loadMemories(home)).toEqual([])
   })

@@ -2,13 +2,13 @@ import path from 'node:path'
 import { chatTimeline, fileDiffPreview, planStepRewind, rewindableSteps, rewindTarget, type SessionStore } from '@ode/core'
 import type { Hono } from 'hono'
 import type { LiveSession } from './live-session'
-import { fileEditRoutes } from './file-edit-routes' // FE-a
+import { fileEditRoutes } from './file-edit-routes'
 import type { RewindDiffResponse, RewindStepsResponse, StepRewindPreview, TimelineResponse } from './protocol'
 
-/** INV-2b: the edit steps a chat can rewind to, and what going back to before one would do (`conversation=1`: INV-2c, also cut the chat there; applied via POST /rewind with `step`) */
+/** the edit steps a chat can rewind to, and what going back to before one would do (`conversation=1`:, also cut the chat there; applied via POST /rewind with `step`) */
 export function stepRewindRoutes(app: Hono, d: { store: SessionStore; getLive: (id: string) => LiveSession | undefined; home?: string }): void {
   const { store, getLive } = d
-  fileEditRoutes(app, d) // FE-a: hand edits from the file panel, each one a restore point (kept out of rewind-routes.ts, at its cap)
+  fileEditRoutes(app, d) // hand edits from the file panel, each one a restore point (kept out of rewind-routes.ts, at its cap)
   app.get('/api/sessions/:id/rewind/steps', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -25,7 +25,7 @@ export function stepRewindRoutes(app: Hono, d: { store: SessionStore; getLive: (
       return c.json({ error: e.message }, 400)
     }
   })
-  // INV-2f: the timeline (messages, steps, restore points) and one file's diff preview (now → after going back)
+  // the timeline (messages, steps, restore points) and one file's diff preview (now → after going back)
   app.get('/api/sessions/:id/timeline', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)

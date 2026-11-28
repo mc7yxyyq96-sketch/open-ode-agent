@@ -26,7 +26,7 @@ function repo() {
 const job = (over: Record<string, unknown>) => ({ id: 'bg-1', command: 'sleep 30', pid: 1, startedAt: '2026-10-30T10:00:00Z', status: 'running', ...over }) as any
 const NOW = Date.parse('2026-10-30T10:02:05Z')
 
-describe('BL-107b slice 10: more core tool text in the UI language', () => {
+describe('more core tool text in the UI language', () => {
   it('leaves real core output byte-identical in English', async () => {
     const ctx = repo()
     const outs = [
@@ -108,7 +108,7 @@ describe('BL-107b slice 10: more core tool text in the UI language', () => {
   })
 })
 
-describe('BL-072e batched / warning notes', () => {
+describe('batched / warning notes', () => {
   it('reads every header shape in English and Chinese', () => {
     expect(localizeDiagHead('Diagnostics after this edit and the one before it in this step (fake): 2 errors')).toBe('Language server found problems after this edit and the one before it (fake): 2 errors')
     expect(localizeDiagHead('Diagnostics after the 2 earlier edits in this step (fake): 1 error')).toBe('Language server found problems after the 2 earlier edits in this step (fake): 1 error')

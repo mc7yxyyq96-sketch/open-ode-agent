@@ -1,5 +1,5 @@
 /**
- * INV-2c 「时光倒流」 slice 3: chat snapshots. A rewind that cuts the conversation keeps the cut-off messages (and the
+ * 「时光倒流」 chat snapshots. A rewind that cuts the conversation keeps the cut-off messages (and the
  * per-message notes that went with them: compactions, lesson chips / notices, "not remembered" tags) in its restore
  * point, so undo can put the conversation back and redo can cut it again. A snapshot only applies while the chat still
  * has exactly the length it left (`expect`): a message sent after the rewind means it is refused (never interleaved).
@@ -33,10 +33,10 @@ export function cutChat(store: SessionStore, sessionId: string, at: number): Cha
   const m = s.meta
   store.updateMeta(sessionId, {
     compactions: (m.compactions ?? []).filter((c) => c.index <= at),
-    // BL-238 / BL-242: lesson chips and notices from turns after the cut go with them
+    // lesson chips and notices from turns after the cut go with them
     ...(m.lessonsRecorded ? { lessonsRecorded: m.lessonsRecorded.filter((l) => l.index <= at) } : {}),
     ...(m.lessonNotices ? { lessonNotices: m.lessonNotices.filter((l) => l.index <= at) } : {}),
-    // BL-246: and the "not remembered" tags of the cut messages
+    // and the "not remembered" tags of the cut messages
     ...(m.notRemembered ? { notRemembered: m.notRemembered.filter((e) => e.index < at) } : {}),
   })
   return fits(snap) ? snap : undefined

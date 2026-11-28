@@ -1,5 +1,5 @@
-// BL-090a: regenerate the packaged-app icons from build/icon.svg.
-// BL-110: build/icon.svg itself is generated first from the shared Ode Agent mark
+// regenerate the packaged-app icons from build/icon.svg.
+// build/icon.svg itself is generated first from the shared Ode Agent mark
 // in src/shared/brand-mark.ts (Node strips the TypeScript types). A test fails when it is stale.
 //   build/icons/<n>x<n>.png  Linux (AppImage / desktop entry)
 //   build/icon.png           512px (macOS / fallback)

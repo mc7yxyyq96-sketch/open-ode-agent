@@ -8,7 +8,7 @@ const oa: PickerProvider = { id: 'openai', models: ['o1-mini', 'gpt-4o'], availa
 const off: PickerProvider = { id: 'anthropic', models: ['claude-sonnet-4-5'], available: false, keyEnv: 'ANTHROPIC_API_KEY' }
 const all = [ds, oa, off]
 
-describe('vision relay wording (BL-054b)', () => {
+describe('vision relay wording', () => {
   it('labels relay models and image chips', () => {
     expect(relayLabel('openai/gpt-4o', all)).toBe('gpt-4o · OpenAI')
     expect(relayLabel('conn:gone/m', all)).toBe('m · saved connection')

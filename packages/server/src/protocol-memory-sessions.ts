@@ -1,4 +1,4 @@
-// BL-330b: per-chat memory diff on GET /api/memory (types only, re-exported by protocol.ts)
+// per-chat memory diff on GET /api/memory (types only, re-exported by protocol.ts)
 import type { MemorySessionChange, MemorySessionChangeItem } from '@ode/core'
 
 /** one memory a chat added / removed / edited (`before` = the text before an edit; `auto` = automatic project note) */

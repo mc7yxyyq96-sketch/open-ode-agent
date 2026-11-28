@@ -1,4 +1,4 @@
-// BL-270a: Auto-review shows up where you look — the chat's tool row (「自动审查已放行：…」), the Computer tab counts
+// Auto-review shows up where you look — the chat's tool row (「自动审查已放行：…」), the Computer tab counts
 // and the bot's approval card reason. The client state keeps the reviewer's reason from the events.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ afterEach(() => setLangPref('en'))
 const tool = (permission: any) => ({ kind: 'tool', id: 't1', name: 'Bash', input: { command: 'echo ok > report.txt' }, status: 'done', permission }) as any
 const note = (p: any) => renderToStaticMarkup(createElement(PermNote, { t: tool(p) }))
 
-describe('BL-270a Auto-review in the desktop', () => {
+describe('Auto-review in the desktop', () => {
   it('the client keeps the reason: let through (no card) and still asking (on the card)', () => {
     let s = emptyState()
     for (const e of [

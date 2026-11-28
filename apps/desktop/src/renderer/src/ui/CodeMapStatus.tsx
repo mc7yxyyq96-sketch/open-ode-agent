@@ -1,4 +1,4 @@
-// BL-MODE-6: "Code map" in the coding status line. Opening a project in a coding chat starts loading its code index
+// "Code map" in the coding status line. Opening a project in a coding chat starts loading its code index
 // in the background (server-side, parse workers); this shows "Mapping code…" and then "Code map · N files".
 // Clicking it opens Settings → Code index.
 import { useEffect, useState } from 'react'

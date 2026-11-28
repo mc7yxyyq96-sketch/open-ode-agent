@@ -15,7 +15,7 @@ export function toolJsonSchema(t: AgentTool): any {
   return slimSchema(schema)
 }
 
-/** settings hooks first, then trusted plugin hooks (BL-080c) */
+/** settings hooks first, then trusted plugin hooks */
 export function withPluginHooks(base: HooksConfig, plugins?: PluginContents[]): HooksConfig {
   const add = pluginHooks(plugins ?? [])
   if (!Object.keys(add).length) return base
@@ -43,7 +43,7 @@ export function safeJson(s: string): any {
 }
 
 export type ProviderMeta = Record<string, Record<string, any>>
-/** BL-072e: the files the edits of one step changed, checked together after the step's last edit */
+/** the files the edits of one step changed, checked together after the step's last edit */
 export interface StepDiagnostics {
   files: string[]
   /** edits that have added their files so far */
@@ -57,7 +57,7 @@ export interface ReasoningBlock {
   meta?: ProviderMeta
 }
 
-/** BL-052: collect one reasoning block per stream id (Anthropic sends several, each with its own signature). */
+/** collect one reasoning block per stream id (Anthropic sends several, each with its own signature). */
 export function noteReasoning(blocks: ReasoningBlock[], id: string, text: string, meta: ProviderMeta | undefined): void {
   let b = blocks.find((x) => x.id === id)
   if (!b) blocks.push((b = { id, text: '' }))
@@ -78,7 +78,7 @@ export function storedReasoning(blocks: ReasoningBlock[], all: string): Array<{ 
 }
 
 
-/** what the model hears when it calls a tool that is not there right now (moved out of tool-runner.ts for BL-270a) */
+/** what the model hears when it calls a tool that is not there right now (moved out of tool-runner.ts for) */
 export function missingToolText(name: string): string {
   if (name === PLAN_TOOL) return 'PresentPlan is only available in plan mode. You are no longer in plan mode: carry on with the work.'
   if (name === GOAL_VERDICT_TOOL) return 'GoalVerdict is only available during a goal acceptance round.'

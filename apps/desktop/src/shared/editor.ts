@@ -2,7 +2,7 @@
 type Tr = (en: string, vars?: Record<string, string | number>) => string
 const fill: Tr = (en, vars) => (vars ? en.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : en)
 
-/** BL-106b: "Open in editor" from the code peek — editor presets and command templates (pure, shared by main + renderer). */
+/** "Open in editor" from the code peek — editor presets and command templates (pure, shared by main + renderer). */
 
 export interface EditorPreset {
   id: string
@@ -66,7 +66,7 @@ export function splitCommand(line: string): string[] {
 
 const PLACEHOLDER = /\{(file|line|col|col0|dir)\}/g
 
-/** check a custom command line; returns an error message or undefined. BL-107b: `tr` translates (the renderer passes `t`). */
+/** check a custom command line; returns an error message or undefined. `tr` translates (the renderer passes `t`). */
 export function checkCustom(line: string, tr: Tr = fill): string | undefined {
   let words: string[]
   try {
@@ -115,7 +115,7 @@ export function parseChoice(v: unknown): EditorChoice | undefined {
   return undefined
 }
 
-/** button label / tooltip (BL-107b: `tr` translates) */
+/** button label / tooltip (`tr` translates) */
 export function editorLabel(state: EditorState | undefined, tr: Tr = fill): string {
   const c = state?.choice
   if (!c) return tr('Reveal in folder')

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { findLabel, highlightTerms, hitWhere, matchChip, snippetParts, startAt, stepMatch, turnFor } from '../src/renderer/src/lib/find'
 
-describe('search hits and find in session (BL-096c)', () => {
+describe('search hits and find in session', () => {
   it('splits a snippet into plain and highlighted parts, tolerating bad ranges', () => {
     expect(snippetParts('use a retry budget now', [[6, 11], [12, 18]])).toEqual([
       { text: 'use a ', hit: false },

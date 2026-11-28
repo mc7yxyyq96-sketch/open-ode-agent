@@ -1,4 +1,4 @@
-// BL-072c: words for the Language servers page. Pure, so the copy is unit-tested in en and zh.
+// words for the Language servers page. Pure, so the copy is unit-tested in en and zh.
 import type { LspActionResponse, LspStatusResponse } from '@ode/server'
 import { t, tn } from '../i18n'
 import { whenText } from './code-index'
@@ -50,7 +50,7 @@ export const switchOn = (a: LspStatusResponse['autoDiagnostics']) => (a.source =
 
 export type AutoDiagLevel = 'errors' | 'warnings'
 
-/** BL-072e: the "Report" choice (errors only / errors and warnings): which one is selected and why */
+/** the "Report" choice (errors only / errors and warnings): which one is selected and why */
 export function levelText(
   a: LspStatusResponse['autoDiagnostics'],
   home?: string,
@@ -118,7 +118,7 @@ export function problemsText(r: Pick<Running, 'errors' | 'warnings'>): {
 
 export function serverStateText(
   s: Server,
-  /** BL-256: its start failed for this folder in the last minute */
+  /** its start failed for this folder in the last minute */
   failedHere = false,
 ): {
   tone: LspTone
@@ -159,7 +159,7 @@ type Failed = LspStatusResponse['failed'][number]
 const homeShort = (text: string, home?: string) => (home && home.length > 1 ? text.split(home + '/').join('~/') : text)
 
 /**
- * BL-256: why a start failed, without the repeated "pyright failed to start: pyright exited (1):" prefix.
+ * why a start failed, without the repeated "pyright failed to start: pyright exited (1):" prefix.
  * `exit` is "exit code 1" / "signal SIGKILL" when the process ended; paths under home are shortened to ~/.
  */
 export function failureText(f: Pick<Failed, 'name' | 'error'>, home?: string): { reason: string; exit?: string } {
@@ -177,13 +177,13 @@ export function failureText(f: Pick<Failed, 'name' | 'error'>, home?: string): {
   return { reason: homeShort(rest, home), ...(exit ? { exit } : {}) }
 }
 
-/** BL-256: the full command a server starts with ("~/bin/node ~/fake/server.mjs --stdio") */
+/** the full command a server starts with ("~/bin/node ~/fake/server.mjs --stdio") */
 export function commandLine(s: Pick<Server, 'command' | 'args'>, home?: string): string {
   const quote = (a: string) => (/\s/.test(a) ? JSON.stringify(a) : a)
   return homeShort([s.command ?? '', ...(s.args ?? [])].filter(Boolean).map(quote).join(' '), home)
 }
 
-/** BL-256: "Show output (12 lines)" for a failed start's stderr */
+/** "Show output (12 lines)" for a failed start's stderr */
 export function logToggleText(open: boolean, log: string): string {
   const n = log.split('\n').length
   return open ? t('Hide output') : tn(n, 'Show output ({n} line)', 'Show output ({n} lines)')

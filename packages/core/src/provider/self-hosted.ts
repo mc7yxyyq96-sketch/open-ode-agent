@@ -1,5 +1,5 @@
 /**
- * BL-282b: self-hosted OpenAI-compatible model servers (Ollama, vLLM, SGLang, LM Studio, llama.cpp,
+ * self-hosted OpenAI-compatible model servers (Ollama, vLLM, SGLang, LM Studio, llama.cpp,
  * Xinference, or a one-api/new-api relay in front of them), on this machine, the LAN or the internet.
  *
  * - `probeServer`: what server it is and the context length it was started with (cached).
@@ -25,7 +25,7 @@ type Fetch = typeof globalThis.fetch
 const PROBE_TIMEOUT_MS = 3000
 const PROBE_TTL_MS = 10 * 60_000
 const PROBE_FAIL_TTL_MS = 2 * 60_000
-/** most servers/models kept per process (BL-340a: bounded, least recently used goes first) */
+/** most servers/models kept per process (bounded, least recently used goes first) */
 export const MAX_CACHED_SERVERS = 64
 const probes = new BoundedMap<string, { at: number; ttl: number; info: Promise<ServerInfo> }>(MAX_CACHED_SERVERS)
 

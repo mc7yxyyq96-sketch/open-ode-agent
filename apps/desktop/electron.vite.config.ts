@@ -6,7 +6,7 @@ import { defineConfig } from 'electron-vite'
 // desktop app (only @vscode/ripgrep, which resolves a native binary path) stay external.
 const bundleWorkspace = { exclude: ['@ode/core', '@ode/server', '@ode/client'] }
 
-/** BL-090c: renderer vendor chunks (checked by test/cold-start.test.ts: every chunk stays under 500 kB). */
+/** renderer vendor chunks (checked by test/cold-start.test.ts: every chunk stays under 500 kB). */
 export const RENDERER_CHUNKS = [
   { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
   { name: 'markdown', test: /node_modules[\\/](react-markdown|remark-[^\\/]+|rehype-[^\\/]+|unified|micromark[^\\/]*|mdast-[^\\/]+|hast-[^\\/]+|unist-[^\\/]+|vfile[^\\/]*|property-information|space-separated-tokens|comma-separated-tokens|html-url-attributes|decode-named-character-reference|character-entities[^\\/]*|devlop|bail|trough|is-plain-obj|estree-util-[^\\/]+|ccount|markdown-table|longest-streak|zwitch|trim-lines|style-to-[^\\/]+|inline-style-parser|extend)[\\/]/, priority: 20 },
@@ -27,7 +27,7 @@ export default defineConfig({
         input: {
           index: resolve(__dirname, 'src/main/index.ts'),
           server: resolve(__dirname, '../../packages/server/src/main.ts'),
-          // BL-070b: RepoMap parse worker, started by the server next to server.js
+          // RepoMap parse worker, started by the server next to server.js
           'repo-map-worker': resolve(__dirname, '../../packages/core/src/codeintel/parse-worker.ts'),
         },
       },
@@ -54,12 +54,12 @@ export default defineConfig({
       sourcemap: process.env.ODE_RENDERER_SOURCEMAP === '1',
       rolldownOptions: {
         input: { index: resolve(__dirname, 'src/renderer/index.html') },
-        // BL-090c: stable vendor chunks instead of one 1.5 MB entry (pages are lazy, see ui/LazyPages.tsx)
+        // stable vendor chunks instead of one 1.5 MB entry (pages are lazy, see ui/LazyPages.tsx)
         output: { codeSplitting: { groups: RENDERER_CHUNKS } },
       },
     },
     plugins: [react()],
-    // BL-011: the highlight worker is an ES module worker (code-split Shiki grammars inside it)
+    // the highlight worker is an ES module worker (code-split Shiki grammars inside it)
     worker: { format: 'es' },
   },
 })

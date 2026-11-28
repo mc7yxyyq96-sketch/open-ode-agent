@@ -1,4 +1,4 @@
-// BL-203h: move the data folder from "@ode/desktop" to "Ode Agent" once, before anything opens it.
+// move the data folder from "@ode/desktop" to "Ode Agent" once, before anything opens it.
 // Copy-only: the old folder is never deleted or changed (apart from a small note file added after a successful
 // copy). The copy goes to "<new>.moving-<pid>" first and is renamed into place, so a crash or a second instance
 // never leaves a half-filled "Ode Agent" folder. If the copy fails, the old folder stays in use.

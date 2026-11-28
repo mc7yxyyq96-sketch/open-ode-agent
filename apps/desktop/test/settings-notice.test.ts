@@ -10,7 +10,7 @@ const providers: PickerProvider[] = [
 ]
 const s = (model: string, mode = 'default', extra: Record<string, string> = {}) => settingsFromEvent({ mode, model, ...extra })
 
-describe('BL-104 settings notice segments', () => {
+describe('settings notice segments', () => {
   it('prefers the live connection name, falls back to the event label, flags removed ones', () => {
     expect(liveProviderName(s('conn:o1/qwen', 'default', { providerLabel: 'Ollama' }), providers)).toBe('Ollama (renamed)')
     expect(liveProviderName(s('conn:gone/qwen', 'default', { providerLabel: 'Old box' }), providers)).toBe('Old box')

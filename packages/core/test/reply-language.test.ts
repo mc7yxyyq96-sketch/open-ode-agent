@@ -27,7 +27,7 @@ afterEach(() => {
   fs.rmSync(proj, { recursive: true, force: true })
 })
 
-describe('BL-112 reply language: locales', () => {
+describe('reply language: locales', () => {
   it('normalizes browser and POSIX locales', () => {
     expect(normalizeLocale('zh-CN')).toBe('zh-CN')
     expect(normalizeLocale('zh_CN.UTF-8')).toBe('zh-CN')
@@ -86,7 +86,7 @@ describe('BL-112 reply language: locales', () => {
   })
 })
 
-describe('BL-112 reply language: prompt and sessions', () => {
+describe('reply language: prompt and sessions', () => {
   const model = () => new ScriptedMockModel({ turns: [] })
   it('the system prompt carries the paragraph only when a language is set', () => {
     const off = buildSystemPrompt({ cwd: proj, mode: 'default', tools: [], home, skills: [] })
@@ -119,7 +119,7 @@ describe('BL-112 reply language: prompt and sessions', () => {
   })
 })
 
-describe('BL-112 reply language: settings', () => {
+describe('reply language: settings', () => {
   it('merges replyLanguage (project over user) and drops bad values', () => {
     fs.mkdirSync(path.join(home, '.ode'), { recursive: true })
     fs.writeFileSync(path.join(home, '.ode', 'settings.json'), JSON.stringify({ replyLanguage: 'zh_CN' }))

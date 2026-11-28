@@ -5,7 +5,7 @@ import { placeholders } from '../src/renderer/src/i18n'
 const labels = (m: NativeMenuItem[]) => m.map((i) => i.label)
 const roles = (m: NativeMenuItem[]): string[] => m.flatMap((i) => [...(i.role ? [i.role] : []), ...roles(i.submenu ?? [])])
 
-describe('native text (BL-107b slice 5)', () => {
+describe('native text', () => {
   it('maps any Chinese tag to zh-CN, everything else to English', () => {
     expect(nativeLocale('zh-CN')).toBe('zh-CN')
     expect(nativeLocale('zh')).toBe('zh-CN')

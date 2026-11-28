@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { chatLearning, chatSwitchPatch } from '../src'
 
-// BL-190: a chat's own memory / lessons switches, the settings and run-only overrides
+// a chat's own memory / lessons switches, the settings and run-only overrides
 
-describe('chatLearning (BL-190)', () => {
+describe('chatLearning', () => {
   it('defaults to on, and follows the settings when the chat has no switch', () => {
     expect(chatLearning(undefined, {})).toEqual({ memory: true, experience: true, experienceSwitch: true, memorySource: 'setting', experienceSource: 'setting', experienceBlockedByMemory: false })
     expect(chatLearning({}, { experience: { enabled: false } })).toMatchObject({ memory: true, experience: false, experienceSource: 'setting' })

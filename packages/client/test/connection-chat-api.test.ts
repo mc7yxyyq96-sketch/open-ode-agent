@@ -59,7 +59,7 @@ async function turn(c: AgentClient, id: string, text: string) {
 }
 const answer = (ev: WireEvent[]) => (ev.filter((e) => e.type === 'message.done').at(-1) as any)?.text
 
-describe('BL-050b chat through a saved connection', () => {
+describe('chat through a saved connection', () => {
   it('lists the connection as a provider, chats through it, switches models and survives a restart', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'conn-chat-home-'))
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'conn-chat-proj-'))
@@ -117,7 +117,7 @@ describe('BL-050b chat through a saved connection', () => {
     expect(everything).not.toContain(FAKE)
   })
 
-  it('BL-052b: lists per-model thinking levels and sends no thinking field for GLM-5 at off', async () => {
+  it('lists per-model thinking levels and sends no thinking field for GLM-5 at off', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'conn-chat-home-'))
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'conn-chat-proj-'))
     const keys = new Map<string, string>()
@@ -130,7 +130,7 @@ describe('BL-050b chat through a saved connection', () => {
     const pid = `conn:${g.id}` as const
     const info = (await c.config()).providers.find((p) => p.id === pid)!
     expect(info.thinking).toEqual(['off', 'high'])
-    // t182u: the same key also lists Zhipu's image / video models, which take no thinking control
+    // the same key also lists Zhipu's image / video models, which take no thinking control
     expect(Object.fromEntries(Object.entries(info.modelThinking ?? {}).filter(([, v]) => (v as string[]).length))).toEqual({ 'glm-5.1': ['high'] })
     expect((await c.config()).providers.find((p) => p.id === 'deepseek')!.modelThinking).toBeUndefined()
 

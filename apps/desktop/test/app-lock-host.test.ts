@@ -1,4 +1,4 @@
-// AL-a 应用锁: the lock host in a DOM — #root and body portals go inert while locked (also ones added later),
+// 应用锁: the lock host in a DOM — #root and body portals go inert while locked (also ones added later),
 // come back on unlock, and the shortcut locks. The bridge is a fake; no Electron.
 // @vitest-environment jsdom
 import { createElement } from 'react'
@@ -28,7 +28,7 @@ function setup(initial: AppLockState) {
 }
 const flush = () => act(async () => {})
 
-describe('AL-a lock host', () => {
+describe('lock host', () => {
   afterEach(() => {
     document.body.innerHTML = ''
     delete (window as unknown as { agent?: unknown }).agent

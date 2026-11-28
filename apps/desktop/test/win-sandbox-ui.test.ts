@@ -1,4 +1,4 @@
-// BL-209: the Sandbox page and composer chip on Windows (no OS sandbox), including a saved mode that can't start.
+// the Sandbox page and composer chip on Windows (no OS sandbox), including a saved mode that can't start.
 import type { SandboxResponse } from '@ode/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
@@ -39,7 +39,7 @@ const linux: SandboxResponse = {
 
 afterEach(() => _resetLocale({ pref: 'en' }))
 
-describe('BL-209: Windows sandbox UI', () => {
+describe('Windows sandbox UI', () => {
   it('recommends Off on Windows and workspace write where the sandbox works; sandboxed modes can’t be picked on Windows', () => {
     expect(recommendedMode(winFresh)).toBe('full')
     expect(recommendedMode(linux)).toBe('workspace-write')

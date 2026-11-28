@@ -40,7 +40,7 @@ const boot = async () => {
   return { s, c: new AgentClient(s.url, s.token) }
 }
 
-describe('BL-136 background helpers survive a restart of the server', () => {
+describe('background helpers survive a restart of the server', () => {
   it('closing Ode Agent stops a running helper as "closed"; after a restart the chat shows it and the model is told once', async () => {
     const a = await boot()
     const { id } = (await a.c.createSession({ cwd: dir, provider: 'mock' })).meta

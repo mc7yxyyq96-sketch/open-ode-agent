@@ -5,7 +5,7 @@ import type { SubagentSummary } from './protocol-chat'
 import type { ChildMessageBody, ChildMessageResponse, ChildStopResponse } from './protocol-child-agents'
 
 /**
- * NS-b 可对话的子会话: talk to one of a chat's sub-agents over HTTP — a message steers it while it runs or wakes it up
+ * 可对话的子会话: talk to one of a chat's sub-agents over HTTP — a message steers it while it runs or wakes it up
  * (same session, history kept) after it ended; stop ends just it. Desktop / CLI only: not on the phone's allow-list.
  */
 export interface ChildAgentDeps {
@@ -29,7 +29,7 @@ export function childExtras(m: SessionMeta, now: ReturnType<typeof childNow>): P
   return { ...(now ? { live: now.how, ...(now.how === 'helper' ? { helper: now.helper } : {}) } : {}), ...(m.agentFollowUps ? { followUps: m.agentFollowUps } : {}), ...deep }
 }
 
-/** NS-d: the main chat a sub-agent (of any level) belongs to — its parents walked up, at most 3 levels */
+/** the main chat a sub-agent (of any level) belongs to — its parents walked up, at most 3 levels */
 export function rootAgentOf(store: Pick<SessionStore, 'get'>, m: Pick<SessionMeta, 'parentId'> | undefined): string | undefined {
   let up = m?.parentId
   for (let i = 0; up && i < 3; i++) {
@@ -40,7 +40,7 @@ export function rootAgentOf(store: Pick<SessionStore, 'get'>, m: Pick<SessionMet
   return undefined
 }
 
-/** NS-d: every sub-agent of a chat, each followed by its own sub-agents (oldest first at every level) */
+/** every sub-agent of a chat, each followed by its own sub-agents (oldest first at every level) */
 export function agentTree(all: SessionMeta[], rootId: string): SessionMeta[] {
   const out: SessionMeta[] = []
   const walk = (pid: string, level: number) => {
@@ -51,7 +51,7 @@ export function agentTree(all: SessionMeta[], rootId: string): SessionMeta[] {
   return out
 }
 
-/** NS-c: a child's transcript as shown (desktop side panel / CLI): secrets masked with the shared display redaction */
+/** a child's transcript as shown (desktop side panel / CLI): secrets masked with the shared display redaction */
 export const childMessages = <T>(messages: T[]): T[] => redactDisplayDeep(messages).value
 
 const STATUS: Record<string, 400 | 404 | 409> = { 'not-found': 404, busy: 409, limit: 409 }

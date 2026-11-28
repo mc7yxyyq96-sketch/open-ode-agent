@@ -1,4 +1,4 @@
-// BL-256: Language servers page polish — the check-edits switch has its knob (and so does every `.switch` button),
+// Language servers page polish — the check-edits switch has its knob (and so does every `.switch` button),
 // a failed start says why in plain words (no "pyright failed to start: pyright exited (1):" prefix, no "Node.js v24"
 // footer) with its stderr folded under "Show output", Known servers says "Couldn't start" instead of "Ready" for it,
 // and the full start command (with arguments) is shown.
@@ -70,7 +70,7 @@ const status: LspStatusResponse = {
 }
 const props = (s: LspStatusResponse) => ({ client: {} as any, cwd: '/home/u/proj', home: '/home/u', onClose() {}, initial: s })
 
-describe('BL-256 words', () => {
+describe('words', () => {
   it('failureText drops the repeated prefix, names the exit and shortens home paths', () => {
     expect(failureText(status.failed[0]!, '/home/u')).toEqual({ reason: "Error: Cannot find module '~/missing-pyright.mjs'", exit: 'exit code 1' })
     expect(failureText({ name: 'gopls', error: 'gopls failed to start: gopls exited (SIGKILL)' })).toEqual({
@@ -102,7 +102,7 @@ describe('BL-256 words', () => {
   })
 })
 
-describe('BL-256 page', () => {
+describe('page', () => {
   it('the check-edits switch has a knob', () => {
     const h = renderToStaticMarkup(createElement(LanguageServersPage, props(status)))
     expect(h).toMatch(/data-testid="ls-auto-switch"[^>]*><span class="knob"><\/span><\/button>/)
@@ -157,7 +157,7 @@ describe('BL-256 page', () => {
   })
 })
 
-describe('every .switch button has a knob (BL-256 guard)', () => {
+describe('every.switch button has a knob ( guard)', () => {
   it('no knob-less switch in the renderer', () => {
     const dir = resolve(desktop, 'src/renderer/src/ui')
     const bad: string[] = []

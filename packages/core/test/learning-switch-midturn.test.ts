@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { addMemory, createSession, defineTool, loadExperience, loadMemories, promoteExperience, recordSuccessfulRun, ScriptedMockModel, type AgentEvent, type Session } from '../src'
 
-// BL-202: turning memory / lessons on or off for a chat while it works reaches the agent at its next step
+// turning memory / lessons on or off for a chat while it works reaches the agent at its next step
 
 let home: string
 let proj: string
@@ -45,7 +45,7 @@ const activeRule = () => {
   return id
 }
 
-describe('BL-202 per-chat memory / lessons switch mid-turn', () => {
+describe('per-chat memory / lessons switch mid-turn', () => {
   it('memory off mid-turn: the next step has no memories, lessons or memory tools; one learning.switched event', async () => {
     addMemory(home, { text: 'Use pnpm, not npm' })
     activeRule()

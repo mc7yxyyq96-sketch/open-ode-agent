@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
 import { canTrustSite, sensitiveKind, trustedSiteRows } from '../src/renderer/src/lib/sensitive'
 
-/** BL-098 slice 2: "don't ask again on this site" + the Connectors → Browser section */
+/** "don't ask again on this site" + the Connectors → Browser section */
 afterEach(() => _resetLocale({ pref: 'en' }))
 
 const _src = (f: string) => fs.readFileSync(path.join(__dirname, '../src/renderer/src', f), 'utf8')

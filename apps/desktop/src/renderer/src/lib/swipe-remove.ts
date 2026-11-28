@@ -1,4 +1,4 @@
-// BL-154: drag a bell row left (mouse, pen or touch) to remove it, with an Undo bar. Pure helpers, no DOM.
+// drag a bell row left (mouse, pen or touch) to remove it, with an Undo bar. Pure helpers, no DOM.
 
 /** how far the pointer may wander before a drag picks an axis */
 export const SWIPE_SLOP = 6

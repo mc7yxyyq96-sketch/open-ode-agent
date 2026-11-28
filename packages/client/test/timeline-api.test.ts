@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// INV-2f 「时光倒流」 slice 6 over the API: the timeline and a file's diff preview (redacted)
+// 「时光倒流」 over the API: the timeline and a file's diff preview (redacted)
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -46,7 +46,7 @@ async function turn(c: AgentClient, id: string, text: string) {
   await d
 }
 
-describe('INV-2f timeline over the API', () => {
+describe('timeline over the API', () => {
   it('lists messages, steps, shell changes and restore points; previews a diff with the secret hidden', async () => {
     const c = await boot()
     const id = (await c.createSession({ cwd: dir, provider: 'mock', mode: 'auto' })).meta.id

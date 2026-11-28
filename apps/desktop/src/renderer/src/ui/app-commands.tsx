@@ -1,11 +1,11 @@
-// @ts-nocheck — BL-342 mechanical extract of App.tsx palette body; App.tsx stays the typed owner.
+// @ts-nocheck — mechanical extract of App.tsx palette body; App.tsx stays the typed owner.
 /**
- * BL-342: command-palette entries for the desktop app (extracted from App.tsx, no behavior change).
+ * command-palette entries for the desktop app (extracted from App.tsx, no behavior change).
  * `buildAppCommands(d)` builds the list; App.tsx owns state and wires the deps bag.
  */
 import { openRiskPanel } from '../lib/risk'
-import { openAutoArchive } from '../lib/auto-archive' // AR-a
-import { openPresets } from '../lib/presets' // PS-a
+import { openAutoArchive } from '../lib/auto-archive'
+import { openPresets } from '../lib/presets'
 import { PLAN_MODES, } from '@ode/client'
 import type {
   ReviewScope,
@@ -66,7 +66,7 @@ import {
   Webhook,
   ShieldAlert,
 } from 'lucide-react'
-import { BookmarkPlus } from 'lucide-react' // PS-a
+import { BookmarkPlus } from 'lucide-react'
 import { LOCALE_NAME, LOCALES, t, type LangPref } from '../i18n'
 import { serverError } from '../lib/core-text'
 import { readyCount } from '../lib/experience'
@@ -382,7 +382,7 @@ function buildAppCommandsImpl(d: any): Command[] {
       disabled: !detail || state.busy || lastUserIndex === undefined,
       run: () => lastUserIndex !== undefined && setOverlay({ kind: 'rewind', index: lastUserIndex }),
     },
-    // INV-2f: every message / step you can go back to, and the restore points
+    // every message / step you can go back to, and the restore points
     { id: 'rewind.timeline', group: 'Actions', label: 'Rewind timeline', hint: 'Every message and step you can go back to, with diffs, and the restore points (undo / redo)', keywords: 'timeline history rewind undo redo restore checkpoint 时间线 时光倒流', icon: <Milestone size={15} />, disabled: !detail, run: () => setOverlay({ kind: 'timeline' }) },
     {
       id: 'fork',
@@ -446,7 +446,7 @@ function buildAppCommandsImpl(d: any): Command[] {
     { id: 'theme.dark', group: 'Settings', label: 'Theme: Dark', icon: <Moon size={15} />, keywords: 'appearance color', run: () => theme.set('dark') },
     { id: 'theme.light', group: 'Settings', label: 'Theme: Light', icon: <Sun size={15} />, keywords: 'appearance color', run: () => theme.set('light') },
     { id: 'theme.system', group: 'Settings', label: 'Theme: Match system', icon: <Monitor size={15} />, keywords: 'appearance color auto', run: () => theme.set('system') },
-    // BL-107a: UI language
+    // UI language
     ...(['system', ...LOCALES] as LangPref[]).map((l) => ({
       id: `lang.${l}`,
       group: 'Settings' as const,
@@ -456,7 +456,7 @@ function buildAppCommandsImpl(d: any): Command[] {
       icon: <Languages size={15} />,
       run: () => lang.set(l),
     })),
-    // BL-112: which language the agent replies in
+    // which language the agent replies in
     ...REPLY_CHOICES.map((c) => ({
       id: `reply.${c}`,
       group: 'Settings' as const,

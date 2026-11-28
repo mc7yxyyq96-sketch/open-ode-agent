@@ -1,5 +1,5 @@
 /**
- * SA-16: the risk-switch panel routes. GET lists every switch (text in both languages, the current text version, the
+ * the risk-switch panel routes. GET lists every switch (text in both languages, the current text version, the
  * consent and how many chats it holds back); enable needs the text version the user read plus the switch name they
  * typed (409 when the warning changed); disable needs nothing. Tool calls can't reach these (the permission engine
  * refuses them, see core saRiskToolTouch).
@@ -45,7 +45,7 @@ export function riskSwitchesView(d: RiskRouteDeps): RiskSwitchesResponse {
     try {
       waiting = d.metas().filter((m) => m.mode === 'fullAccess').length + (d.defaultMode() === 'fullAccess' ? 1 : 0)
     } catch {}
-    // SA-20: Full access from before this framework (no consent on record) needs one confirm after the upgrade
+    // Full access from before this framework (no consent on record) needs one confirm after the upgrade
     const legacy = !v.on && !c.record(v.id) && waiting > 0
     return { ...v, needsReconfirm: v.needsReconfirm || legacy, ...(v.on ? {} : { waiting }) }
   })

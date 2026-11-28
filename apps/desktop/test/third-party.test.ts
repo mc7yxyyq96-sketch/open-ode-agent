@@ -1,4 +1,4 @@
-// BL-203e: third-party notices shipped in the installers (Apache-2.0 NOTICE files + every bundled package's
+// third-party notices shipped in the installers (Apache-2.0 NOTICE files + every bundled package's
 // license), the release check rule, and About → Open-source licenses.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'

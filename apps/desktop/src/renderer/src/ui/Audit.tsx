@@ -1,4 +1,4 @@
-// BL-097b: Permissions side panel — every permission decision of this session (and its sub-agents), newest first.
+// Permissions side panel — every permission decision of this session (and its sub-agents), newest first.
 import type { PermissionAuditAllResponse, PermissionAuditResponse } from '@ode/server'
 import type { AgentClient, AuditPageQuery } from '@ode/client'
 import { ArrowUpRight, Ban, Bot, CalendarDays, ChevronDown, ChevronUp, ChevronsDown, CircleCheck, CirclePause, History, Layers, ListChecks, MessageSquare, RotateCw, Search, ShieldAlert, ShieldCheck, X } from 'lucide-react'
@@ -22,7 +22,7 @@ function OutcomeIcon({ e }: { e: AuditEntry }) {
   return <CircleCheck size={11} />
 }
 
-/** BL-229: the search text marked inside `text` (every match, case-insensitive). */
+/** the search text marked inside `text` (every match, case-insensitive). */
 export function Hl({ text, q }: { text: string; q?: string }) {
   const parts = hlParts(text, q)
   if (parts.length === 1 && !parts[0].hit) return <>{text}</>
@@ -39,7 +39,7 @@ function Row({ e, cwd, open, onToggle, when, q, fresh }: { e: AuditEntry; cwd?: 
   const rule = ruleOf(e)
   const subject = shortSubject(e.subject, cwd)
   const note = safetyNote(e)
-  // BL-229: a match late in a long command is brought into view; a match only in the hidden reason/note gets its own line
+  // a match late in a long command is brought into view; a match only in the hidden reason/note gets its own line
   const shownSubject = focusMatch(subject, q)
   const hidden = open ? undefined : hiddenMatch(e, q, { reasonText: permReason, subject })
   return (
@@ -131,7 +131,7 @@ function Row({ e, cwd, open, onToggle, when, q, fresh }: { e: AuditEntry; cwd?: 
 }
 
 /**
- * BL-234: the oldest end of the list — how many older decisions aren't loaded, "Load 500 earlier" / "Load all", and
+ * the oldest end of the list — how many older decisions aren't loaded, "Load 500 earlier" / "Load all", and
  * once everything is loaded, where the record begins.
  */
 function EarlierFooter({ left, page, oldest, now, locale, searching, state, onLoad }: { left: number; page: number; oldest?: string; now: number; locale?: string; searching: boolean; state: { loading?: boolean; error?: string }; onLoad(all?: boolean): void }) {
@@ -173,7 +173,7 @@ function EarlierFooter({ left, page, oldest, now, locale, searching, state, onLo
   )
 }
 
-/** BL-227: rows shown per chat in "All chats" before "Show n more" (so one busy chat doesn't push the others away). */
+/** rows shown per chat in "All chats" before "Show n more" (so one busy chat doesn't push the others away). */
 export const CHAT_PREVIEW = 4
 const toggleSet = (s: Set<string>, id: string) => {
   const n = new Set(s)
@@ -182,14 +182,14 @@ const toggleSet = (s: Set<string>, id: string) => {
   return n
 }
 
-/** BL-227: where the "All chats" view gets its data (the server's GET /api/permissions). */
+/** where the "All chats" view gets its data (the server's GET /api/permissions). */
 export type AuditAllLoader = (q?: AuditPageQuery) => Promise<PermissionAuditAllResponse>
-/** BL-234: where "This chat" gets its older pages (GET /api/sessions/:id/permissions?until=). */
+/** where "This chat" gets its older pages (GET /api/sessions/:id/permissions?until=). */
 export type AuditChatLoader = (q: AuditPageQuery) => Promise<PermissionAuditResponse>
 
-/** BL-229: how often "All chats" re-reads every chat's decisions while the panel is open (and the window is visible). */
+/** how often "All chats" re-reads every chat's decisions while the panel is open (and the window is visible). */
 export const AUDIT_POLL_MS = 5000
-/** BL-229: how long a decision that arrived while the panel was open stays marked "New". */
+/** how long a decision that arrived while the panel was open stays marked "New". */
 export const AUDIT_FRESH_MS = 8000
 
 export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll, loadChat, onOpenChat, now: nowProp, pollMs = AUDIT_POLL_MS, freshMs = AUDIT_FRESH_MS, page = AUDIT_PAGE }: { data?: PermissionAuditResponse; error?: string; loading?: boolean; cwd?: string; onRefresh(): void; sid?: string; loadAll?: AuditAllLoader; loadChat?: AuditChatLoader; onOpenChat?(id: string): void; now?: number; pollMs?: number; freshMs?: number; page?: number }) {
@@ -202,7 +202,7 @@ export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll,
   const [all, setAll] = useState<{ data?: PermissionAuditAllResponse; error?: string; loading?: boolean }>({})
   const search = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  // BL-234: older pages loaded with "Load earlier", per view (kept across the live polls; dropped when the chat changes)
+  // older pages loaded with "Load earlier", per view (kept across the live polls; dropped when the chat changes)
   const [pages, setPages] = useState<{ chat?: AuditPages; all?: AuditPages }>({})
   const [older, setOlder] = useState<{ loading?: boolean; error?: string }>({})
   useEffect(() => setOlder({}), [scope, sid])
@@ -225,7 +225,7 @@ export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll,
     // refetch when this chat's own list changes (a turn ended) so both views agree
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, data?.entries.length])
-  // BL-229: "All chats" follows the other chats live (helpers, scheduled runs, other windows, the CLI)
+  // "All chats" follows the other chats live (helpers, scheduled runs, other windows, the CLI)
   useEffect(() => {
     if (scope !== 'all' || !loadAll || !(pollMs > 0)) return
     const id = setInterval(() => {
@@ -235,9 +235,9 @@ export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll,
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, !!loadAll, pollMs])
-  // BL-229: decisions that arrive while the panel is open are marked "New" for a few seconds
+  // decisions that arrive while the panel is open are marked "New" for a few seconds
   const [fresh, setFresh] = useState<Set<string>>(() => new Set())
-  // BL-237: remembered per view (This chat per chat id, All chats), so switching chats or a reload that brings older
+  // remembered per view (This chat per chat id, All chats), so switching chats or a reload that brings older
   // history doesn't mark everything New; coming back to a chat marks only what arrived since you looked at it
   const seen = useRef(new Map<string, AuditSeen>())
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -277,7 +277,7 @@ export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll,
   const latest = isAll ? (all.data?.entries ?? []) : data.entries
   const base = mergeAudit(viewPages?.entries, latest)
   const chats = mergeChats(all.data?.chats, pages.all?.chats)
-  // BL-234: decisions older than the oldest loaded one, and whether they can matter for the time range picked
+  // decisions older than the oldest loaded one, and whether they can matter for the time range picked
   const canLoad = isAll ? !!all.data : !!loadChat
   const left = canLoad ? earlierLeft(isAll ? all.data?.earlier : data.earlier, viewPages) : 0
   const showEarlier = left > 0 && earlierInRange(range, base, nowProp ?? Date.now())
@@ -511,7 +511,7 @@ const savedView = (): PermView => {
   }
 }
 
-/** BL-214: the Permissions side panel — what was decided in this chat, and the rules in force (with a test box). */
+/** the Permissions side panel — what was decided in this chat, and the rules in force (with a test box). */
 export function PermissionsPanel(p: { client?: AgentClient; sid: string; data?: PermissionAuditResponse; error?: string; loading?: boolean; cwd?: string; busy?: boolean; rulesEvent?: { seq: number; e: OutsideRulesEvent }; viewRequest?: { view: PermView; n: number }; onRefresh(): void; onOpenChat?(id: string): void }) {
   const [view, setViewState] = useState<PermView>(() => p.viewRequest?.view ?? savedView())
   useEffect(() => {

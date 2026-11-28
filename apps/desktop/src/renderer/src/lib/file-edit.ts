@@ -1,4 +1,4 @@
-// FE-a: pure helpers for the editable file panel (ui/FileEditor.tsx). No Node, no @ode/core values: the renderer only
+// pure helpers for the editable file panel (ui/FileEditor.tsx). No Node, no @ode/core values: the renderer only
 // explains — the server (core `openForEdit` / `editFileWithPoint`) decides what can be edited and refuses the rest.
 import type { DiffLine } from '@ode/client'
 import type { EditRefusal } from '@ode/core'

@@ -72,7 +72,7 @@ describe('permission audit over the API', () => {
     expect(result).toBeTruthy()
     const md = await c.exportSession(id, 'markdown')
     expect(md.content).not.toContain(KEY)
-    // BL-097b: the export says how many secrets it hid (the key in the tool-call input; run-time markers aren't recounted)
+    // the export says how many secrets it hid (the key in the tool-call input; run-time markers aren't recounted)
     expect(md.redacted).toBeGreaterThanOrEqual(1)
     expect(md.redacted).toBeLessThan(md.content.split(REDACTED).length)
 

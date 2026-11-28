@@ -1,4 +1,4 @@
-// BL-244: "memories changed while it worked" and "memory / lessons switched" rows are saved with the chat (meta.lessonNotices)
+// "memories changed while it worked" and "memory / lessons switched" rows are saved with the chat (meta.lessonNotices)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -54,7 +54,7 @@ const stores = {
   sqlite: () => new SqliteSessionStore(path.join(home, 'sessions.db')),
 } as const
 
-describe('BL-244: helpers', () => {
+describe('helpers', () => {
   const mem = (index: number, id: string, change: 'added' | 'forgotten', text = id): LessonNoticeEntry => ({ index, at: 'x', type: 'memory', items: [{ id, text, scope: 'user', change }] })
   const sw = (index: number, memory: boolean, changed: Array<'memory' | 'experience'>): LessonNoticeEntry => ({ index, at: 'x', type: 'switched', memory, experience: memory, changed, memories: 2, lessons: 1 })
   it('memory rows at the same point join; at another point (or after another kind) they stay separate', () => {
@@ -81,7 +81,7 @@ describe('BL-244: helpers', () => {
   })
 })
 
-describe('BL-244: saved by a working chat', () => {
+describe('saved by a working chat', () => {
   for (const kind of ['memory', 'jsonl', 'sqlite'] as const) {
     it(`${kind}: a memory changed mid-turn is saved where it happened; rewind and fork keep only earlier rows`, async () => {
       const store: SessionStore = stores[kind]() ?? new MemorySessionStore()

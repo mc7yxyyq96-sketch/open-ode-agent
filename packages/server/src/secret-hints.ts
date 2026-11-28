@@ -1,4 +1,4 @@
-// INV-7i: how the desktop masks a key it was never told — one only the key vault registered (or a secret variable of
+// how the desktop masks a key it was never told — one only the key vault registered (or a secret variable of
 // the server's environment), with no secret-looking name, flag or format to give it away. The server hands the
 // renderer salted SHA-256 hashes of those values and their lengths, never the values; the renderer hashes the words
 // it is about to show (only words of those lengths) and masks a match. The salt is new each time the server starts,
@@ -18,7 +18,7 @@ export interface SecretHintsResponse {
 const SALT = randomBytes(16).toString('hex')
 export const hintHash = (salt: string, value: string) => createHash('sha256').update(salt + value, 'utf8').digest('hex')
 
-/** INV-7j: shorter values get no hint at all (no hash, no length): with the salt in hand, a 6–8 digit code or a short
+/** shorter values get no hint at all (no hash, no length): with the salt in hand, a 6–8 digit code or a short
  * password could be found from its hash by trying them all offline; those stay masked by the key-format rules only */
 export const HINT_MIN_LENGTH = 16
 

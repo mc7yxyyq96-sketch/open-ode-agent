@@ -1,4 +1,4 @@
-// BL-050a: one connection: endpoint, key (write-only), models, test, remove.
+// one connection: endpoint, key (write-only), models, test, remove.
 import type { AgentClient } from '@ode/client'
 import type { ConnectionSummary, LocalModelsResponse, ServerInfoResponse } from '@ode/server'
 import { CircleAlert, CircleCheck, Info, KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2, TriangleAlert, Zap } from 'lucide-react'
@@ -86,7 +86,7 @@ export function ConnectionDetail({ client, conn: c, vault, onChanged, onRemoved,
         await onChanged(t('Saved'))
       ),
     )
-  // t180u: store the key, then list the models with it right away (a manual save and an accepted typed key alike)
+  // store the key, then list the models with it right away (a manual save and an accepted typed key alike)
   const storeAndRefresh = async (k: string) => {
     await flushEndpoint()
     await window.agent!.keys!.set(c.id, k)
@@ -417,17 +417,17 @@ function KeySection(x: {
   )
 }
 
-/** BL-282: image-size choices (pixels; 0 = send as is) */
+/** image-size choices (pixels; 0 = send as is) */
 export const IMAGE_SIZE_CHOICES: Array<{ px: number; label: string }> = [
   { px: 1920 * 1080, label: '1920×1080' },
   { px: 2560 * 1440, label: '2560×1440' },
   { px: 0, label: 'original' },
 ]
 
-/** BL-282: "8k", "32k", "128k" */
+/** "8k", "32k", "128k" */
 export const ctxLabel = (n: number) => (n % 1024 === 0 ? `${n / 1024}k` : String(n))
 
-/** BL-282b: why a connection is (not) treated as self-hosted */
+/** why a connection is (not) treated as self-hosted */
 export function deployNote(c: Pick<ConnectionSummary, 'deploy' | 'selfHosted' | 'deployReason'>): string {
   if (c.deploy) return c.selfHosted ? t('Set by you: self-hosted speed-ups are on.') : t('Set by you: treated as an official cloud API.')
   switch (c.deployReason) {
@@ -456,7 +456,7 @@ const SERVER_LABELS: Record<ServerInfoResponse['kind'], string> = {
   unknown: '',
 }
 
-/** BL-282/282b: speed switches for self-hosted models (one setting for all of them) + what this server reports */
+/** speed switches for self-hosted models (one setting for all of them) + what this server reports */
 function LocalSpeedSection({ client, conn, onError }: { client: AgentClient; conn: ConnectionSummary; onError(msg: string): void }) {
   const [s, setS] = useState<LocalModelsResponse>()
   const [info, setInfo] = useState<ServerInfoResponse>()

@@ -23,7 +23,7 @@ function plugin(dir: string, name: string, version = '1.0.0', skill = 'restock')
   return dir
 }
 
-describe('BL-080b plugin write API', () => {
+describe('plugin write API', () => {
   it('previews, installs with progress, updates a git plugin, and removes it', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pli-home-'))
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'pli-ws-'))

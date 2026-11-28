@@ -1,4 +1,4 @@
-// BL-257: the Symbols card — a file's symbol tree (fold, kind badges, peek) and a project search grouped by file
+// the Symbols card — a file's symbol tree (fold, kind badges, peek) and a project search grouped by file
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -33,7 +33,7 @@ const INDEX = [
   'src/cart.ts:18  function    emptyCart',
 ].join('\n')
 
-describe('BL-257 parse', () => {
+describe('parse', () => {
   it('reads the core tree format back into a nested tree', () => {
     const v = parseSymbolsOutput(TREE) as SymbolTreeView
     expect(v.mode).toBe('tree')
@@ -89,7 +89,7 @@ describe('BL-257 parse', () => {
 
 const peek = (node: any) => createElement(PeekCtx.Provider, { value: { open: () => {}, cwd: '/p' } }, node)
 
-describe('BL-257 card', () => {
+describe('card', () => {
   it('a tree with twisties, badges, details and line ranges as peek buttons', () => {
     const html = renderToStaticMarkup(peek(createElement(SymbolsCard, { v: parseSymbolsOutput(TREE)!, raw: TREE })))
     expect(html).toContain('data-testid="symbols-card"')
@@ -148,7 +148,7 @@ describe('BL-257 card', () => {
   })
 })
 
-describe('BL-257 interaction', () => {
+describe('interaction', () => {
   it('twisty folds, keys move / fold / unfold, Collapse all, a click peeks with every declaration as marks, text toggle', async () => {
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
     const { createRoot } = await import('react-dom/client')

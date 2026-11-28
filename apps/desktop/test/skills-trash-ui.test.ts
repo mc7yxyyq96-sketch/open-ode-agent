@@ -1,4 +1,4 @@
-// BL-395j: Skills library → Remove shows Undo + a "Recently removed" section with Restore / Delete for good
+// Skills library → Remove shows Undo + a "Recently removed" section with Restore / Delete for good
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
@@ -57,7 +57,7 @@ async function mount(c: ReturnType<typeof fakeClient>, onNote = vi.fn(), onChang
   return { box, click, onNote, onChanged }
 }
 
-describe('BL-395j skills trash UI', () => {
+describe('skills trash UI', () => {
   it('Remove → Undo bar + open Recently removed; Undo restores; Restore / Delete for good (two clicks)', async () => {
     const c = fakeClient()
     const { box, click, onNote, onChanged } = await mount(c)

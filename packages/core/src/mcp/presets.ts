@@ -5,21 +5,21 @@ import type { McpServerConfig } from './config'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
 /**
- * BL-098 slice 2: optional built-in MCP servers the user can switch on with one click. A preset is just an
+ * optional built-in MCP servers the user can switch on with one click. A preset is just an
  * `mcpServers` entry written to the user's ~/.ode/settings.json (so it shows up, and can be edited, like any
  * other server). Nothing is downloaded until a session starts the server (npx / uvx fetch the pinned version).
- * BL-383: the presets are a small curated catalog (well-known servers, every version pinned) grouped by
+ * the presets are a small curated catalog (well-known servers, every version pinned) grouped by
  * category; `uvx` (Python) servers start through `uvx pkg==version`.
- * BL-383b: keyed presets (GitHub / Brave …) keep the key in the vault or an env var — settings.json only
+ * keyed presets (GitHub / Brave …) keep the key in the vault or an env var — settings.json only
  * ever stores `${ENV}` placeholders; remote HTTP presets use `runner: 'http'` + `url` / `headers`.
- * BL-383c: multi-secret presets (`secrets: McpPresetSecret[]`, e.g. Slack bot token + team id); per-workspace
+ * multi-secret presets (`secrets: McpPresetSecret[]`, e.g. Slack bot token + team id); per-workspace
  * on/off and health history live in workspace-off.ts / health-history.ts.
  */
 export type McpPresetCategory = 'browser' | 'docs' | 'web' | 'memory' | 'thinking' | 'dev' | 'time'
 export const MCP_PRESET_CATEGORIES: McpPresetCategory[] = ['browser', 'docs', 'web', 'memory', 'thinking', 'dev', 'time']
 export type McpPresetRunner = 'npx' | 'uvx' | 'http'
 
-/** BL-383b/c: a catalog server secret. The value never lands in settings.json. */
+/** /c: a catalog server secret. The value never lands in settings.json. */
 export interface McpPresetSecret {
   /** env var name written into the config as `${NAME}` and expected by the server */
   env: string
@@ -50,12 +50,12 @@ export interface McpPreset {
   access: string
   /** a data file the server keeps under ~/.ode/mcp/ (passed in `env` as this variable) */
   dataFile?: { env: string; name: string }
-  /** BL-383b: remote HTTP MCP (only when runner is `http`) */
+  /** remote HTTP MCP (only when runner is `http`) */
   url?: string
   headers?: Record<string, string>
-  /** BL-383b: needs a key (vault or env); settings only store `${env}` (single-secret shorthand) */
+  /** needs a key (vault or env); settings only store `${env}` (single-secret shorthand) */
   secret?: McpPresetSecret
-  /** BL-383c: several keys (e.g. Slack bot token + team id); wins over `secret` when set */
+  /** several keys (e.g. Slack bot token + team id); wins over `secret` when set */
   secrets?: McpPresetSecret[]
 }
 
@@ -243,7 +243,7 @@ export const MCP_PRESETS: McpPreset[] = [
 
 export const mcpPreset = (id: string) => MCP_PRESETS.find((p) => p.id === id)
 
-/** BL-383c: secrets this preset needs (`secrets` wins over the single `secret` shorthand) */
+/** secrets this preset needs (`secrets` wins over the single `secret` shorthand) */
 export function presetSecrets(p: McpPreset): McpPresetSecret[] {
   if (p.secrets?.length) return p.secrets
   return p.secret ? [p.secret] : []
@@ -252,7 +252,7 @@ export function presetSecrets(p: McpPreset): McpPresetSecret[] {
 /** where a preset with a `dataFile` keeps it */
 export const presetDataPath = (p: McpPreset, home: string) => (p.dataFile ? path.join(home, '.ode', 'mcp', p.dataFile.name) : undefined)
 
-/** BL-383b: lookup that never returns the value to callers outside the server (boolean / env merge only). */
+/** lookup that never returns the value to callers outside the server (boolean / env merge only). */
 export type McpSecretLookup = (vaultId: string) => string | undefined
 
 /** does env or the vault already have every key this preset needs? */
@@ -267,7 +267,7 @@ export function hasMcpSecret(p: McpPreset, secrets: McpSecretLookup | undefined,
 }
 
 /**
- * BL-383b: map vault / alt env names into the `${ENV}` names keyed presets expand.
+ * map vault / alt env names into the `${ENV}` names keyed presets expand.
  * Returns only the missing names (process env wins). Never logs values.
  */
 export function mcpSecretEnv(secrets: McpSecretLookup | undefined, env: NodeJS.ProcessEnv = process.env, presets: McpPreset[] = MCP_PRESETS): Record<string, string> {
@@ -382,7 +382,7 @@ export function setPresetEnabled(home: string, id: string, enabled: boolean, opt
   return presetState(p, home)
 }
 
-/** BL-383: the entry a check should start: the saved one (hand edits included) when there is one, else the preset's */
+/** the entry a check should start: the saved one (hand edits included) when there is one, else the preset's */
 export function presetEntry(p: McpPreset, home: string): McpServerConfig {
   try {
     const saved = readObject(settingsFile(home)).mcpServers?.[p.server]

@@ -5,7 +5,7 @@ import type { AgentRole } from './roles'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
 /**
- * BL-051: per-role model choice from Settings → Sub-agents, stored as `agentModels` in
+ * per-role model choice from Settings → Sub-agents, stored as `agentModels` in
  * `~/.ode/settings.json` (or a workspace settings file): role name → "provider/model", a bare
  * model of the main session's provider, or "inherit" (always follow the main session's model).
  * A role with no entry uses its own default (the role file's `model:`), else the main model.

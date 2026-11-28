@@ -1,4 +1,4 @@
-// BL-270c / BL-270e: Auto-review for ordinary chats — the switch and optional reviewer at the top of Permissions.
+// Auto-review for ordinary chats — the switch and optional reviewer at the top of Permissions.
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import type { AgentClient } from '@ode/client'

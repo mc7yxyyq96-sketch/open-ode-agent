@@ -1,4 +1,4 @@
-// INV-7i: on the computer, a tool's output (a Read of .env), an agent's reply and a command carrying a key only the
+// on the computer, a tool's output (a Read of.env), an agent's reply and a command carrying a key only the
 // vault knows are masked on screen — with the server's salted hashes, never the value; the reply is masked by key
 // format only, so ordinary code is left as written; a notification of a request answered elsewhere is withdrawn.
 // @vitest-environment jsdom
@@ -21,7 +21,7 @@ const leaks = (s: string) => [...pieces(FAKE), ...pieces(GH), ...pieces(VAULT)].
 const hint = (salt: string, v: string) => ({ salt, lengths: [v.length], hashes: [createHash('sha256').update(salt + v).digest('hex')] })
 afterEach(() => setSecretHints(undefined))
 
-describe('INV-7i: output, replies, vault-only keys', () => {
+describe('output, replies, vault-only keys', () => {
   it('sha256 matches node:crypto (ASCII, CJK, long input)', () => {
     for (const s of ['', 'abc', '税率检查 DEPLOY', 'x'.repeat(200)]) expect(sha256Hex(s)).toBe(createHash('sha256').update(s).digest('hex'))
   })

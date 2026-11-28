@@ -1,5 +1,5 @@
-// BL-357: the one-line "wants to …" text for a waiting approval (bell and notifications).
-// Split out of app.ts (size cap). INV-7g: masked (core redactDisplay) before it reaches the bell or a notification;
+// the one-line "wants to …" text for a waiting approval (bell and notifications).
+// Split out of app.ts (size cap). masked (core redactDisplay) before it reaches the bell or a notification;
 // the activity line for an answer says how it was answered.
 import { redactDisplay, redactKeyFormats, redactSecrets } from '@ode/core'
 import type { ResumedHow } from './protocol-git'
@@ -9,13 +9,13 @@ export function waitingText(name: string, input: unknown): string {
   return redactDisplay(rawWaitingText(name, input), { kind: name === 'Bash' || name === 'PowerShell' || name === 'BashOutsideSandbox' ? 'command' : 'text' }).text
 }
 
-/** INV-7g: a question's line for the bell / a notification (the first question, masked) */
+/** a question's line for the bell / a notification (the first question, masked) */
 export function questionWaitingText(q: Array<{ question: string }>): string {
   const text = (q.length > 1 ? `${q[0]!.question} (+${q.length - 1} more)` : (q[0]?.question ?? 'The agent has a question')).slice(0, 200)
   return redactDisplay(text).text
 }
 
-/** INV-7i: the bell / notification line of a finished turn — the reply's start with registered keys and key formats
+/** the bell / notification line of a finished turn — the reply's start with registered keys and key formats
  * masked *before* markdown is stripped (`ghp_…` without its `_` would no longer look like a key); no guessing */
 export const doneSummary = (answer: string): string =>
   redactKeyFormats(redactSecrets(answer, { patterns: false }))
@@ -25,7 +25,7 @@ export const doneSummary = (answer: string): string =>
     .slice(0, 160)
 
 type Answered = { type: string; decision?: string; rule?: string; edited?: true; reply?: unknown; aborted?: boolean }
-/** INV-7g: what a `resumed` activity line says about the answer: how (allow once / always / deny / edited / answered / skipped) */
+/** what a `resumed` activity line says about the answer: how (allow once / always / deny / edited / answered / skipped) */
 export function resumedNote(e: Answered): { how?: ResumedHow } {
   if (e.type === 'question.result') {
     const skipped = !!e.aborted || !!(e.reply && typeof e.reply === 'object' && (e.reply as { skipped?: unknown }).skipped)

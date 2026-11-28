@@ -1,4 +1,4 @@
-// BL-183: PastChats rows in the transcript (chats found / an earlier chat read) and the Settings → Memory
+// PastChats rows in the transcript (chats found / an earlier chat read) and the Settings → Memory
 // "Look back at earlier chats" switch with a preview of what the agent would find
 // @vitest-environment jsdom
 import type { MemoryResponse, PastChatsResponse } from '@ode/server'
@@ -35,7 +35,7 @@ const READ = pastChatReadText(
   CWD,
 )
 
-describe('PastChats answers read back (BL-183)', () => {
+describe('PastChats answers read back', () => {
   it('a search becomes a list of chats; every-folder, widened and partial searches say so', () => {
     expect(parsePastChatSearch(SEARCH)).toEqual({
       kind: 'search',
@@ -76,7 +76,7 @@ describe('PastChats answers read back (BL-183)', () => {
     expect(parsePastChatRead('No earlier chat has the id zz.')).toBeUndefined()
     expect(splitUsed('Added retries. (used Edit a.ts; Bash pnpm test)')).toEqual({ text: 'Added retries.', used: ['Edit a.ts', 'Bash pnpm test'] })
     expect(splitUsed('plain')).toEqual({ text: 'plain', used: [] })
-    // BL-250: not-remembered gap line parses
+    // not-remembered gap line parses
     const nr = pastChatReadText(
       {
         meta,
@@ -126,7 +126,7 @@ async function render(el: any) {
   return { box, $, $$, click, act }
 }
 
-describe('PastChats rows in the chat (BL-183)', () => {
+describe('PastChats rows in the chat', () => {
   it('a search shows the chats found; an opened chat shows a short transcript titled by the chat', async () => {
     const u = await render(
       createElement('div', null, [
@@ -182,7 +182,7 @@ async function mountPage(o: Parameters<typeof fakeClient>[0] = {}) {
   return { ...u, client, type }
 }
 
-describe('Settings → Memory: Look back at earlier chats (BL-183)', () => {
+describe('Settings → Memory: Look back at earlier chats', () => {
   it('shows what the agent can see, previews a search here and in every folder, and switches off', async () => {
     const u = await mountPage()
     const row = u.$('[data-testid="mem-pastchats"]')!
@@ -224,7 +224,7 @@ describe('Settings → Memory: Look back at earlier chats (BL-183)', () => {
     expect(u.$('[data-testid="mem-pastchats"] .mem-switch-title')!.textContent).toBe('回顾之前的对话')
     expect(u.$('.mem-past-counts')!.textContent).toContain('可以搜索 3 个之前的对话（2 个在此文件夹）。')
     expect(pastChatsCountsText({ searchable: 0, here: 0, private: 0 })).toEqual({ line: '还没有可搜索的之前对话。' })
-    // BL-184: kept-out chats get their own words
+    // kept-out chats get their own words
     expect(pastChatsCountsText({ searchable: 2, here: 1, private: 3, memoryOff: 1, keptOut: 2 })!.private).toBe('1 个对话关闭了记忆，保持私密。 2 个你设为不被回顾的对话保持私密。')
   })
 })

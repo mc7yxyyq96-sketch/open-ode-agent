@@ -1,4 +1,4 @@
-// BL-220: a second answer to an approval / question that was just answered gets 409 already_answered (not 404),
+// a second answer to an approval / question that was just answered gets 409 already_answered (not 404),
 // and never reaches the next approval in the turn
 import fs from 'node:fs'
 import os from 'node:os'

@@ -249,7 +249,7 @@ describe('SSE turn and permission flow', () => {
     const events = await late.finished
     expect(events[0]).toMatchObject({ type: 'hello', busy: true })
     expect(events.find((e) => e.type === 'permission.request')).toMatchObject({ requestId: req.requestId })
-    // BL-220: answering it again says it was already answered (409), not "no such request"
+    // answering it again says it was already answered (409), not "no such request"
     await expect(c.answer(id, req.requestId, { decision: 'approve' })).rejects.toMatchObject({ status: 409, code: 'already_answered' })
     await expect(c.answer(id, 'never-asked', { decision: 'approve' })).rejects.toThrow(/no such pending/)
   })

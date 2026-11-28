@@ -1,5 +1,5 @@
 /**
- * BL-054b: vision relay wording. A text-only session model can have another model describe images first
+ * vision relay wording. A text-only session model can have another model describe images first
  * (settings `vision.relay`). Pure, so it is unit-tested without React.
  */
 import { t, tn } from '../i18n'

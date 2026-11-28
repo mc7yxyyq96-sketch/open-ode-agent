@@ -1,4 +1,4 @@
-// t261u follow-up: every connected model is listed. A DeepSeek / OpenAI / Anthropic connection whose key sits in its own
+// follow-up: every connected model is listed. A DeepSeek / OpenAI / Anthropic connection whose key sits in its own
 // variable (`agent connections key DeepSeek --env MY_DS_KEY`) counted as connected in Settings (key: env) but its built-in
 // provider stayed unavailable (only DEEPSEEK_API_KEY was looked at), so the picker hid it and calls had no key.
 import fs from 'node:fs'

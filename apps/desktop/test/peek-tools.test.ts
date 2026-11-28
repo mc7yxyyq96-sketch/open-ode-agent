@@ -4,7 +4,7 @@ import { parseUnifiedDiff } from '@ode/client'
 import { diffPeekLine, editKey, findCount, findInLines, FIND_MAX, gitPeekLine, goToHint, mapIndexLine, matchFrom, parseGoToLine, railMarks, repoToCwd, reviewPeekNote, statChanged, stepFind } from '../src/renderer/src/lib/peek-tools'
 import { checkCustom, commandFor, defaultChoice, editorLabel, fillArgs, insideWorkspace, parseChoice, splitCommand } from '../src/shared/editor'
 
-describe('BL-106b find in peek', () => {
+describe('find in peek', () => {
   const lines = ['const total = 1', 'let Total = total + subtotal', '', 'x.total()']
   it('finds plain text, case-insensitive by default', () => {
     expect(findInLines(lines, 'total').matches).toEqual([
@@ -56,7 +56,7 @@ describe('BL-106b find in peek', () => {
   })
 })
 
-describe('BL-106b go to line', () => {
+describe('go to line', () => {
   it('parses forms and clamps', () => {
     expect(parseGoToLine('42', 100)).toEqual({ line: 42 })
     expect(parseGoToLine(':42', 100)).toEqual({ line: 42 })
@@ -76,7 +76,7 @@ describe('BL-106b go to line', () => {
   })
 })
 
-describe('BL-106b diff gutter → peek line', () => {
+describe('diff gutter → peek line', () => {
   const d: DiffLine[] = [
     { n: '4', sign: ' ', text: 'a' },
     { n: '5', sign: '-', text: 'old' },
@@ -102,7 +102,7 @@ describe('BL-106b diff gutter → peek line', () => {
   })
 })
 
-describe('BL-106b live refresh key', () => {
+describe('live refresh key', () => {
   const tool = (id: string, name: string, input: object, status = 'done') => ({ kind: 'tool', id, name, input, status })
   it('changes only when a finished tool touched the open file', () => {
     const items = [tool('1', 'Read', { file_path: 'src/a.ts' }), tool('2', 'Edit', { file_path: 'src/b.ts' })]
@@ -116,7 +116,7 @@ describe('BL-106b live refresh key', () => {
   })
 })
 
-describe('BL-106b open in editor', () => {
+describe('open in editor', () => {
   it('splits command lines with quotes', () => {
     expect(splitCommand('code -g {file}:{line}')).toEqual(['code', '-g', '{file}:{line}'])
     expect(splitCommand(`"/Apps/My Editor/bin" --goto '{file}' ""`)).toEqual(['/Apps/My Editor/bin', '--goto', '{file}', ''])
@@ -173,7 +173,7 @@ describe('BL-106b open in editor', () => {
   })
 })
 
-describe('BL-106c: Git panel / review peek lines and outside edits', () => {
+describe('Git panel / review peek lines and outside edits', () => {
   // index → working tree: 2 lines added after line 2, line 6 changed, line 9 removed
   const unstaged = [
     'diff --git a/f.ts b/f.ts',

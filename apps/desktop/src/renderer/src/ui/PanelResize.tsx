@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { clampPanelWidth, dragWidth, keyWidth, parsePanelWidths, PANEL_WIDTH_KEY } from '../lib/panel-width'
 import { t } from '../i18n'
 
-// the grid column, not the element: a peeking sidebar floats wider than its 56px rail column (BL-102d)
+// the grid column, not the element: a peeking sidebar floats wider than its 56px rail column
 const sidebarW = () => {
   const app = document.querySelector('.app')
   const v = app ? parseFloat(getComputedStyle(app).getPropertyValue('--sidebar-w')) : NaN
@@ -10,7 +10,7 @@ const sidebarW = () => {
 }
 
 /**
- * BL-060b: drag the side panel's left edge to resize it; the width is remembered per panel kind.
+ * drag the side panel's left edge to resize it; the width is remembered per panel kind.
  * Returns the `--panel-w` override for `.app`, whether a drag is in progress (transitions off),
  * and the separator element to render inside the panel.
  */

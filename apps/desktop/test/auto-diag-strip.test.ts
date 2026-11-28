@@ -1,4 +1,4 @@
-// BL-259: the auto-diagnostics strip as a foldable problem list whose rows jump to the line, and the problem marks in
+// the auto-diagnostics strip as a foldable problem list whose rows jump to the line, and the problem marks in
 // the edit card's diff
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -34,7 +34,7 @@ const TEXT = [
 const HEAD = 'Diagnostics after this edit and the one before it in this step (typescript-language-server): 5 errors, 2 warnings'
 const DIAG = { head: HEAD, text: TEXT, count: 5, warnings: 2, earlier: 1 }
 
-describe('BL-259 parse', () => {
+describe('parse', () => {
   it('reads files, problems, quoted source lines and the unlisted counts', () => {
     const f = parseAutoDiag(TEXT)!
     expect(f.map((x) => x.path)).toEqual(['src/cart.ts', 'src/price.ts'])
@@ -99,7 +99,7 @@ async function mount(el: any) {
 const click = (el: Element | null | undefined) => act(async () => (el as HTMLElement).click())
 const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })))
 
-describe('BL-259 strip', () => {
+describe('strip', () => {
   it('lists the problems per file; a row opens the peek at its line, stepping through that file', async () => {
     opened.length = 0
     const { host, unmount } = await mount(peek(createElement(AutoDiagStrip, { diag: DIAG })))
@@ -181,7 +181,7 @@ describe('BL-259 strip', () => {
   })
 })
 
-describe('BL-259 diff marks on the edit card', () => {
+describe('diff marks on the edit card', () => {
   const body = 'Edited src/cart.ts\n   8   export const total = () => {\n   9 - const base = 0\n   9 + const base = items.reduce((s, i) => s + price(i.sku), 0)\n  10 + const off = discount(coupon)\n  11 + const tax = 0.1'
   const t = (out: string) => ({ kind: 'tool', id: 'e', name: 'Edit', input: { file_path: '/ws/src/cart.ts' }, status: 'done', output: out }) as any
   it('marks the rows of the edited file that have problems, with the message as tooltip', async () => {

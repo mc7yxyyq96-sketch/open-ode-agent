@@ -1,4 +1,4 @@
-// BL-204: turning memory / lessons on or off for a chat while the agent works — the switch note on the Memory and
+// turning memory / lessons on or off for a chat while the agent works — the switch note on the Memory and
 // Experience pages, and the chat row that says the switch reached the agent (pure logic, test/learning-switch-ui.test.ts)
 import type { ChatItem } from '@ode/client'
 import { t, tn } from '../i18n'

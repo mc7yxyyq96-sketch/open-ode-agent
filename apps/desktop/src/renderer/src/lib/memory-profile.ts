@@ -1,4 +1,4 @@
-// BL-352b: Settings → Memory "Your profile" (one editable document about you) and the review of facts chats
+// Settings → Memory "Your profile" (one editable document about you) and the review of facts chats
 // saved on their own. Pure, unit-tested.
 import type { LearnedFactEntry } from '@ode/server'
 import { t } from '../i18n'

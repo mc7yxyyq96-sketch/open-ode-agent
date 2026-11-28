@@ -1,4 +1,4 @@
-/* INV-6c: per-turn budget card (tokens only) */
+/* per-turn budget card (tokens only) */
 .tb-card {
   border-color: var(--warn);
 }

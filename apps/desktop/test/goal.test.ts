@@ -118,7 +118,7 @@ describe('goal history: earlier-goal card summary and the sidebar chip', () => {
   })
 })
 
-describe('BL-029e: goal check hooks on the card', () => {
+describe('goal check hooks on the card', () => {
   const pre = { event: 'PreToolUse' as const, command: 'node guard.js', matcher: 'Bash', toolName: 'Bash', toolCallId: 'goal-check-1-0', outcome: 'blocked' as const, exitCode: 2, durationMs: 40, message: 'checks must not write files' }
   it('a hook-blocked check reads "blocked by a hook" and its run becomes a chip with the message', () => {
     const r = { command: 'touch ran', exitCode: null, ok: false, output: '', durationMs: 0, denied: 'blocked by a PreToolUse hook: checks must not write files', blockedBy: 'hook' as const, hooks: [pre] }
@@ -135,7 +135,7 @@ describe('BL-029e: goal check hooks on the card', () => {
   })
 })
 
-describe('BL-029f: goal on the folded sidebar rail', () => {
+describe('goal on the folded sidebar rail', () => {
   const pass = round({ round: 2, passed: true })
   const fail = round({ round: 1, criteria: [{ index: 0, status: 'fail', evidence: 'no' }] })
   it('splits the ring into one arc per round, starting at 12 o\'clock with even gaps', () => {

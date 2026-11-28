@@ -1,4 +1,4 @@
-// BL-203h: imported first by src/main/index.ts so userData points at "Ode Agent" before any module, the single-instance
+// imported first by src/main/index.ts so userData points at "Ode Agent" before any module, the single-instance
 // lock or Chromium opens it. The app name stays "@ode/desktop" on purpose: on Linux/mac the keychain entry behind
 // saved connection keys (safeStorage) is named after it, so changing it would make stored keys unreadable.
 import { app } from 'electron'

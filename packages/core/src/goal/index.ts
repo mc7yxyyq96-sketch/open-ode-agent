@@ -6,7 +6,7 @@ import { killCommandTree } from '../sandbox/shell'
 import type { PlanExecuteMode } from '../plan/document'
 import type { HookRun } from '../hooks'
 
-// BL-029b: Goal mode. The user states an objective and acceptance criteria; the agent works on it, then
+// Goal mode. The user states an objective and acceptance criteria; the agent works on it, then
 // a bounded acceptance loop verifies every criterion (plus optional check commands the user gave) and
 // repairs only concrete failures, for at most `maxRounds` rounds.
 
@@ -50,11 +50,11 @@ export interface CheckResult {
   timedOut?: boolean
   /** not run: a permission deny rule or a PreToolUse hook refused it (the reason, e.g. "denied by rule Bash(rm*)") */
   denied?: string
-  /** BL-029e: what refused it (absent on older records = 'rule') */
+  /** what refused it (absent on older records = 'rule') */
   blockedBy?: 'rule' | 'hook'
-  /** BL-029e: PreToolUse/PostToolUse hook runs for this check (as a `Bash` call) */
+  /** PreToolUse/PostToolUse hook runs for this check (as a `Bash` call) */
   hooks?: HookRun[]
-  /** BL-029e: PostToolUse hook feedback (a block can't undo the run; the verify turn sees it) */
+  /** PostToolUse hook feedback (a block can't undo the run; the verify turn sees it) */
   hookFeedback?: string
 }
 
@@ -228,7 +228,7 @@ export function deniedCheck(command: string, reason: string): CheckResult {
   return { command, exitCode: null, ok: false, output: '', durationMs: 0, denied: reason }
 }
 
-/** BL-029e: a check a PreToolUse hook blocked, recorded without running it */
+/** a check a PreToolUse hook blocked, recorded without running it */
 export function hookBlockedCheck(command: string, message: string | undefined, hooks: HookRun[]): CheckResult {
   return { ...deniedCheck(command, hookBlockReason(message)), blockedBy: 'hook', hooks }
 }
@@ -293,7 +293,7 @@ export function runCheck(command: string, cwd: string, signal?: AbortSignal, tim
     child.stderr.on('data', add)
     let timedOut = false
     const kill = () => {
-      // BL-211: the whole tree on Windows too (taskkill /T /F), not just cmd.exe
+      // the whole tree on Windows too (taskkill /T /F), not just cmd.exe
       killCommandTree(child)
     }
     const timer = setTimeout(() => {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-173: POST /api/memory/tags/rename|remove|restore
+// POST /api/memory/tags/rename|remove|restore
 const servers: RunningServer[] = []
 const dirs: string[] = []
 afterEach(async () => {
@@ -14,7 +14,7 @@ afterEach(async () => {
 })
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('memory tag management over the API (BL-173)', () => {
+describe('memory tag management over the API', () => {
   it('renames, merges, removes and undoes', async () => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mem-tags-home-')))
     dirs.push(home)

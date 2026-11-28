@@ -23,7 +23,7 @@ const profiles: WorkspaceProfile[] = [
 ]
 const all = (p: WorkspaceProfile) => deriveStarters(p, 99)
 
-describe('starters in the UI language (BL-107b slice 8)', () => {
+describe('starters in the UI language', () => {
   it('rebuilding in English reproduces the server text word for word (templates have not drifted)', () => {
     for (const p of profiles) for (const s of all(p)) expect(rebuildStarter(s, p)).toEqual(s)
   })

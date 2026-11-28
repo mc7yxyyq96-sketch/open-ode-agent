@@ -31,7 +31,7 @@ export type Listener = (e: WireEvent) => void
 export class LiveSession {
   session?: Session
   busy = false
-  /** BL-202: memory / lessons were switched during the running turn (a settings event follows when it ends) */
+  /** memory / lessons were switched during the running turn (a settings event follows when it ends) */
   learnAsked = false
   controller?: AbortController
   seq = 0
@@ -48,37 +48,37 @@ export class LiveSession {
   agentCost = new Map<string, number>()
   /** background shell jobs; owned here so they survive core-session rebuilds (model switch, MCP restart) */
   jobs = new BackgroundJobs()
-  /** BL-115c: background helpers (Task run_in_background); owned here so they survive core-session rebuilds */
+  /** background helpers (Task run_in_background); owned here so they survive core-session rebuilds */
   helpers = new BackgroundHelpers()
-  /** BL-115c: starts a follow-up turn when helpers finish while the chat is idle (setting helpers.autoContinue) */
+  /** starts a follow-up turn when helpers finish while the chat is idle (setting helpers.autoContinue) */
   autoContinue?: HelperAutoContinue
-  /** BL-136: saves the helper list to ~/.ode/helpers/<id>.json */
+  /** saves the helper list to ~/.ode/helpers/<id>.json */
   helperSaves?: HelperPersistence
-  /** set when the session runs in a task worktree (BL-042) */
+  /** set when the session runs in a task worktree */
   worktree?: SessionMeta['worktree']
-  /** BL-080b: installed plugins picked for this session (unset = all enabled) */
+  /** installed plugins picked for this session (unset = all enabled) */
   plugins?: string[]
-  /** BL-082: memory on/off for this session (unset = the memory.enabled setting) */
+  /** memory on/off for this session (unset = the memory.enabled setting) */
   memory?: boolean
-  /** BL-190: learned lessons on/off for this session (unset = the experience.enabled setting) */
+  /** learned lessons on/off for this session (unset = the experience.enabled setting) */
   experience?: boolean
-  /** BL-218: keeps the chat's permission rules in step with its settings files (edited outside the panel too) */
+  /** keeps the chat's permission rules in step with its settings files (edited outside the panel too) */
   rulesFollower?: RulesFollower
-  /** PS-a: the chat's preset (instructions + tool groups off; null = none, unset = not read yet) */
+  /** the chat's preset (instructions + tool groups off; null = none, unset = not read yet) */
   chatPreset?: import('@ode/core').SessionPreset | null
   stepLimitStale?: boolean
-  /** sees every emitted event (cross-session activity, BL-084) */
+  /** sees every emitted event (cross-session activity) */
   observer?: (e: WireEvent) => void
   /** approvals / questions the running turn waits on (requestId → kind) */
   waiting = new Map<string, AttentionKind>()
-  /** BL-220: approvals / questions answered lately, so a second answer gets a clear 409 instead of 404 */
+  /** approvals / questions answered lately, so a second answer gets a clear 409 instead of 404 */
   answered = new RecentAnswers()
   turnStartedAt = 0
-  /** BL-044: tokens and estimated cost spent by this session's turns since it was opened */
+  /** tokens and estimated cost spent by this session's turns since it was opened */
   spend: { inputTokens: number; outputTokens: number; costUSD?: number } = { inputTokens: 0, outputTokens: 0 }
   lastAnswer = ''
   lastError = ''
-  /** BL-111: which daily-limit note this session showed last; set when hard stop ended the running turn */
+  /** which daily-limit note this session showed last; set when hard stop ended the running turn */
   spendNotes = new SpendLimitTracker()
   spendStopped?: SpendLimitStatus
   private jobsTimer?: ReturnType<typeof setTimeout>
@@ -112,7 +112,7 @@ export class LiveSession {
     this.autoContinue?.dispose()
     if (!o.quit) this.helperSaves?.dispose()
     const stopping = this.helpers.stopAll(o.quit ? { quit: true } : {})
-    // BL-136: on a quit, write "closed while running" at once (the process may be killed before helpers wind down)
+    // on a quit, write "closed while running" at once (the process may be killed before helpers wind down)
     if (o.quit) this.helperSaves?.flush()
     await stopping
     if (o.quit) {

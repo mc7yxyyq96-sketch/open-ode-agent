@@ -5,7 +5,7 @@ import { sameWindow, VIRTUAL_MIN, visibleWindow } from '../src/renderer/src/lib/
 import { createWorkClient, handleWork, type WorkerLike, type WorkRequest, type WorkResponse } from '../src/renderer/src/lib/work'
 import { pairedRanges } from '../src/renderer/src/lib/worddiff'
 
-describe('visibleWindow (BL-011)', () => {
+describe('visibleWindow', () => {
   const base = { count: 2000, rowHeight: 20, viewport: 400, offset: 6, overscan: 10, step: 8 }
   it('renders only the viewport plus overscan, with spacers for the rest', () => {
     const w = visibleWindow({ ...base, scrollTop: 0 })
@@ -64,7 +64,7 @@ const diff = (n: number): DiffLine[] => [
   ...Array.from({ length: n }, (_, i) => ({ n: String(i + 1), sign: '+' as const, text: `const v${i} = await fresh(${i})` })),
 ]
 
-describe('highlight work client (BL-011)', () => {
+describe('highlight work client', () => {
   it('matches replies by id even when they arrive out of order', async () => {
     const w = fakeWorker({ reverse: true })
     const c = createWorkClient(() => w)

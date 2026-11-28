@@ -1,4 +1,4 @@
-// BL-340d (P0 kernel): the tool phase of one model step, moved verbatim out of loop.ts (no behavior change).
+// (P0 kernel): the tool phase of one model step, moved verbatim out of loop.ts (no behavior change).
 // Runs the step's tool calls (consecutive Task calls together, with delegation plans checked as a DAG; independent
 // read-only calls at once via parallel-reads; everything else one by one, with the edit-diagnostics batch), then the
 // loop guard, ended background jobs / helpers riding on the last result, and stores the tool message.
@@ -37,11 +37,11 @@ export interface StepToolsDeps {
 }
 
 export function createStepTools({ o, id, store, registry, ctx, agentRoles, jobs, helpers, loopGuard, reads, runTool, runPlanned, priorTasks, imagesField, runMark }: StepToolsDeps) {
-  // ended background jobs the model has been told about are marked on `jobs` (SA-02: an automatic turn skips them)
+  // ended background jobs the model has been told about are marked on `jobs` (an automatic turn skips them)
   /** run one step's tool calls and store their results; 'loop' = the loop guard stopped the turn */
   return async function* runStepTools(calls: StepCall[], signal: AbortSignal | undefined): AsyncGenerator<AgentEvent, 'loop' | undefined> {
     const results: Array<{ toolCallId: string; toolName: string; output: string; isError: boolean; images?: ToolImage[] }> = []
-    // BL-072e: several edits in one step are checked once, after the last of them (an error the first edit causes
+    // several edits in one step are checked once, after the last of them (an error the first edit causes
     // is often fixed by the next one); earlier edits only collect their files
     const editAt = o.autoDiagnostics ? calls.flatMap((c, k) => (registry.get(c.toolName)?.kind === 'edit' ? [k] : [])) : []
     const batch: StepDiagnostics | undefined = editAt.length > 1 ? { files: [], edits: 0, last: editAt[editAt.length - 1]! } : undefined
@@ -54,7 +54,7 @@ export function createStepTools({ o, id, store, registry, ctx, agentRoles, jobs,
         const group = calls.slice(i, j)
         for (const g of group) yield { type: 'tool.call', toolCallId: g.toolCallId, name: g.toolName, input: g.input }
         const done = new Array<{ output: string; isError: boolean; images?: ToolImage[] }>(group.length)
-        // a delegation plan (ids / depends_on / acceptance / WF-a stage / gate / write_scope): checked as a DAG, then admitted
+        // a delegation plan (ids / depends_on / acceptance / stage / gate / write_scope): checked as a DAG, then admitted
         const nodes = group.map(planNodeOf)
         const planned = hasWorkflowPlan(group, nodes)
         let gens: AsyncGenerator<AgentEvent, { output: string; isError: boolean; images?: ToolImage[] }>[]
@@ -84,7 +84,7 @@ export function createStepTools({ o, id, store, registry, ctx, agentRoles, jobs,
         i = j
         continue
       }
-      const pj = reads.end(calls, i) // BL-306: independent read-only calls run at once (same event order)
+      const pj = reads.end(calls, i) // independent read-only calls run at once (same event order)
       if (pj > i + 1) { yield* reads.run(calls.slice(i, pj), results); i = pj; continue }
       const at = i
       i++
@@ -127,7 +127,7 @@ export function createStepTools({ o, id, store, registry, ctx, agentRoles, jobs,
       jobs.markNoticed(j.id)
       if (!results.some((r) => new RegExp(`\\b${j.id}\\b`).test(r.output))) notes.push(jobEndedNote(j))
     }
-    // BL-115c: a background helper that finished meanwhile: its report rides on the last result
+    // a background helper that finished meanwhile: its report rides on the last result
     if (results.length) for (const h of helpers.takeEnded()) notes.push(helperNote(h))
     if (notes.length && results.length) results[results.length - 1].output += `\n\n${notes.join('\n')}`
     store.append(id, {

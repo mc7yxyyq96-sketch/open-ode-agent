@@ -1,5 +1,5 @@
 /**
- * t180u: check an API key while it is typed. 800 ms after the last keystroke the candidate key goes to the local
+ * check an API key while it is typed. 800 ms after the last keystroke the candidate key goes to the local
  * server (`probe-key`, nothing stored), which lists the models; a good key is then saved to the OS keychain and the
  * model list refreshed. A rejected key says so; a network problem keeps the last good list. The key is never logged
  * or shown back.

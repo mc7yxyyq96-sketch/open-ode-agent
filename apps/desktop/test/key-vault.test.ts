@@ -13,7 +13,7 @@ const cipher = (on = true): Cipher => ({
 })
 const FAKE = 'sk-test-2222222222qrst'
 
-describe('BL-050a key vault', () => {
+describe('key vault', () => {
   it('stores encrypted, returns keys only via all(), clears', () => {
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vault-')), 'keys.json')
     const v = createKeyVault(f, cipher())

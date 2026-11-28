@@ -33,7 +33,7 @@ function recorder() {
   return { seen, fetch }
 }
 
-describe('BL-050b conn:<id> models', () => {
+describe('conn:<id> models', () => {
   it('provider ids', () => {
     expect(isConnectionProvider('conn:c_ab12')).toBe(true)
     expect(isConnectionProvider('conn:')).toBe(false)

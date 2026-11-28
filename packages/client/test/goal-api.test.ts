@@ -98,7 +98,7 @@ describe('Goal mode over the API', () => {
     expect((await c.getSession(id)).meta.goal?.status).toBe('passed')
   })
 
-  it('BL-029e: 400 when a PreToolUse hook blocks a check; allowed checks run their hooks quietly (on the goal card, not the transcript)', async () => {
+  it('400 when a PreToolUse hook blocks a check; allowed checks run their hooks quietly (on the goal card, not the transcript)', async () => {
     fs.mkdirSync(path.join(dir, '.ode'), { recursive: true })
     fs.writeFileSync(
       path.join(dir, 'guard.js'),

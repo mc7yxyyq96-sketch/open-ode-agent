@@ -1,4 +1,4 @@
-// BL-091b: pure helpers behind Settings → Sandbox, the composer sandbox chip and the "outside the sandbox" approval.
+// pure helpers behind Settings → Sandbox, the composer sandbox chip and the "outside the sandbox" approval.
 import type { SandboxResponse } from '@ode/server'
 import { t } from '../i18n'
 import { pathWithin } from './paths'
@@ -6,7 +6,7 @@ import { pathWithin } from './paths'
 export type SandboxMode = SandboxResponse['policy']['mode']
 export type SandboxTone = 'on' | 'ro' | 'off' | 'warn'
 
-/** English source text; `SANDBOX_MODE_INFO` reads translate (BL-107b) */
+/** English source text; `SANDBOX_MODE_INFO` reads translate */
 export const SANDBOX_MODE_EN: Record<SandboxMode, { label: string; short: string; description: string }> = {
   'workspace-write': {
     label: 'Workspace write',
@@ -60,7 +60,7 @@ export interface SandboxChip {
 }
 
 /**
- * BL-209: core's sandbox reasons and fixes are English (the CLI and the model read them). Show them in the UI
+ * core's sandbox reasons and fixes are English (the CLI and the model read them). Show them in the UI
  * language and in the app's words ("Off", not the CLI's `/sandbox full`); unknown text passes through.
  */
 const SANDBOX_TEXT: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
@@ -95,17 +95,17 @@ export function sandboxText(s: string | undefined): string | undefined {
   return s
 }
 
-/** BL-209: the mode to recommend here: workspace write only where the sandbox can actually start, else Off */
+/** the mode to recommend here: workspace write only where the sandbox can actually start, else Off */
 export function recommendedMode(s: SandboxResponse): SandboxMode {
   return s.support.available ? 'workspace-write' : 'full'
 }
 
-/** BL-209: a sandboxed mode on a system with no sandbox at all (Windows) can never start: don't offer it */
+/** a sandboxed mode on a system with no sandbox at all (Windows) can never start: don't offer it */
 export function modeUnusable(s: SandboxResponse, m: SandboxMode): boolean {
   return m !== 'full' && !s.support.available && s.support.backend === 'none'
 }
 
-/** BL-209: the saved mode can't start here, so this run uses no sandbox and asks before every command */
+/** the saved mode can't start here, so this run uses no sandbox and asks before every command */
 export function sandboxFallback(s: SandboxResponse): { from: SandboxMode; reason: string } | undefined {
   if (!s.fallback) return undefined
   return { from: s.fallback.from, reason: sandboxText(s.fallback.reason).replace(/[.。\s]+$/, '') }
@@ -123,7 +123,7 @@ export function sandboxChip(s: SandboxResponse | undefined): SandboxChip | undef
       title: t('The {mode} sandbox you picked can’t start here ({reason}). Commands run without it and ask you first. Click to fix.', { mode: SANDBOX_MODE_INFO[fb.from].label.toLowerCase(), reason: fb.reason }),
     }
   const off = defaultOff(s)
-  // BL-091c: the default would have turned it on, but it can't run here
+  // the default would have turned it on, but it can't run here
   if (off) return { label: t('Sandbox off'), tone: 'warn', title: t('Sandbox off: {reason}. Commands run with your full access. Click for the fix.', { reason: off.reason }) }
   if (policy.mode === 'full') return { label: t('No sandbox'), tone: 'off', title: t('Sandbox off (your choice): commands run with your full access. Click to turn it on.') }
   if (!support.available)
@@ -135,19 +135,19 @@ export function sandboxChip(s: SandboxResponse | undefined): SandboxChip | undef
   return { label: policy.network ? t('Sandboxed · net') : t('Sandboxed'), tone: 'on', title: t('Sandbox: workspace write, {net} ({backend})', { net, backend }) }
 }
 
-/** BL-091c: the mode you picked, or the machine's default when you never picked one */
+/** the mode you picked, or the machine's default when you never picked one */
 export function chosenMode(s: SandboxResponse): SandboxMode {
   return s.user.mode ?? s.default?.mode ?? 'full'
 }
 
-/** BL-091c: no mode was chosen and the default couldn't turn the sandbox on: why, and the fix */
+/** no mode was chosen and the default couldn't turn the sandbox on: why, and the fix */
 export function defaultOff(s: SandboxResponse): { reason: string; fix?: string; command?: string } | undefined {
   if (s.source !== 'default' || s.policy.mode !== 'full' || !s.default?.reason) return undefined
   const cmd = s.default.fix && /sudo [a-z-]+ (?:install|-S) bubblewrap/.exec(s.default.fix)
   return { reason: sandboxText(s.default.reason).replace(/[.。\s]+$/, ''), ...(s.default.fix ? { fix: sandboxText(s.default.fix) } : {}), ...(cmd ? { command: cmd[0] } : {}) }
 }
 
-/** BL-091c: the small tag on a mode card ("Default" / "Your choice") */
+/** the small tag on a mode card ("Default" / "Your choice") */
 export function modeTag(s: SandboxResponse, m: SandboxMode): 'default' | 'yours' | undefined {
   if (s.user.mode === m) return 'yours'
   if (!s.user.mode && s.default?.mode === m) return 'default'
@@ -176,7 +176,7 @@ export function backendStatus(s: SandboxResponse['support']): BackendStatus {
 
 /** the workspace's own settings made the sandbox stricter than what you picked */
 export function workspaceTightened(s: SandboxResponse): string | undefined {
-  // BL-209: a fallback (saved mode can't start here) isn't the workspace's doing; the fallback notice explains it
+  // a fallback (saved mode can't start here) isn't the workspace's doing; the fallback notice explains it
   if (s.fallback) return undefined
   const mine = chosenMode(s)
   const parts: string[] = []
@@ -188,7 +188,7 @@ export function workspaceTightened(s: SandboxResponse): string | undefined {
 /** ~/… for paths in the home folder */
 export function tildePath(p: string, home?: string): string {
   if (!home) return p
-  // BL-211: Windows homes match whatever the drive letter case and separator
+  // Windows homes match whatever the drive letter case and separator
   const inner = pathWithin(p, home)
   if (inner === undefined) return p
   return inner ? '~' + p.slice(p.length - inner.length - 1) : '~'
@@ -222,5 +222,5 @@ export function outsideSandboxReason(p: PermLike): string | undefined {
   return r === undefined ? undefined : r.trim() || t('No reason given')
 }
 
-/** an approval that only offers Allow once / Deny (leaving the sandbox, or BL-098 a sensitive browser action) */
+/** an approval that only offers Allow once / Deny (leaving the sandbox, or a sensitive browser action) */
 export const isEscalation = (t: PermLike) => t.permission?.outsideSandbox !== undefined || !!t.permission?.sensitive

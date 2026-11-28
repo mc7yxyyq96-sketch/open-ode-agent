@@ -1,4 +1,4 @@
-/** Slice 4 (WF-a): Interactive multi-stage gated Workflow Board & SideChat merge UI strings. */
+/** Interactive multi-stage gated Workflow Board & SideChat merge UI strings. */
 export const ZH_WORKFLOW: Record<string, string> = {
   // 8+1 canonical workflow states
   'Pending start': '待开始',

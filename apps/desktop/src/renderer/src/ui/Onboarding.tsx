@@ -1,4 +1,4 @@
-// BL-203b: the first-run tour, the About page's "Crash reports & feedback" section and the feedback box.
+// the first-run tour, the About page's "Crash reports & feedback" section and the feedback box.
 // Crash reports are off until the user turns them on; feedback is saved as a file on this computer. Nothing here
 // uploads anything: sharing is the user's own Copy / Save as file.
 import type { ConfigResponse } from '@ode/server'
@@ -340,7 +340,7 @@ export function DiagnosticsSection({ diag, onFeedback, onTour }: { diag?: DiagSt
   )
 }
 
-/** BL-203j: the newest saved notes, each with Copy. */
+/** the newest saved notes, each with Copy. */
 function RecentFeedback({ diag }: { diag?: DiagState }) {
   const [copied, setCopied] = useState<string | null>(null)
   const list = diag?.recentFeedback ?? []
@@ -380,7 +380,7 @@ function RecentFeedback({ diag }: { diag?: DiagState }) {
   )
 }
 
-/** BL-203i: minidumps from hard crashes (the app, a window, graphics), kept in diagnostics/native. */
+/** minidumps from hard crashes (the app, a window, graphics), kept in diagnostics/native. */
 function NativeDumps({ diag, onSaved }: { diag?: DiagState; onSaved(path: string): void }) {
   const bridge = window.agent?.diagnostics
   const [confirm, setConfirm] = useState(false)

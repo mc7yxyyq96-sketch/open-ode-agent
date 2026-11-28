@@ -1,4 +1,4 @@
-// BL-340b: the memory / lessons state (engine/learn.ts) and the goal / sub-agent modules split out of the loop
+// the memory / lessons state (engine/learn.ts) and the goal / sub-agent modules split out of the loop
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

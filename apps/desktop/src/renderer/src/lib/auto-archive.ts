@@ -1,4 +1,4 @@
-// AR-a 自动归档 on the desktop: one small store (is the panel open, on which tab) so the panel can be opened from the
+// 自动归档 on the desktop: one small store (is the panel open, on which tab) so the panel can be opened from the
 // palette and the sidebar's Archived header without App.tsx wiring, plus the pure helpers the panel and tests use.
 import type { SessionSummary } from '@ode/server'
 import type { ArchiveKeepReason, AutoArchivePreview, AutoArchiveResponse } from '@ode/server'

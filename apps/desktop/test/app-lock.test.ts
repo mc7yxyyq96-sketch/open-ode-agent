@@ -1,4 +1,4 @@
-// AL-a 应用锁: rules, the main-process state machine (in-memory files, cheap scrypt, a fake clock), the wiring
+// 应用锁: rules, the main-process state machine (in-memory files, cheap scrypt, a fake clock), the wiring
 // and the zh screens. Nothing real is written.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,7 +37,7 @@ function clock(t0 = 1_000_000) {
 const FILE = '/data/app-lock.json'
 const mk = (m = memFs(), c = clock()) => ({ m, c, lock: new AppLock({ file: FILE, fs: m.fs, now: c.now, cost: CHEAP }) })
 
-describe('AL-a shared rules', () => {
+describe('shared rules', () => {
   it('accepts only the known requests, with no extra keys', () => {
     expect(parseAppLockRequest({ op: 'lock' })).toEqual({ op: 'lock' })
     expect(parseAppLockRequest({ op: 'unlock', password: 'abcd' })).toEqual({ op: 'unlock', password: 'abcd' })
@@ -83,7 +83,7 @@ describe('AL-a shared rules', () => {
   })
 })
 
-describe('AL-a AppLock (main)', () => {
+describe('AppLock (main)', () => {
   it('no file: off and open; set: on, the file has no password in it', async () => {
     const { m, lock } = mk()
     expect(lock.state()).toMatchObject({ enabled: false, locked: false })
@@ -166,7 +166,7 @@ describe('AL-a AppLock (main)', () => {
   })
 })
 
-describe('AL-a wiring & lock bypass hardening', () => {
+describe('wiring & lock bypass hardening', () => {
   it('main: lock host set up before the window, notifications/devtools/snapshots/tray guarded, quick ask held', async () => {
     const idx = read('src/main/index.ts')
     expect(idx).toMatch(/appLock = setupAppLock\(/)
@@ -212,7 +212,7 @@ describe('AL-a wiring & lock bypass hardening', () => {
   })
 })
 
-describe('AL-a screens (zh)', () => {
+describe('screens (zh)', () => {
   afterEach(() => setLangPref('en'))
   const base: AppLockState = { enabled: true, locked: true, idleMinutes: 10, lockOnSleep: true, waitUntil: 0, fails: 0 }
   const never = () => new Promise<never>(() => {})

@@ -6,7 +6,7 @@ import { clearRepoMapCache, codeIndexWarming, configureRepoMapCache, flushRepoMa
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-MODE-6: POST /api/code-index/warm (a coding chat opened a project) + the coding model preset in /api/config
+// POST /api/code-index/warm (a coding chat opened a project) + the coding model preset in /api/config
 
 const servers: RunningServer[] = []
 const dirs: string[] = []
@@ -33,7 +33,7 @@ function repo(dir: string) {
   fs.writeFileSync(path.join(dir, 'src/b.ts'), 'export function b() { return 1 }\n')
 }
 
-describe('code index warm-up over the API (BL-MODE-6)', () => {
+describe('code index warm-up over the API', () => {
   it('started → ready; the status shows warming while it runs', async () => {
     const home = tmp('warm-api-home-')
     const dir = tmp('warm-api-repo-')

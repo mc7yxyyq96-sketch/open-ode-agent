@@ -79,7 +79,7 @@ describe('plugins over the API', () => {
     expect(end.output).toContain('Keep a Changelog')
   })
 
-  it('BL-081: details for the Extensions page, skill and plugin toggles, and sub-agent roles', async () => {
+  it('details for the Extensions page, skill and plugin toggles, and sub-agent roles', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-home-'))
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-ws-'))
     const src = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-src-'))

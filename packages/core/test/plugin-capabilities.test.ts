@@ -33,7 +33,7 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true })
 })
 
-describe('BL-387b plugin capabilities', () => {
+describe('plugin capabilities', () => {
   it('shapes capabilities from inspected contents', () => {
     const dir = path.join(tmp, 'p')
     plugin(dir, 'shop')

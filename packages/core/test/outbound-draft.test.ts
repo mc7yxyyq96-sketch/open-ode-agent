@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { shapeOutboundDraft, outboundDraftHeadlineKey } from '../src/permission/outbound-draft'
 
-describe('BL-355b shapeOutboundDraft', () => {
+describe('shapeOutboundDraft', () => {
   it('shapes a mail command with subject and recipient', () => {
     const d = shapeOutboundDraft(
       { tool: 'Bash', command: 'mail -s "Hello there" alice@example.com' },

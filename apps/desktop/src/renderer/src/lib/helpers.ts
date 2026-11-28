@@ -3,7 +3,7 @@ import type { HelperInfo } from '@ode/server'
 import { t, tn } from '../i18n'
 import { fmtElapsed, fmtTokens, type AgentState } from './agents'
 
-/** Pure helpers for the background-helpers chip, popover and cards (BL-115c slice 2). */
+/** Pure helpers for the background-helpers chip, popover and cards. */
 
 export type HelperLike = Pick<HelperInfo, 'id' | 'agentId' | 'toolCallId' | 'role' | 'description' | 'status' | 'startedAt'> &
   Partial<Pick<HelperInfo, 'endedAt' | 'steps' | 'toolCalls' | 'inputTokens' | 'outputTokens' | 'activity' | 'steers' | 'report' | 'error' | 'model' | 'interrupted' | 'restored' | 'unread' | 'followUp'>>
@@ -50,7 +50,7 @@ export function helperActivity(a: string | undefined): string | undefined {
 }
 
 /**
- * BL-136: the line on a helper card that says why it stopped when Ode Agent closed, and/or that it is from an earlier
+ * the line on a helper card that says why it stopped when Ode Agent closed, and/or that it is from an earlier
  * run (helpers do not run again after a restart). Undefined for a helper of this run that ended normally.
  */
 export function helperEndNote(h: Pick<HelperLike, 'status' | 'interrupted' | 'restored'>): { text: string; tone: 'warn' | 'muted' } | undefined {
@@ -64,7 +64,7 @@ export function helperEndNote(h: Pick<HelperLike, 'status' | 'interrupted' | 're
 /** core's report for a helper Ode Agent stopped before it wrote anything (kept in step by a test) */
 export const INTERRUPTED_REPORTS = ['Stopped when Ode Agent was closed, before it finished.', 'Cut off when Ode Agent ended unexpectedly, before it finished.']
 
-/** BL-136: the report to show — none when it only repeats why the helper stopped (the end note says that) */
+/** the report to show — none when it only repeats why the helper stopped (the end note says that) */
 export function helperShownReport(h: Pick<HelperLike, 'report' | 'interrupted'>): string {
   const r = h.report ?? ''
   return h.interrupted && INTERRUPTED_REPORTS.includes(r.trim()) ? '' : r
@@ -105,7 +105,7 @@ export function helpersChip(list: HelperLike[], awaiting: (h: HelperLike) => num
 
 /**
  * Popover subtitle: "2 running · they keep going while you chat"; once all ended, whether the agent has their
- * reports yet (BL-137: restored or just-ended reports wait for the next message / step).
+ * reports yet (restored or just-ended reports wait for the next message / step).
  */
 export function helpersSub(list: HelperLike[]): string {
   const running = list.filter((h) => h.status === 'running').length
@@ -117,7 +117,7 @@ export function helpersSub(list: HelperLike[]): string {
   return tn(unread, 'all finished · {n} report the agent hasn’t seen yet', 'all finished · {n} reports the agent hasn’t seen yet')
 }
 
-/** BL-137: a small "Not seen yet" tag on an ended card whose report hasn't reached the agent ('' otherwise) */
+/** a small "Not seen yet" tag on an ended card whose report hasn't reached the agent ('' otherwise) */
 export function helperUnreadTag(h: Pick<HelperLike, 'status' | 'unread' | 'restored'>): { text: string; title: string } | undefined {
   if (h.status === 'running' || !h.unread) return undefined
   return {
@@ -148,18 +148,18 @@ export function reportPreview(report: string, maxLines = 6): { text: string; mor
 export const helperIds = <H extends Pick<HelperLike, 'id' | 'toolCallId' | 'agentId' | 'followUp'>>(list: H[]) => ({
   byCall: new Map(list.filter((h) => !h.followUp).map((h) => [h.toolCallId, h.id] as const)),
   byAgent: new Map(list.map((h) => [h.agentId, h.id] as const)),
-  /** NS-c: helpers that are a sub-agent woken up with your follow-up, by the Task call that first started it */
+  /** helpers that are a sub-agent woken up with your follow-up, by the Task call that first started it */
   followUps: list.reduce((m, h) => (h.followUp ? m.set(h.toolCallId, [...(m.get(h.toolCallId) ?? []), h]) : m), new Map<string, H[]>()),
 })
 
 /**
- * BL-115c slice 3: the slim chat line for an automatic follow-up turn (or one that was skipped).
+ * the slim chat line for an automatic follow-up turn (or one that was skipped).
  * "Continued on its own after helper h-1 finished"
  */
 export function autoContinueLine(it: { helpers: string[]; skipped?: 'limit' | 'spend' }): { text: string; tone: 'auto' | 'skip' } {
   const ids = it.helpers.join(', ')
   const n = it.helpers.length
-  // SA-02: a background command (bg-N) that ended continued the chat
+  // a background command (bg-N) that ended continued the chat
   if (/^bg-/.test(it.helpers[0] ?? '')) {
     if (it.skipped === 'limit') return { tone: 'skip', text: t('Background command {ids} finished — not continuing on its own after 3 automatic turns in a row. Send a message to carry on.', { ids }) }
     if (it.skipped === 'spend') return { tone: 'skip', text: t('Background command {ids} finished — not continuing on its own: today’s spending limit is reached.', { ids }) }

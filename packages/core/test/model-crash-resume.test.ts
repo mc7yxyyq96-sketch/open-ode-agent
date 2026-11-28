@@ -1,4 +1,4 @@
-// BL-301b: model-crash retry. When the normal retries run out in the middle of a turn that already did work, the turn
+// model-crash retry. When the normal retries run out in the middle of a turn that already did work, the turn
 // waits longer for the connection (resume waits) and redoes the step; if it still fails, the chat keeps a `model` marker
 // so the desktop / CLI offer "Continue", and the next message tells the model what happened.
 import fs from 'node:fs'

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer } from '@ode/server'
 import { AgentClient } from '../src'
 
-// BL-MODE-7 + BL-166 over the API: Settings → Memory → Export on one computer, Import on another keeps
+// over the API: Settings → Memory → Export on one computer, Import on another keeps
 // "Used in: Assistant chats / Coding chats" (JSON and Markdown)
 const servers: RunningServer[] = []
 const dirs: string[] = []

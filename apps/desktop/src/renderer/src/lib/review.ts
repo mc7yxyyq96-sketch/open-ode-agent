@@ -1,6 +1,6 @@
 import type { ChatItem, DiffLine, ReviewRow } from '@ode/client'
 
-/** BL-041 desktop helpers for the review dialog (pure, unit-tested). */
+/** desktop helpers for the review dialog (pure, unit-tested). */
 
 export interface ReviewPoint {
   /** stored index of the user message that started the turn */
@@ -11,7 +11,7 @@ export interface ReviewPoint {
 
 const EDITS = new Set(['Edit', 'Write', 'MultiEdit', 'RenameSymbol', 'MoveFile'])
 
-/** BL-072d: RenameSymbol / MoveFile list one block per file ("a.ts (2 edits)", "a.ts → b.ts (moved…)", "c.ts (deleted)") */
+/** RenameSymbol / MoveFile list one block per file ("a.ts (2 edits)", "a.ts → b.ts (moved…)", "c.ts (deleted)") */
 export function changedPaths(name: string, input: any, output: string | undefined, id = ''): string[] {
   const fallback = [String(input?.file_path ?? input?.path ?? input?.from ?? id)]
   if (name !== 'RenameSymbol' && name !== 'MoveFile') return fallback

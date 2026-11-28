@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient } from '../src'
 
-// NS-d over the API: with agents.maxDepth 2 (user settings) a sub-agent's own sub-agent is listed right under it (level,
+// over the API: with agents.maxDepth 2 (user settings) a sub-agent's own sub-agent is listed right under it (level,
 // parent), its transcript / estimate / follow-up go through the main chat only
 let dir: string
 let home: string
@@ -29,7 +29,7 @@ const script = {
   ],
 }
 
-describe('NS-d nested sub-agents over the API', () => {
+describe('nested sub-agents over the API', () => {
   it('lists the tree; a level-2 sub-agent is readable and can be woken up through the main chat only', async () => {
     const s = await startServer({ home, sessionsDir: path.join(home, 'sessions'), skillDirs: [], env: { ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: script as any }, heartbeatMs: 50 })
     servers.push(s)

@@ -1,4 +1,4 @@
-// BL-357m / BL-357o: 「换成 X 重来」 — which other model is offered when a bot's model does not answer. The one copy of
+// 「换成 X 重来」 — which other model is offered when a bot's model does not answer. The one copy of
 // the rule: the server puts the answer on the bot's health row (`switchTo`), so the app, the phone and `agent serve`
 // show the same model without asking again. Another usable provider first (the app's default one before the rest, at
 // its default model), else another model of the same provider; nothing when there is no other model to use. Pure.
@@ -24,7 +24,7 @@ export function modelSwitchTarget(r: ModelChoicesResponse | undefined, cur: { pr
   return same && m ? pick(same, m) : undefined
 }
 
-/** BL-357p: 「其他模型…」 — every other usable model (the suggested one first, then by provider), labelled with the
+/** 「其他模型…」 — every other usable model (the suggested one first, then by provider), labelled with the
  * provider so two "flash" models can be told apart; at most 24 */
 export function modelSwitchChoices(r: ModelChoicesResponse | undefined, cur: { provider?: string; model?: string }): ModelSwitch[] {
   const choices = (r?.choices ?? []).filter((c) => c.models.length)

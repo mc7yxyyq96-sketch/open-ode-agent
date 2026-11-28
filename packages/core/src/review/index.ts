@@ -8,7 +8,7 @@ import { unifiedDiff } from './linediff'
 export * from './linediff'
 
 /**
- * Review panel data (BL-041). Three scopes:
+ * Review panel data. Three scopes:
  * - `turn`: what the agent changed while answering one user message (default: the latest one that changed files)
  * - `session`: everything the agent changed in this session (first snapshot of each file vs now)
  * - `tree`: the whole working tree against HEAD (git), including changes the agent didn't make

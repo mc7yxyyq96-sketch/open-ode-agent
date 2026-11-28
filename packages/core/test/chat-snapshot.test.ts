@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyStepRewind, createSession, listRestorePoints, MemorySessionStore, planStepRewind, rewindableSteps, ScriptedMockModel, SqliteSessionStore, undoRewind, type MockScript, type SessionStore } from '../src'
 
-// INV-2c 「时光倒流」 slice 3: rewinds keep the cut-off conversation in the restore point; undo ⇄ redo over code and chat
+// 「时光倒流」 rewinds keep the cut-off conversation in the restore point; undo ⇄ redo over code and chat
 let dir: string
 const f = (n: string) => path.join(dir, n)
 const read = (n: string) => (fs.existsSync(f(n)) ? fs.readFileSync(f(n), 'utf8') : undefined)
@@ -35,7 +35,7 @@ const dangling = (msgs: any[]) => {
   return calls.filter((id) => !results.has(id))
 }
 
-describe('INV-2c chat snapshots and redo', () => {
+describe('chat snapshots and redo', () => {
   it('a message rewind keeps the cut-off messages; undo brings code and chat back exactly, redo cuts again', async () => {
     const { s, store, cps } = await run()
     const before = structuredClone(s.messages())

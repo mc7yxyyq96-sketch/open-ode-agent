@@ -3,7 +3,7 @@ import { History } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
 
-/** INV-2b 「时光倒流」: which edit cards can rewind the code to just before their tool call, and how to open the dialog */
+/** 「时光倒流」: which edit cards can rewind the code to just before their tool call, and how to open the dialog */
 type StepRewind = { has(id: string): boolean; open(id: string): void; busy: boolean }
 export const StepRewindCtx = createContext<StepRewind | null>(null)
 

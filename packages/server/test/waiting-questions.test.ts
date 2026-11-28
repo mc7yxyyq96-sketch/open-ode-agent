@@ -1,4 +1,4 @@
-// INV-7e: GET /api/waiting lists questions (AskUserQuestion) with the approvals, masked, oldest first
+// GET /api/waiting lists questions (AskUserQuestion) with the approvals, masked, oldest first
 import fs from 'node:fs'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ function setup() {
   return { app, live, store, pass: (ms: number) => (clock += ms), now: () => clock }
 }
 
-describe('INV-7e /api/waiting', () => {
+describe('/api/waiting', () => {
   it('approvals and questions with kind, oldest first, masked; closed questions', async () => {
     const s = setup()
     const j = (await (await s.app.request('/api/waiting?known=q0,gone1')).json()) as any

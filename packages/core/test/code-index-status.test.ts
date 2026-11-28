@@ -37,7 +37,7 @@ afterEach(async () => {
   for (const d of [dir, dir2, cacheDir]) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('code index status (BL-070c)', () => {
+describe('code index status', () => {
   it('is exported from @ode/core', () => {
     expect(typeof core.codeIndexStatus).toBe('function')
     expect(typeof core.rebuildCodeIndex).toBe('function')

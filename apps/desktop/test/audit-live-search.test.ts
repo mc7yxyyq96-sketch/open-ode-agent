@@ -1,4 +1,4 @@
-// BL-229: Permissions → Decisions marks search matches, says when a match is only in the hidden reason/note,
+// Permissions → Decisions marks search matches, says when a match is only in the hidden reason/note,
 // brings a late match in a long command into view, and follows new decisions live ("All chats" re-reads every few
 // seconds; rows that arrive while the panel is open are marked New for a few seconds).
 // @vitest-environment jsdom
@@ -75,7 +75,7 @@ async function mount(props: Record<string, unknown> = {}) {
   return { box, click, type, wait, marks, render, unmount: () => act(async () => root.unmount()) }
 }
 
-describe('audit search helpers (BL-229)', () => {
+describe('audit search helpers', () => {
   it('splits text into plain and matching parts, every match, any case', () => {
     expect(hlParts('npm test && NPM run', ' npm ')).toEqual([{ text: 'npm', hit: true }, { text: ' test && ' }, { text: 'NPM', hit: true }, { text: ' run' }])
     expect(hlParts('abc', '')).toEqual([{ text: 'abc' }])
@@ -126,7 +126,7 @@ describe('audit search helpers (BL-229)', () => {
   })
 })
 
-describe('AuditPanel search highlights (BL-229)', () => {
+describe('AuditPanel search highlights', () => {
   it('marks matches in the subject, tool, rule and chat names; nothing without a search', async () => {
     const m = await mount()
     expect(m.marks()).toEqual([])
@@ -170,7 +170,7 @@ describe('AuditPanel search highlights (BL-229)', () => {
   })
 })
 
-describe('AuditPanel live updates (BL-229)', () => {
+describe('AuditPanel live updates', () => {
   it('All chats re-reads by itself, marks new rows New, shows "1 new decision", then lets the mark fade', async () => {
     let entries = [...mine]
     let calls = 0

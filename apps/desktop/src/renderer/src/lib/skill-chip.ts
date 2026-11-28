@@ -1,4 +1,4 @@
-/** BL-382b: composer "use this skill" chip helpers (pure; tested in skill-chip.test.ts) */
+/** composer "use this skill" chip helpers (pure; tested in skill-chip.test.ts) */
 import { skillPrompt } from './picker'
 
 export type SkillChipItem = { name: string; description: string }

@@ -1,4 +1,4 @@
-// BL-154: remove from the bell with Undo — drag a row left with the mouse, Delete key, × on Activity rows,
+// remove from the bell with Undo — drag a row left with the mouse, Delete key, × on Activity rows,
 // "Clear read" / "Clear" behind one Undo, Ctrl+Z, the removal is made only after the Undo bar runs out (or the bell closes)
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -63,7 +63,7 @@ async function mount(over: Record<string, unknown> = {}) {
   return { box, $, $$, click, clear, ids, drag, key, wait, unmount, cb, act, root }
 }
 
-describe('BL-154 swipe helpers', () => {
+describe('swipe helpers', () => {
   it('axis, threshold, offset and outcome', () => {
     expect(swipeAxis(3, 2)).toBeUndefined()
     expect(swipeAxis(-12, 3)).toBe('x')
@@ -93,7 +93,7 @@ describe('BL-154 swipe helpers', () => {
   })
 })
 
-describe('BL-154 Activity: × button, drag, Clear with Undo', () => {
+describe('Activity: × button, drag, Clear with Undo', () => {
   it('× and Delete remove one row locally after the Undo; Clear takes all of them behind one Undo', async () => {
     const m = await mount({ tab: 'activity' })
     expect(m.ids()).toEqual(['x', 'y', 'z'])

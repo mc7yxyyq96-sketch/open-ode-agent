@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState } from '../src'
 
-// INV-2b 「时光倒流」 slice 2 over the API: list the edit steps, preview one, rewind the code to just before it
+// 「时光倒流」 over the API: list the edit steps, preview one, rewind the code to just before it
 let dir: string
 let home: string
 const servers: RunningServer[] = []
@@ -43,7 +43,7 @@ function until(c: AgentClient, id: string, type: string) {
   })
 }
 
-describe('INV-2b step rewind over the API', () => {
+describe('step rewind over the API', () => {
   it('lists steps, previews one, rewinds to before it, streams it and the notice says which step', async () => {
     const s = await startServer({ home, env: { ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: script as any }, heartbeatMs: 50 })
     servers.push(s)

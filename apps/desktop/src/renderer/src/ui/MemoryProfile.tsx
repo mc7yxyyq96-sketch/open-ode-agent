@@ -1,4 +1,4 @@
-// BL-352b: "Your profile" — one editable document about you that every chat and bot reads — and the review of facts
+// "Your profile" — one editable document about you that every chat and bot reads — and the review of facts
 // chats and bots saved on their own (keep / edit / move into the profile / forget). Also used, filtered to one bot,
 // in a bot's Memory tab.
 import type { AgentClient } from '@ode/client'

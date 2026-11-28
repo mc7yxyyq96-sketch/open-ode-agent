@@ -15,12 +15,12 @@ export interface UsageRecord {
   model: string
   cwd: string
   sessionId?: string
-  /** BL-351: bot id when the call belonged to a bot session (unused in Ode Agent) */
+  /** bot id when the call belonged to a bot session (unused in Ode Agent) */
   botId?: string
   inputTokens: number
   outputTokens: number
   cacheReadTokens?: number
-  /** BL-052b: tokens written to the prompt cache (Anthropic) */
+  /** tokens written to the prompt cache (Anthropic) */
   cacheWriteTokens?: number
   reasoningTokens?: number
   costUSD?: number
@@ -34,7 +34,7 @@ export const usageLogPath = (home: string) => path.join(home, '.ode', 'logs', 'u
 export const isPaidProvider = (p: ProviderId) => p !== 'mock'
 
 /**
- * BL-109e: a second ledger that collects paid calls across throwaway ODE_HOMEs (smoke checks, scratch
+ * a second ledger that collects paid calls across throwaway ODE_HOMEs (smoke checks, scratch
  * homes), so `agent --spend` sees the whole day's dev spend. Set ODE_SPEND_LEDGER to a file path;
  * eval runs strip it (their spend is counted from evals/results instead).
  */

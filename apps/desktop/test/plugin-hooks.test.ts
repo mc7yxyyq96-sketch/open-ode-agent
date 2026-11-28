@@ -11,7 +11,7 @@ const cmds: PluginSummary['hookCommands'] = [
 const pl = (over: Partial<PluginSummary> = {}) =>
   ({ name: 'repo-guard', source: '/s', enabled: true, status: 'enabled', missingEnv: [], hooks: 'untrusted', hookCommands: cmds, digest: 'sha256:1', ...over }) as PluginSummary
 
-describe('plugin hook trust view (BL-080c)', () => {
+describe('plugin hook trust view', () => {
   it('has nothing to show without hooks', () => {
     expect(hooksView(pl({ hooks: 'none', hookCommands: [] }))).toBeUndefined()
     expect(installTrustLabel([])).toBeUndefined()

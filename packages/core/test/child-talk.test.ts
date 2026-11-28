@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ChildTalkError, createSession, MemorySessionStore, ScriptedMockModel, type AgentEvent, type HelperInfo, type MockScript, type Session } from '../src'
 
-// NS-a 可对话的子会话: talk to a Task sub-agent from the parent chat — steer it while it runs, stop just it, wake it up
+// 可对话的子会话: talk to a Task sub-agent from the parent chat — steer it while it runs, stop just it, wake it up
 // after it ended (same session, whole history) and its updated report reaches the main agent once, as your follow-up
 let dir: string
 let home: string
@@ -34,7 +34,7 @@ const ended = (s: Session, id: string) =>
 const userText = (m: any) => (Array.isArray(m.content) ? m.content.map((p: any) => p.text ?? '').join('') : String(m.content))
 const childOf = (store: MemorySessionStore, s: Session) => store.list().find((m) => m.parentId === s.id)!.id
 
-describe('NS-a talk to a sub-agent', () => {
+describe('talk to a sub-agent', () => {
   it('after it ended: wakes up on the same session with its history; the updated report reaches the main agent once', async () => {
     const { s, store } = session({
       turns: [[{ toolCalls: [task('Find the answer constant')] }, { text: 'It is 42.' }], [{ text: 'Noted the update.' }], [{ text: 'ok' }]],

@@ -1,4 +1,4 @@
-// BL-115a: memory page logic for suggestions, pins, filters and export (pure functions)
+// memory page logic for suggestions, pins, filters and export (pure functions)
 import type { MemoryCandidateEntry, MemoryEntry, MemoryResponse } from '@ode/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { _resetLocale } from '../src/renderer/src/i18n'
@@ -10,7 +10,7 @@ const items = [m('1', 'Reply in Chinese', { pinned: true }), m('2', 'Use pnpm he
 const cand = (over: Partial<MemoryCandidateEntry> = {}): MemoryCandidateEntry => ({ id: 'cand_1', text: 'Prefer tabs', scope: 'user', kind: 'preference', confidence: 0.8, seen: 1, quote: 'Prefer tabs', createdAt: '2026-10-30T00:00:00Z', ...over })
 const res = (over: Partial<MemoryResponse> = {}): MemoryResponse => ({ enabled: true, autoLearn: true, memories: items, candidates: [cand()], file: '/h/.ode/memory.json', max: { count: 200, chars: 500 }, instructions: { text: '', path: '/h/.ode/AGENTS.md', chars: 0, max: 20000 }, ...over })
 
-describe('memory suggestions & pins (BL-115a)', () => {
+describe('memory suggestions & pins', () => {
   it('filters and counts by pinned / scope', () => {
     expect(applyMemoryFilter(items, 'pinned').map((x) => x.id)).toEqual(['1', '4'])
     expect(applyMemoryFilter(items, 'project').map((x) => x.id)).toEqual(['2', '4'])

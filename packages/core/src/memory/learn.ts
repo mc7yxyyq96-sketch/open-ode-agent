@@ -1,5 +1,5 @@
 /**
- * BL-115a: auto-learn. At the end of a turn that went well, the user's own message is scanned for lasting
+ * auto-learn. At the end of a turn that went well, the user's own message is scanned for lasting
  * preferences ("from now on…", "I prefer…", "以后都…") and stable facts ("we use Vitest", "我是前端开发"). Each hit
  * becomes a *suggestion* (candidate) in ~/.ode/memory.json; nothing reaches a prompt until the user accepts it.
  *
@@ -185,10 +185,10 @@ export function clearMemoryCandidates(home: string): number {
   return n
 }
 
-/** BL-115a export: memories (and pending suggestions) as portable JSON. */
+/** export: memories (and pending suggestions) as portable JSON. */
 export function exportMemories(home: string, now = new Date()): { exportedAt: string; memories: MemoryItem[]; candidates: MemoryCandidate[]; profile?: string } {
   const d = loadMemoryFile(home)
-  // BL-352e: the profile document travels with the memories (only when there is one)
+  // the profile document travels with the memories (only when there is one)
   const profile = readProfile(home).text.trim()
   return { exportedAt: now.toISOString(), memories: d.memories, candidates: d.candidates, ...(profile ? { profile } : {}) }
 }

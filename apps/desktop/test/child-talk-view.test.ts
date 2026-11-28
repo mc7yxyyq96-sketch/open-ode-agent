@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * NS-c 可对话的子会话 (desktop): the sub-agent view's breadcrumb + composer (steer while it runs, wake it up after, stop,
- * INV-3 estimate), the follow-up card under the Task card, and the rows/helper maps behind them.
+ * 可对话的子会话 (desktop): the sub-agent view's breadcrumb + composer (steer while it runs, wake it up after, stop,
+ * estimate), the follow-up card under the Task card, and the rows/helper maps behind them.
  */
 import type { SubagentSummary } from '@ode/server'
 import { createElement } from 'react'
@@ -34,7 +34,7 @@ const type = (el: HTMLTextAreaElement, v: string) => {
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-describe('NS-c rows and helper maps', () => {
+describe('rows and helper maps', () => {
   it('a woken-up child shows running (the Task card still says done) with its follow-up count', () => {
     const task = { kind: 'tool', id: 'tc1', name: 'Task', input: { description: 'Review pay.ts', subagent_type: 'review' }, status: 'done', agent: { id: 'c1', role: 'review', description: 'Review pay.ts', status: 'done', items: [] } } as any
     const [r] = agentRows([task], [stored({ status: 'running', live: 'helper', helper: 'h-2', followUps: 1 })])
@@ -68,7 +68,7 @@ describe('NS-c rows and helper maps', () => {
   })
 })
 
-describe('NS-d nested rows', () => {
+describe('nested rows', () => {
   it('sub-agents of a sub-agent stay under it, with their level; the breadcrumb chain is outermost first', () => {
     const task = (id: string, tc: string) => ({ kind: 'tool', id: tc, name: 'Task', input: { description: id, subagent_type: 'research' }, status: 'done', agent: { id, role: 'research', description: id, status: 'done', items: [] } }) as any
     const list = [stored({ id: 'a', toolCallId: 't1' }), stored({ id: 'a1', toolCallId: 'x', depth: 2, parentAgentId: 'a' }), stored({ id: 'a1x', toolCallId: 'y', depth: 3, parentAgentId: 'a1' }), stored({ id: 'b', toolCallId: 't2' })]
@@ -88,7 +88,7 @@ describe('NS-d nested rows', () => {
   })
 })
 
-describe('NS-c view', () => {
+describe('view', () => {
   it('breadcrumb goes back to the main chat', async () => {
     setLangPref('zh-CN')
     let back = 0

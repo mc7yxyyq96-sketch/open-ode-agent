@@ -1,4 +1,4 @@
-// BL-270c: Auto-review for ordinary (non-bot) chats. Off by default; the switch is the user's
+// Auto-review for ordinary (non-bot) chats. Off by default; the switch is the user's
 // ~/.ode/settings.json (a project file cannot turn it on). On: a step that would ask is reviewed by
 // this chat's own model first — a clearly safe one runs with no card, an unclear one still asks with
 // the reason — and the setting counts both since Ode Agent started. Bots keep their own Computer-tab
@@ -66,7 +66,7 @@ const api = async (s: RunningServer, method: string, body?: unknown) => {
   })
   return { status: r.status, body: (await r.json().catch(() => ({}))) as any }
 }
-describe('BL-270c Auto-review for ordinary chats', () => {
+describe('Auto-review for ordinary chats', () => {
   it('the switch is off by default, only true/false, and a project file cannot turn it on', async () => {
     const { s, c } = await start()
     const got = await api(s, 'GET')

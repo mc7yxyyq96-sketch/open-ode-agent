@@ -1,4 +1,4 @@
-// BL-097b: pure helpers for the Permissions side panel (the session's permission audit trail).
+// pure helpers for the Permissions side panel (the session's permission audit trail).
 import type { PermissionAuditResponse } from '@ode/server'
 import { t, tmap, tn } from '../i18n'
 
@@ -11,11 +11,11 @@ export const AUDIT_FILTERS: { id: AuditFilter; label: string; title: string }[] 
   { id: 'denied', label: 'Denied', title: 'Calls that did not run (by you, a rule, the mode or a hook)' },
   { id: 'asked', label: 'Asked me', title: 'Calls that waited for your answer' },
   { id: 'auto', label: 'Auto', title: 'Decided without a prompt (rules, session rules, mode, hooks)' },
-  // BL-224: only shown when this chat had one (see visibleFilters)
+  // only shown when this chat had one (see visibleFilters)
   { id: 'safety', label: 'Safety', title: 'Built-in safety checks: asked every time, even in Auto; rules can’t turn them off' },
 ]
 
-/** BL-224: the filter strip; "Safety" only appears once a safety check happened (most chats never have one). */
+/** the filter strip; "Safety" only appears once a safety check happened (most chats never have one). */
 export function visibleFilters(counts: Record<AuditFilter, number>): typeof AUDIT_FILTERS {
   return AUDIT_FILTERS.filter((f) => f.id !== 'safety' || counts.safety > 0)
 }
@@ -62,13 +62,13 @@ export const ACTOR: Record<AuditEntry['by'], string> = tmap({
 export function whoLabel(e: AuditEntry): string {
   if (e.by !== 'user') return ACTOR[e.by] ?? e.by
   if (e.outcome === 'interrupted') return t('You · stopped')
-  // BL-224: "always" on a safety check never added a rule (older logs, CLI/phone before BL-222): it approved once
+  // "always" on a safety check never added a rule (older logs, CLI/phone before): it approved once
   const always = e.answer === 'always' && !(e.safety && !e.rule)
   return always ? t('You · always') : e.answer === 'deny' || e.outcome === 'denied' ? t('You · denied') : t('You · once')
 }
 
 /**
- * BL-224: the line under a safety-check row's reason: what the check means and how it ended. Undefined for other rows.
+ * the line under a safety-check row's reason: what the check means and how it ended. Undefined for other rows.
  */
 export function safetyNote(e: AuditEntry): string | undefined {
   if (!e.safety) return undefined
@@ -118,7 +118,7 @@ export function shortSubject(subject: string, cwd?: string): string {
   return subject.split(root).join('')
 }
 
-// ---- BL-227: time range, search, day groups and the "All chats" view ----
+// ---- time range, search, day groups and the "All chats" view ----
 
 export type AuditScope = 'chat' | 'all'
 export type AuditRange = 'any' | 'hour' | 'today' | 'week' | 'month'
@@ -156,7 +156,7 @@ export function narrowAudit(entries: AuditEntry[], o: { range?: AuditRange; text
       if (!Number.isFinite(at) || at < since) return false
     }
     if (q) {
-      // BL-229: the reason is also searched in the words the panel shows it in (zh)
+      // the reason is also searched in the words the panel shows it in (zh)
       const hay = [e.tool, e.subject, e.reason, o.reasonText?.(e.reason) ?? '', e.rule ?? '', e.message ?? '', e.agent ?? '', o.titles?.get(e.sessionId) ?? '']
       if (!hay.some((v) => v.toLowerCase().includes(q))) return false
     }
@@ -273,7 +273,7 @@ export function narrowEmpty(range: AuditRange, text: string): string {
   return t('No decisions in this range ({range}).', { range: t(r?.label ?? range) })
 }
 
-// ---- BL-229: search highlights, "matched in …" lines, and live updates ----
+// ---- search highlights, "matched in …" lines, and live updates ----
 
 export type HlPart = { text: string; hit?: boolean }
 
@@ -353,11 +353,11 @@ export function freshKeys(entries: AuditEntry[], seen: Set<string> | undefined):
   return entries.map(auditKey).filter((k) => !seen.has(k))
 }
 
-/** BL-237: what one view (This chat for a given chat id, or All chats) last showed. */
+/** what one view (This chat for a given chat id, or All chats) last showed. */
 export type AuditSeen = { keys: Set<string>; newest: number }
-/** BL-237: a decision older than the newest one already shown by more than this is a backfill, not "New". */
+/** a decision older than the newest one already shown by more than this is a backfill, not "New". */
 export const AUDIT_FRESH_SLACK_MS = 60_000
-/** BL-237: the "seen" memory is per view: All chats, or This chat for one chat id. */
+/** the "seen" memory is per view: All chats, or This chat for one chat id. */
 export const auditViewKey = (scope: 'chat' | 'all', sid?: string): string => (scope === 'all' ? 'all' : `chat:${sid ?? ''}`)
 
 export function auditSeen(entries: AuditEntry[]): AuditSeen {
@@ -370,7 +370,7 @@ export function auditSeen(entries: AuditEntry[]): AuditSeen {
 }
 
 /**
- * BL-237: which entries count as "New" against what this same view showed before. Nothing on the first load of a
+ * which entries count as "New" against what this same view showed before. Nothing on the first load of a
  * view (opening the panel, switching to a chat for the first time), and nothing that is older than the newest decision
  * already shown (older history that turned up — a bigger page, a restored log, a slow writer more than a minute late).
  */
@@ -385,7 +385,7 @@ export function freshLabel(n: number): string {
   return tn(n, '{n} new decision', '{n} new decisions')
 }
 
-// ---- BL-234: "Load earlier" (the panel gets the newest decisions; older ones come a page at a time) ----
+// ---- "Load earlier" (the panel gets the newest decisions; older ones come a page at a time) ----
 
 /** Decisions fetched per "Load earlier" click. */
 export const AUDIT_PAGE = 500

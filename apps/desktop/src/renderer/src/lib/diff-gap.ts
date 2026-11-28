@@ -1,5 +1,5 @@
 /**
- * BL-103b: gap rows between diff hunks. Core writes `… 12 unchanged lines` between the hunks of an
+ * gap rows between diff hunks. Core writes `… 12 unchanged lines` between the hunks of an
  * Edit/Write diff, the review panel's folds say `12 unchanged lines`, and a bare `…` / `@@ fn()` comes
  * from git hunks. This turns them into the label shown in the UI language.
  */

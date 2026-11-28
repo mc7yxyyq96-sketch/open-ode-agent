@@ -12,11 +12,11 @@ export interface ListSession {
   archivedAt?: string
   busy?: boolean
   forkedFrom?: unknown
-  /** BL-082: memory off for this chat (it already stays out of past chats) */
+  /** memory off for this chat (it already stays out of past chats) */
   memory?: boolean
-  /** BL-184: when the user kept this chat out of past chats */
+  /** when the user kept this chat out of past chats */
   keepOutOfPastChats?: string
-  /** BL-191: this chat's own lessons switch (unset = follows the setting) */
+  /** this chat's own lessons switch (unset = follows the setting) */
   experience?: boolean
 }
 
@@ -72,20 +72,20 @@ export function sessionActions(s: ListSession, o: { active?: boolean; mod?: stri
   items.push({ id: 'export-md', label: 'Export as Markdown…', section: 'share' })
   items.push({ id: 'export-json', label: 'Export as JSON…', section: 'share' })
   items.push({ id: 'copy-md', label: 'Copy as Markdown', section: 'share' })
-  // BL-185: keep this chat out of what other chats can look back at (only while looking back is on)
+  // keep this chat out of what other chats can look back at (only while looking back is on)
   if (o.pastChats) {
     if (s.keepOutOfPastChats) items.push({ id: 'let-in', label: 'Let back into past chats', section: 'manage' })
     else if (s.memory === false) items.push({ id: 'keep-out', label: 'Keep out of past chats', section: 'manage', disabled: true, reason: 'Memory is off for this chat, so it already stays private' })
     else items.push({ id: 'keep-out', label: 'Keep out of past chats', section: 'manage' })
   }
-  // BL-191: lessons (learned experience) for this chat only
+  // lessons (learned experience) for this chat only
   if (o.learning) items.push({ ...chatLessonsAction(s, o.learning), section: 'manage' })
   items.push(s.archivedAt ? { id: 'unarchive', label: 'Restore from archive', section: 'manage' } : { id: 'archive', label: 'Archive', section: 'manage' })
   items.push({ id: 'delete', label: 'Delete…', section: 'manage', danger: true, ...(s.busy ? { disabled: true, reason: 'Stop the running turn first' } : {}) })
   return items
 }
 
-/** BL-185: the lock mark on a kept-out chat in the list ("Kept out of past chats since Oct 30"); undefined when not kept out */
+/** the lock mark on a kept-out chat in the list ("Kept out of past chats since Oct 30"); undefined when not kept out */
 export function keptOutMark(s: ListSession, o: { pastChats?: boolean } = {}): string | undefined {
   if (!s.keepOutOfPastChats || s.memory === false) return
   return o.pastChats === false ? t('Kept out of past chats (looking back is off)') : t('Kept out of past chats: other chats can’t look back at it')

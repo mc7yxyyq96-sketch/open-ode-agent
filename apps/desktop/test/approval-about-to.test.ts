@@ -1,4 +1,4 @@
-// BL-118: approval cards say what is about to happen
+// approval cards say what is about to happen
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -10,7 +10,7 @@ import { ZH_CN } from '../src/renderer/src/i18n/zh-CN'
 afterEach(() => setLangPref('en'))
 const tool = (name: string, over: any = {}) => ({ kind: 'tool', id: 't1', name, input: {}, status: 'awaiting', ...over }) as any
 
-describe('BL-118 approval cards use an “about to” verb', () => {
+describe('approval cards use an “about to” verb', () => {
   it('waiting rows say “Wants to …”, never the done verb', () => {
     expect(verb(tool('Bash'))).toBe('Wants to run')
     expect(verb(tool('Write'))).toBe('Wants to write')

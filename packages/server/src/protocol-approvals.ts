@@ -1,4 +1,4 @@
-// INV-7a / INV-7e: GET /api/waiting — every approval and question waiting on you, across chats (the bell's 待处理).
+// GET /api/waiting — every approval and question waiting on you, across chats (the bell's 待处理).
 import type { OutboundDraft } from '@ode/core'
 
 /** one open approval, with what the chat's own card shows (title words, why, diff / command, draft) */
@@ -17,21 +17,21 @@ export interface InboxApproval {
   /** diff for edits, command for Bash (clipped) */
   preview?: string
   clipped?: true
-  /** INV-7f: the card can't show the whole diff — GET /api/waiting/:requestId/diff has it (`tooLong`: too long to page) */
+  /** the card can't show the whole diff — GET /api/waiting/:requestId/diff has it (`tooLong`: too long to page) */
   fullDiff?: { files: number; rows: number; add: number; del: number; tooLong?: true }
   draft?: OutboundDraft
   safety?: true
   sensitive?: { category: string; reason: string; site?: string }
   outsideSandbox?: string
-  /** BL-270b: Auto-review looked first and still asks — its one-line reason (zh) */
+  /** Auto-review looked first and still asks — its one-line reason (zh) */
   review?: string
   agent?: { role: string }
   /**
-   * INV-7c: "Always allow" is offered (same rule as the chat's card, core `alwaysOffer`): the rule core would save
+   * "Always allow" is offered (same rule as the chat's card, core `alwaysOffer`): the rule core would save
    * for this chat, and its parts so it can be said in words (`Bash` + `npm test` → commands starting with …)
    */
   always?: { rule: string; tool: string; spec?: string }
-  /** INV-7d: an outbound draft whose text may be changed before 批准并发送 (core `draftEditText`; never one with a key in it) */
+  /** an outbound draft whose text may be changed before 批准并发送 (core `draftEditText`; never one with a key in it) */
   edit?: { text: string; max: number }
   /** ISO, when it was asked (oldest first) */
   askedAt: string
@@ -44,15 +44,15 @@ export interface InboxClosed {
   state: 'answered' | 'gone'
   decision?: string
   at?: string
-  /** INV-7e: a question (AskUserQuestion) that no longer waits; `skipped` = skipped or the run went on without it */
+  /** a question (AskUserQuestion) that no longer waits; `skipped` = skipped or the run went on without it */
   kind?: 'question'
   skipped?: true
-  /** INV-7g: an outbound draft approved after its text was changed (修改后批准) */
+  /** an outbound draft approved after its text was changed (修改后批准) */
   edited?: true
 }
 
 /**
- * INV-7e: one question the agent asked (AskUserQuestion: options to pick and / or your own words) — the same
+ * one question the agent asked (AskUserQuestion: options to pick and / or your own words) — the same
  * question the computer's chat shows, masked; answered through POST /api/sessions/:id/questions/:requestId
  */
 export interface InboxQuestion {
@@ -65,7 +65,7 @@ export interface InboxQuestion {
   askedAt: string
 }
 
-/** INV-7f: one row of a full diff. f = file index; n = line number (old for −, new for + and context); gap t = the unchanged count */
+/** one row of a full diff. f = file index; n = line number (old for −, new for + and context); gap t = the unchanged count */
 export interface ApprovalDiffRow {
   f: number
   k: 'add' | 'del' | 'ctx' | 'gap'
@@ -84,7 +84,7 @@ export interface ApprovalDiffFile {
   /** index of its first row */
   start: number
 }
-/** INV-7f: GET /api/waiting/:requestId/diff?offset= — masked (core redactDisplay kind 'diff') before it is paged */
+/** GET /api/waiting/:requestId/diff?offset= — masked (core redactDisplay kind 'diff') before it is paged */
 export interface ApprovalDiffResponse {
   requestId: string
   files: ApprovalDiffFile[]
@@ -102,13 +102,13 @@ export interface ApprovalDiffResponse {
   limits?: { rows: number; chars: number }
 }
 
-/** INV-7e: GET /api/waiting — everything waiting on you (approvals and questions), oldest first */
+/** GET /api/waiting — everything waiting on you (approvals and questions), oldest first */
 export type InboxItem = (InboxApproval & { kind: 'approval' }) | InboxQuestion
 export interface InboxResponse {
   items: InboxItem[]
   closed: InboxClosed[]
   /** server time (ISO) */
   now: string
-  /** INV-7d: longest reason a "deny" may carry (core DENY_REASON_MAX) */
+  /** longest reason a "deny" may carry (core DENY_REASON_MAX) */
   reasonMax?: number
 }

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addMemory, exportMemories, importMemories, loadMemories, memoriesMarkdown, memoryFile, parseMemoryImport, MemoryImportError, MEMORY_MAX_COUNT } from '../src/memory'
 
-// BL-166: import memories from Ode Agent exports, JSON lists and Markdown/plain notes; Markdown export round-trips
+// import memories from Ode Agent exports, JSON lists and Markdown/plain notes; Markdown export round-trips
 let home: string
 let proj: string
 beforeEach(() => {
@@ -17,7 +17,7 @@ afterEach(() => {
 })
 const now = new Date('2026-10-31T21:00:00Z')
 
-describe('BL-166 parseMemoryImport', () => {
+describe('parseMemoryImport', () => {
   it('reads Markdown bullets, numbered lists, plain lines, tags and pins; skips headings, fences, tables and comments', () => {
     const md = [
       '# My notes',
@@ -68,7 +68,7 @@ describe('BL-166 parseMemoryImport', () => {
   })
 })
 
-describe('BL-166 importMemories', () => {
+describe('importMemories', () => {
   it('adds new memories once, skips duplicates (saved or twice in the file), secrets and too-long ones; dry run writes nothing', () => {
     addMemory(home, { text: 'I prefer pnpm over npm', now })
     const md = '- i prefer PNPM over npm\n- Answer in Chinese\n- Answer in Chinese\n- my password is hunter2!x\n- ' + 'x'.repeat(600) + '\n- Keep commits small #git'

@@ -1,4 +1,4 @@
-// BL-072c: Settings → Language servers. Known servers (ready / not installed / off, where each was found), what runs
+// Settings → Language servers. Known servers (ready / not installed / off, where each was found), what runs
 // with its open files and problems, Start / Restart / Stop, recent failures and the "check every edit" switch with
 // where its value comes from. Copy is checked in English and Chinese.
 // @vitest-environment jsdom
@@ -249,7 +249,7 @@ describe('Language servers page', () => {
   })
 
   it('is reachable from the command palette, lazily loaded, with zh copy for its labels', () => {
-    // BL-342: palette id lives in ui/app-commands.tsx; page mount stays in App.tsx
+    // palette id lives in ui/app-commands.tsx; page mount stays in App.tsx
     const app =
       readFileSync(resolve(desktop, 'src/renderer/src/App.tsx'), 'utf8') +
       readFileSync(resolve(desktop, 'src/renderer/src/ui/app-commands.tsx'), 'utf8')
@@ -262,7 +262,7 @@ describe('Language servers page', () => {
   })
 })
 
-describe('Report level (BL-072e)', () => {
+describe('Report level', () => {
   it('words, where the value comes from, and the segmented choice', () => {
     const d = levelText({ on: true, source: 'user', user: true, level: 'errors', levelSource: 'default' })
     expect(d).toMatchObject({ label: 'Report', value: 'errors', locked: false })

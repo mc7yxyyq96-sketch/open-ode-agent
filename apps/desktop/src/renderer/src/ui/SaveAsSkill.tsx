@@ -1,4 +1,4 @@
-// BL-386: save the current selection / last assistant reply as a skill
+// save the current selection / last assistant reply as a skill
 import type { AgentClient } from '@ode/client'
 import { BookmarkPlus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -13,13 +13,13 @@ export interface SaveAsSkillProps {
   onClose(): void
   onSaved(name: string): void
   onOpenLibrary?(): void
-  /** BL-395: which place is picked first (bot view: 'user' too, so the skill is shared unless you narrow it) */
+  /** which place is picked first (bot view: 'user' too, so the skill is shared unless you narrow it) */
   defaultScope?: 'user' | 'project'
-  /** BL-395: label for the 'project' place (bot view: "Only this bot (its folder)") */
+  /** label for the 'project' place (bot view: "Only this bot (its folder)") */
   placeLabel?: string
-  /** BL-395: the hint line under the title */
+  /** the hint line under the title */
   hint?: string
-  /** BL-395: called with the scope the skill was saved to */
+  /** called with the scope the skill was saved to */
   onSavedScope?(scope: 'user' | 'project'): void
 }
 

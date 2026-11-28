@@ -19,7 +19,7 @@ import {
 } from '../src'
 
 /**
- * BL-052b recorded-fixture tests: Anthropic prompt caching (breakpoints + cache usage read back),
+ * recorded-fixture tests: Anthropic prompt caching (breakpoints + cache usage read back),
  * per-model thinking limits (GLM-5, Kimi code/thinking, Gemini 2.5 Pro / Gemini 3, Claude 3.x) and
  * OpenRouter's unified reasoning field. No live keys.
  */
@@ -85,7 +85,7 @@ function antFetch() {
   return { bodies, fetch }
 }
 
-describe('BL-052b Anthropic prompt caching', () => {
+describe('Anthropic prompt caching', () => {
   it('marks the system prompt and the last two messages, and reads cache read/write tokens back', async () => {
     const { bodies, fetch } = antFetch()
     const model = connectionModel(conn('anthropic', 'anthropic', 'https://anthropic.example/v1'), 'claude-sonnet-4-5', { fetch, thinking: 'off' })
@@ -134,7 +134,7 @@ describe('BL-052b Anthropic prompt caching', () => {
 })
 
 // ---------- per-model thinking limits ----------
-describe('BL-052b per-model thinking levels', () => {
+describe('per-model thinking levels', () => {
   it('knows which models can turn thinking off or take which levels', () => {
     expect(vendorThinkingLevels('glm', 'glm-4.6')).toEqual(['off', 'high'])
     expect(vendorThinkingLevels('glm', 'glm-5.1')).toEqual(['high'])
@@ -221,7 +221,7 @@ async function gemBody(model: string, thinking: any) {
   return bodies[0].generationConfig?.thinkingConfig
 }
 
-describe('BL-052b Gemini per-model thinking', () => {
+describe('Gemini per-model thinking', () => {
   it('Gemini 3 takes thinkingLevel (max → high), no budget; off leaves the API default', async () => {
     expect(await gemBody('gemini-3-pro-preview', 'max')).toEqual({ thinkingLevel: 'high', includeThoughts: true })
     expect(await gemBody('gemini-3-pro-preview', 'low')).toEqual({ thinkingLevel: 'low', includeThoughts: true })
@@ -254,7 +254,7 @@ const orStep2 = sse([
   { ...base, choices: [], usage },
 ])
 
-describe('BL-052b OpenRouter', () => {
+describe('OpenRouter', () => {
   it('is its own vendor with all six levels', () => {
     expect(vendorOf({ preset: 'openrouter', protocol: 'openai-chat' })).toBe('openrouter')
     expect(thinkingLevels('conn:o', { preset: 'openrouter', protocol: 'openai-chat' })).toEqual(['off', 'low', 'medium', 'high', 'xhigh', 'max'])

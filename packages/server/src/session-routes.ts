@@ -15,7 +15,7 @@ import { LiveSession, type Listener } from './live-session'
 import { rewindRoutes } from './rewind-routes'
 import { answerCheck, answerOptions } from './approvals-routes'
 
-/** What session routes need from `createApp` (split out of app.ts, BL-342). */
+/** What session routes need from `createApp` (split out of app.ts). */
 export interface SessionRouteDeps {
   store: SessionStore
   live: Map<string, LiveSession>
@@ -24,13 +24,13 @@ export interface SessionRouteDeps {
   gitFail: (c: any, e: unknown) => Response
   activityListeners: Set<(a: ActivityEvent) => void>
   heartbeatMs?: number
-  home?: string // INV-2e: plain-copy attempts go under `<home>/.ode/attempts`
+  home?: string // plain-copy attempts go under `<home>/.ode/attempts`
 }
 
 /** review, rewind, fork, approvals / questions, jobs, helpers, abort and the two live event streams */
 export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
   const { store, live, getLive, detail, gitFail, activityListeners } = d
-  // ---- review (BL-041): changed files for this turn / this session / the working tree, one diff per file ----
+  // ---- review: changed files for this turn / this session / the working tree, one diff per file ----
   const reviewFail = (c: any, e: unknown) => {
     if (e instanceof ReviewError) return c.json({ error: e.message, code: e.code }, e.code === 'not-found' ? 404 : 400)
     return gitFail(c, e)
@@ -98,7 +98,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
       const done = l.answered.get(rid, 'approval')
       return done ? c.json(done, 409) : c.json({ error: 'no such pending request' }, 404)
     }
-    const bad = answerCheck(l, rid, b) // INV-7c/7d: a deny reason, an edited draft
+    const bad = answerCheck(l, rid, b) // a deny reason, an edited draft
     if (bad) return c.json(bad, 400)
     l.session.respond(rid, b.decision, b.message, answerOptions(b))
     return c.json({ ok: true })
@@ -148,7 +148,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
     return c.json(await l.jobs.kill(jobId))
   })
 
-  // BL-115c: background helpers
+  // background helpers
   app.get('/api/sessions/:id/helpers', (c) => {
     const l = getLive(c.req.param('id'))
     return l ? c.json(l.helpers.list()) : c.json({ error: 'not found' }, 404)
@@ -175,7 +175,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
     }
   })
 
-  /** BL-301b: "Not now" on the Continue card: close the unanswered tool calls and drop the marker (sending a message does the same) */
+  /** "Not now" on the Continue card: close the unanswered tool calls and drop the marker (sending a message does the same) */
   app.post('/api/sessions/:id/interrupted/dismiss', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -190,7 +190,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
     return c.json({ ok: true, wasBusy: l.busy })
   })
 
-  /** BL-084: every session's turn starts, waits on the user, and finishes (no replay; GET /api/sessions has the current state) */
+  /** every session's turn starts, waits on the user, and finishes (no replay; GET /api/sessions has the current state) */
   app.get('/api/activity', (c) =>
     streamSSE(c, async (stream) => {
       const queue: ActivityEvent[] = []
@@ -201,7 +201,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
         wake?.()
       }
       activityListeners.add(f)
-      // INV-7j: a newly saved key → the desktop reloads its secret hints at once
+      // a newly saved key → the desktop reloads its secret hints at once
       const offSecrets = onSecretsChanged(() => f({ kind: 'secrets', sessionId: '', cwd: '', at: new Date().toISOString() }))
       stream.onAbort(() => {
         closed = true
@@ -238,7 +238,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
         wake?.()
       }
       // Replay the running turn so a client that (re)connects mid-turn sees pending approvals.
-      // BL-127: background helpers ask while the chat is idle too; a client that connects then still gets their open approvals
+      // background helpers ask while the chat is idle too; a client that connects then still gets their open approvals
       const open = new Set(l.session?.pendingRequests() ?? [])
       const replay = l.busy || since ? l.buffer.filter((e) => e.seq > since) : l.buffer.filter((e) => e.type === 'permission.request' && open.has(e.requestId))
       l.listeners.add(listener)

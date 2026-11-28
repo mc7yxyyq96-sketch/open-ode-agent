@@ -1,4 +1,4 @@
-/** BL-098: actions of browser-driving MCP servers (e.g. Playwright MCP) that must always be confirmed: paying, sending, signing in, account changes, deleting. */
+/** actions of browser-driving MCP servers (e.g. Playwright MCP) that must always be confirmed: paying, sending, signing in, account changes, deleting. */
 export type SensitiveCategory = 'payment' | 'send' | 'login' | 'account' | 'delete'
 
 export interface SensitiveAction {

@@ -1,4 +1,4 @@
-// BL-203h: must stay the first import: points userData at "Ode Agent" before anything opens it
+// must stay the first import: points userData at "Ode Agent" before anything opens it
 import './data-folder-boot'
 import { hydrateGuiProcessEnv } from './shell-env'
 import { createServerSupervisor, type ServerSupervisor } from './server-supervisor'
@@ -71,7 +71,7 @@ function startServer() {
   serverInfo.catch(() => {})
 }
 
-// ---- BL-050a: connection keys in the OS keychain (safeStorage); the renderer can set/clear, never read ----
+// ---- connection keys in the OS keychain (safeStorage); the renderer can set/clear, never read ----
 let keyVault: KeyVault | undefined
 function vault(): KeyVault {
   // Linux without a keyring daemon (headless, minimal WMs): fall back to a plain-text backend and say so in the UI
@@ -132,9 +132,9 @@ if (app.isPackaged || process.env.ODE_SINGLE_INSTANCE) {
       if (app.isReady()) showWindow()
     })
 }
-// BL-090a: Windows groups the taskbar button and attributes toasts by this id (same as the installer's appId)
+// Windows groups the taskbar button and attributes toasts by this id (same as the installer's appId)
 if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID)
-// BL-375: dock / Finder / argv drops may arrive before ready
+// dock / Finder / argv drops may arrive before ready
 let pendingQuickPaths: string[] | undefined
 app.on('open-file', (e, filePath) => {
   e.preventDefault()
@@ -142,7 +142,7 @@ app.on('open-file', (e, filePath) => {
 })
 
 let appWin: BrowserWindow | undefined
-let appLock: AppLockHost | undefined // AL-a 应用锁
+let appLock: AppLockHost | undefined // 应用锁
 let quitting = false
 function createWindow() {
   const stateFile = join(app.getPath('userData'), WINDOW_STATE_FILE)
@@ -215,21 +215,21 @@ ipcMain.handle('file:save', async (e, o: unknown) => {
   const filters = kind === 'json' ? [{ name: 'JSON', extensions: ['json'] }] : [{ name: 'Markdown', extensions: ['md'] }]
   const r = await saveDialogSafe(win, { title: nt('Export session'), defaultPath: join(app.getPath('downloads'), safe), filters }, dialog.showSaveDialog)
   if (r.canceled || !r.filePath) return null
-  // BL-181: lesson exports are private (0600) like the CLI's; others keep the default mode
+  // lesson exports are private (0600) like the CLI's; others keep the default mode
   if (own === true) {
     await writeFile(r.filePath, content, { encoding: 'utf8', mode: 0o600 })
     await chmod(r.filePath, 0o600).catch(() => {})
   } else await writeFile(r.filePath, content, 'utf8')
   return r.filePath
 })
-// ---- notifications (BL-084): the renderer decides whether; main shows it and hands the click back ----
+// ---- notifications: the renderer decides whether; main shows it and hands the click back ----
 const shown = new Set<Notification>() // keep a reference or the click handler can be collected
-const byTag = new Map<string, Notification>() // INV-7i: request id → its notification
+const byTag = new Map<string, Notification>() // request id → its notification
 ipcMain.handle('notify:show', (e, req: unknown) => {
   checkMainSender(e)
   const r = parseNotifyRequest(req)
   if (!r || !Notification.isSupported()) return false
-  const say = appLock?.notification(r) ?? r // AL-a: while locked, no chat text in the notification
+  const say = appLock?.notification(r) ?? r // while locked, no chat text in the notification
   const n = new Notification({ title: say.title, body: say.body, silent: r.silent })
   shown.add(n)
   if (r.tag) (byTag.get(r.tag)?.close(), byTag.set(r.tag, n))
@@ -248,7 +248,7 @@ ipcMain.handle('notify:show', (e, req: unknown) => {
   n.show()
   return true
 })
-// INV-7i: withdraw the notification of a request that was answered in another window
+// withdraw the notification of a request that was answered in another window
 ipcMain.handle('notify:close', (e, tag: unknown) => {
   checkMainSender(e)
   const t = notifyTag(tag)
@@ -267,7 +267,7 @@ ipcMain.handle('notify:badge', (e, count: unknown) => {
 })
 
 ipcMain.handle('app:homeDir', (e) => (checkMainSender(e), app.getPath('home')))
-// BL-107b slice 5: the app menu and native dialogs follow the UI language the renderer picked
+// the app menu and native dialogs follow the UI language the renderer picked
 const applyMenu = () =>
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(appMenuTemplate(getNativeLocale(), process.platform, PRODUCT_NAME, { locked: !!appLock?.isLocked() }) as Electron.MenuItemConstructorOptions[]),
@@ -311,7 +311,7 @@ function showWindow() {
   return win
 }
 
-// BL-203i: native crash dumps stay on this computer, only when the user turned crash reports on
+// native crash dumps stay on this computer, only when the user turned crash reports on
 startNativeDumpsEarly()
 
 app.whenReady().then(() => {
@@ -322,7 +322,7 @@ app.whenReady().then(() => {
   })
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
   setupDiagnostics({ quitting: () => quitting })
-  // BL-203e: About → Open-source licenses (the notices shipped in resources/)
+  // About → Open-source licenses (the notices shipped in resources/)
   setupLicenses()
   setupDataFolder()
   appLock = setupAppLock({
@@ -356,7 +356,7 @@ app.whenReady().then(() => {
   void Promise.all([serverInfo?.catch(() => {}), winLoaded]).then(() => {
     void keyUnlock.unlock()
   })
-  // BL-375: global quick-launcher + floating mini window
+  // global quick-launcher + floating mini window
   quickAsk = setupQuickAsk({
     serverInfo: async () => serverSupervisor?.info() ?? serverInfo,
     showMain: () => showWindow(),
@@ -381,7 +381,7 @@ app.whenReady().then(() => {
     e.preventDefault()
     quickAsk?.show({ paths: [filePath], focus: true })
   })
-  // BL-106b: open a peeked file in the user's editor
+  // open a peeked file in the user's editor
   setupEditor(mainWindow)
   app.on('activate', () => handleActivate(appWin, createWindow, showWindow))
 })

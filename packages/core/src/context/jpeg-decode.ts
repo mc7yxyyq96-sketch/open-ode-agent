@@ -1,5 +1,5 @@
 /**
- * BL-354g: a small baseline JPEG decoder of our own (clean-room, from the JPEG spec, ITU T.81), so a big photo sent
+ * a small baseline JPEG decoder of our own (clean-room, from the JPEG spec, ITU T.81), so a big photo sent
  * on a chat channel can be made smaller for the bot instead of being left as a file it never looks at.
  *
  * Covers what phone cameras and most apps write: baseline / extended Huffman (SOF0 / SOF1), 8-bit, 1 (grey) or
@@ -12,7 +12,7 @@
  */
 
 /**
- * BL-354g-fix: the most pixels a picture may declare before anything is allocated for it. A channel picture comes
+ * the most pixels a picture may declare before anything is allocated for it. A channel picture comes
  * from someone outside; a few-KB file can claim 65535×65535 (4.3 G pixels = 13 GB of RGB). 100 MP covers every
  * phone camera (the biggest write ~50 MP); anything above is refused from the header alone.
  */

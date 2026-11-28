@@ -1,5 +1,5 @@
 /**
- * BL-103c: which class / function / test block a diff row belongs to, so a long diff can keep the
+ * which class / function / test block a diff row belongs to, so a long diff can keep the
  * enclosing declarations pinned at the top ("sticky scope header") while you scroll through it.
  *
  * Language-agnostic heuristics: a line that looks like a declaration opens a scope; indentation

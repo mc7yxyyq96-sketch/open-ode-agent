@@ -68,7 +68,7 @@ function until(c: AgentClient, id: string, type: string) {
 const err = (p: Promise<unknown>) => p.then(() => undefined, (e) => e as ApiError)
 const b64 = (w: number, h: number) => png(w, h).toString('base64')
 
-describe('vision relay over the API (BL-054b)', () => {
+describe('vision relay over the API', () => {
   it('PUT /api/vision/relay saves the relay; a text-only session gets descriptions, a relay row with tokens, and detail.visionRelay', async () => {
     const c = await boot({ turns: [[{ text: 'I read the description' }]], imageDescription: 'A grey square with no text.' })
     expect((await c.roles(dir)).userVisionRelay).toBeUndefined()

@@ -1,4 +1,4 @@
-// INV-7j: on the computer, a vault key of 16+ characters is masked in a command card by its hint; a shorter one gets no
+// on the computer, a vault key of 16+ characters is masked in a command card by its hint; a shorter one gets no
 // hint (it could be brute-forced from its hash) and is masked only where a rule sees it (`--password …`, `NAME=…`).
 // A key saved while the app runs is masked at once: the server sends a `secrets` activity line, the renderer reloads
 // its hints — no restart, no reconnect.
@@ -29,7 +29,7 @@ const until = async (ok: () => boolean, ms = 3000) => {
   for (let t = 0; t < ms && !ok(); t += 20) await new Promise((r) => setTimeout(r, 20))
 }
 
-describe('INV-7j: hints only for long keys; a saved key masked at once', () => {
+describe('hints only for long keys; a saved key masked at once', () => {
   it('a command card: the long vault key masked by hint, short ones only by a rule', () => {
     setSecretHints(secretHints('s1', [SHORT, MID, LONG]))
     expect(maskCommand(`echo ${LONG}`)).toBe('echo [REDACTED]')

@@ -15,7 +15,7 @@ describe('thinking levels', () => {
     expect(levelsFor(providers, 'openai')).toEqual([])
     expect(levelsFor(providers, 'nope')).toEqual([])
   })
-  it('uses per-model levels when the server lists them (BL-052b)', () => {
+  it('uses per-model levels when the server lists them', () => {
     const ps = [{ id: 'conn:g', thinking: ['off', 'high'], modelThinking: { 'glm-5.1': ['high'], 'claude-3-5-haiku': [] } }]
     expect(levelsFor(ps, 'conn:g', 'glm-4.6')).toEqual(['off', 'high'])
     expect(levelsFor(ps, 'conn:g', 'glm-5.1')).toEqual(['high'])

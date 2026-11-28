@@ -1,11 +1,11 @@
 import type { MergeStrategy, SessionSummary, WorktreeInfo } from '@ode/server'
 import { t, tn } from '../i18n'
 
-/** Pure helpers behind task worktrees in the Git panel and the header chip (BL-042). */
+/** Pure helpers behind task worktrees in the Git panel and the header chip. */
 
 export const WT_STRATEGIES: MergeStrategy[] = ['merge', 'squash', 'rebase']
 export const STRATEGY_INFO: Record<MergeStrategy, { label: string; done: string; hint: (base: string) => string }> = {
-  // getters so the labels read in the current UI language (BL-107b)
+  // getters so the labels read in the current UI language
   merge: { get label() { return t('Merge') }, get done() { return t('merged') }, hint: (b) => t('Keeps every commit and adds a merge commit on {base}', { base: b }) },
   squash: { get label() { return t('Squash') }, get done() { return t('squashed') }, hint: (b) => t('One new commit on {base} with all the changes', { base: b }) },
   rebase: { get label() { return t('Rebase') }, get done() { return t('rebased') }, hint: (b) => t('Replays the commits on top of {base}: linear history, no merge commit', { base: b }) },

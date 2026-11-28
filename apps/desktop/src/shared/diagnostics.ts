@@ -1,10 +1,10 @@
-// BL-203b: crash reports and feedback that stay on this computer. Pure module (no electron / node imports) so the
+// crash reports and feedback that stay on this computer. Pure module (no electron / node imports) so the
 // main process, the renderer and the tests share the rules: what one report looks like, how secrets and the home
 // folder are scrubbed out before anything is written, how big the files may grow, and what the UI says.
 // Nothing here sends anything anywhere: there is no upload code at all; sharing is the user's own copy / save.
 
 export const DIAG_LIMITS = { message: 600, stack: 4000, entries: 100, feedback: 4000, perMinute: 10 } as const
-/** BL-203j: notes shown in About */
+/** notes shown in About */
 export const FEEDBACK_RECENT = 3
 
 export type CrashSource = 'main' | 'renderer' | 'server' | 'gpu' | 'other'
@@ -18,20 +18,20 @@ export type DiagState = {
   decidedAt?: string
   crashes: CrashReport[]
   feedback: number
-  /** BL-203j: the newest saved notes (at most FEEDBACK_RECENT), newest first */
+  /** the newest saved notes (at most FEEDBACK_RECENT), newest first */
   recentFeedback?: FeedbackEntry[]
   /** the folder the files live in, home shortened to ~ */
   folder: string
   /** the first-run tour opens by itself (installed builds, or ODE_AGENT_ONBOARDING=1) */
   onboardingAuto: boolean
-  /** BL-203i: native crash dumps (minidumps) saved on this computer, newest first */
+  /** native crash dumps (minidumps) saved on this computer, newest first */
   dumps?: NativeDump[]
-  /** BL-203i: whether Electron's crash reporter is watching: on since start, on but only for parts started after the
+  /** whether Electron's crash reporter is watching: on since start, on but only for parts started after the
    *  switch was turned on (restart to cover everything), or off */
   native?: NativeDumpMode
 }
 
-// ---- BL-203i: native crash dumps ----
+// ---- native crash dumps ----
 // When the switch is on, Electron's crash reporter (Crashpad) writes a minidump when the app, a window or the GPU
 // process crashes hard (the kind of crash JavaScript never sees). Uploads are off and there is no submit URL: the files
 // stay in <userData>/diagnostics/native. A dump is a memory snapshot, so it can't be scrubbed like the text reports;
@@ -201,7 +201,7 @@ export function makeFeedback(raw: { kind?: unknown; text?: unknown; includeCrash
   return { at: ctx.now.toISOString(), kind, text, version: ctx.version, platform: ctx.platform, ...(crashes ? { crashes } : {}) }
 }
 
-/** BL-203j: parse feedback.jsonl (newest last), dropping broken lines. */
+/** parse feedback.jsonl (newest last), dropping broken lines. */
 export function parseFeedbackLog(text: string): FeedbackEntry[] {
   const out: FeedbackEntry[] = []
   for (const line of text.split('\n')) {

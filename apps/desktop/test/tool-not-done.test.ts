@@ -4,12 +4,12 @@ import { createElement } from 'react'
 import { failHint, isUserDenial, notDoneKey, PermNote, shortUrl, toolArg, ToolRow, verb } from '../src/renderer/src/ui/Tool'
 import { setLangPref } from '../src/renderer/src/i18n'
 
-// BL-117: rows for steps that didn't happen read as such (declined → “Didn’t …”, failed → “Couldn’t …”)
+// rows for steps that didn't happen read as such (declined → “Didn’t …”, failed → “Couldn’t …”)
 afterEach(() => setLangPref('en'))
 const DENIAL = 'The user denied this tool call. Do not retry it unchanged.'
 const tool = (name: string, over: any = {}) => ({ kind: 'tool', id: 't1', name, input: {}, status: 'done', ...over }) as any
 
-describe('BL-117 tool rows for steps that did not happen', () => {
+describe('tool rows for steps that did not happen', () => {
   it('verbs: declined → Didn’t, failed → Couldn’t, a failed command still ran', () => {
     expect(verb(tool('WebFetch', { status: 'denied' }))).toBe('Didn’t read web page')
     expect(verb(tool('Edit', { status: 'denied' }))).toBe('Didn’t edit')
@@ -61,7 +61,7 @@ describe('BL-117 tool rows for steps that did not happen', () => {
   })
 })
 
-describe('BL-117 hint paths', () => {
+describe('hint paths', () => {
   it('drops the project folder from the hint', () => {
     expect(failHint(tool('Read', { status: 'error', output: 'File not found: /p/docs/RELEASE.md' }), '/p')).toBe('File not found: docs/RELEASE.md')
   })

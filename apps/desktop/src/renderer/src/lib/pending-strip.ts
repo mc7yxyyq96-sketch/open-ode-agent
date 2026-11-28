@@ -1,5 +1,5 @@
 /**
- * BL-210: the composer's "Waiting for your approval / your answer" strip repeated the approval or question card
+ * the composer's "Waiting for your approval / your answer" strip repeated the approval or question card
  * right above it (same keys, same message). Now it only shows while that card is out of view (scrolled up, or
  * hidden behind the composer), and then it carries a button that brings the card back.
  *

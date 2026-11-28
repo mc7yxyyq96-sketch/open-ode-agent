@@ -1,4 +1,4 @@
-// BL-259: the language-server problems under an edit card (and the MoveFile / RenameSymbol card) as a list: the
+// the language-server problems under an edit card (and the MoveFile / RenameSymbol card) as a list: the
 // strip folds to its header (with per-file chips), each file folds on its own, and a problem row opens the code peek
 // at its line (stepping through that file's problems). The text core wrote for the model is one click away.
 import { ChevronRight, CircleAlert, CornerLeftUp, ShieldAlert, TriangleAlert } from 'lucide-react'
@@ -14,7 +14,7 @@ const base = (p: string) => p.slice(p.lastIndexOf('/') + 1)
 const dir = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '')
 const sevLabel = (s: DiagProblem['sev']) => tr(s === 'error' ? 'Error' : 'Warning')
 
-/** error / warning counts with icons (BL-261: also on the MoveFile / RenameSymbol tree's files) */
+/** error / warning counts with icons (also on the MoveFile / RenameSymbol tree's files) */
 export function Counts({ errors, warnings }: { errors: number; warnings: number }) {
   return (
     <span className="ad-counts">
@@ -37,12 +37,12 @@ export interface AutoDiagStripProps {
   cwd?: string
   className?: string
   clip?: (s: string) => string
-  /** BL-260: show only these files (an earlier edit card of a batched step: its own file), under `head` */
+  /** show only these files (an earlier edit card of a batched step: its own file), under `head` */
   only?: DiagFile[]
   head?: ReactNode
-  /** BL-260: extra buttons in the header (e.g. "See all problems") */
+  /** extra buttons in the header (e.g. "See all problems") */
   extra?: ReactNode
-  /** BL-260: on the step's check card, file → the earlier edit card that changed it ("Go to edit") */
+  /** on the step's check card, file → the earlier edit card that changed it ("Go to edit") */
   editLinks?: ReadonlyMap<string, string>
   onEditLink?: (toolId: string) => void
   testId?: string

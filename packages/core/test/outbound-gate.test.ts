@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createSession, MemorySessionStore, PermissionEngine, ScriptedMockModel, type MockStep } from '../src'
 import { OUTBOUND_WHY, outboundBash, outboundCheck, outboundMcp, shellWords } from '../src/permission/outbound'
 
-// BL-355: the hard gate for actions that leave the computer or cannot be undone (bots, assistant chats)
+// the hard gate for actions that leave the computer or cannot be undone (bots, assistant chats)
 const dirs: string[] = []
 const tmp = () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'outbound-'))
@@ -16,7 +16,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('BL-355 shell commands that leave the computer', () => {
+describe('shell commands that leave the computer', () => {
   const gated: Array<[string, string]> = [
     ['git push', 'pushes code to a remote'],
     ['git push origin main', 'pushes code to a remote'],
@@ -132,7 +132,7 @@ describe('BL-355 shell commands that leave the computer', () => {
   })
 })
 
-describe('BL-355 MCP tools', () => {
+describe('MCP tools', () => {
   it.each([
     'mcp__slack__send_message',
     'mcp__mail__sendEmail',
@@ -169,7 +169,7 @@ describe('BL-355 MCP tools', () => {
   })
 })
 
-describe('BL-355 the engine', () => {
+describe('the engine', () => {
   const cwd = '/work/bot'
   const bash = (command: string) => ({ tool: 'Bash', kind: 'exec' as const, command })
 
@@ -207,7 +207,7 @@ describe('BL-355 the engine', () => {
   })
 })
 
-describe('BL-355 in a session', () => {
+describe('in a session', () => {
   async function run(opts: Record<string, unknown>, command: string) {
     const cwd = tmp()
     const steps: MockStep[][] = [[{ toolCalls: [{ name: 'Bash', input: { command } }] }, { text: 'done' }]]

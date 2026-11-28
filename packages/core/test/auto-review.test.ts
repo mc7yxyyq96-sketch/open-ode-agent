@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { autoReviewEligible, autoReviewPrompt, createSession, MemorySessionStore, parseAutoReview, ScriptedMockModel, type MockStep } from '../src'
 
-// BL-270a: Auto-review — a bot's step that would ask gets a quick look by the model first; clearly safe → no card
+// Auto-review — a bot's step that would ask gets a quick look by the model first; clearly safe → no card
 const dirs: string[] = []
 const tmp = () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-review-'))
@@ -15,7 +15,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('BL-270a the review itself', () => {
+describe('the review itself', () => {
   it('only a clear allow / ask counts; anything else is no answer', () => {
     expect(parseAutoReview('{"decision":"allow","reason":"只在自己的文件夹里写一个文件"}')).toEqual({ decision: 'allow', reason: '只在自己的文件夹里写一个文件' })
     expect(parseAutoReview('```json\n{"decision":"ask","reason":"会删除文件"}\n```')).toEqual({ decision: 'ask', reason: '会删除文件' })
@@ -46,7 +46,7 @@ describe('BL-270a the review itself', () => {
   })
 })
 
-describe('BL-270a in a session', () => {
+describe('in a session', () => {
   async function run(o: { review?: boolean; commands: string[]; answers?: Array<{ match: string; text: string }> | string }) {
     const cwd = tmp()
     const record: any[] = []
@@ -105,7 +105,7 @@ describe('BL-270a in a session', () => {
   })
 })
 
-describe('BL-270e a separate reviewer model', () => {
+describe('a separate reviewer model', () => {
   async function run(o: { reviewModel?: () => any; answers?: Array<{ match: string; text: string }> | string }) {
     const cwd = tmp()
     const chatRecord: any[] = []

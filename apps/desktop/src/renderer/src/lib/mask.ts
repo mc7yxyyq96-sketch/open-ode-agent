@@ -1,8 +1,8 @@
-// INV-7h: the desktop's display masking — core's redactDisplay (the same rules as the bell) for
+// the desktop's display masking — core's redactDisplay (the same rules as the bell) for
 // commands and text shown in the chat's command cards, tool lines, background jobs and system notifications.
 // Display only: the command the model sent, its copy button and what is stored keep the real text. The renderer has
 // no process.env, so only the rules run here (names / key formats / flags); the server masks its own views.
-// INV-7i: + tool output (`maskOutput`: a Read of `.env` too) and the agents' replies (`maskReply`: key formats only, no
+// + tool output (`maskOutput`: a Read of `.env` too) and the agents' replies (`maskReply`: key formats only, no
 // guessing, so ordinary code stays as written), and the keys only the vault knows: the server's salted hashes
 // (`/api/secret-hints`, `setSecretHints`) — a word of a hinted length whose hash matches is masked; no value is sent.
 import { redactDisplay } from '@ode/core/redact-display'
@@ -51,13 +51,13 @@ export function hideHinted(text: string): string {
 export const maskCommand = (s: string): string => (s ? hideHinted(redactDisplay(s, { kind: 'command', env: NO_ENV }).text) : s)
 /** any other text, masked (key formats, `NAME=value` lines) */
 export const maskText = (s: string): string => (s ? hideHinted(redactDisplay(s, { env: NO_ENV }).text) : s)
-/** INV-7i: a tool's output (a Read of `.env` too) — dotenv / quoted config values under a secret name, key formats and
+/** a tool's output (a Read of `.env` too) — dotenv / quoted config values under a secret name, key formats and
  * hinted keys; a numbered Read line keeps its number; ordinary code is left as written */
 export const maskOutput = (s: string): string => (s ? hideHinted(redactOutput(s, { env: NO_ENV })) : s)
-/** INV-7i: an agent's reply (Markdown, code): only well-known key formats and hinted keys — never a guess */
-export const maskReply = (s: string): string => (s ? hideHinted(redactReply(s, { env: NO_ENV })) : s) // INV-7j: the rules now in core (redact-kinds)
+/** an agent's reply (Markdown, code): only well-known key formats and hinted keys — never a guess */
+export const maskReply = (s: string): string => (s ? hideHinted(redactReply(s, { env: NO_ENV })) : s) // the rules now in core (redact-kinds)
 /** load (or reload) the hints from the server; a failure keeps the rules-only masking */
 let hintsFrom: { secretHints(): Promise<SecretHints> } | undefined
 export const loadSecretHints = (c: { secretHints(): Promise<SecretHints> }): Promise<void> => ((hintsFrom = c), c.secretHints().then(setSecretHints, () => {}))
-/** INV-7j: a key was just saved (a `secrets` activity line) — reload the hints from the same server, no restart needed */
+/** a key was just saved (a `secrets` activity line) — reload the hints from the same server, no restart needed */
 export const reloadSecretHints = (): Promise<void> => (hintsFrom ? loadSecretHints(hintsFrom) : Promise.resolve())

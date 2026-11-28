@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// AR-a 自动归档 panel: the switch never turns on without the preview, the preview / archived / never-archived tabs,
+// 自动归档 panel: the switch never turns on without the preview, the preview / archived / never-archived tabs,
 // one-click restore and undo, keep; Chinese first-class; mounted without App.tsx lines; tokens only.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -64,7 +64,7 @@ const flush = async () => {
   for (let i = 0; i < 6; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))))
 }
 
-describe('AR-a panel', () => {
+describe('panel', () => {
   it('helpers: status, preview line, reason chips, archived rows (newest first, auto marked)', () => {
     setLocale('en')
     expect(statusLine(base(false))).toMatch(/^Off\. Nothing is archived/)

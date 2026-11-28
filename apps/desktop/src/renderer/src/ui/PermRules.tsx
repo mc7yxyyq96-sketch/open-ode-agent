@@ -1,4 +1,4 @@
-// BL-214: Permissions panel → Rules: the allow / ask / deny rules in force for this chat (with where each comes from)
+// Permissions panel → Rules: the allow / ask / deny rules in force for this chat (with where each comes from)
 // and a "Test a command" box that shows what the agent would do with a command line — split the way this computer's
 // shell reads it, which rule matched each part, and the verdict. Nothing is run.
 import type { AgentClient } from '@ode/client'
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { t as tr, tn } from '../i18n'
 import { RULE_HOMES, RULE_LISTS, outsideSummary, ruleFileLabel, ruleKey, rulesErrorText, type OutsideRulesEvent, SHELLS, callRuleNames, callWhat, changeSummary, checkErrorText, commandStatus, editable, groupRules, homeLabel, listHint, listTitle, otherForms, ruleInputProblem, ruleMeaning, sampleCommand, shellName, sourceLabel, sourceTitle, suggestRuleFor, undoChange, verdict, verdictNote, type CheckTone, type RuleHome, type RuleList } from '../lib/perm-rules'
 import { Spinner } from './Tool'
-import { maskCommand } from '../lib/mask' // INV-7h
+import { maskCommand } from '../lib/mask'
 import { permReason } from '../lib/transcript-text'
 
 const LIST_ICON: Record<RuleList, (s: number) => ReactElement> = {
@@ -85,7 +85,7 @@ export function CheckResult({ x, onMakeRule }: { x: PermissionCheckResponse; onM
 
 const CALL_ICON = { edit: FilePen, read: FileText, web: Globe, mcp: Plug, tool: Wrench }
 
-/** BL-217: a checked file / web / MCP tool call: what it touches, the rules that can match it, the one that decided */
+/** a checked file / web / MCP tool call: what it touches, the rules that can match it, the one that decided */
 function CallRow({ c, safety, onMakeRule }: { c: NonNullable<PermissionCheckResponse['explanation']['call']>; safety: boolean; onMakeRule?: (rule: string, list: RuleList) => void }) {
   const st = commandStatus({ rule: c.rule } as Parameters<typeof commandStatus>[0])
   const what = callWhat(c)
@@ -134,7 +134,7 @@ const CALL_EXAMPLES = ['Edit(src/app.ts)', 'Read(.env)', 'https://docs.github.co
 
 type Draft = { list: RuleList; rule: string; source: RuleHome; from?: PermissionRuleEntry & { source: RuleHome } }
 
-/** BL-216: the inline box for a new rule or an edit: which list, the rule, where it's saved */
+/** the inline box for a new rule or an edit: which list, the rule, where it's saved */
 export function RuleForm({ draft, busy, error, onChange, onSave, onCancel }: { draft: Draft; busy?: boolean; error?: string; onChange: (d: Draft) => void; onSave: () => void; onCancel: () => void }) {
   const problem = ruleInputProblem(draft.rule)
   const meaning = ruleMeaning(draft.rule)
@@ -220,7 +220,7 @@ export function RuleForm({ draft, busy, error, onChange, onSave, onCancel }: { d
 }
 
 /**
- * `outside`: the last `permissions.rules` event for this chat (BL-218: a settings file edited by hand, by git or by
+ * `outside`: the last `permissions.rules` event for this chat (a settings file edited by hand, by git or by
  * another app): the list reloads and says what changed, with the new rules highlighted.
  */
 export function PermRules({ client, sid, refreshKey, outside }: { client?: AgentClient; sid: string; refreshKey?: unknown; outside?: { seq: number; e: OutsideRulesEvent } }) {
@@ -233,12 +233,12 @@ export function PermRules({ client, sid, refreshKey, outside }: { client?: Agent
   const [checking, setChecking] = useState(false)
   const [checkErr, setCheckErr] = useState<string>()
   const input = useRef<HTMLInputElement>(null)
-  // BL-216: the open add/edit box (one at a time), its save state, and the last change with its Undo
+  // the open add/edit box (one at a time), its save state, and the last change with its Undo
   const [draft, setDraft] = useState<Draft>()
   const [saving, setSaving] = useState(false)
   const [saveErr, setSaveErr] = useState<string>()
   const [last, setLast] = useState<{ change: PermissionRuleChangeBody; undone?: boolean }>()
-  // BL-218: what an outside edit changed (shown until dismissed or the next change made here)
+  // what an outside edit changed (shown until dismissed or the next change made here)
   const [edited, setEdited] = useState<{ text: string; fresh: Set<string> }>()
 
   const load = useCallback(() => {
@@ -303,7 +303,7 @@ export function PermRules({ client, sid, refreshKey, outside }: { client?: Agent
     try {
       setRes(await client.permissionCheck(sid, { command, ...(sh ? { shell: sh } : {}) }))
     } catch (e: any) {
-      setRes(undefined) // BL-217: an old verdict under a new error reads as the answer to the new text
+      setRes(undefined) // an old verdict under a new error reads as the answer to the new text
       setCheckErr(checkErrorText(e?.message ?? String(e)))
     } finally {
       setChecking(false)

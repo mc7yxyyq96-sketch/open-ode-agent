@@ -1,5 +1,5 @@
 /**
- * BL-355: the hard gate for actions that leave this computer or cannot be taken back, for background agents and assistant
+ * the hard gate for actions that leave this computer or cannot be taken back, for background agents and assistant
  * chats (which act for the user while nobody watches). It runs inside the permission engine like the other safety
  * checks: the decision is always "ask", auto mode, allow rules and hooks cannot skip it, and "always allow" is never
  * offered. Clean-room: the lists below are ours, written for this product.

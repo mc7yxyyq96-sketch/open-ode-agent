@@ -1,4 +1,4 @@
-/** BL-072: turn an LSP WorkspaceEdit into new file contents (applied by the tool, never by the server). */
+/** turn an LSP WorkspaceEdit into new file contents (applied by the tool, never by the server). */
 import path from 'node:path'
 import { replaceFile } from '../tools/safe-write'
 import { fromUri, type LspPosition, type LspTextEdit, type LspWorkspaceEdit } from './client'
@@ -50,7 +50,7 @@ export function editsByFile(we: LspWorkspaceEdit | null | undefined): { files: M
   return { files, skipped }
 }
 
-// ---------- BL-072d: resource operations (create / rename / delete files) ----------
+// ---------- resource operations (create / rename / delete files) ----------
 
 export type LspFileOp =
   | { kind: 'edit'; file: string; edits: LspTextEdit[] }

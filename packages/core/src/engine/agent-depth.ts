@@ -1,5 +1,5 @@
 /**
- * NS-d 嵌套子代理: how many levels of sub-agents a chat may have.
+ * 嵌套子代理: how many levels of sub-agents a chat may have.
  *
  * `agents.maxDepth` in the user's ~/.ode/settings.json only (a project file can't raise it). 1 = today (the main chat's
  * sub-agents can't start their own), at most 3. A sub-agent below the limit gets the Task tool; everything below the main

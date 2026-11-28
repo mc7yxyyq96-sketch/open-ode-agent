@@ -1,6 +1,6 @@
-// BL-224: the Permissions → Decisions panel tags built-in safety checks on the row itself (shield + "Safety check"),
+// the Permissions → Decisions panel tags built-in safety checks on the row itself (shield + "Safety check"),
 // counts them in the header, offers a "Safety" filter only when there are any, explains them when a row is opened,
-// and never says "You · always" for a safety check that added no rule (old logs, CLI/phone before BL-222).
+// and never says "You · always" for a safety check that added no rule (old logs, CLI/phone before).
 // @vitest-environment jsdom
 import fs from 'node:fs'
 import path from 'node:path'
@@ -54,7 +54,7 @@ async function mount(data: PermissionAuditResponse) {
   return { box, click, unmount: () => act(async () => root.unmount()) }
 }
 
-describe('audit panel: safety-check rows (BL-224)', () => {
+describe('audit panel: safety-check rows', () => {
   it('counts and filters safety checks; the filter only shows when there is one', () => {
     expect(auditCounts(log).safety).toBe(4)
     expect(filterAudit(log, 'safety').map((x) => x.toolCallId)).toEqual(['5', '4', '2', '1'])
@@ -82,7 +82,7 @@ describe('audit panel: safety-check rows (BL-224)', () => {
     expect(rows[2]!.querySelector('.audit-icon-badge')).toBeNull()
     expect(rows[0]!.querySelector('.audit-safety-tag')!.textContent).toBe(' Safety check')
     expect(box.querySelector('.audit-safety-count')!.textContent).toBe(' · 4 safety checks')
-    // BL-227: the header counts what is in view (the rows), not the server's summary
+    // the header counts what is in view (the rows), not the server's summary
     expect(box.querySelector('.audit-sum')!.textContent).toBe('5 decisions · 2 denied · 4 asked you · 4 safety checks')
     const f = box.querySelector('.audit-filter[data-filter="safety"]')!
     expect(f.textContent).toBe('Safety4')

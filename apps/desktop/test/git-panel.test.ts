@@ -3,7 +3,7 @@ import type { GitStatus } from '@ode/server'
 import { parseUnifiedDiff } from '@ode/client'
 import { branchChip, changeCount, commitPlan, lineTotals, sections, splitPath, subjectInfo } from '../src/renderer/src/lib/git'
 
-// BL-040: pure helpers behind the Git panel.
+// pure helpers behind the Git panel.
 const st = (over: Partial<GitStatus> = {}): GitStatus => ({
   root: '/r',
   branch: 'main',

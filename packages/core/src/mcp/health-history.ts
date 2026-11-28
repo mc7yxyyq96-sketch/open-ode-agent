@@ -1,5 +1,5 @@
 /**
- * BL-383c: last N MCP catalog check results per server (ok/fail, latency, timestamp, short error).
+ * last N MCP catalog check results per server (ok/fail, latency, timestamp, short error).
  * Stored under ~/.ode/mcp/health.json. Never stores secrets — errors are truncated and scrubbed.
  */
 import fs from 'node:fs'

@@ -5,7 +5,7 @@ import { t } from '../i18n'
 
 type View = { maxSteps: number; choices: number[]; subagentParallel?: number; subagentChoices?: number[] }
 
-/** Usage → 步数上限. 不限 / 100 / 300 / 1000 for chats. BL-277a: sub-agents at once. */
+/** Usage → 步数上限. 不限 / 100 / 300 / 1000 for chats. sub-agents at once. */
 export function StepLimitCard({ client }: { client: AgentClient }) {
   const [data, setData] = useState<View>()
   const [error, setError] = useState<string>()

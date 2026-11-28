@@ -31,7 +31,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 type Strip = { id: string; kind: 'merge' | 'remove' }
 
 /**
- * BL-042: task worktrees of this repo. Each task gets its own checkout + branch (`agent/<id>`), so the
+ * task worktrees of this repo. Each task gets its own checkout + branch (`agent/<id>`), so the
  * agent can work while your checkout stays as it is; merge it back with merge / squash / rebase.
  */
 export function Worktrees({ client, cwd, refreshKey, sessions, currentId, newKey, onNewTask, onOpenSession, onNewSessionIn, onChanged, onError, onNotice }: WorktreesProps) {

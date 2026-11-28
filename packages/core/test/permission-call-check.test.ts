@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PermissionEngine, ruleNamesFor } from '../src/permission/engine'
 import { callTool, parseCallCheck, siteOf } from '../src/permission/call-check'
 
-// BL-217: test file / web / MCP tool calls against the permission rules (not just shell commands)
+// test file / web / MCP tool calls against the permission rules (not just shell commands)
 const cwd = path.join(os.tmpdir(), 'bl217-proj')
 const eng = (rules: { allow?: string[]; ask?: string[]; deny?: string[] } = {}, mode: 'default' | 'auto' | 'acceptEdits' | 'plan' = 'default') =>
   new PermissionEngine({ cwd, rules, mode, shell: 'bash' })

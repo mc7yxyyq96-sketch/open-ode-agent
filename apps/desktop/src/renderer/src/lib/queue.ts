@@ -43,7 +43,7 @@ export function previewText(text: string, max = 140): string {
   return one.length > max ? one.slice(0, max - 1) + '…' : one
 }
 
-/** BL-054c: what the queue row shows for a pending message, including one that is only images */
+/** what the queue row shows for a pending message, including one that is only images */
 export function queueRowLabel(it: Pick<QueueItem, 'text' | 'images'>, max = 140): { text: string; empty: boolean; images: string } {
   const n = it.images?.length ?? 0
   const images = n ? tn(n, '{n} image', '{n} images') : ''
@@ -52,7 +52,7 @@ export function queueRowLabel(it: Pick<QueueItem, 'text' | 'images'>, max = 140)
 }
 
 /**
- * BL-054c: the text an inline edit saves, or null when nothing should be sent. A message with images
+ * the text an inline edit saves, or null when nothing should be sent. A message with images
  * may be cleared to images only; one without images needs some text.
  */
 export function queueEditResult(draft: string, it: Pick<QueueItem, 'text' | 'images'>): string | null {
@@ -62,7 +62,7 @@ export function queueEditResult(draft: string, it: Pick<QueueItem, 'text' | 'ima
   return t
 }
 
-/** BL-054c: removing an image is offered unless it would leave the message with nothing in it */
+/** removing an image is offered unless it would leave the message with nothing in it */
 export function canRemoveQueuedImage(it: Pick<QueueItem, 'text' | 'images'>): boolean {
   return !!it.text.trim() || (it.images?.length ?? 0) > 1
 }

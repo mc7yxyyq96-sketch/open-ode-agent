@@ -1,5 +1,5 @@
 /**
- * NS-a 可对话的子会话: talking to a sub-agent (Task child) from the parent chat — its state, the result of a message,
+ * 可对话的子会话: talking to a sub-agent (Task child) from the parent chat — its state, the result of a message,
  * and why a message or stop was refused. The runners live in engine/subagents.ts.
  */
 export type ChildState = { state: 'running'; how: 'foreground' } | { state: 'running'; how: 'helper'; helper: string } | { state: 'ended' }

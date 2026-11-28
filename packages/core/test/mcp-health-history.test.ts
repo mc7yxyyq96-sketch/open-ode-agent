@@ -6,7 +6,7 @@ import { appendMcpHealth, readMcpHealth } from '../src'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-health-'))
 
-describe('BL-383c MCP health history', () => {
+describe('MCP health history', () => {
   it('appends capped history per server and scrubs secrets from errors', () => {
     const home = tmp()
     expect(readMcpHealth(home, 'slack')).toEqual([])

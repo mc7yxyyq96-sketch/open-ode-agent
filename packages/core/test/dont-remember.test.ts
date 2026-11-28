@@ -1,4 +1,4 @@
-// BL-246: the "Don't remember this message" switch (send option dontRemember) and the per-message tag (meta.notRemembered)
+// the "Don't remember this message" switch (send option dontRemember) and the per-message tag (meta.notRemembered)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -39,7 +39,7 @@ const model = () => new ScriptedMockModel({ turns: [[{ text: 'ok' }], [{ text: '
 // the newest user message of a model call (the note belongs to that message only)
 const promptText = (m: ScriptedMockModel, call: number) => JSON.stringify((m.calls[call]?.prompt ?? []).filter((x: { role: string }) => x.role === 'user').pop() ?? null)
 
-describe('BL-246: helpers', () => {
+describe('helpers', () => {
   it('one tag per message (the latest wins), in order, capped', () => {
     let l = withNotRemembered(undefined, { index: 6, by: 'words' })
     l = withNotRemembered(l, { index: 2, by: 'words' })
@@ -57,7 +57,7 @@ describe('BL-246: helpers', () => {
   })
 })
 
-describe('BL-246: sending with the switch on', () => {
+describe('sending with the switch on', () => {
   for (const kind of ['memory', 'jsonl', 'sqlite'] as const) {
     it(`${kind}: nothing is suggested, the agent is told, the message is tagged; rewind and fork keep only earlier tags`, async () => {
       const make = (): SessionStore => (kind === 'jsonl' ? new JsonlSessionStore(path.join(home, 'sessions')) : kind === 'sqlite' ? new SqliteSessionStore(path.join(home, 'sessions.db')) : new MemorySessionStore())

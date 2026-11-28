@@ -25,7 +25,7 @@ afterEach(async () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-describe('code index warm-up on project open (BL-MODE-6)', () => {
+describe('code index warm-up on project open', () => {
   it('starts one background build, reports running, then ready with the file count', async () => {
     repo(dir)
     expect(repoMapMemory(dir)).toBeUndefined()

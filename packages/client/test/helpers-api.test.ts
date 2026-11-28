@@ -41,8 +41,8 @@ async function waitFor<T>(f: () => Promise<T | undefined> | T | undefined, ms = 
   }
 }
 
-describe('BL-115c background helpers over the server', () => {
-  it('BL-127: a client that connects while the chat is idle still gets the helpers’ open approvals', async () => {
+describe('background helpers over the server', () => {
+  it('a client that connects while the chat is idle still gets the helpers’ open approvals', async () => {
     const s = await startServer({ home, sessionsDir: path.join(home, 'sessions'), skillDirs: [], env: { ODE_MOCK_SCRIPT: 'inline' }, modelOptions: { mockScript: script as any }, heartbeatMs: 50 })
     servers.push(s)
     const c = new AgentClient(s.url, s.token)
@@ -107,7 +107,7 @@ describe('BL-115c background helpers over the server', () => {
       ['h-2', 'build', 'running', 'waiting for approval'],
     ])
     expect(state.helpers.map((h) => h.id)).toEqual(['h-1', 'h-2'])
-    // BL-115c slice 2: the main turn's end doesn't settle helper cards — they stay live with their approvals
+    // the main turn's end doesn't settle helper cards — they stay live with their approvals
     const cards = () => state.items.filter((it): it is Extract<typeof it, { kind: 'tool' }> => it.kind === 'tool' && it.name === 'Task')
     await waitFor(() => cards().filter((t) => t.agent?.items.some((c) => c.status === 'awaiting')).length === 2)
     expect(cards().map((t) => t.agent?.status)).toEqual(['running', 'running'])
@@ -132,7 +132,7 @@ describe('BL-115c background helpers over the server', () => {
     expect(fs.existsSync(path.join(dir, 'junk.md'))).toBe(false)
     await waitFor(() => state.helpers.find((h) => h.id === 'h-1' && h.status === 'done'))
     expect(state.helpers.find((h) => h.id === 'h-1')!.report).toBe('wrote notes.md')
-    // BL-137: ended helpers whose reports the agent hasn't had yet say so
+    // ended helpers whose reports the agent hasn't had yet say so
     expect((await c.helpers(id)).map((h) => [h.id, h.unread])).toEqual([
       ['h-1', true],
       ['h-2', true],
@@ -148,7 +148,7 @@ describe('BL-115c background helpers over the server', () => {
     expect(msgs).toContain('[background helper h-1 (build: Write notes) done')
     expect(msgs).toContain('wrote notes.md')
     expect(msgs).toContain('[background helper h-2 (build: Write junk) stopped')
-    // BL-137: once given to the agent, the list (and the live state, via helpers.updated) drops `unread`
+    // once given to the agent, the list (and the live state, via helpers.updated) drops `unread`
     expect((await c.helpers(id)).map((h) => h.unread)).toEqual([undefined, undefined])
     await waitFor(() => state.helpers.every((h) => !h.unread))
     sub.close()

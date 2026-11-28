@@ -1,4 +1,4 @@
-// SA-03 / SA-04: Usage → Long tasks. Kept off client.ts, which is at its size cap.
+// Usage → Long tasks. Kept off client.ts, which is at its size cap.
 import type { LongTasksBody, LongTasksView } from '@ode/server'
 import { RiskClientMethods } from './client-risk'
 

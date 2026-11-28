@@ -16,9 +16,9 @@ export interface JobInfo {
   signal?: string | null
   startedAt: string
   endedAt?: string
-  /** BL-091: the job runs in the OS sandbox in this mode */
+  /** the job runs in the OS sandbox in this mode */
   sandbox?: 'read-only' | 'workspace-write'
-  /** SA-01: a foreground Bash command that ran past the auto-background limit and was handed over (not restarted) */
+  /** a foreground Bash command that ran past the auto-background limit and was handed over (not restarted) */
   adopted?: boolean
   /** total output characters produced so far (stdout + stderr, ANSI stripped) */
   outputChars: number
@@ -61,7 +61,7 @@ interface Job {
   cursor: number
   done: Promise<void>
   pending: string
-  /** SA-02: the model was told this job ended (on a tool result or in an automatic follow-up turn) */
+  /** the model was told this job ended (on a tool result or in an automatic follow-up turn) */
   noticed?: boolean
 }
 
@@ -120,20 +120,20 @@ export class BackgroundJobs {
   }
 
   /** Start `command` with bash in `cwd`. Throws when too many jobs are running. */
-  start(command: string, cwd: string, o: { description?: string; env?: NodeJS.ProcessEnv; /** BL-091: run this argv instead of `bash -c command` (sandbox wrapper) */ argv?: { file: string; args: string[] }; sandbox?: JobInfo['sandbox'] } = {}): JobInfo {
+  start(command: string, cwd: string, o: { description?: string; env?: NodeJS.ProcessEnv; /** run this argv instead of `bash -c command` (sandbox wrapper) */ argv?: { file: string; args: string[] }; sandbox?: JobInfo['sandbox'] } = {}): JobInfo {
     this.roomCheck()
     const argv = o.argv ?? shellCommand(command)
     const child = spawn(argv.file, argv.args, { cwd, env: o.env ?? process.env, ...commandSpawnOptions(), stdio: ['ignore', 'pipe', 'pipe'] })
     return this.track(child, command, cwd, o)
   }
 
-  /** SA-01: is there room for one more running job? (`adopt` and `start` throw when not) */
+  /** is there room for one more running job? (`adopt` and `start` throw when not) */
   get hasRoom(): boolean {
     return this.runningCount < this.opts.maxRunning
   }
 
   /**
-   * SA-01: take over a child that is already running (a foreground Bash command past the auto-background limit). The
+   * take over a child that is already running (a foreground Bash command past the auto-background limit). The
    * process is not restarted: its output so far becomes the start of the buffer (already shown to the model, so the
    * model's read cursor starts after it) and later output, exit and kill work like any job. The caller must have
    * removed its own stdout / stderr / close listeners first. Throws when too many jobs are running.
@@ -192,18 +192,18 @@ export class BackgroundJobs {
     return this.snapshot(j)
   }
 
-  /** SA-02: the model has been told that this job ended */
+  /** the model has been told that this job ended */
   markNoticed(id: string) {
     const j = this.jobs.get(id)
     if (j) j.noticed = true
   }
 
-  /** SA-02: was the model told that this job ended? */
+  /** was the model told that this job ended? */
   isNoticed(id: string): boolean {
     return !!this.jobs.get(id)?.noticed
   }
 
-  /** SA-02: jobs that ended on their own (not stopped with KillBash) and that the model has not been told about yet */
+  /** jobs that ended on their own (not stopped with KillBash) and that the model has not been told about yet */
   pendingEnded(): JobInfo[] {
     return [...this.jobs.values()].filter((j) => !j.noticed && (j.info.status === 'exited' || j.info.status === 'failed')).map((j) => this.snapshot(j))
   }
@@ -315,7 +315,7 @@ export class BackgroundJobs {
 }
 
 function signalGroup(child: ChildProcess, sig: NodeJS.Signals) {
-  // BL-209: Windows has no process groups or signals; stop the whole tree with taskkill /T /F
+  // Windows has no process groups or signals; stop the whole tree with taskkill /T /F
   if (process.platform === 'win32') return killCommandTree(child)
   try {
     process.kill(-child.pid!, sig)

@@ -1,4 +1,4 @@
-// BL-203e: About → Open-source licenses. Pure module shared by the main process (reads resources/
+// About → Open-source licenses. Pure module shared by the main process (reads resources/
 // third-party-licenses.json, written by scripts/third-party-notices.mjs at build time), the renderer and the tests.
 
 export type ThirdPartyPackage = { name: string; version: string; license: string; repository?: string; licenseText?: string; noticeText?: string }

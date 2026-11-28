@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ScriptedMockModel } from '../src/provider/mock'
 
-// BL-357d: a mock step can hang (a provider call that never answers) until it is aborted
+// a mock step can hang (a provider call that never answers) until it is aborted
 describe('mock hangMs', () => {
   it('waits, and an abort ends the wait at once', async () => {
     const m = new ScriptedMockModel([{ text: 'late', hangMs: 60_000 }])

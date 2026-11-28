@@ -1,4 +1,4 @@
-// BL-111: helpers for the daily spend limit (Usage → Daily limit card, transcript notes). Pure, no React.
+// helpers for the daily spend limit (Usage → Daily limit card, transcript notes). Pure, no React.
 import type { SpendLimitStatus } from '@ode/core'
 
 /** ¥ amount: 2 decimals, 3 under ¥0.1 so small dev spend still moves */

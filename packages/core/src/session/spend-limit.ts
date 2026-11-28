@@ -1,5 +1,5 @@
 /**
- * BL-111: the user's daily spend limit for paid model calls (Settings → Usage → Daily limit).
+ * the user's daily spend limit for paid model calls (Settings → Usage → Daily limit).
  *
  * Default: warn only. Clients show a note when today's spend (Pacific day, see spend-day.ts) passes 80% of the limit
  * and again when it reaches it, but nothing is refused. `hardStop: true` (opt-in) makes the CLI and the server refuse
@@ -20,7 +20,7 @@ export interface SpendLimitSettings {
   dailyCny?: number
   /** refuse new paid requests once the limit is reached (default false = warn only) */
   hardStop?: boolean
-  /** INV-6c: per-turn budget in CNY for interactive chats; a turn that passes it pauses and asks (continue / stop). Unset / 0 = none */
+  /** per-turn budget in CNY for interactive chats; a turn that passes it pauses and asks (continue / stop). Unset / 0 = none */
   turnCny?: number
 }
 

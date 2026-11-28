@@ -1,4 +1,4 @@
-// Deleting a chat drops the git refs its rewind restore points were kept as (INV-2g `rewind.gitRefs`): they used to
+// Deleting a chat drops the git refs its rewind restore points were kept as (`rewind.gitRefs`): they used to
 // stay in the project's repository for good (in `git log --all`, keeping the old file contents from gc) with nothing
 // left in the app that could reach or remove them
 import { execFileSync } from 'node:child_process'

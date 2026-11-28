@@ -1,4 +1,4 @@
-// BL-081 Extensions page: one catalog over plugins, skills, MCP servers and sub-agent roles (pure, tested).
+// Extensions page: one catalog over plugins, skills, MCP servers and sub-agent roles (pure, tested).
 import { t as tr, tn } from '../i18n'
 import { pluginError } from './plugin-errors'
 import type { McpResponse, PluginOp, PluginOpStep, PluginPreviewResponse, PluginSummary, PluginsResponse, RoleSummary, SkillSummary } from '@ode/server'
@@ -176,7 +176,7 @@ export function cliHints(p: Pick<PluginSummary, 'name' | 'source'> & Partial<Pic
 }
 export const INSTALL_HINT = 'agent plugin install <path | git-url#ref>'
 
-// ---- BL-080b: install / update / remove from the page ----
+// ---- install / update / remove from the page ----
 
 const GIT_RE = /^(https?|ssh|git|file):\/\//
 /** Same rule as the server: a git URL, or an absolute / ~ folder. */

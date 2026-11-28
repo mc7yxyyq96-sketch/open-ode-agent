@@ -1,4 +1,4 @@
-// BL-234: GET /api/permissions and GET /api/sessions/:id/permissions take ?until= (exclusive, ms or ISO) and say how
+// GET /api/permissions and GET /api/sessions/:id/permissions take ?until= (exclusive, ms or ISO) and say how
 // many older decisions weren't sent (`earlier`), so the desktop panel can load earlier pages.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +15,7 @@ afterEach(async () => {
 const T0 = Date.parse('2026-10-01T00:00:00.000Z')
 const entry = (sessionId: string, i: number) => ({ at: new Date(T0 + i * 60_000).toISOString(), sessionId, toolCallId: `t${i}`, tool: 'Bash', kind: 'exec', subject: `cmd ${i}`, outcome: 'allowed', by: 'user', answer: 'once', asked: true, reason: 'commands require approval', mode: 'default' })
 
-describe('permission audit paging API (BL-234)', () => {
+describe('permission audit paging API', () => {
   it('pages back through every chat and one chat with until, counting what is left', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pae-home-'))
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pae-proj-'))
@@ -37,7 +37,7 @@ describe('permission audit paging API (BL-234)', () => {
     expect(back.earlier).toBe(14)
     expect(back.summary.total).toBe(8)
     expect(back.chats.find((x) => x.id === 'other-chat')).toMatchObject({ missing: true })
-    // ISO until works too; a number limit still works (BL-227 callers)
+    // ISO until works too; a number limit still works (callers)
     const iso = (await (await fetch(`${s.url}/api/permissions?limit=3&until=${encodeURIComponent(new Date(T0 + 3 * 60_000).toISOString())}`, { headers: { authorization: `Bearer ${s.token}` } })).json()) as { entries: { subject: string }[]; earlier: number }
     expect(iso.entries.map((e) => e.subject)).toEqual(['cmd 0', 'cmd 1', 'cmd 2'])
     expect(iso.earlier).toBe(0)

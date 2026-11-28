@@ -1,5 +1,5 @@
 /**
- * BL-054: images attached in the composer (paste, drop, or the Add menu). Pure helpers; the DOM work
+ * images attached in the composer (paste, drop, or the Add menu). Pure helpers; the DOM work
  * (reading files, decoding, shrinking on a canvas) lives in ui/Attachments.tsx.
  * Limits mirror core's `decodeAttachments` (a test keeps them equal).
  */

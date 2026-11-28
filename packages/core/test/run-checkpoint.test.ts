@@ -1,4 +1,4 @@
-// BL-301a: run checkpoint + crash repair
+// run checkpoint + crash repair
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -111,7 +111,7 @@ describe('session checkpoint', () => {
   })
 })
 
-describe('dismissInterrupted (BL-301b)', () => {
+describe('dismissInterrupted', () => {
   const mk = (run?: RunMarker, extra: ModelMessage[] = []) => {
     const store = new MemorySessionStore()
     store.create({ id: 's', cwd: '/x', model: 'mock/scripted', createdAt: 't' } as any)
@@ -144,7 +144,7 @@ describe('dismissInterrupted (BL-301b)', () => {
   })
 })
 
-describe('SA-04 recovery note: check before repeating outside actions', () => {
+describe('recovery note: check before repeating outside actions', () => {
   const push = (id: string, command: string): ModelMessage => ({ role: 'assistant', content: [{ type: 'tool-call', toolCallId: id, toolName: 'Bash', input: { command } }] })
   const crash = (msgs: ModelMessage[]) => {
     const store = new MemorySessionStore()

@@ -117,7 +117,7 @@ async function runSummaryModelCall(
   }
 }
 
-/** BL-020: summarize the older part of the conversation into a CompactionRecord and tell the clients */
+/** summarize the older part of the conversation into a CompactionRecord and tell the clients */
 export async function* runCompaction(
   d: CompactionDeps,
   reason: 'auto' | 'manual',

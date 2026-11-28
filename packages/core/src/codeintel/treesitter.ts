@@ -1,5 +1,5 @@
 /**
- * BL-070c: optional tree-sitter parser for RepoMap / code tools (opt-in with `ODE_REPO_MAP_PARSER=tree-sitter`).
+ * optional tree-sitter parser for RepoMap / code tools (opt-in with `ODE_REPO_MAP_PARSER=tree-sitter`).
  *
  * The hand-written scanner (`symbols.ts`) stays the default and the fallback: tree-sitter is only used when the
  * optional packages `web-tree-sitter` (0.25.x) and `tree-sitter-wasms` (prebuilt grammars) can be loaded, and per file

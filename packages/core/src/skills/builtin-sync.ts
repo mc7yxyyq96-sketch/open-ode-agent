@@ -1,5 +1,5 @@
 /**
- * BL-382a: the built-in skills layer on disk. Kept apart from library.ts so `defaultSkillDirs` (instructions/system-prompt)
+ * the built-in skills layer on disk. Kept apart from library.ts so `defaultSkillDirs` (instructions/system-prompt)
  * can call it without an import cycle.
  */
 import fs from 'node:fs'
@@ -73,7 +73,7 @@ export function setBuiltinSkillEnabled(name: string, enabled: boolean, home = os
 }
 
 /**
- * BL-395g: switch several built-ins in one write + one sync (library bulk "Turn these N off / on").
+ * switch several built-ins in one write + one sync (library bulk "Turn these N off / on").
  * Every name must be a shipped built-in, or nothing changes. Returns how many actually changed state.
  */
 export function setBuiltinSkillsEnabled(names: string[], enabled: boolean, home = os.homedir()): { changed: number } {

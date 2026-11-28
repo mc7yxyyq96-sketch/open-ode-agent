@@ -1,4 +1,4 @@
-// BL-270c / BL-270e: Auto-review for ordinary chats, and the optional reviewer model, in
+// Auto-review for ordinary chats, and the optional reviewer model, in
 // ~/.ode/settings.json only (a project file cannot turn it on or pick the model).
 import fs from 'node:fs'
 import path from 'node:path'

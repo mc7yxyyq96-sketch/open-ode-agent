@@ -1,7 +1,7 @@
-// connections, server info, external agents, code index, sandbox, remote, GitHub (BL-342: split out of protocol.ts; types only, re-exported by protocol.ts)
+// connections, server info, external agents, code index, sandbox, remote, GitHub (split out of protocol.ts; types only, re-exported by protocol.ts)
 import type { CodeIndexStatus, CodeIndexWarm, LspStatus } from '@ode/core'
 
-// ---- BL-050a: provider connections (keys never appear in any response) ----
+// ---- provider connections (keys never appear in any response) ----
 export interface ConnectionSummary {
   id: string
   name: string
@@ -22,17 +22,17 @@ export interface ConnectionSummary {
   createdAt: string
   updatedAt: string
   refreshedAt?: string
-  /** BL-282b: deploy choice saved for this connection (absent = automatic) */
+  /** deploy choice saved for this connection (absent = automatic) */
   deploy?: 'self-hosted' | 'cloud'
   /** optional context window override (tokens) saved for models on this connection */
   contextWindow?: number
-  /** INV-6d2: what the user pays on this connection, ¥ per 1M tokens (model id or `*` → in / cachedIn / out) */
+  /** what the user pays on this connection, ¥ per 1M tokens (model id or `*` → in / cachedIn / out) */
   prices?: Record<string, { in: number; cachedIn?: number; out: number }>
-  /** BL-291: sticky session-affinity cache routing (absent/true = enabled, false = disabled) */
+  /** sticky session-affinity cache routing (absent/true = enabled, false = disabled) */
   sessionAffinity?: boolean
-  /** BL-282b: treated as a self-hosted model server (the choice, or decided from URL / models) */
+  /** treated as a self-hosted model server (the choice, or decided from URL / models) */
   selfHosted: boolean
-  /** BL-282b: why (see core `deployInfo`) */
+  /** why (see core `deployInfo`) */
   deployReason: string
 }
 export interface ConnectionsResponse {
@@ -46,16 +46,16 @@ export interface ConnectionBody {
   keyEnv?: string | null
   models?: { id: string; enabled: boolean; contextWindow?: number }[]
   enabled?: boolean
-  /** BL-282b: 'auto' or null = decide automatically */
+  /** 'auto' or null = decide automatically */
   deploy?: 'auto' | 'self-hosted' | 'cloud' | null
   /** optional context window override (tokens); null clears it */
   contextWindow?: number | null
-  /** INV-6d2: the connection's price table (¥ per 1M tokens); null or {} clears it */
+  /** the connection's price table (¥ per 1M tokens); null or {} clears it */
   prices?: Record<string, { in: number; cachedIn?: number; out: number }> | null
-  /** BL-291: sticky session-affinity cache routing; null resets to default (true) */
+  /** sticky session-affinity cache routing; null resets to default (true) */
   sessionAffinity?: boolean | null
 }
-/** BL-282b: GET /api/connections/:id/server-info — what a self-hosted server says about itself */
+/** GET /api/connections/:id/server-info — what a self-hosted server says about itself */
 export interface ServerInfoResponse {
   kind: 'ollama' | 'vllm' | 'sglang' | 'lmstudio' | 'llamacpp' | 'xinference' | 'unknown'
   model?: string
@@ -80,7 +80,7 @@ export interface ConnectionTestResponse {
   latencyMs: number
   status?: number
   error?: string
-  /** BL-273c: why it failed, or `empty` when it answered with no models */
+  /** why it failed, or `empty` when it answered with no models */
   kind?: 'auth' | 'not-found' | 'html' | 'not-json' | 'http' | 'timeout' | 'unreachable' | 'empty'
   /** models the endpoint listed */
   models: string[]
@@ -90,11 +90,11 @@ export interface ConnectionTestResponse {
   added?: string[]
 }
 
-/** BL-070c: GET /api/code-index?cwd= (and POST /api/code-index/rebuild) — the RepoMap/code-tools index of a folder */
+/** GET /api/code-index?cwd= (and POST /api/code-index/rebuild) — the RepoMap/code-tools index of a folder */
 export type CodeIndexResponse = CodeIndexStatus
-/** BL-MODE-6: POST /api/code-index/warm {cwd} — background load started / running / ready, or why not */
+/** POST /api/code-index/warm {cwd} — background load started / running / ready, or why not */
 export type CodeIndexWarmResponse = CodeIndexWarm
-/** BL-070c: DELETE /api/code-index?cwd= (one folder) or ?all=1 (every cached folder) */
+/** DELETE /api/code-index?cwd= (one folder) or ?all=1 (every cached folder) */
 export interface CodeIndexClearResponse {
   /** cache files deleted and their size */
   files: number
@@ -102,9 +102,9 @@ export interface CodeIndexClearResponse {
   status?: CodeIndexResponse
 }
 
-/** BL-072c: GET /api/lsp?cwd= — known language servers, which run, recent failures, the auto-diagnostics switch */
+/** GET /api/lsp?cwd= — known language servers, which run, recent failures, the auto-diagnostics switch */
 export type LspStatusResponse = LspStatus
-/** BL-072c: POST /api/lsp/start|restart|stop — ok=false with error when a server couldn't start */
+/** POST /api/lsp/start|restart|stop — ok=false with error when a server couldn't start */
 export interface LspActionResponse {
   ok: boolean
   error?: string
@@ -113,16 +113,16 @@ export interface LspActionResponse {
   status: LspStatusResponse
 }
 
-/** BL-091: GET /api/sandbox?cwd= — the OS sandbox new sessions in that workspace get */
+/** GET /api/sandbox?cwd= — the OS sandbox new sessions in that workspace get */
 export interface SandboxResponse {
   /** effective policy (user settings, tightened by the workspace's) */
   policy: { mode: 'read-only' | 'workspace-write' | 'full'; network: boolean; writableRoots: string[] }
-  /** BL-091c: the mode is the machine's default (no `sandbox.mode` in any settings file) or someone's choice */
+  /** the mode is the machine's default (no `sandbox.mode` in any settings file) or someone's choice */
   source: 'default' | 'settings'
-  /** BL-091c: what an unset mode becomes here; `reason`/`fix` when the default couldn't turn the sandbox on */
+  /** what an unset mode becomes here; `reason`/`fix` when the default couldn't turn the sandbox on */
   default: { mode: 'read-only' | 'workspace-write' | 'full'; reason?: string; fix?: string }
   /**
-   * BL-209: the saved mode can't start on this machine (e.g. Windows), so new sessions run without the sandbox
+   * the saved mode can't start on this machine (e.g. Windows), so new sessions run without the sandbox
    * and every command asks first; `policy` is then mode `full`. Fixed by picking Off (or the default).
    */
   fallback?: { from: 'read-only' | 'workspace-write' | 'full'; reason: string; fix?: string }
@@ -133,9 +133,9 @@ export interface SandboxResponse {
   layout?: { writable: string[]; protect: string[] }
   settingsFile: string
 }
-/** BL-091: PUT /api/sandbox — only mode and network, in ~/.ode/settings.json */
+/** PUT /api/sandbox — only mode and network, in ~/.ode/settings.json */
 export interface SandboxBody {
-  /** null = forget the choice and use the default (BL-091c) */
+  /** null = forget the choice and use the default */
   mode?: 'read-only' | 'workspace-write' | 'full' | null
   network?: boolean
 }

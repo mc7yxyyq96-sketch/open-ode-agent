@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, type RunningServer, type WireEvent } from '@ode/server'
 import { AgentClient, applyEvent, emptyState, type ChatState } from '../src'
 
-// BL-115a: memory suggestions, pins, export and Recall over the API
+// memory suggestions, pins, export and Recall over the API
 
 const servers: RunningServer[] = []
 const dirs: string[] = []
@@ -37,7 +37,7 @@ const tmp = (p: string) => {
 }
 const fail = (p: Promise<unknown>) => p.then(() => undefined, (e: Error) => e.message)
 
-describe('memory suggestions over the API (BL-115a)', () => {
+describe('memory suggestions over the API', () => {
   it('a turn suggests; the chat shows it; accept / reject / pin / export / recall', async () => {
     const home = tmp('mem-learn-home-')
     const dir = tmp('mem-learn-')

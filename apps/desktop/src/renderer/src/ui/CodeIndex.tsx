@@ -1,4 +1,4 @@
-// BL-070c: Settings → Code index. What the RepoMap / code tools know about this folder, the disk cache behind it,
+// Settings → Code index. What the RepoMap / code tools know about this folder, the disk cache behind it,
 // the background threads, and Rebuild / Clear. Clearing only deletes index cache files, never code.
 import type { AgentClient } from '@ode/client'
 import type { CodeIndexResponse } from '@ode/server'
@@ -39,7 +39,7 @@ export function CodeIndexPage({ client, cwd, home, onClose, initial }: Props) {
   useEffect(() => {
     if (!initial) void load()
   }, [load, initial])
-  // BL-070c watch: the index refreshes itself in the background, so keep the numbers live while the page is open
+  // watch: the index refreshes itself in the background, so keep the numbers live while the page is open
   useEffect(() => {
     if (initial || !cwd) return
     const id = setInterval(() => void load(), 5000)

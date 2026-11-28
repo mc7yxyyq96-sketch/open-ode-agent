@@ -40,7 +40,7 @@ export function groupRows(items: ChatItem[]): Row[] {
 }
 
 /** "Explored 3 files, 2 searches" (or "Exploring …" while a call is still running). */
-/** BL-071: outline / symbol / impact lookups, counted apart from searches */
+/** outline / symbol / impact lookups, counted apart from searches */
 const CODE_LOOKUPS = new Set(['CodeOutline', 'CodeSymbol', 'CodeImpact', 'CodeCalls', 'FindReferences', 'GoToDefinition', 'TypeInfo', 'Symbols'])
 
 export function exploreSummary(items: ToolItem[]): string {

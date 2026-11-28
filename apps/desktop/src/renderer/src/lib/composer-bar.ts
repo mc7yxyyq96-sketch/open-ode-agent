@@ -1,5 +1,5 @@
 /**
- * Responsive composer bottom row (BL-102b + BL-composer-align/responsive).
+ * Responsive composer bottom row (/responsive).
  * Wide: labeled chips. Narrow (Today rail / small window): icon-only, then overflow
  * skill → no-remember → screen into the + menu — Codex-like, no clipping.
  */
@@ -21,19 +21,19 @@ export type ComposerBarInput = {
   usage: string
   /** Queue/Steer buttons are shown (busy with a draft). */
   deliver: boolean
-  /** BL-091b: sandbox chip label ("Sandboxed"), '' or absent = no chip. */
+  /** sandbox chip label ("Sandboxed"), '' or absent = no chip. */
   sandbox?: string
-  /** BL-082: memory chip label ("3 memories") */
+  /** memory chip label ("3 memories") */
   memory?: string
-  /** BL-372: screen chip label */
+  /** screen chip label */
   screen?: string
-  /** BL-382b: skill chip label ("Skills") */
+  /** skill chip label ("Skills") */
   skill?: string
-  /** BL-246: no-remember / privacy chip present */
+  /** no-remember / privacy chip present */
   noRemember?: boolean
-  /** t189u: the mic button sits left of send */
+  /** the mic button sits left of send */
   mic?: boolean
-  /** t189u: the effort chip next to the model chip (its own popover) */
+  /** the effort chip next to the model chip (its own popover) */
   effortChip?: boolean
 }
 
@@ -132,8 +132,8 @@ export function planComposerBar(i: ComposerBarInput): ComposerBarPlan {
   const steps: Array<() => void> = [
     () => (plan.usage = false),
     () => (plan.deliverKeys = false),
-    // t246u (Codex-style 「model · level」 pill): the left-side chips fold to icons first, then the level label
-    // becomes the meter (t189u folded the label first)
+    // (Codex-style 「model · level」 pill): the left-side chips fold to icons first, then the level label
+    // becomes the meter (folded the label first)
     () => (plan.modeCompact = true),
     () => (plan.ringBare = true),
     () => (plan.thinkCompact = true),
@@ -164,7 +164,7 @@ export function planComposerBar(i: ComposerBarInput): ComposerBarPlan {
 /** Compact token count: 950, 3.3k, 1.2M. */
 export const fmtTokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
-/** Tooltip of the composer's token readout (BL-107b slice 5: translated). */
+/** Tooltip of the composer's token readout (translated). */
 export function usageTitle(u: { inputTokens: number; cacheReadTokens: number; outputTokens: number }, opens: boolean): string {
   const base = tr('Input {input} (cached {cached}) · output {output}', {
     input: u.inputTokens.toLocaleString(),
@@ -178,7 +178,7 @@ export function usageTitle(u: { inputTokens: number; cacheReadTokens: number; ou
 const TAIL = /[-_ ](?:next|vision|vl|instruct|preview|latest|chat|exp(?:erimental)?|\d{8}|\d{4}-\d{2}-\d{2}|\d{4})$/i
 
 /**
- * t189u: a short display name for the composer chip: no vendor prefix (`qwen/…`), no trailing variant words or
+ * a short display name for the composer chip: no vendor prefix (`qwen/…`), no trailing variant words or
  * dates ("Qwen3.8-Flash-Next-Vision" → "Qwen3.8 Flash"); display names keep their spaces, ids written with capitals
  * turn their hyphens into spaces. Never empty.
  */

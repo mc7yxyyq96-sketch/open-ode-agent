@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cleanSpendLimit, saveSpendLimit, TurnBudget, turnBudgetText } from '../src'
 
-describe('INV-6c TurnBudget', () => {
+describe('TurnBudget', () => {
   it('asks once the spend reaches the budget, and again one budget later after continue', () => {
     const b = new TurnBudget(0.5)
     expect(b.off).toBe(false)

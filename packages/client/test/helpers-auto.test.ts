@@ -1,4 +1,4 @@
-// BL-115c slice 3: auto-continue after background helpers finish (server + client state)
+// auto-continue after background helpers finish (server + client state)
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -59,7 +59,7 @@ async function run(auto: boolean) {
   return { c, id, events, state: () => state, sub }
 }
 
-describe('BL-115c auto-continue over the server', () => {
+describe('auto-continue over the server', () => {
   it('on: an idle chat picks up the finished helper on its own, shown as a slim line', async () => {
     const r = await run(true)
     await waitFor(() => r.events.filter((e) => e.type === 'done' && !(e as any).agent).length === 2)

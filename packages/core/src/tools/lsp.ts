@@ -1,5 +1,5 @@
 /**
- * BL-072: language-server tools — `Diagnostics` (compiler/type errors after edits), `FindReferences` and
+ * language-server tools — `Diagnostics` (compiler/type errors after edits), `FindReferences` and
  * `RenameSymbol` (semantic, project-wide). Servers are found on PATH / node_modules/.bin and started on demand;
  * without one, Diagnostics says how to install it, FindReferences falls back to a whole-word text search,
  * RenameSymbol refuses (use FindReferences + Edit).
@@ -292,7 +292,7 @@ export const findReferencesTool = defineTool({
 
 interface RenamePlan { name: string; files: PlannedFile[]; skipped: string[]; server: string }
 
-/** BL-072d: read a file for planning (null: missing; folders flagged) */
+/** read a file for planning (null: missing; folders flagged) */
 export function planReader(known?: { abs: string; text: string }): FileReader {
   return (abs) => {
     if (known && abs === known.abs) return known.text
@@ -311,7 +311,7 @@ export function planReader(known?: { abs: string; text: string }): FileReader {
   }
 }
 
-/** BL-072d: refuse plans that touch files outside the workspace, in node_modules, or denied by Edit rules */
+/** refuse plans that touch files outside the workspace, in node_modules, or denied by Edit rules */
 export function checkPlannedPaths(ctx: ToolContext, paths: string[], what: string): string | undefined {
   const outside = paths.filter((f) => !inside(ctx.cwd, f) || /[\\/]node_modules[\\/]/.test(f))
   if (outside.length) return `Not ${what}: it would change files outside the workspace or in node_modules (${outside.slice(0, 5).map((f) => rel(ctx.cwd, f)).join(', ')}).`
@@ -360,7 +360,7 @@ export function renameDiff(before: string, after: string): string[] {
   return out
 }
 
-/** BL-072d: one block per file of a plan — edited, moved, created or deleted */
+/** one block per file of a plan — edited, moved, created or deleted */
 export function renderPlannedFiles(ctx: ToolContext, files: PlannedFile[], maxDiff = 40): string {
   return files.map((f) => {
     const name = rel(ctx.cwd, f.abs)
@@ -382,7 +382,7 @@ export function renderPlannedFiles(ctx: ToolContext, files: PlannedFile[], maxDi
   }).join('\n\n')
 }
 
-/** BL-072d: "moved 1 file · created 1 file · deleted 1 file" ('' when the plan only edits text) */
+/** "moved 1 file · created 1 file · deleted 1 file" ('' when the plan only edits text) */
 export function fileOpsSummary(files: PlannedFile[]): string {
   const moved = files.filter((f) => f.from).length
   const created = files.filter((f) => !f.from && f.after !== null && f.before === null).length
@@ -390,7 +390,7 @@ export function fileOpsSummary(files: PlannedFile[]): string {
   return [moved ? `moved ${plural(moved, 'file')}` : '', created ? `created ${plural(created, 'file')}` : '', deleted ? `deleted ${plural(deleted, 'file')}` : ''].filter(Boolean).join(' · ')
 }
 
-/** BL-072d: write a plan, tell the server, mark the files read; undefined on success */
+/** write a plan, tell the server, mark the files read; undefined on success */
 export async function applyPlan(ctx: ToolContext, files: PlannedFile[]): Promise<string | undefined> {
   ctx.editing?.(plannedPaths(files))
   const err = await applyPlannedFiles(files, fsp, (f) => rel(ctx.cwd, f))
@@ -443,17 +443,17 @@ export const renameSymbolTool = defineTool({
   },
 })
 
-// ---------- BL-072b: diagnostics after edits ----------
+// ---------- diagnostics after edits ----------
 
 export const AUTO_DIAGNOSTICS_LIMITS = { firstWaitMs: 15_000, waitMs: 5_000, maxErrors: 12, maxWarnings: 6 }
 
-/** BL-072e: which problems auto-diagnostics reports: errors only (default) or errors and warnings */
+/** which problems auto-diagnostics reports: errors only (default) or errors and warnings */
 export type AutoDiagnosticsLevel = 'errors' | 'warnings'
 
 export interface DiagnosticsAfterEditOptions {
   /** 'warnings' also lists new warnings (after the errors, at most AUTO_DIAGNOSTICS_LIMITS.maxWarnings per file) */
   level?: AutoDiagnosticsLevel
-  /** BL-072e: how many earlier edits of the same step are checked together with this one (per-step batching) */
+  /** how many earlier edits of the same step are checked together with this one (per-step batching) */
   earlier?: number
   /** the step's last edit failed: only the `earlier` edits are checked ("after the 2 earlier edits in this step") */
   earlierOnly?: boolean

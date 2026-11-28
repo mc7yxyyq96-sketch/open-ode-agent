@@ -1,4 +1,4 @@
-// BL-203i: native crash dumps (Electron crashReporter / Crashpad minidumps) kept on this computer, only while the
+// native crash dumps (Electron crashReporter / Crashpad minidumps) kept on this computer, only while the
 // user's crash-report switch is on, listed in About with Save as… and Delete. No upload path.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'

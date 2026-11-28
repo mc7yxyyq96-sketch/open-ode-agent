@@ -1,4 +1,4 @@
-/** BL-071: `CodeOutline`, `CodeSymbol`, `CodeImpact` (+ BL-071b `CodeCalls`) — navigate code by declarations instead of grepping. */
+/** `CodeOutline`, `CodeSymbol`, `CodeImpact` (+ `CodeCalls`) — navigate code by declarations instead of grepping. */
 import { z } from 'zod'
 import fs from 'node:fs'
 import path from 'node:path'

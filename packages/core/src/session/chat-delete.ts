@@ -7,7 +7,7 @@ import type { SessionStore } from './store'
  * A sub-agent's transcript is a saved session whose `parentId` is the chat (or the sub-agent) that started it. It is
  * never listed, searched or opened on its own, only through its chat, so once the chat is gone nothing can show it
  * or delete it any more: it would stay in the sessions database for good, with whatever it read or wrote.
- * The chat's rewind restore points kept as git refs (`refs/agent/rewind/<chat>/`, INV-2g) go too: its points are gone.
+ * The chat's rewind restore points kept as git refs (`refs/agent/rewind/<chat>/`) go too: its points are gone.
  */
 
 /** the chat's sub-agent transcripts at every depth (nearest first); the chat itself is not in it */

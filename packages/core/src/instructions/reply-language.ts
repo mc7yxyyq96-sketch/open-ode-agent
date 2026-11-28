@@ -1,5 +1,5 @@
 /**
- * BL-112: which language the agent writes its replies in.
+ * which language the agent writes its replies in.
  *
  * The `replyLanguage` setting is one of:
  * - `auto` (default): follow the client's interface language (the desktop UI language, or LANG/LC_* in the CLI).

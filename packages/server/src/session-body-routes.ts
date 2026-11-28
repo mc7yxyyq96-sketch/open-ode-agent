@@ -69,7 +69,7 @@ import type {
   ServerEvent,
 } from './protocol'
 
-/** What session CRUD / turn / queue / compact routes need from `createApp` (BL-342 extract). */
+/** What session CRUD / turn / queue / compact routes need from `createApp` (extract). */
 export interface SessionBodyRouteDeps {
   home: string
   env: NodeJS.ProcessEnv
@@ -119,7 +119,7 @@ export interface SessionBodyRouteDeps {
 
 /**
  * Session list/CRUD, agents, forecast, image, export, search, messages, plan/goal, queue, compact,
- * git draft, and side-chat (BL-342 extract from createApp). `openSession` / `detail` / turn runners stay in createApp.
+ * git draft, and side-chat (extract from createApp). `openSession` / `detail` / turn runners stay in createApp.
  */
 export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   const {
@@ -169,7 +169,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   /** a sub-agent session as the Agents panel shows it */
   const agentSummary = (m: SessionMeta, parentBusy: boolean): SubagentSummary => {
     const r = m.agentRun
-    const now = childNow(live.get(rootAgentOf(store, m) ?? '')?.session, m.id) // NS-b: a woken-up child runs while the parent is idle
+    const now = childNow(live.get(rootAgentOf(store, m) ?? '')?.session, m.id) // a woken-up child runs while the parent is idle
     return {
       id: m.id,
       toolCallId: m.parentToolCallId,
@@ -187,14 +187,14 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     }
   }
 
-  workflowRoutes(app, { store, getLive, ensureSession }) // WF-a: multi-stage gated workflow state & actions
+  workflowRoutes(app, { store, getLive, ensureSession }) // multi-stage gated workflow state & actions
 
   /** sub-agents a session started, oldest first */
   app.get('/api/sessions/:id/agents', (c) => {
     const id = c.req.param('id')
     if (!store.get(id)) return c.json({ error: 'not found' }, 404)
     const busy = !!live.get(id)?.busy
-    const list = agentTree(store.list(), id).map((m) => agentSummary(m, busy)) // NS-d: sub-agents of sub-agents follow their parent
+    const list = agentTree(store.list(), id).map((m) => agentSummary(m, busy)) // sub-agents of sub-agents follow their parent
     return c.json(list)
   })
 
@@ -207,7 +207,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     return c.json(res)
   })
 
-  childAgentRoutes(app, { store, getLive, ensureSession }) // NS-b: talk to / stop a sub-agent
+  childAgentRoutes(app, { store, getLive, ensureSession }) // talk to / stop a sub-agent
 
   app.delete('/api/sessions/:id', (c) => {
     const id = c.req.param('id')
@@ -216,7 +216,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     const pictures = chatPictureFolders(home, store, id) // a fork's pictures can live in its (deleted) original's folder
     const [existed, ...kids] = deleteChatTree(store, id) // sub-agent transcripts go too, sub-agents of sub-agents as well
     if (existed) removeChatAttachments(home, store, [id, ...kids], pictures) // and the pictures attached to them (not ones a fork or another chat still uses)
-    // BL-136: and its saved helper list (dispose stops saving first)
+    // and its saved helper list (dispose stops saving first)
     l?.helperSaves?.dispose()
     removeHelperSnapshot(home, id)
     removeQueue(home, id)
@@ -260,7 +260,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   })
 
   /**
-   * BL-114 side chat: one tool-less call with the chat as reference; nothing is stored and the running turn
+   * side chat: one tool-less call with the chat as reference; nothing is stored and the running turn
    * (if any) is not touched. Spend is ledgered and the hard spend stop applies.
    */
   app.post('/api/sessions/:id/side-chat', async (c) => {
@@ -347,7 +347,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     if (b.archived !== undefined && typeof b.archived !== 'boolean') return c.json({ error: 'archived must be a boolean' }, 400)
     if (b.pinned && b.archived) return c.json({ error: 'a session cannot be pinned and archived' }, 400)
     if (b.keepOutOfPastChats !== undefined && typeof b.keepOutOfPastChats !== 'boolean') return c.json({ error: 'keepOutOfPastChats must be true or false' }, 400)
-    // BL-080d: change which plugins the session loads (null = every enabled plugin); takes effect from the next turn
+    // change which plugins the session loads (null = every enabled plugin); takes effect from the next turn
     let plugPick: { picked?: string[] | null } | undefined
     if (b.plugins !== undefined) {
       const r = pickPlugins(b.plugins, true)
@@ -355,23 +355,23 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
       if (l.busy) return c.json({ error: 'cannot change plugins during a turn' }, 409)
       plugPick = r
     }
-    // BL-082: memory on/off for this session (null = follow the setting)
+    // memory on/off for this session (null = follow the setting)
     if (b.memory !== undefined) {
       if (b.memory !== null && typeof b.memory !== 'boolean') return c.json({ error: 'memory must be true, false or null' }, 400)
-      // BL-202: during a turn the switch reaches the running chat before the agent's next step (no rebuild)
+      // during a turn the switch reaches the running chat before the agent's next step (no rebuild)
       if (l.busy && !l.session) return c.json({ error: 'cannot change memory during a turn' }, 409)
     }
-    // BL-190: learned lessons on/off for this session (null = follow the experience.enabled setting)
+    // learned lessons on/off for this session (null = follow the experience.enabled setting)
     if (b.experience !== undefined) {
       if (b.experience !== null && typeof b.experience !== 'boolean') return c.json({ error: 'experience must be true, false or null' }, 400)
       if (l.busy && !l.session) return c.json({ error: 'cannot change lessons during a turn' }, 409)
     }
     const listPatch: Partial<SessionMeta> = {}
     if (b.title !== undefined) listPatch.title = b.title.replace(/\s+/g, ' ').trim()
-    const at = new Date().toISOString(), wasArchived = !!store.get(l.id)?.meta.archivedAt, back = wasArchived ? { archivedAt: undefined, archivedBy: undefined, restoredAt: at } : { archivedAt: undefined } // AR-a: restoring restarts the idle clock
+    const at = new Date().toISOString(), wasArchived = !!store.get(l.id)?.meta.archivedAt, back = wasArchived ? { archivedAt: undefined, archivedBy: undefined, restoredAt: at } : { archivedAt: undefined } // restoring restarts the idle clock
     if (b.pinned !== undefined) Object.assign(listPatch, b.pinned ? { pinnedAt: at, ...back } : { pinnedAt: undefined })
     if (b.archived !== undefined) Object.assign(listPatch, b.archived ? { archivedAt: at, archivedBy: undefined, pinnedAt: undefined } : back) // by hand = not 自动归档's
-    if (b.keepOutOfPastChats !== undefined && b.keepOutOfPastChats !== !!store.get(l.id)?.meta.keepOutOfPastChats) listPatch.keepOutOfPastChats = b.keepOutOfPastChats ? at : undefined // BL-184: keeps the first time it was kept out of past chats
+    if (b.keepOutOfPastChats !== undefined && b.keepOutOfPastChats !== !!store.get(l.id)?.meta.keepOutOfPastChats) listPatch.keepOutOfPastChats = b.keepOutOfPastChats ? at : undefined // keeps the first time it was kept out of past chats
     if (Object.keys(listPatch).length) store.updateMeta(l.id, listPatch)
     if (plugPick) {
       l.plugins = plugPick.picked ?? undefined
@@ -393,7 +393,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     }
     if (learnMoved) {
       if (l.busy && l.session) {
-        // BL-202: the running chat switches before its next step (same values ensureSession would use)
+        // the running chat switches before its next step (same values ensureSession would use)
         const st = loadSettings(l.cwd, home)
         l.learnAsked = true
         l.session.setLearning({ memory: l.memory ?? st.memory?.enabled ?? true, experience: l.experience ?? st.experience?.enabled ?? true })
@@ -404,7 +404,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     }
     if (b.mode) {
       if (!PERMISSION_MODES.includes(b.mode)) return c.json({ error: `bad mode ${b.mode}` }, 400)
-      const consent = riskConsentNeeded(home, b.mode, l.mode) // SA-20: Full access needs its risk switch on
+      const consent = riskConsentNeeded(home, b.mode, l.mode) // Full access needs its risk switch on
       if (consent) return c.json(consent, 409)
       l.mode = b.mode
       l.session?.setMode(b.mode)
@@ -465,7 +465,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
     const b = (await c.req.json().catch(() => ({}))) as Partial<SendBody>
-    // BL-054: images ride along with the message that starts a turn
+    // images ride along with the message that starts a turn
     let decoded: ReturnType<typeof decodeAttachments>
     try {
       decoded = decodeAttachments(b.attachments)
@@ -483,7 +483,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     if (l.busy) {
       if (!b.delivery) return c.json({ error: 'a turn is already running' }, 409)
       if (pendingItems(l).length >= MAX_PENDING) return c.json({ error: `at most ${MAX_PENDING} pending messages` }, 429)
-      // BL-054c: images ride with the queued / steering message (saved now, recorded when it is delivered)
+      // images ride with the queued / steering message (saved now, recorded when it is delivered)
       let pendingImages: AttachedImage[] = []
       try {
         pendingImages = saveAttachments(home, l.id, decoded)
@@ -510,7 +510,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     return c.json({ ok: true } satisfies SendResponse, 202)
   })
 
-  /** BL-029a: run the session's saved plan in an editing mode (the document as it is on disk now) */
+  /** run the session's saved plan in an editing mode (the document as it is on disk now) */
   app.post('/api/sessions/:id/plan/execute', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -537,7 +537,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     return c.json({ ok: true, mode: mode as PlanExecuteMode, edited: !!current?.edited, missing: !current } satisfies ExecutePlanResponse, 202)
   })
 
-  /** BL-029b: Goal mode: work on the objective, then verify / repair for at most `maxRounds` rounds */
+  /** Goal mode: work on the objective, then verify / repair for at most `maxRounds` rounds */
   app.post('/api/sessions/:id/goal', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
@@ -568,7 +568,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
       l.busy = false
       return c.json({ error: goalDenialMessage(refused), denied: refused }, 400)
     }
-    // BL-029e: and never past a PreToolUse hook that blocks it (run once here as a Bash call)
+    // and never past a PreToolUse hook that blocks it (run once here as a Bash call)
     let hookBlocked: Awaited<ReturnType<Session['goalCheckHookBlocks']>>
     try {
       hookBlocked = await s.goalCheckHookBlocks(spec.checks)
@@ -586,7 +586,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   })
 
   /** a message for a busy session: steer the running turn when possible, otherwise queue it */
-  // BL-246: `remember` false = the "Don't remember this message" switch; a queued message keeps it until it runs (a steer is
+  // `remember` false = the "Don't remember this message" switch; a queued message keeps it until it runs (a steer is
   // never suggested as a memory anyway, so it needs no flag)
   function addPending(l: LiveSession, text: string, kind: 'queue' | 'steer', id: string = crypto.randomUUID(), front = false, images: AttachedImage[] = [], remember = true): QueueItem {
     const t = text.trim()
@@ -621,7 +621,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     const itemId = c.req.param('itemId')
     const cur = pendingItems(l).find((x) => x.id === itemId)
     if (!cur) return c.json({ error: 'no such pending message (it may have been sent already)' }, 404)
-    // BL-054c: a message needs text or at least one image
+    // a message needs text or at least one image
     const nextText = b.text !== undefined ? b.text.trim() : cur.text
     const nextImages = (cur.images ?? []).filter((i) => !b.removeImages?.includes(i.path))
     if (!nextText && !nextImages.length) return c.json({ error: 'text must be a non-empty string' }, 400)

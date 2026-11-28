@@ -4,7 +4,7 @@ import { editTool } from '../src/tools/edit'
 
 const file = (n: number, f: (i: number) => string = (i) => `line ${i + 1}`) => Array.from({ length: n }, (_, i) => f(i)).join('\n') + '\n'
 
-describe('BL-103b multi-hunk simpleDiff', () => {
+describe('multi-hunk simpleDiff', () => {
   it('shows far-apart changes as separate hunks with a gap row between them', () => {
     const a = file(40)
     const b = file(40, (i) => (i === 4 ? 'FIVE' : i === 29 ? 'THIRTY' : `line ${i + 1}`))

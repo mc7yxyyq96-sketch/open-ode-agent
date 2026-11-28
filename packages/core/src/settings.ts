@@ -32,67 +32,67 @@ export interface AgentSettings {
   loopGuard?: LoopGuardSettings | false
   /** image tool results: { enabled: true/false (unset = by model id), maxImages (default 4), maxPixels (default 2560×1440, 0 = as is) } */
   vision?: VisionSettings
-  /** BL-282: local model speed-ups: { fastVision, fastCompaction, leanTools (all default true), contextWindow (default 32768) } */
+  /** local model speed-ups: { fastVision, fastCompaction, leanTools (all default true), contextWindow (default 32768) } */
   localModels?: LocalModelSettings
   /** user hooks by event (PreToolUse, PostToolUse, UserPromptSubmit, Stop, SessionStart); lists from all files append */
   hooks?: HooksConfig
   /** turn every hook off (any file can set it) */
   disableAllHooks?: boolean
-  /** BL-080: per-workspace plugin switches by name (`name@marketplace` keys work too); later files override */
+  /** per-workspace plugin switches by name (`name@marketplace` keys work too); later files override */
   enabledPlugins?: Record<string, boolean>
-  /** BL-051: sub-agent model per role ("provider/model", a bare model, or "inherit" = follow the main model); later files override by role */
+  /** sub-agent model per role ("provider/model", a bare model, or "inherit" = follow the main model); later files override by role */
   agentModels?: RoleModels
   /**
-   * BL-091: OS sandbox for Bash: { mode: "read-only" | "workspace-write" | "full", network, writableRoots }.
+   * OS sandbox for Bash: { mode: "read-only" | "workspace-write" | "full", network, writableRoots }.
    * ~/.ode/settings.json sets it; project files may only make it stricter (writableRoots: user file only).
    */
   sandbox?: SandboxSettings
   /**
-   * BL-082: long-term memory. `enabled` (default true) is the default for new sessions; each session can turn it
+   * long-term memory. `enabled` (default true) is the default for new sessions; each session can turn it
    * off. Read from the user's ~/.ode/settings.json only (a project can't switch it on).
    */
-  /** BL-115c: background helpers. `autoContinue` (default false): an idle chat folds finished helpers' reports in on its own. User file only. */
+  /** background helpers. `autoContinue` (default false): an idle chat folds finished helpers' reports in on its own. User file only. */
   helpers?: { autoContinue?: boolean }
-  memory?: { enabled?: boolean; /** BL-115a: suggest memories from what the user says (default true) */ autoLearn?: boolean; /** BL-182: the agent may search and read earlier chats (PastChats; default true) */ pastChats?: boolean }
+  memory?: { enabled?: boolean; /** suggest memories from what the user says (default true) */ autoLearn?: boolean; /** the agent may search and read earlier chats (PastChats; default true) */ pastChats?: boolean }
   /**
-   * BL-083: experience store (lessons from successful runs, used after the user approves them). `enabled` (default
+   * experience store (lessons from successful runs, used after the user approves them). `enabled` (default
    * true) only matters while memory is on. Read from the user's ~/.ode/settings.json only.
    */
-  experience?: { enabled?: boolean; /** BL-196: retire lessons that keep coinciding with chats that end badly (default true) */ autoRetire?: boolean }
+  experience?: { enabled?: boolean; /** retire lessons that keep coinciding with chats that end badly (default true) */ autoRetire?: boolean }
   /**
-   * BL-072b: after each successful edit, append the errors a language server finds in the edited files to the
+   * after each successful edit, append the errors a language server finds in the edited files to the
    * tool result (default off; env ODE_AUTO_DIAGNOSTICS=1 turns it on too). Later files override.
    */
   autoDiagnostics?: boolean
-  /** INV-2g: also keep each rewind restore point as a git ref (`refs/agent/rewind/<chat>/<n>`) in git projects; user settings only, default off */
+  /** also keep each rewind restore point as a git ref (`refs/agent/rewind/<chat>/<n>`) in git projects; user settings only, default off */
   rewind?: { gitRefs?: boolean }
-  /** INV-3f: daily budget (¥) for paid runs of several approaches; user settings only (default ¥1, 0 = no paid runs) */
+  /** daily budget (¥) for paid runs of several approaches; user settings only (default ¥1, 0 = no paid runs) */
   attempts?: { dailyBudgetCny?: number }
-  /** INV-5e: publish saved skills to a skill store; user settings only, default off */
+  /** publish saved skills to a skill store; user settings only, default off */
   skills?: { publish?: { enabled?: boolean; endpoint?: string } }
   /**
-   * BL-072e: what auto-diagnostics reports: 'errors' (default) or 'warnings' (errors and warnings). Env
+   * what auto-diagnostics reports: 'errors' (default) or 'warnings' (errors and warnings). Env
    * ODE_AUTO_DIAGNOSTICS_LEVEL wins. Later files override.
    */
   autoDiagnosticsLevel?: 'errors' | 'warnings'
   /**
-   * BL-111: daily spend limit for paid model calls: { dailyCny (default 0.5, 0 = none), hardStop (default false =
+   * daily spend limit for paid model calls: { dailyCny (default 0.5, 0 = none), hardStop (default false =
    * warn only) }. Read from the user's ~/.ode/settings.json only, so a cloned repo can't lift or switch it.
    */
   spendLimit?: SpendLimitSettings
   /**
-   * BL-112: the language the agent replies in: `auto` (default: follow the app's interface language; an English
+   * the language the agent replies in: `auto` (default: follow the app's interface language; an English
    * interface adds no hint), `match` (no hint: the model mirrors the user) or a tag like `zh-CN` / `en`. Later
    * files override, so a project can pin it (e.g. an English-only repo).
    */
   replyLanguage?: string
   /**
-   * BL-107b slice 11: the language of the CLI's own text: `auto` (follow LC_ALL / LC_MESSAGES / LANG, the default),
+   * the language of the CLI's own text: `auto` (follow LC_ALL / LC_MESSAGES / LANG, the default),
    * `en` or `zh-CN`. `--ui-lang` and ODE_UI_LANG beat it. The desktop app keeps its own choice per device.
    */
   uiLanguage?: string
   /**
-   * BL-MODE-4c: Assistant-profile options. `shell` (default false) offers Bash/BashOutput/KillBash in assistant chats.
+   * Assistant-profile options. `shell` (default false) offers Bash/BashOutput/KillBash in assistant chats.
    * User file only; env ODE_ASSISTANT_SHELL=1 still force-on (see assistantShellEnabled).
    */
   assistant?: { shell?: boolean }
@@ -101,24 +101,24 @@ export interface AgentSettings {
    * User file only (`--max-turns` still overrides for one CLI run).
    */
   maxSteps?: number
-  /** SA-03: long foreground commands move to the background: { chatMs (60000), botMs (10000), wake (true) }; 0 = off. User file only. */
+  /** long foreground commands move to the background: { chatMs (60000), botMs (10000), wake (true) }; 0 = off. User file only. */
   longCommands?: LongCommandSettings
-  /** SA-04: { resumeAfterRestart (default false) }: a bot message cut off by a restart continues on its own. User file only. */
+  /** { resumeAfterRestart (default false) }: a bot message cut off by a restart continues on its own. User file only. */
   bots?: { resumeAfterRestart?: boolean }
-  /** BL-277a: sub-agents running at once, 1–10 (unset / 0 = automatic). User file only. */
+  /** sub-agents running at once, 1–10 (unset / 0 = automatic). User file only. */
   subagentParallel?: number
   /**
-   * BL-SKILLHUB: optional SkillHub (skillhub.cn) team API key for attribution / future required auth.
+   * optional SkillHub (skillhub.cn) team API key for attribution / future required auth.
    * User file only (~/.ode/settings.json). Prefer env SKILLHUB_API_KEY. Never log or echo this value.
    */
   skillhub?: { apiKey?: string }
   /**
-   * BL-270c: Auto-review for ordinary (non-bot) chats. Off by default. User file only
+   * Auto-review for ordinary (non-bot) chats. Off by default. User file only
    * (~/.ode/settings.json); a project file cannot turn it on. Each bot has its own Computer-tab switch.
    */
   autoReview?: boolean
   /**
-   * BL-270e: optional reviewer model (`provider/model`). Unset = the chat's or bot's own model.
+   * optional reviewer model (`provider/model`). Unset = the chat's or bot's own model.
    * User file only; a project file cannot pick it.
    */
   autoReviewModel?: string
@@ -159,12 +159,12 @@ export function loadSettings(cwd: string, home = os.homedir()): AgentSettings {
       if (typeof s.memory.pastChats === 'boolean') m.pastChats = s.memory.pastChats
       if (Object.keys(m).length) merged.memory = m
     }
-    if (f === settingsFiles(cwd, home)[0] && s.rewind && typeof s.rewind === 'object' && typeof s.rewind.gitRefs === 'boolean') merged.rewind = { gitRefs: s.rewind.gitRefs } // INV-2g: a project file can't turn it on
-    if (f === settingsFiles(cwd, home)[0] && s.attempts && typeof s.attempts === 'object' && typeof s.attempts.dailyBudgetCny === 'number') merged.attempts = { dailyBudgetCny: s.attempts.dailyBudgetCny } // INV-3f: a project file can't raise it
-    if (f === settingsFiles(cwd, home)[0] && s.skills && typeof s.skills === 'object' && s.skills.publish && typeof s.skills.publish === 'object') merged.skills = { publish: { ...(typeof s.skills.publish.enabled === 'boolean' ? { enabled: s.skills.publish.enabled } : {}), ...(typeof s.skills.publish.endpoint === 'string' ? { endpoint: s.skills.publish.endpoint } : {}) } } // INV-5e: a project file can't turn it on
+    if (f === settingsFiles(cwd, home)[0] && s.rewind && typeof s.rewind === 'object' && typeof s.rewind.gitRefs === 'boolean') merged.rewind = { gitRefs: s.rewind.gitRefs } // a project file can't turn it on
+    if (f === settingsFiles(cwd, home)[0] && s.attempts && typeof s.attempts === 'object' && typeof s.attempts.dailyBudgetCny === 'number') merged.attempts = { dailyBudgetCny: s.attempts.dailyBudgetCny } // a project file can't raise it
+    if (f === settingsFiles(cwd, home)[0] && s.skills && typeof s.skills === 'object' && s.skills.publish && typeof s.skills.publish === 'object') merged.skills = { publish: { ...(typeof s.skills.publish.enabled === 'boolean' ? { enabled: s.skills.publish.enabled } : {}), ...(typeof s.skills.publish.endpoint === 'string' ? { endpoint: s.skills.publish.endpoint } : {}) } } // a project file can't turn it on
     if (f === settingsFiles(cwd, home)[0] && s.helpers && typeof s.helpers === 'object' && typeof s.helpers.autoContinue === 'boolean') merged.helpers = { autoContinue: s.helpers.autoContinue }
-    if (f === settingsFiles(cwd, home)[0] && typeof s.autoReview === 'boolean') merged.autoReview = s.autoReview // BL-270c: a project file can't turn it on
-    if (f === settingsFiles(cwd, home)[0]) { const m = readAutoReviewModel(s.autoReviewModel); if (m) merged.autoReviewModel = m } // BL-270e: a project file can't pick the reviewer
+    if (f === settingsFiles(cwd, home)[0] && typeof s.autoReview === 'boolean') merged.autoReview = s.autoReview // a project file can't turn it on
+    if (f === settingsFiles(cwd, home)[0]) { const m = readAutoReviewModel(s.autoReviewModel); if (m) merged.autoReviewModel = m } // a project file can't pick the reviewer
     if (f === settingsFiles(cwd, home)[0] && s.assistant && typeof s.assistant === 'object') {
       const a = s.assistant as { shell?: unknown }
       if (typeof a.shell === 'boolean') merged.assistant = { shell: a.shell }
@@ -227,7 +227,7 @@ export function loadSettings(cwd: string, home = os.homedir()): AgentSettings {
     merged.permissions!.deny!.push(...(p.deny ?? []))
     if (p.defaultMode) merged.permissions!.defaultMode = p.defaultMode
   }
-  // BL-044 (decided 2026-10-30): a task worktree (best-of tries, worktree sessions, their checks) also gets the
+  // (decided 2026-10-30): a task worktree (best-of tries, worktree sessions, their checks) also gets the
   // main checkout's deny rules and sandbox restrictions, including from uncommitted/untracked settings files
   // that never reach the worktree. Allow/ask rules, hooks and everything else stay with the worktree's own files.
   const main = mainCheckoutDirFor(cwd)
@@ -278,7 +278,7 @@ export function mainCheckoutDirFor(cwd: string): string | undefined {
   return fs.existsSync(sub) ? sub : root
 }
 
-/** BL-072b: auto-diagnostics after edits — env ODE_AUTO_DIAGNOSTICS (1/0) wins over the settings value; on by default (errors level) */
+/** auto-diagnostics after edits — env ODE_AUTO_DIAGNOSTICS (1/0) wins over the settings value; on by default (errors level) */
 export function autoDiagnosticsOn(settings: Pick<AgentSettings, 'autoDiagnostics'>, env: NodeJS.ProcessEnv = process.env): boolean {
   const e = env.ODE_AUTO_DIAGNOSTICS?.trim().toLowerCase()
   if (e === '1' || e === 'true' || e === 'on') return true
@@ -286,7 +286,7 @@ export function autoDiagnosticsOn(settings: Pick<AgentSettings, 'autoDiagnostics
   return settings.autoDiagnostics !== false
 }
 
-/** BL-072e: env ODE_AUTO_DIAGNOSTICS_LEVEL value → level (undefined when unset or not understood) */
+/** env ODE_AUTO_DIAGNOSTICS_LEVEL value → level (undefined when unset or not understood) */
 export function autoDiagnosticsLevelFromEnv(env: NodeJS.ProcessEnv = process.env): 'errors' | 'warnings' | undefined {
   const e = env.ODE_AUTO_DIAGNOSTICS_LEVEL?.trim().toLowerCase()
   if (e === 'warnings' || e === 'warning' || e === 'all') return 'warnings'
@@ -294,7 +294,7 @@ export function autoDiagnosticsLevelFromEnv(env: NodeJS.ProcessEnv = process.env
   return undefined
 }
 
-/** BL-072e: errors only (default) or errors and warnings; env ODE_AUTO_DIAGNOSTICS_LEVEL beats the settings value */
+/** errors only (default) or errors and warnings; env ODE_AUTO_DIAGNOSTICS_LEVEL beats the settings value */
 export function autoDiagnosticsLevel(settings: Pick<AgentSettings, 'autoDiagnosticsLevel'>, env: NodeJS.ProcessEnv = process.env): 'errors' | 'warnings' {
   return autoDiagnosticsLevelFromEnv(env) ?? (settings.autoDiagnosticsLevel === 'warnings' ? 'warnings' : 'errors')
 }

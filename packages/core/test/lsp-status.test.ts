@@ -14,7 +14,7 @@ import {
   type LspServerSpec,
 } from '../src'
 
-// BL-072c: the Language servers page's data — pool start/stop/restart/details, lspStatus, auto-diagnostics switch
+// the Language servers page's data — pool start/stop/restart/details, lspStatus, auto-diagnostics switch
 
 const SERVER = path.join(__dirname, 'fixtures', 'fake-lsp', 'server.mjs')
 const spec = (o: Partial<LspServerSpec> = {}): LspServerSpec => ({
@@ -51,7 +51,7 @@ afterEach(async () => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('LspPool controls (BL-072c)', () => {
+describe('LspPool controls', () => {
   it('start → details → restart (new pid) → stop', async () => {
     const dir = tmp('lsps-a-')
     const p = pool()
@@ -123,7 +123,7 @@ describe('LspPool controls (BL-072c)', () => {
   })
 })
 
-describe('lspStatus (BL-072c)', () => {
+describe('lspStatus', () => {
   it('lists found / missing / off servers and where a binary came from', () => {
     const dir = tmp('lsps-e-')
     const home = tmp('lsps-e-home-')
@@ -156,7 +156,7 @@ describe('lspStatus (BL-072c)', () => {
   })
 })
 
-describe('auto-diagnostics switch (BL-072c)', () => {
+describe('auto-diagnostics switch', () => {
   it('env beats project beats user; the switch saves to the user file and keeps other keys', () => {
     const home = tmp('lsps-g-home-')
     const dir = tmp('lsps-g-')
@@ -201,7 +201,7 @@ describe('auto-diagnostics switch (BL-072c)', () => {
   })
 })
 
-describe('auto-diagnostics level (BL-072e)', () => {
+describe('auto-diagnostics level', () => {
   it('env beats project beats user; saving keeps other keys', () => {
     const home = tmp('lsps-l-home-')
     const dir = tmp('lsps-l-')

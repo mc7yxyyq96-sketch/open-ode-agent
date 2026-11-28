@@ -82,7 +82,7 @@ beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-model-'))
 })
 
-describe('BL-282 image downscale', () => {
+describe('image downscale', () => {
   it('fits a size into a pixel budget, keeping the aspect ratio', () => {
     expect(fitSize(3840, 2160, DEFAULT_MAX_IMAGE_PIXELS)).toEqual({ width: 2560, height: 1440 })
     expect(fitSize(1920, 1080, DEFAULT_MAX_IMAGE_PIXELS)).toEqual({ width: 1920, height: 1080 })
@@ -136,7 +136,7 @@ describe('BL-282 image downscale', () => {
   })
 })
 
-describe('BL-282 local connections', () => {
+describe('local connections', () => {
   it('detects local servers', () => {
     expect(isLocalConnection({ preset: 'ollama', baseURL: 'https://gpu.example.com/v1' })).toBe(true)
     expect(isLocalConnection({ preset: 'lmstudio' })).toBe(true)
@@ -152,7 +152,7 @@ describe('BL-282 local connections', () => {
     expect(vendorOf({ preset: 'ollama', protocol: 'openai-chat', baseURL: 'http://localhost:11434/v1' })).toBe('ollama')
     expect(vendorOf({ preset: 'lmstudio', protocol: 'openai-chat', baseURL: 'http://localhost:1234/v1' })).toBe('local')
     expect(vendorOf({ preset: 'custom', protocol: 'openai-chat', baseURL: 'http://127.0.0.1:8080/v1' })).toBe('local')
-    // BL-282b: LAN / explicit deploy: 'self-hosted' / probed serverKind are 'local'; public HTTPS domains default to 'generic'
+    // LAN / explicit deploy: 'self-hosted' / probed serverKind are 'local'; public HTTPS domains default to 'generic'
     expect(vendorOf({ preset: 'custom', protocol: 'openai-chat', baseURL: 'http://127.0.0.1:8000/v1' })).toBe('local')
     expect(vendorOf({ preset: 'custom', protocol: 'openai-chat', baseURL: 'https://api.example.com/v1' })).toBe('generic')
     expect(vendorOf({ preset: 'custom', protocol: 'openai-chat', baseURL: 'https://api.example.com/v1', deploy: 'self-hosted' })).toBe('local')
@@ -212,7 +212,7 @@ describe('BL-282 local connections', () => {
   })
 })
 
-describe('BL-282 message helpers', () => {
+describe('message helpers', () => {
   const img = { type: 'image', image: 'AAAA', mediaType: 'image/png' } as const
   it('freshImages: images after the last answer, attached or from a tool', () => {
     expect(freshImages([{ role: 'user', content: [{ type: 'text', text: 'see' }, img] }])).toBe('user')
@@ -267,7 +267,7 @@ describe('BL-282 message helpers', () => {
   })
 })
 
-describe('BL-282 settings', () => {
+describe('settings', () => {
   it('cleans, fills defaults, saves and resets', () => {
     expect(cleanLocalModelSettings({ fastVision: false, contextWindow: 100, junk: 1 })).toEqual({ fastVision: false })
     expect(localModelSettings()).toEqual({ fastVision: true, fastCompaction: true, leanTools: true, contextWindow: 32_768 })
@@ -286,7 +286,7 @@ describe('BL-282 settings', () => {
   })
 })
 
-describe('BL-282 the loop on a local model', () => {
+describe('the loop on a local model', () => {
   const run = async (opts: Record<string, unknown>, size = [3000, 2000]) => {
     const record: LanguageModelV4CallOptions[] = []
     const model = new ScriptedMockModel({ turns: [[{ text: 'red peaks in March' }], [{ text: 'B bottoms in July' }]], record })
@@ -340,7 +340,7 @@ describe('BL-282 the loop on a local model', () => {
     const [look] = record
     expect((look!.providerOptions as any)?.agent).toBeUndefined()
     expect(textOf(look!)).not.toContain(IMAGE_READING_HINT)
-    // BL-309b: cloud coding defers RepoMap behind LoadCodeTools (local leanTools is separate)
+    // cloud coding defers RepoMap behind LoadCodeTools (local leanTools is separate)
     expect(toolNames(look!)).toContain('LoadCodeTools')
     expect(toolNames(look!)).not.toContain('RepoMap')
     expect(toolNames(look!)).toContain('Grep')

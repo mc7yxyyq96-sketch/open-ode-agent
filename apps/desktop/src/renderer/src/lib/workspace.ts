@@ -31,7 +31,7 @@ export const FALLBACK_STARTERS: Starter[] = [
 ]
 
 /**
- * BL-107b slice 8: starters arrive from the server in English (core `deriveStarters`, shared with the CLI). In
+ * starters arrive from the server in English (core `deriveStarters`, shared with the CLI). In
  * another UI language the card is rebuilt from its id and the project profile, so the title, the prompt that is
  * sent (or drafted) and the evidence line all read in that language. English keeps the server's text as is;
  * a starter we can't rebuild (unknown id, no profile) keeps its prompt and only gets known labels translated.

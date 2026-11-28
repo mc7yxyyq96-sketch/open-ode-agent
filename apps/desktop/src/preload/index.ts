@@ -33,41 +33,41 @@ const api = {
   serverInfo: (): Promise<{ url: string; token: string }> => ipcRenderer.invoke('server:info'),
   pickDirectory: (): Promise<string | null> => ipcRenderer.invoke('dialog:pickDirectory'),
   setTheme: (pref: 'system' | 'light' | 'dark'): Promise<void> => ipcRenderer.invoke('theme:set', pref),
-  /** BL-107b slice 5: the UI language, for the app menu and native dialogs */
+  /** the UI language, for the app menu and native dialogs */
   setLocale: (locale: string): Promise<void> => ipcRenderer.invoke('app:locale', locale),
   /** save dialog + write (exports); resolves to the saved path, or null when cancelled */
   saveFile: (o: { name: string; content: string; kind: 'markdown' | 'json'; private?: boolean }): Promise<string | null> => ipcRenderer.invoke('file:save', o),
-  /** BL-375: floating quick-ask mini window + global hotkey */
+  /** floating quick-ask mini window + global hotkey */
   quickAsk: {
     demo: (o: { show?: boolean; paths?: string[] } | null): Promise<{ ok: true; registered?: boolean }> => ipcRenderer.invoke('quick-ask:demo', o),
     hotkey: (): Promise<{ accelerator: string; registered: boolean; label: string }> => ipcRenderer.invoke('quick-ask:hotkey'),
     onOpenSession: (cb: (id: string) => void) => on<string>('quick-ask:open-session', cb),
     onShortcuts: (cb: () => void) => on<unknown>('quick-ask:shortcuts', () => cb()),
   },
-  /** BL-106b: open a peeked file in the chosen external editor (choice kept by the main process) */
+  /** open a peeked file in the chosen external editor (choice kept by the main process) */
   editor: {
     state: (): Promise<EditorState> => ipcRenderer.invoke('editor:state'),
     set: (c: EditorChoice): Promise<EditorState> => ipcRenderer.invoke('editor:set', c),
     open: (cwd: string, file: string, line?: number, col?: number, mode?: 'reveal'): Promise<OpenResult> => ipcRenderer.invoke('editor:open', cwd, file, line, col, mode),
   },
-  /** BL-203e: the third-party notices shipped with the app (read-only) */
+  /** the third-party notices shipped with the app (read-only) */
   licenses: {
     state: (): Promise<LicensesState> => ipcRenderer.invoke('licenses:state'),
     open: (): Promise<boolean> => ipcRenderer.invoke('licenses:open'),
   },
-  /** BL-203h: where the app keeps its data ("Ode Agent", copied once from the old "@ode/desktop" folder) */
+  /** where the app keeps its data ("Ode Agent", copied once from the old "@ode/desktop" folder) */
   dataFolder: {
     state: (): Promise<DataFolderState> => ipcRenderer.invoke('datafolder:state'),
     open: (which: 'current' | 'old'): Promise<boolean> => ipcRenderer.invoke('datafolder:open', which),
   },
-  /** AL-a 应用锁: the password stays in main; the renderer only asks and is told the state */
+  /** 应用锁: the password stays in main; the renderer only asks and is told the state */
   appLock: {
     initialState: (): AppLockState | undefined => initialAppLock,
     state: (): Promise<AppLockState> => ipcRenderer.invoke('applock:state'),
     do: (r: AppLockRequest): Promise<AppLockResult> => ipcRenderer.invoke('applock:do', r),
     onState: (cb: (s: AppLockState) => void) => on<AppLockState>('applock:state', cb),
   },
-  /** BL-203b: crash reports + feedback kept on this computer (nothing is uploaded; sharing is the user's own copy/save) */
+  /** crash reports + feedback kept on this computer (nothing is uploaded; sharing is the user's own copy/save) */
   diagnostics: {
     state: (): Promise<DiagState> => ipcRenderer.invoke('diag:state'),
     onState: (cb: (s: DiagState) => void) => on<DiagState>('diag:state', cb),
@@ -85,14 +85,14 @@ const api = {
   /** local data encryption: 'keychain' | 'no-keychain' | 'unavailable: …' (never the key) */
   dataKeyNote: (): Promise<string | null> => ipcRenderer.invoke('security:data-key'),
   gitInfo: (cwd: string): Promise<{ branch: string; dirty: number } | null> => ipcRenderer.invoke('git:info', cwd),
-  /** BL-084 system notifications: show one, set the dock/taskbar badge, hear which session a click asked for */
+  /** system notifications: show one, set the dock/taskbar badge, hear which session a click asked for */
   notify: {
     show: (r: NotifyRequest): Promise<boolean> => ipcRenderer.invoke('notify:show', r),
-    close: (tag: string): Promise<boolean> => ipcRenderer.invoke('notify:close', tag), // INV-7i
+    close: (tag: string): Promise<boolean> => ipcRenderer.invoke('notify:close', tag),
     badge: (count: number): Promise<void> => ipcRenderer.invoke('notify:badge', count),
     onClick: (cb: (sessionId: string) => void) => on<string>('notify:click', (v) => typeof v === 'string' && cb(v)),
   },
-  /** BL-050a: connection keys live in the OS keychain (main process); they can be set or cleared, never read back */
+  /** connection keys live in the OS keychain (main process); they can be set or cleared, never read back */
   keys: {
     status: (): Promise<{ available: boolean; strength: 'keychain' | 'weak'; stored: string[]; setAside?: string }> => ipcRenderer.invoke('keys:status'),
     set: (id: string, key: string): Promise<boolean> => ipcRenderer.invoke('keys:set', id, key),

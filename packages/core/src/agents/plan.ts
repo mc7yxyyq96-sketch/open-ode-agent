@@ -1,6 +1,6 @@
 /**
  * Delegation plans: Task calls may carry an `id`, the ids they `depends_on` and `acceptance`
- * criteria (plus WF-a `stage`, `gate`, and `write_scope`). A batch of Task calls is checked as a
+ * criteria (plus `stage`, `gate`, and `write_scope`). A batch of Task calls is checked as a
  * DAG before anything starts (duplicate ids, unknown deps and cycles are rejected as a whole), then
  * each task is admitted only once every task it depends on has settled (and passed any review gate),
  * workflow pause is cleared, and overlapping `write_scope` locks are free; when one fails,
@@ -13,7 +13,7 @@ export interface PlanNode {
   /** plan id other tasks refer to (optional; a node without one can still depend on others) */
   id?: string
   dependsOn: string[]
-  /** WF-a: optional stage name, review gate, and normalized relative write-scope prefixes */
+  /** optional stage name, review gate, and normalized relative write-scope prefixes */
   stage?: string
   gate?: boolean
   writeScope?: string[]

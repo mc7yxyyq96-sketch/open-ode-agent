@@ -5,7 +5,7 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyRewind, createSession, loadSettings, MemorySessionStore, pruneRestorePointRefs, REWIND_REF_PREFIX, ScriptedMockModel, syncRestorePointRefs, undoRewind, writeRestorePointRef, type MockScript } from '../src'
 
-// INV-2g: optional git refs for restore points — plumbing only, never HEAD / branches / index / working tree
+// optional git refs for restore points — plumbing only, never HEAD / branches / index / working tree
 let dir: string
 const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@x', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@x' } }).trim()
 beforeEach(() => {
@@ -22,7 +22,7 @@ async function agentEdits() {
 }
 const state = () => ({ head: git('rev-parse', 'HEAD'), branches: git('branch', '-a', '--format=%(refname)'), status: git('status', '--porcelain'), cached: git('diff', '--cached'), index: fs.readFileSync(path.join(dir, '.git', 'index')).toString('base64'), stash: git('stash', 'list') })
 
-describe('INV-2g restore points as git refs', () => {
+describe('restore points as git refs', () => {
   it('keeps the point as refs/agent/rewind/<chat>/<n> without touching HEAD, branches, the index or the working tree', async () => {
     git('init', '-q', '-b', 'main')
     fs.writeFileSync(path.join(dir, 'a.txt'), 'one\n')

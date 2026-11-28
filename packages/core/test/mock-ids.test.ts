@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ScriptedMockModel } from '../src/provider'
 
-// BL-091b follow-up: a rebuilt session gets a fresh mock model; its tool-call ids must not repeat the old ones
+// follow-up: a rebuilt session gets a fresh mock model; its tool-call ids must not repeat the old ones
 
 const script = { turns: [[{ toolCalls: [{ name: 'Bash', input: { command: 'ls' } }] }]] }
 const prompt = [{ role: 'user', content: [{ type: 'text', text: 'go' }] }] as any

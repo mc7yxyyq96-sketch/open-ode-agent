@@ -1,4 +1,4 @@
-/** BL-303: a JSON body of `null`, a number, a string or `true` (valid JSON, but not an object) used to crash every route that reads `b.field` (HTTP 500). Routes see `{}` instead. */
+/** a JSON body of `null`, a number, a string or `true` (valid JSON, but not an object) used to crash every route that reads `b.field` (HTTP 500). Routes see `{}` instead. */
 import type { MiddlewareHandler } from 'hono'
 
 export const bodyGuard: MiddlewareHandler = async (c, next) => {
