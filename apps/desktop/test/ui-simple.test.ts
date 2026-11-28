@@ -28,8 +28,8 @@ describe('ui-simple', () => {
     expect(app).not.toContain('chip mode ${mode} static')
     expect(app).toContain("pluginPicker('header', true)")
   })
-  it('sidebar footer keeps subscription and signature memory icons; the rest is in More', () => {
-    expect([...FOOT_QUIET_KEEP]).toEqual(['subscription', 'memory'])
+  it('sidebar footer keeps the security and signature memory icons; the rest is in More', () => {
+    expect([...FOOT_QUIET_KEEP]).toEqual(['security', 'memory'])
     expect(FOOT_QUIET_MAX).toBe(0)
     expect(src('ui/Sidebar.tsx')).toContain('footSplit(foldable, Math.min(keep, FOOT_QUIET_MAX))')
   })

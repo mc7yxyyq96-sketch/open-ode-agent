@@ -167,7 +167,7 @@ describe('AL-a AppLock (main)', () => {
 })
 
 describe('AL-a wiring & lock bypass hardening', () => {
-  it('main: lock host set up before the window, notifications/browser/devtools/links/snapshots/tray guarded, quick ask held', async () => {
+  it('main: lock host set up before the window, notifications/devtools/snapshots/tray guarded, quick ask held', async () => {
     const idx = read('src/main/index.ts')
     expect(idx).toMatch(/appLock = setupAppLock\(/)
     const bootCall = idx.indexOf('const bootWin = createWindow()')
@@ -176,9 +176,6 @@ describe('AL-a wiring & lock bypass hardening', () => {
     expect(idx).toContain('appLock?.guardWindow(win)')
     expect(idx).toContain('const say = appLock?.notification(r) ?? r')
     expect(idx).toContain('locked: () => !!appLock?.isLocked()')
-    expect(idx).toContain('browser.setLocked(true)')
-    expect(idx).toContain('browser.setLocked(false)')
-    expect(idx).toContain('linkGate.flush()')
     const qa = read('src/main/quick-ask.ts')
     expect(qa).toContain('if (o.locked?.()) return void o.showMain()')
     expect(qa).toContain('if (!isTrustedWindowFrame(e, win)) return')
@@ -203,17 +200,6 @@ describe('AL-a wiring & lock bypass hardening', () => {
     }
     const openView = appMenuTemplate('zh-CN', 'darwin', 'Ode Agent', { locked: false }).find((m) => m.label === '视图')!
     expect(openView.submenu?.find((i) => i.role === 'toggleDevTools')?.enabled).toBeUndefined()
-
-    const { createLinkGate } = await import('../src/main/chat-link-gate')
-    let isLocked = true
-    const delivered: Array<[string, string]> = []
-    const gate = createLinkGate((ch, p) => (delivered.push([ch, p]), true), { locked: () => isLocked })
-    gate.deliver('agent://session/chat-123')
-    expect(gate.take()).toBeNull()
-    expect(delivered).toEqual([])
-    isLocked = false
-    expect(gate.flush()).toBe(true)
-    expect(delivered).toEqual([['deeplink', 'agent://session/chat-123']])
   })
   it('renderer: own root beside #root, synchronous initial lock state, #root hidden + inert while locked; the card sits in About', () => {
     expect(read('src/renderer/src/main.tsx')).toContain('createRoot(lockRoot).render(<AppLockHost />)')

@@ -141,7 +141,7 @@ describe('one pill, one menu (t245u/t246u)', () => {
     expect([...pop.querySelectorAll('.ym-list [role="option"]')].map((r) => (r as HTMLElement).dataset.id)).toEqual([`${SUB}|qwen3.8-flash-next`, `${SUB}|plain`])
   })
   it('the menu CSS uses tokens only and matches the 24px Codex capsule geometry', () => {
-    const yan = fs.readFileSync(path.resolve(import.meta.dirname, '../src/renderer/src/ui/model-picker-yan.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const yan = fs.readFileSync(path.resolve(import.meta.dirname, '../src/renderer/src/ui/model-picker.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
     expect(yan).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
     expect(yan).toMatch(/\.ym-track \{[^}]*height:\s*24px/)
     expect(yan).toMatch(/\.ym-route \{[^}]*height:\s*22px/)

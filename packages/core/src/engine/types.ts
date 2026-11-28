@@ -190,7 +190,7 @@ export interface SessionOptions {
    */
   saveRule?: (rule: string, scope: Exclude<RuleScope, 'session'>) => Promise<void> | void
   /**
-   * BL-281: extra system-prompt text read before every model call (e.g. an OpenBot bot's name, role and teammates)
+   * BL-281: extra system-prompt text read before every model call (e.g. a team's role notes)
    */
   systemExtra?: () => string | undefined
   /** @internal sub-agents: record file snapshots in the parent's checkpoint (so rewinding the parent undoes them) */

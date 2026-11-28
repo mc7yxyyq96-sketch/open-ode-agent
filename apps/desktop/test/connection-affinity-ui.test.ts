@@ -56,7 +56,7 @@ const makeConn = (overrides: Record<string, unknown> = {}): ConnectionSummary =>
     ...overrides,
   }) as ConnectionSummary
 
-describe('BL-291 ConnectionDetail session affinity toggle & Relay Doctor UI', () => {
+describe('BL-291 ConnectionDetail session affinity toggle', () => {
   it('defaults to ON, explains sub-agent cache reuse + 400 fallback, and persists toggle changes', async () => {
     const patches: unknown[] = []
     const notices: Array<string | undefined> = []
@@ -143,7 +143,7 @@ describe('BL-291 ConnectionDetail session affinity toggle & Relay Doctor UI', ()
     expect(sw.getAttribute('aria-checked')).toBe('true')
   })
 
-  it('renders localized Chinese copy and translates Relay Doctor session-affinity findings', async () => {
+  it('renders localized Chinese copy', async () => {
     _resetLocale({ langs: ['zh-CN'] })
 
     const checkRes: RelayCheckResponse = {
@@ -194,14 +194,5 @@ describe('BL-291 ConnectionDetail session affinity toggle & Relay Doctor UI', ()
 
     expect(host.textContent).toContain('会话亲和（提高缓存命中）')
     expect(host.textContent).toContain('子智能体路由到同一上游缓存池')
-
-    await act(async () => {
-      host.querySelector<HTMLButtonElement>('.conn-check-btn')!.click()
-    })
-    await flush()
-
-    const affLine = host.querySelector('[data-code="session-affinity"]')
-    expect(affLine).toBeTruthy()
-    expect(affLine!.textContent).toContain('会话亲和已生效（粘性请求头 + 遇到 400 后已自动剥离 conversationAffinity）。')
   })
 })

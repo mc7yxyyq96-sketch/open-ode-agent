@@ -2,7 +2,7 @@
  * BL-375: global quick-launcher hotkey + always-on-top floating mini window.
  * Ask from any app; the answer streams here. Clean-room — no Yan Agent code.
  */
-import { BrowserWindow, globalShortcut, ipcMain } from 'electron'
+import { app, BrowserWindow, globalShortcut, ipcMain } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -18,6 +18,13 @@ import { getNativeLocale, type NativeLocale } from '../shared/native-text'
 import fs from 'node:fs'
 import { runQuickAskTurn } from './quick-ask-run'
 import { isTrustedMainFrame, isTrustedWindowFrame } from './window-guards'
+
+/** Quick Ask chats have no project: they run in an empty folder under the app data */
+function quickAskFolder(): string {
+  const dir = path.join(app.getPath('userData'), 'quick-ask')
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -314,6 +321,7 @@ export function setupQuickAsk(o: {
       server: info,
       text: text + attachedPathsNote(drops, locale()),
       sessionId,
+      cwd: quickAskFolder(),
       signal,
       push,
       onSession: (id) => (sessionId = id),

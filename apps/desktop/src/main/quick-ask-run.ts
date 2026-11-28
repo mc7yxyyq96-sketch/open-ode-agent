@@ -12,6 +12,8 @@ export type QuickAskTurn = {
   text: string
   /** the chat this mini window used last, if any */
   sessionId?: string
+  /** working folder for new Quick Ask chats (an empty folder under the app data, created on first use) */
+  cwd: string
   /** ends the whole ask (hidden window, Stop, a newer question) */
   signal: AbortSignal
   push(state: QuickAskState): void
@@ -69,7 +71,7 @@ export async function runQuickAskTurn(a: QuickAskTurn): Promise<{ sent: boolean 
 }
 
 async function createChat(a: QuickAskTurn): Promise<string | undefined> {
-  const created = await (a.fetch ?? globalThis.fetch)(`${a.server.url}/api/sessions`, { method: 'POST', headers: jsonHeaders(a.server), body: JSON.stringify({ profile: 'assistant' }), signal: a.signal })
+  const created = await (a.fetch ?? globalThis.fetch)(`${a.server.url}/api/sessions`, { method: 'POST', headers: jsonHeaders(a.server), body: JSON.stringify({ cwd: a.cwd }), signal: a.signal })
   if (!created.ok) {
     const err = (await created.json().catch(() => ({}))) as { error?: string }
     a.push({ phase: 'error', text: err.error || a.words.failed })

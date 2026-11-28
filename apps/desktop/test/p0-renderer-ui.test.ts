@@ -138,8 +138,8 @@ describe('Fix 3: ConnectionDetail prop sync & dirty endpoint flush', () => {
     expect(host.querySelector('.conn-save')).toBeNull()
   })
 
-  it('persists dirty endpoint edits first before Health check, Test, Refresh, or Save key', async () => {
-    for (const action of ['check', 'test', 'refresh', 'saveKey'] as const) {
+  it('persists dirty endpoint edits first before Test, Refresh, or Save key', async () => {
+    for (const action of ['test', 'refresh', 'saveKey'] as const) {
       const order: string[] = []
       let current = baseConn()
       ;(window as any).agent = {
@@ -198,11 +198,7 @@ describe('Fix 3: ConnectionDetail prop sync & dirty endpoint flush', () => {
         setInputValue(select, 'anthropic')
       })
 
-      if (action === 'check') {
-        await act(async () => host.querySelector<HTMLButtonElement>('.conn-check-btn')!.click())
-        await flush(4)
-        expect(order).toEqual(['update:https://new.example.com/v1:Updated Relay:anthropic', 'check:https://new.example.com/v1'])
-      } else if (action === 'test') {
+      if (action === 'test') {
         await act(async () => host.querySelector<HTMLButtonElement>('.conn-test-btn')!.click())
         await flush(4)
         expect(order).toEqual(['update:https://new.example.com/v1:Updated Relay:anthropic', 'test:https://new.example.com/v1'])

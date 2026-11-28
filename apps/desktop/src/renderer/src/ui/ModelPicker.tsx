@@ -15,6 +15,7 @@ import { t } from '../i18n'
 import { FluidSlider, restStopIndex } from './FluidSlider'
 import { ModelPickerList } from './ModelPickerList'
 import { useOutside } from './hooks'
+import './model-picker.css'
 
 export type PickerView = 'control' | 'models'
 

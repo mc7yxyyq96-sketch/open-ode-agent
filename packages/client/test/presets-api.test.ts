@@ -54,8 +54,8 @@ describe('PS-a presets API', () => {
       ['code', 'builtin', true],
       ['docs', 'builtin', true],
     ])
-    expect(r.presets[0]).toMatchObject({ mode: 'plan', toolsOff: ['edit', 'media'] })
-    expect(r.groups.map((g) => g.id)).toEqual(['edit', 'shell', 'web', 'mcp', 'agents', 'media'])
+    expect(r.presets[0]).toMatchObject({ mode: 'plan', toolsOff: ['edit'] })
+    expect(r.groups.map((g) => g.id)).toEqual(['edit', 'shell', 'web', 'mcp', 'agents'])
     expect((await err(c.savePreset({ name: '只读审查' }))).status).toBe(409)
     expect((await err(c.savePreset({ name: 'review' }))).status).toBe(409)
     expect((await err(c.deletePreset('review'))).status).toBe(409)
@@ -86,13 +86,13 @@ describe('PS-a presets API', () => {
     const p = await c.previewPreset(d.meta.id, '只读审查')
     expect(p.fresh).toBe(false)
     expect(p.changes.find((x) => x.field === 'mode')).toMatchObject({ from: 'default', to: 'plan', effect: 'tighter' })
-    expect(p.changes.find((x) => x.field === 'tools')).toMatchObject({ to: 'edit,media', effect: 'tighter' })
+    expect(p.changes.find((x) => x.field === 'tools')).toMatchObject({ to: 'edit', effect: 'tighter' })
     expect((await c.sessionPreset(d.meta.id)).now.mode).toBe('default') // the preview changed nothing
     const stale = await err(c.applyPreset(d.meta.id, { preset: 'review' }))
     expect(stale.status).toBe(409)
     const ok = await c.applyPreset(d.meta.id, { preset: 'review', key: p.key })
-    expect(ok.now).toMatchObject({ mode: 'plan', toolsOff: ['edit', 'media'], preset: 'review' })
-    expect(store.get(d.meta.id)!.meta.preset).toMatchObject({ id: 'review', toolsOff: ['edit', 'media'] })
+    expect(ok.now).toMatchObject({ mode: 'plan', toolsOff: ['edit'], preset: 'review' })
+    expect(store.get(d.meta.id)!.meta.preset).toMatchObject({ id: 'review', toolsOff: ['edit'] })
     expect((await c.getSession(d.meta.id)).meta.mode).toBe('plan')
     // back to code: looser tools are shown as looser
     const back = await c.previewPreset(d.meta.id, 'code')

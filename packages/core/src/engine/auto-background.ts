@@ -22,7 +22,7 @@ export const DEFAULT_LONG_COMMAND_BOT_MS = 10_000
 export interface LongCommandSettings {
   /** normal chats (desktop, phone, CLI REPL); 0 = off */
   chatMs?: number
-  /** OpenBot bots and their channel sessions; 0 = off */
+  /** background sessions; 0 = off */
   botMs?: number
   /** an idle chat starts a short follow-up turn when such a job ends (default true) */
   wake?: boolean

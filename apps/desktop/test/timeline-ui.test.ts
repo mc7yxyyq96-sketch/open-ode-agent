@@ -28,7 +28,6 @@ describe('INV-2f timeline and diff preview in the desktop', () => {
     expect(d).toContain('client.rewindDiff(sessionId, path, at)')
     for (const k of ["d?.kind === 'binary'", "d?.kind === 'too-large'", 'd.truncated', 'd.redacted']) expect(d).toContain(k)
     expect(src('ui/Rewind.tsx')).toContain('<RewindDiff client={client} sessionId={sessionId} at={step ? { step: plan.step?.toolCallId ?? step } : { index }} path={f.path} />')
-    expect(src('ui/AttemptFork.tsx')).toContain('path={`${plan.root}/${f.path}`}')
   })
   it('tool rows (MoveFile / RenameSymbol) get the step rewind button outside the row button', () => {
     const t = src('ui/Tool.tsx')

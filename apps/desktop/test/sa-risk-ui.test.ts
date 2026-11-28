@@ -93,7 +93,7 @@ describe('risk-switch UI (SA-17)', () => {
     const { box, unmount } = await mount(createElement(RiskSwitchesPanel, { switches: [sw({ on: true, consentedAt: '2026-11-09T10:00:00Z', consentedVia: 'cli' })], onOn: () => {}, onOff, onClose: () => {} }))
     try {
       expect(box.textContent).toMatch(/自 .+ 起开启，在终端上确认/)
-      expect(box.textContent).toContain('对话、机器人和渠道消息都开不了')
+      expect(box.textContent).toContain('对话和工具调用都开不了')
       ;(box.querySelector('[data-testid=risk-off-full-access]') as HTMLButtonElement).click()
       expect(onOff).toHaveBeenCalledWith('full-access')
     } finally {

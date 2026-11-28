@@ -1,7 +1,7 @@
 /**
  * BL-383c: per-workspace MCP catalog on/off. Global ~/.ode/settings.json (and the catalog) stay the
  * source of truth for server config; a project may hide servers for this folder only via `mcp.off` in
- * `.ode/settings.local.json` (same off-list shape as OpenBot's per-bot mcp.off). Empty = all on.
+ * `.ode/settings.local.json` (a plain off-list). Empty = all on.
  * Session tool lists respect the off-list because mcpFor marks those servers disabled before start.
  */
 import fs from 'node:fs'

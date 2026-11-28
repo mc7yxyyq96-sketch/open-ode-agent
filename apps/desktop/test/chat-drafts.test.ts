@@ -1,4 +1,5 @@
-
+/** @vitest-environment jsdom */
+// The composer's unsent text belongs to the chat it was typed in and survives a restart.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement, type MutableRefObject } from 'react'
 import { CHAT_DRAFTS_KEY, DRAFT_TTL_MS, MAX_CHAT_DRAFTS, MAX_DRAFT_CHARS, loadChatDrafts, parseChatDrafts, putChatDraft, saveChatDrafts } from '../src/renderer/src/lib/chat-drafts'

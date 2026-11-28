@@ -13,7 +13,7 @@ import {
   stepRewindRefreshKey,
   structuralItemsKey,
   thinkingTailPeek,
-  useCachedRowsWithProof,
+  useCachedGroupRows,
 } from '../src/renderer/src/lib/stream-memo'
 import { buildChatRenderers } from '../src/renderer/src/ui/app-chat-items'
 import { ThreadRowList } from '../src/renderer/src/ui/ThreadRows'
@@ -193,7 +193,7 @@ describe('historical row memoization during long xhigh thinking streams', () => 
       const structKey = useMemo(() => structuralItemsKey(items), [items])
       const stepLinks = useMemo(() => stepDiagLinks(items, '/repo'), [structKey])
       const stepRewindKey = useMemo(() => stepRewindRefreshKey(items), [structKey])
-      const rows = useCachedRowsWithProof(items, structKey, true, '/repo', undefined)
+      const rows = useCachedGroupRows(items, structKey)
       const forks = useMemo(() => new Map<string, number | null>(), [])
       const reviews = useMemo(() => new Map<string, { index: number; files: number }>(), [])
 

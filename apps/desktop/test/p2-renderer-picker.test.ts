@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 const rendererDir = path.resolve(import.meta.dirname, '../src/renderer/src')
-const yanCss = fs.readFileSync(path.join(rendererDir, 'ui/model-picker-yan.css'), 'utf8')
+const yanCss = fs.readFileSync(path.join(rendererDir, 'ui/model-picker.css'), 'utf8')
 const appCss = fs.readFileSync(path.join(rendererDir, 'styles.css'), 'utf8')
 const mainSrc = fs.readFileSync(path.join(rendererDir, 'main.tsx'), 'utf8')
 
@@ -79,12 +79,11 @@ describe('Codex 2-stage ModelPicker, FluidSlider & scrollbar CSS', () => {
     expect(yanCss).not.toContain('scaleY(1.08)')
   })
 
-  it('prevents unwanted scrollbars in .ym-list, .ym-pop, and .ep-pop, and loads styles.css before App.tsx', () => {
+  it('prevents unwanted scrollbars in .ym-list, .ym-pop, and loads styles.css before App.tsx', () => {
     expect(yanCss).toMatch(/\.ym-pop\s*\{[^}]*overflow-x:\s*hidden/)
     expect(yanCss).toMatch(/\.ym-list\s*\{[^}]*overflow-x:\s*hidden;[^}]*scrollbar-width:\s*none/)
     expect(yanCss).toMatch(/\.ym-list::-webkit-scrollbar\s*\{[^}]*width:\s*0;[^}]*height:\s*0;[^}]*display:\s*none/)
     expect(yanCss).toMatch(/\.ym-name-t\s*\{[^}]*text-overflow:\s*ellipsis/)
-    expect(appCss).toMatch(/\.ep-pop\s*\{[^}]*overflow-x:\s*hidden/)
     expect(appCss).toMatch(/\.mps-label\.last\s*\{[^}]*right:\s*0;[^}]*transform:\s*none/)
     expect(mainSrc.indexOf("import './styles.css'")).toBeLessThan(mainSrc.indexOf("import { App } from './App'"))
   })
@@ -260,10 +259,9 @@ describe('Codex 2-stage ModelPicker, FluidSlider & scrollbar CSS', () => {
 })
 
 describe('Model switching, Coding defaultPickId, & slash model options', () => {
-  it('prefers codingModel in Coding space and subscription in Assistant space', () => {
+  it('prefers the codingModel of the first available provider', () => {
     expect(defaultPickId(providers, { coding: true })).toBe('anthropic|claude-sonnet-5-5')
-    expect(defaultPickId(providers, { coding: false })).toBe(`${SUB}|qwen3.8-flash-next`)
-    expect(defaultPickId(providers)).toBe(`${SUB}|qwen3.8-flash-next`)
+    expect(defaultPickId(providers)).toBe('anthropic|claude-sonnet-5-5')
   })
 
   it('does not bleed thinking=max into EFFORT_BY_MODEL_KEY when switching to an unvisited model', () => {
@@ -291,7 +289,7 @@ describe('Model switching, Coding defaultPickId, & slash model options', () => {
     })
     expect(reconcilePickAfterConnectionsChange({ provider: 'conn:ollama', model: 'qwen3:8b' }, providers, { coding: false })).toEqual({
       keep: false,
-      nextValue: `${SUB}|qwen3.8-flash-next`,
+      nextValue: 'anthropic|claude-sonnet-5-5',
     })
   })
 

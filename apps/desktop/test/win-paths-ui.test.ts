@@ -94,7 +94,6 @@ describe('BL-211 tool cards in a Windows folder', () => {
     expect(src('ui/PastChatsPreview.tsx')).not.toMatch(/split\('\/'\)/)
     expect(src('ui/Extensions.tsx')).not.toMatch(/cwd\.split\('\/'\)/)
     expect(src('ui/FilePeek.tsx')).not.toMatch(/target\.path\.lastIndexOf\('\/'\)/)
-    expect(src('ui/ExternalAgent.tsx')).not.toMatch(/f\.path\.lastIndexOf\('\/'\)/)
     expect(src('App.tsx')).not.toMatch(/peekTarget\.path\.split\('\/'\)/)
   })
 })

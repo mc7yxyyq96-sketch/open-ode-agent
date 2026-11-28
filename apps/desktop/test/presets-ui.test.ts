@@ -21,9 +21,9 @@ const flush = async () => {
 }
 
 const BUILTINS: ChatPreset[] = [
-  { id: 'review', name: 'Read-only review', mode: 'plan', thinking: 'high', toolsOff: ['edit', 'media'], source: 'builtin', readOnly: true },
+  { id: 'review', name: 'Read-only review', mode: 'plan', thinking: 'high', toolsOff: ['edit'], source: 'builtin', readOnly: true },
   { id: 'code', name: 'Coding', codingModel: true, mode: 'default', thinking: 'high', source: 'builtin', readOnly: true },
-  { id: 'docs', name: 'Docs', mode: 'default', thinking: 'medium', toolsOff: ['shell', 'agents', 'media'], source: 'builtin', readOnly: true },
+  { id: 'docs', name: 'Docs', mode: 'default', thinking: 'medium', toolsOff: ['shell', 'agents'], source: 'builtin', readOnly: true },
 ]
 function fake(o: { stale?: boolean; fullAccess?: boolean } = {}) {
   const calls: Array<[string, unknown]> = []
@@ -38,7 +38,7 @@ function fake(o: { stale?: boolean; fullAccess?: boolean } = {}) {
     changes: [
       { field: 'mode', from: now.mode, to: 'plan', effect: 'tighter' },
       { field: 'thinking', from: 'low', to: 'high', effect: 'change' },
-      { field: 'tools', from: '', to: 'edit,media', effect: 'tighter' },
+      { field: 'tools', from: '', to: 'edit', effect: 'tighter' },
     ],
     blocked: id === 'docs' ? [{ field: 'thinking', reason: 'mock/mock-1 has no medium effort; it stays as it is' }] : [],
     key: `k-${id}${salt}`,
@@ -112,18 +112,17 @@ describe('PS-a presets on the desktop', () => {
     _resetLocale({ pref: 'zh-CN' })
     expect(BUILTINS.map((p) => presetName(p))).toEqual(['只读审查', '写代码', '写文档'])
     expect(presetName({ id: 'x', name: 'Coding', source: 'user' })).toBe('Coding') // yours stay as you wrote them
-    expect(presetSummary(BUILTINS[0]!)).toBe('计划 · 强度高 · 关掉：改文件、图片和视频')
+    expect(presetSummary(BUILTINS[0]!)).toBe('计划 · 强度高 · 关掉：改文件')
     expect(changeRow({ field: 'mode', from: 'auto', to: 'plan', effect: 'tighter' })).toMatchObject({ label: '模式', from: '自动', to: '计划', badge: '更严' })
     expect(changeRow({ field: 'mode', from: 'plan', to: 'auto', effect: 'looser' }).badge).toBe('更宽')
     expect(reasonText('this project caps presets at default')).toBe('本项目把预设的模式上限定为「询问」。')
-    expect(reasonText('from a phone a chat can only switch to plan or ask first; auto is set on the computer')).toContain('手机')
     expect(saveSummary({ model: 'mock/m', mode: 'fullAccess' } as never).dropped[0]).toContain('完整权限不会存进预设')
   })
 
   it('pick → diff with stricter marks and blocked notes → switch with the previewed key → 不用预设', async () => {
     const f = fake()
     const u = await mount(f.client)
-    expect(u.q('ps-safe')!.textContent).toContain('预设永远不会打开完整权限、自动审查')
+    expect(u.q('ps-safe')!.textContent).toContain('预设永远不会打开完整权限或自动审查')
     expect(u.q('ps-list')!.textContent).toContain('内置')
     expect(u.q('ps-list')!.textContent).toContain('谨慎重构')
     expect(u.q('ps-list')!.textContent).toContain('本项目给所有预设设了上限：最多「询问」')
@@ -131,7 +130,7 @@ describe('PS-a presets on the desktop', () => {
     expect(u.q('ps-diff')).toBeNull() // nothing selected: nothing changes
     await u.click('ps-item-review')
     expect(u.q('ps-change-mode')!.textContent).toMatch(/自动.*计划.*更严/)
-    expect(u.q('ps-change-tools')!.textContent).toContain('改文件、图片和视频')
+    expect(u.q('ps-change-tools')!.textContent).toContain('改文件')
     expect(f.calls.some(([k]) => k === 'apply')).toBe(false) // previewing never switches
     await u.click('ps-item-docs')
     expect(u.q('ps-blocked')!.textContent).toContain('没有“中”推理强度')

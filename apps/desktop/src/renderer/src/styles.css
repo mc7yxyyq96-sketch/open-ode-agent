@@ -4445,7 +4445,12 @@ button.usage:hover:not(:disabled) {
 :root[data-chrome='windows'] .sp-head {
   -webkit-app-region: drag;
 }
-:root[data-chrome='mac'] .topbar :is(button, a, input, select, textarea, label, [role='button'], [role='tab'], .chip, .menu-wrap, .menu, .pop, .plugpick), :root[data-chrome='windows'] .topbar :is(button, a, input, select, textarea, label, [role='button'], [role='tab'], .chip, .menu-wrap, .menu, .pop, .plugpick), :root[data-chrome='mac'] .sp-head :is(button, a, input, select, textarea, label, [role='button'], .chip, .menu-wrap, .menu, .pop), :root[data-chrome='windows'] .sp-head :is(button, a, input, select, textarea, label, [role='button'], .chip, .menu-wrap, .menu, .pop) {
+:root[data-chrome='mac'] .topbar :is(button, a, input, select, textarea, label, [role='button'], [role='tab'], .chip, .menu-wrap, .menu, .pop, .plugpick),
+:root[data-chrome='windows'] .topbar :is(button, a, input, select, textarea, label, [role='button'], [role='tab'], .chip, .menu-wrap, .menu, .pop, .plugpick),
+:root[data-chrome='mac'] .sp-head :is(button, a, input, select, textarea, label, [role='button'], .chip, .menu-wrap, .menu, .pop),
+:root[data-chrome='windows'] .sp-head :is(button, a, input, select, textarea, label, [role='button'], .chip, .menu-wrap, .menu, .pop),
+:root[data-chrome='mac'] :is(.overlay, .palette, .sheet, .menu, .pop, .ym-pop, .cpick, .ctx-card, .inbox, .plugpick, .sched-tellme-menu, .bp-suggest, .toast, [role='dialog'], [role='alertdialog'], [role='listbox'], [role='menu'], [role='option'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']),
+:root[data-chrome='windows'] :is(.overlay, .palette, .sheet, .menu, .pop, .ym-pop, .cpick, .ctx-card, .inbox, .plugpick, .sched-tellme-menu, .bp-suggest, .toast, [role='dialog'], [role='alertdialog'], [role='listbox'], [role='menu'], [role='option'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
   -webkit-app-region: no-drag;
 }
 /* Windows: keep header content clear of the overlay caption buttons (env() comes from Window Controls Overlay) */
@@ -23166,6 +23171,11 @@ button.fo-open:hover {
 :root[data-chrome='windows'],
 :root[data-chrome='mac'] {
   --chrome-overlay-top: calc(max(var(--header-h), env(titlebar-area-height, 0px)) + 6px);
+}
+:root[data-chrome='windows'] .overlay:where(:not(.forced-update-screen, .mac-move-overlay)),
+:root[data-chrome='mac'] .overlay:where(:not(.forced-update-screen, .mac-move-overlay)) {
+  padding-top: max(14vh, var(--chrome-overlay-top));
+  padding-bottom: 16px;
 }
 :root[data-chrome='windows'] .overlay.ext-overlay,
 :root[data-chrome='mac'] .overlay.ext-overlay {

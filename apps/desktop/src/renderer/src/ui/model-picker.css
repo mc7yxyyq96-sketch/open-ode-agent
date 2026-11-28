@@ -1,0 +1,622 @@
+/* Codex-style two-stage composer model pill + menu (tokens.css variables only — no colour literals).
+   Scoped under .ym / .ym-* so legacy .mp-* rules in styles.css stay inert. */
+
+/* ---------- the pill: <model> <effort> ⌄ at rest, `Select effort ⌄` while control view is open ---------- */
+.composer-box .composer-bar .chip.model.ym-pill {
+  height: 28px;
+  gap: 5px;
+  padding: 0 9px 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+  transition:
+    border-color var(--dur-fast) var(--ease-std),
+    background var(--dur-fast) var(--ease-std),
+    color var(--dur-fast) var(--ease-std);
+}
+.composer-box .composer-bar .chip.model.ym-pill:hover:not(:disabled),
+.composer-box .composer-bar .chip.model.ym-pill[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.composer-box .composer-bar .chip.model.ym-pill.selecting-effort {
+  min-width: 118px;
+  justify-content: space-between;
+  padding: 0 10px 0 12px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.composer-box .composer-bar .chip.model.ym-pill:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 1px;
+}
+.composer-box .composer-bar .chip.model.ym-pill .chip-model-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-1);
+  font-weight: var(--fw-medium);
+}
+.composer-box .composer-bar .chip.model.ym-pill .ym-pill-select {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+}
+.composer-box .composer-bar .chip.model.ym-pill .think-tag {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--text-3);
+  font-weight: var(--fw-regular, 400);
+  font-size: var(--fs-12);
+}
+.composer-box .composer-bar .chip.model.ym-pill .ym-pill-chev {
+  flex: none;
+  color: var(--text-3);
+}
+
+/* pill hover card (full model name, then the thinking level); hidden while the menu is open */
+.model-picker.ym .ym-pill-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 280px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-std),
+    transform var(--dur-fast) var(--ease-std),
+    visibility 0s linear var(--dur-fast);
+}
+.model-picker.ym .ym-pill-tip-main {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-1);
+  font-weight: var(--fw-medium);
+}
+.model-picker.ym .ym-pill-tip-sub {
+  color: var(--text-3);
+}
+.model-picker.ym .ym-pill:hover:not(:disabled) ~ .ym-pill-tip,
+.model-picker.ym .ym-pill:focus-visible ~ .ym-pill-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 350ms, 350ms, 0s;
+}
+
+/* ---------- the card ---------- */
+.ym-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 24px);
+  overflow-x: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  transform-origin: right bottom;
+  animation: ym-in var(--dur-med) var(--ease-out);
+}
+.ym-pop.control {
+  width: 232px;
+  padding: 12px 14px 14px;
+}
+.ym-pop.models {
+  width: 248px;
+  max-height: min(420px, calc(100vh - 120px));
+  padding: 8px 6px;
+}
+@keyframes ym-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+/* ---------- View 1: Codex compact effort card ---------- */
+.ym-control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ym-reset {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-std),
+    color var(--dur-fast) var(--ease-std);
+}
+.ym-reset:hover,
+.ym-reset:focus-visible {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.ym-head-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 20px;
+  min-width: 0;
+}
+.ym-effort-title {
+  color: var(--effort-fill);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  text-align: center;
+}
+.ym-route {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-std),
+    color var(--dur-fast) var(--ease-std);
+}
+.ym-route:hover,
+.ym-route:focus-visible {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.ym-route-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ym-route-chev {
+  flex: none;
+  color: currentColor;
+}
+
+/* Codex 24px capsule slider */
+.ym-effort {
+  display: flex;
+  flex-direction: column;
+}
+.ym-track-wrap {
+  padding: 0;
+}
+.ym-track {
+  /* 24px capsule height, 20px thumb + 2px inset on each side -> --edge = 12px (matches FluidSlider TRACK_EDGE) */
+  --thumb: 20px;
+  --inset: 2px;
+  --edge: calc(var(--inset) + var(--thumb) / 2);
+  position: relative;
+  height: 24px;
+  border-radius: var(--r-full);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.ym-rail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+}
+.ym-track.dragging {
+  cursor: grabbing;
+}
+.ym-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--edge) * 2 + (100% - var(--edge) * 2) * var(--x));
+  border-radius: var(--r-full);
+  background: var(--effort-fill);
+  transition:
+    width var(--dur-slow) var(--effort-ease),
+    opacity var(--dur-fast) var(--ease-std);
+}
+.ym-track.off .ym-fill {
+  /* At stop 0 ('off'), fade the blue fill cleanly while keeping the crisp white circular knob visible at left */
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-std);
+}
+.ym-track.dragging .ym-fill {
+  transition:
+    width 60ms linear,
+    opacity var(--dur-fast) var(--ease-std);
+}
+.ym-dot {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--edge) + (100% - var(--edge) * 2) * var(--at));
+  width: 3.5px;
+  height: 3.5px;
+  margin: -1.75px 0 0 -1.75px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--text-3);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.ym-dot.lit {
+  background: var(--effort-tick-lit);
+  opacity: 1;
+}
+.ym-dot.on {
+  opacity: 0;
+}
+.ym-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--inset) + (100% - var(--edge) * 2) * var(--x));
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(var(--thumb) / -2);
+  border: 1px solid var(--effort-thumb-border);
+  border-radius: var(--r-full);
+  background: var(--effort-thumb);
+  box-shadow: var(--effort-thumb-shadow), var(--shadow-1);
+  pointer-events: none;
+  transition:
+    left var(--dur-slow) var(--effort-ease),
+    transform var(--dur-med) var(--ease-std);
+}
+.ym-track.dragging .ym-thumb {
+  transform: scale(1.05);
+  transition:
+    left 60ms linear,
+    transform var(--dur-fast) var(--ease-std);
+}
+.ym-track:focus-visible .ym-thumb {
+  box-shadow:
+    0 0 0 3px var(--accent-ring),
+    var(--effort-thumb-shadow);
+}
+.ym-track.still .ym-fill,
+.ym-track.still .ym-thumb {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym-fill,
+  .ym-thumb,
+  .ym-pop {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- View 2: Codex `Select model` list card ---------- */
+.ym-models {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ym-subhead {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 6px;
+}
+.ym-back,
+.ym-subhead-title {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-regular, 400);
+  line-height: 1.3;
+}
+.ym-back {
+  cursor: pointer;
+}
+.ym-back:hover,
+.ym-back:focus-visible {
+  color: var(--text-1);
+}
+.ym-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 6px 6px;
+  padding: 0 10px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  color: var(--text-3);
+}
+.ym-search:focus-within {
+  border-color: var(--accent-ring);
+}
+.ym-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-12);
+}
+.ym-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding: 0;
+  outline: none;
+}
+.ym-list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+.ym-group {
+  padding: 8px 12px 2px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ym-row-wrap:first-child .ym-group {
+  padding-top: 2px;
+}
+.ym-row-wrap + .ym-row-wrap > .ym-group {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.ym-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 2px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ym-dot-tint {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--r-full);
+}
+.ym-default {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 12px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.ym-default-t {
+  color: var(--text-1);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+.ym-default-s {
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.ym-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-13);
+  text-align: left;
+  cursor: pointer;
+}
+.ym-row.active,
+.ym-default:hover {
+  background: var(--surface-2);
+}
+.ym-row.on .ym-name-t {
+  font-weight: var(--fw-medium);
+}
+.ym-row.disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.ym-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ym-name-t {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ym-row:hover .ym-name.scroll .ym-name-t {
+  display: inline-block;
+  overflow: visible;
+  text-overflow: clip;
+  animation: ym-marquee 4.5s ease-in-out infinite alternate;
+}
+@keyframes ym-marquee {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(calc(-1 * var(--ov, 0px)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym-row:hover .ym-name.scroll .ym-name-t {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: none;
+  }
+}
+.ym-from {
+  flex: none;
+  max-width: 76px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ym-tag {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  color: var(--text-3);
+  font-size: 10.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ym-tag.coding {
+  border-color: var(--accent-soft);
+  color: var(--accent);
+}
+.ym-tag.media.image {
+  color: var(--info);
+}
+.ym-tag.media.video {
+  color: var(--brand-b);
+}
+.ym-check {
+  flex: none;
+  width: 16px;
+  display: inline-flex;
+  justify-content: flex-end;
+  color: var(--text-1);
+}
+.ym-empty {
+  padding: 14px 12px;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  text-align: center;
+}
+.ym-empty.none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ym-manage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  text-align: left;
+  cursor: pointer;
+}
+.ym-manage:hover,
+.ym-manage:focus-visible {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+/* focus: soft surface highlight instead of global ring */
+.ym-pop .ym-list:focus,
+.ym-pop .ym-list:focus-visible,
+.ym-pop .ym-track:focus,
+.ym-pop .ym-route:focus,
+.ym-pop .ym-reset:focus,
+.ym-pop .ym-back:focus,
+.ym-pop .ym-manage:focus {
+  outline: none;
+}
+.ym-pop .ym-route:focus-visible,
+.ym-pop .ym-reset:focus-visible,
+.ym-pop .ym-back:focus-visible,
+.ym-pop .ym-manage:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.ym-pop .ym-route:focus-visible,
+.ym-pop .ym-track:focus-visible,
+.ym-pop .ym-reset:focus-visible,
+.ym-pop .ym-back:focus-visible {
+  outline: none;
+  border-radius: var(--r-full);
+}
+.ym-pop .ym-list:focus-visible,
+.ym-pop .ym-manage:focus-visible {
+  outline: none;
+}

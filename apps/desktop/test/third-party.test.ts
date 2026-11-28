@@ -1,4 +1,4 @@
-// BL-203e: third-party notices shipped in the installers (OpenBot's Apache-2.0 NOTICE + every bundled package's
+// BL-203e: third-party notices shipped in the installers (Apache-2.0 NOTICE files + every bundled package's
 // license), the release check rule, and About → Open-source licenses.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
@@ -62,7 +62,7 @@ describe('collecting the bundled packages', () => {
 })
 
 const sample: ThirdPartyPackage[] = [
-  { name: '@ode/openbot', version: '0.1.11', license: 'Apache-2.0', licenseText: 'Apache License\n                           Version 2.0, January 2004', noticeText: 'OpenBot\nCopyright 2026 Norbert Bodziony\n\nThis product includes software developed by Norbert Bodziony.', vendored: 'OpenBot v0.1.11 by Norbert Bodziony' },
+  { name: 'acme-noticed', version: '0.1.11', license: 'Apache-2.0', licenseText: 'Apache License\n                           Version 2.0, January 2004', noticeText: 'Acme Noticed\nCopyright 2026 Example Author\n\nThis product includes software developed by Example Author.' },
   { name: 'react', version: '19.3.1', license: 'MIT', licenseText: 'MIT License\nCopyright (c) Meta', repository: 'https://github.com/facebook/react' },
   { name: 'zod', version: '4.6.7', license: 'MIT', licenseText: 'MIT zod' },
   { name: 'inherits', version: '2.0.4', license: 'ISC', licenseText: 'ISC' },
@@ -72,14 +72,14 @@ const sample: ThirdPartyPackage[] = [
 ]
 
 describe('the notices file', () => {
-  it('OpenBot NOTICE before its license, every package listed, Apache fallback points at the text above', () => {
+  it('NOTICE before its license, every package listed, Apache fallback names the package license', () => {
     const t = noticesText(sample, { version: '0.2.0' })
     expect(t.startsWith('Ode Agent 0.2.0: third-party software notices')).toBe(true)
     expect(t).toContain('Packages: 7. By license: Apache-2.0 2, MIT 2, 0BSD 1, ISC 1, Python-2.0 1.')
-    const ob = t.indexOf('@ode/openbot 0.1.11')
+    const ob = t.indexOf('acme-noticed 0.1.11')
     expect(t.indexOf('--- NOTICE ---', ob)).toBeLessThan(t.indexOf('Version 2.0, January 2004', ob))
     for (const p of sample) expect(t).toContain(`${p.name} ${p.version}\nLicense: ${p.license}`)
-    expect(t).toContain('The Apache License 2.0 text is reproduced above under @ode/openbot.')
+    expect(t).toContain('its package.json says "Apache-2.0".)')
     expect(t).toContain('LICENSES.chromium.html')
     const j = noticesJson(sample, { version: '0.2.0', generatedAt: 'x' })
     expect(j).toMatchObject({ version: '0.2.0', count: 7, licenses: licenseCounts(sample) })
@@ -102,30 +102,29 @@ describe('shared helpers for About → Open-source licenses', () => {
     expect(chips).toEqual([{ id: 'Apache-2.0', count: 2 }, { id: 'MIT', count: 2 }, { id: OTHER_LICENSES, count: 3 }])
     expect(filterPackages(sample, '', OTHER_LICENSES, counts, 2).map((p) => p.license)).toEqual(['ISC', 'Python-2.0', '0BSD'])
     expect(filterPackages(sample, '', 'MIT').map((p) => p.name)).toEqual(['react', 'zod'])
-    expect(filterPackages(sample, 'bodziony', null).map((p) => p.name)).toEqual(['@ode/openbot'])
+    expect(filterPackages(sample, 'example author', null).map((p) => p.name)).toEqual(['acme-noticed'])
     expect(filterPackages(sample, '  REACT ', null).map((p) => p.name)).toEqual(['react'])
-    expect(withNotice(sample).map((p) => p.name)).toEqual(['@ode/openbot'])
+    expect(withNotice(sample).map((p) => p.name)).toEqual(['acme-noticed'])
     expect(licenseChips({ MIT: 3 })).toEqual([{ id: 'MIT', count: 3 }])
   })
   it('Copy text carries the NOTICE and the license', () => {
     const t = packageText(sample[0]!)
-    expect(t).toMatch(/^@agent\/openbot 0\.1\.11\nLicense: Apache-2\.0\n/)
-    expect(t).toContain('NOTICE\nOpenBot\nCopyright 2026 Norbert Bodziony')
+    expect(t).toMatch(/^acme-noticed 0\.1\.11\nLicense: Apache-2\.0\n/)
+    expect(t).toContain('NOTICE\nAcme Noticed\nCopyright 2026 Example Author')
     expect(packageText(sample[4]!)).toContain('its package.json says "Apache-2.0"')
   })
 })
 
 describe('the UI', () => {
   const state = { available: true as const, file: '/opt/Ode Agent/resources/THIRD_PARTY_NOTICES.txt', version: '0.2.0', generatedAt: '', count: sample.length, licenses: countLicenses(sample), packages: sample }
-  it('dialog: counts, chips, rows with badges, vendored first, Electron note', () => {
+  it('dialog: counts, chips, rows with badges, Electron note', () => {
     const html = renderToStaticMarkup(createElement(LicensesDialog, { state, onClose() {} }))
     expect(html).toContain('Open-source licenses')
     expect(html).toContain('7 packages')
     expect(html).toContain('1 with a NOTICE')
     expect(html).toContain('as shipped with version 0.2.0')
     expect((html.match(/data-testid="tp-row"/g) ?? []).length).toBe(7)
-    expect(html.indexOf('data-name="@ode/openbot"')).toBeLessThan(html.indexOf('data-name="react"'))
-    expect(html).toContain('Included code')
+    expect(html).toContain('data-name="acme-noticed"')
     expect(html).toContain('data-license="__other__"')
     expect(html).toContain('LICENSES.chromium.html')
   })
@@ -146,6 +145,5 @@ describe('the UI', () => {
     const html = renderToStaticMarkup(createElement(LicensesDialog, { state, onClose() {} }))
     expect(html).toContain('开源许可证')
     expect(html).toContain('7 个软件包')
-    expect(html).toContain('内含代码')
   })
 })

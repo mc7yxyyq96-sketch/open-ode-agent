@@ -114,8 +114,6 @@ describe('Bug #2: Modal overlays clear Windows titleBarOverlay & macOS titlebar 
     // Review, Usage/Schedules/Evals, FlowSkill, Sketch, Feedback/Licenses, MacMove, and expanded widgets
     expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.rv-overlay[\s\S]*?padding-top\s*:\s*max\(3vh,\s*var\(--chrome-overlay-top\)\)/)
     expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.ud-overlay[\s\S]*?padding-top\s*:\s*max\(6vh,\s*var\(--chrome-overlay-top\)\)/)
-    expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.fsk-overlay[\s\S]*?padding-top\s*:\s*max\(4vh,\s*var\(--chrome-overlay-top\)\)/)
-    expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.sk-overlay[\s\S]*?padding\s*:\s*var\(--chrome-overlay-top\)\s+24px\s+20px/)
     expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.fb-overlay[\s\S]*?padding-top\s*:\s*var\(--chrome-overlay-top\)/)
     expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.fb-overlay\s*>\s*\.fb[\s\S]*?max-height\s*:\s*calc\(100vh\s*-\s*var\(--chrome-overlay-top\)\s*-\s*16px\)/)
     expect(src).toMatch(/:root\[data-chrome='windows'\]\s+\.overlay\.onb-overlay[\s\S]*?padding-top\s*:\s*var\(--chrome-overlay-top\)/)

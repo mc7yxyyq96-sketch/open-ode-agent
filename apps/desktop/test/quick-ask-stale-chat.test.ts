@@ -45,6 +45,7 @@ function ask(s: RunningServer, text: string, sessionId?: string, o: { until?: (s
     server: { url: s.url, token: s.token },
     text,
     sessionId,
+    cwd: base,
     signal: ac.signal,
     words,
     push: (st) => {

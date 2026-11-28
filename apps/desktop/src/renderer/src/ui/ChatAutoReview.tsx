@@ -57,6 +57,11 @@ export function ChatAutoReviewCard({
         </select>
       </label>
       <span className="faint xsmall">{tr('By default Auto-review uses the same model as this chat. Pick a cheaper one to spend less. Every chat uses this reviewer. If that model cannot run, the step still asks you.')}</span>
+      {reviewStatsText(data.reviewed) && (
+        <div className="faint xsmall" data-testid="chat-review-stats">
+          {reviewStatsText(data.reviewed)}
+        </div>
+      )}
       {err ? (
         <div className="faint xsmall chat-review-err" role="status">
           {err}
@@ -113,4 +118,10 @@ export function ChatAutoReview({ client }: { client: Pick<AgentClient, 'autoRevi
       onModel={(id) => void run(() => client.setAutoReviewModel(id))}
     />
   )
+}
+
+/** "since the app started: 3 let through · 1 handed to you", or '' before it reviewed anything */
+export function reviewStatsText(r?: { allowed: number; asked: number }): string {
+  if (!r || r.allowed + r.asked === 0) return ''
+  return tr('Since Ode Agent started: {n} let through · {m} handed to you', { n: r.allowed, m: r.asked })
 }

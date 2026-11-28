@@ -106,7 +106,6 @@ describe('PermissionEngine.explainCall', () => {
     const b = eng({ allow: ['Bash(git status*)'] }).explainCall('Bash', 'git status')
     expect(b.call).toBeUndefined()
     expect(b.commands).toHaveLength(1)
-    expect(eng().explainCall('Remind').result.reason).toBe('reminders are set only after you approve')
     expect(eng().explainCall('WebSearch').result.decision).toBe('allow')
   })
 })

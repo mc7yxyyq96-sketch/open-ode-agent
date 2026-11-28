@@ -3,7 +3,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ConnectionSummary, TurnForecast } from '@ode/server'
+import type { ConnectionSummary } from '@ode/server'
 import { pricedModels, pricesDirty, pricesToRows, rowsToPrices, takesPrices } from '../src/renderer/src/lib/conn-prices'
 import { ConnectionPrices } from '../src/renderer/src/ui/ConnectionPrices'
 import { setLangPref } from '../src/renderer/src/i18n'
@@ -68,7 +68,6 @@ describe('INV-6d3 price rows', () => {
     expect(pricedModels(conn({ prices: { '*': { in: 1, out: 2 } } }))).toEqual({ priced: 2, on: 2 })
     expect(takesPrices(conn())).toBe(true)
     expect(takesPrices(conn({ builtin: 'deepseek', preset: 'deepseek' }))).toBe(false)
-    expect(takesPrices(conn({ preset: 'custom' }))).toBe(false)
   })
 })
 
@@ -86,17 +85,11 @@ describe('INV-6d3 「你的价格」 card', () => {
     expect(html).not.toContain('conn-prices-save') // nothing changed yet
     expect(html.match(/class="conn-prices-row"/g)?.length).toBe(2)
   })
-  it('empty table: no rows, only the add button (en); hidden for built-in vendors and the subscription', () => {
+  it('empty table: no rows, only the add button (en); hidden for built-in vendors', () => {
     const html = render(conn())
     expect(html).toContain('0 of 2 models priced')
     expect(html).not.toContain('class="conn-prices-row"')
     expect(html).toContain('Add a price')
     expect(render(conn({ builtin: 'deepseek', preset: 'deepseek' }))).toBe('')
-    expect(render(conn({ preset: 'custom' }))).toBe('')
   })
-})
-
-describe('INV-6d3 ring card note', () => {
-  const _f = (over: Partial<TurnForecast> = {}) =>
-    ({ provider: 'conn:c_relay', model: 'gpt-4o', priced: true, basis: 'estimate', turns: 0, contextTokens: 1000, cacheWarm: false, peak: false, steps: { low: 1, typical: 2, high: 4 }, cny: { low: 0.01, typical: 0.02, high: 0.05 }, ...over }) as TurnForecast
 })

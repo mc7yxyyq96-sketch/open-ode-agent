@@ -516,10 +516,10 @@ export type FootAction = {
  * More menu, least used first, so the version button / Expand never get pushed out of view.
  */
 /**
- * ui-simple (after the Codex / Claude desktop sidebars): the footer keeps only the memory icon, the language button
+ * ui-simple (after the Codex / Claude desktop sidebars): the footer keeps only the security and memory icons, the language button
  * and the version; theme, connections and the rest sit in its More menu.
  */
-export const FOOT_QUIET_KEEP = new Set(['memory'])
+export const FOOT_QUIET_KEEP = new Set(['security', 'memory'])
 /** how many foldable icons may stay inline next to the kept ones (0 = all in More) */
 export const FOOT_QUIET_MAX = 0
 

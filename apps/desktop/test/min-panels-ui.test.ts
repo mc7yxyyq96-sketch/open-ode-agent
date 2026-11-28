@@ -75,7 +75,7 @@ describe('wiring', () => {
   it('the footer icons are fold-able actions with theme pinned; the More menu renders in both footers', () => {
     expect(app).toMatch(/footActions=\{\[/)
     expect(app).toMatch(/id: 'theme', keep: true/)
-    for (const id of ['keys', 'connections', 'extensions', 'connectors', 'schedules', 'remote']) expect(app).toContain(`id: '${id}', rank:`)
+    for (const id of ['keys', 'connections', 'extensions']) expect(app).toContain(`id: '${id}', rank:`)
     expect(side).toContain('<SideFoot axis="x"')
     expect(side).toContain('<SideFoot axis="y"')
     expect(side).toContain('data-testid="side-more"')

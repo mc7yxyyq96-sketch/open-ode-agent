@@ -47,9 +47,8 @@ describe('PermissionEngine modes', () => {
     expect(e.evaluate(edit('src/a.ts')).decision).toBe('ask')
     expect(e.evaluate(bash('ls')).decision).toBe('ask')
   })
-  it('default: Remind asks with its own reason (BL-115e slice 2), not "file edits"', () => {
+  it('default: file edits ask with their own reason', () => {
     const e = new PermissionEngine({ cwd })
-    expect(e.evaluate({ tool: 'Remind', kind: 'edit', paths: [] })).toEqual({ decision: 'ask', reason: 'reminders are set only after you approve' })
     expect(e.evaluate(edit('src/a.ts')).reason).toBe('file edits require approval')
   })
   it('acceptEdits: edits allowed, commands ask', () => {

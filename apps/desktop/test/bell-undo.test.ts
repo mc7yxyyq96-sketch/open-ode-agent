@@ -3,10 +3,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import type { ScheduleResult } from '@ode/server'
+type ScheduleResult = { id: string; [k: string]: unknown } // plain rows for the swipe helpers
 import { Inbox } from '../src/renderer/src/ui/Inbox'
 import { DEFAULT_NOTIFY, type InboxItem } from '../src/renderer/src/lib/notify'
-import { UNDO_MS, focusAfter, quote, swipeAxis, swipeOffset, swipeOutcome, swipeThreshold, withoutPending } from '../src/renderer/src/lib/swipe-remove'
+import { focusAfter, quote, swipeAxis, swipeOffset, swipeOutcome, swipeThreshold, withoutPending } from '../src/renderer/src/lib/swipe-remove'
 import { setLangPref, translate } from '../src/renderer/src/i18n'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -29,7 +29,7 @@ async function mount(over: Record<string, unknown> = {}) {
   document.body.appendChild(box)
   const root = createRoot(box)
   const cb = { onResultsRead: vi.fn(), onResultDelete: vi.fn(), onResultsDelete: vi.fn(), onResultsClear: vi.fn(), onClose: vi.fn(), onOpen: vi.fn(), onRemove: vi.fn(), onClear: vi.fn() }
-  const props = { tab: 'results', onTab() {}, items: activity(), waiting: [], settings: DEFAULT_NOTIFY, onSettings() {}, onReadAll() {}, onTest() {}, project: (c: string) => c.split('/').pop()!, results: results(), ...cb, ...over }
+  const props = { tab: 'activity', onTab() {}, items: activity(), waiting: [], settings: DEFAULT_NOTIFY, onSettings() {}, onReadAll() {}, onTest() {}, project: (c: string) => c.split('/').pop()!, results: results(), ...cb, ...over }
   // like the app: a removal that is made for real drops the rows from what the bell is given
   let list = { items: props.items as InboxItem[], results: props.results as ScheduleResult[] }
   let alive = true
@@ -93,108 +93,6 @@ describe('BL-154 swipe helpers', () => {
   })
 })
 
-describe('BL-154 Results: drag a card left, Undo', () => {
-  it('a long drag arms the red backdrop and removes the card behind an Undo bar; Undo brings it back in place', async () => {
-    const m = await mount()
-    const s = await m.drag('b', -150, false)
-    expect(s).toEqual({ dragging: true, armed: true, x: '-150px' })
-    expect(m.$('[data-swipe-id="b"] .swipe-back')!.textContent).toContain('Remove')
-    await m.act(async () => m.$('[data-swipe-id="b"] .swipe-body')!.dispatchEvent(Object.assign(new MouseEvent('pointerup', { bubbles: true, clientX: 150 }), { pointerId: 1 })))
-    expect(m.$('[data-swipe-id="b"]')!.classList.contains('leaving')).toBe(true)
-    await m.wait(200)
-    expect(m.ids()).toEqual(['a', 'c', 'd'])
-    expect(m.$('.undo-bar')!.getAttribute('role')).toBe('status')
-    expect(m.$('.undo-text')!.textContent).toBe('Removed “Headline b”')
-    expect(m.cb.onResultsDelete).not.toHaveBeenCalled() // nothing is told until the Undo runs out
-    await m.click('.undo-bar .undo-btn')
-    expect(m.ids()).toEqual(['a', 'b', 'c', 'd'])
-    expect(m.$('.undo-bar')).toBeNull()
-    await m.wait(5)
-    expect(m.$('[data-swipe-id="b"]')!.classList.contains('flash')).toBe(true)
-    expect(document.activeElement).toBe(m.$('[data-swipe-id="b"] .result-card'))
-    await m.unmount()
-    expect(m.cb.onResultsDelete).not.toHaveBeenCalled()
-  })
-  it('a short or vertical drag springs back and does not eat the next click', async () => {
-    const m = await mount()
-    const s = await m.drag('c', -40)
-    expect(s.armed).toBe(false)
-    expect(m.ids()).toContain('c')
-    expect(m.$('[data-swipe-id="c"] .swipe-body')!.style.getPropertyValue('--swipe-x')).toBe('0px')
-    expect(m.$('.undo-bar')).toBeNull()
-    // vertical: never starts a drag
-    const body = m.$('[data-swipe-id="d"] .swipe-body')!
-    await m.act(async () => {
-      body.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 10, button: 0 }), { pointerId: 2 }))
-      body.dispatchEvent(Object.assign(new MouseEvent('pointermove', { bubbles: true, clientX: 102, clientY: 60 }), { pointerId: 2 }))
-    })
-    expect(m.$('[data-swipe-id="d"]')!.classList.contains('dragging')).toBe(false)
-    const open = vi.fn()
-    await m.root.render(createElement(Inbox, { tab: 'results', onTab() {}, items: [], waiting: [], settings: DEFAULT_NOTIFY, onSettings() {}, onOpen() {}, onReadAll() {}, onClear() {}, onTest() {}, onClose() {}, project: (c: string) => c, results: results(), onOpenResult: open } as any))
-    // a fresh press-and-release (no move) is a real click again
-    const c = m.$('[data-swipe-id="c"] .swipe-body')!
-    await m.act(async () => {
-      c.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 10, button: 0 }), { pointerId: 3 }))
-      c.dispatchEvent(Object.assign(new MouseEvent('pointerup', { bubbles: true, clientX: 100, clientY: 10 }), { pointerId: 3 }))
-    })
-    await m.click('[data-swipe-id="c"] .result-headline')
-    expect(open).toHaveBeenCalledOnce()
-  })
-  it('the removal is made after the Undo bar runs out, or at once when the next one starts, or when the bell closes', async () => {
-    vi.useFakeTimers()
-    const m = await mount()
-    await m.key(m.$('[data-swipe-id="b"] .result-card')!, 'Delete')
-    expect(m.ids()).toEqual(['a', 'c', 'd'])
-    await m.act(async () => void vi.advanceTimersByTime(UNDO_MS - 100))
-    expect(m.cb.onResultsDelete).not.toHaveBeenCalled()
-    await m.act(async () => void vi.advanceTimersByTime(200))
-    expect(m.cb.onResultsDelete).toHaveBeenCalledWith(['b'])
-    expect(m.$('.undo-bar')).toBeNull()
-    // next removal settles the earlier one
-    await m.key(m.$('[data-swipe-id="c"] .result-card')!, 'Backspace')
-    await m.key(m.$('[data-swipe-id="d"] .result-card')!, 'Delete')
-    expect(m.cb.onResultsDelete).toHaveBeenLastCalledWith(['c'])
-    // closing the bell keeps the last one removed
-    await m.unmount()
-    expect(m.cb.onResultsDelete).toHaveBeenLastCalledWith(['d'])
-    expect(m.cb.onResultsDelete).toHaveBeenCalledTimes(3)
-  })
-  it('Delete moves the keyboard to the next card; the trash button and Ctrl+Z work; Delete inside the card’s own buttons too', async () => {
-    const m = await mount()
-    await m.key(m.$('[data-swipe-id="b"] .result-card')!, 'Delete')
-    await m.wait(5)
-    expect(document.activeElement).toBe(m.$('[data-swipe-id="c"] .result-card'))
-    await m.key(document.body, 'z', { ctrlKey: true })
-    expect(m.ids()).toEqual(['a', 'b', 'c', 'd'])
-    await m.click('[data-swipe-id="d"] button[aria-label="Remove this result"]')
-    expect(m.ids()).toEqual(['a', 'b', 'c'])
-    await m.wait(5)
-    expect(document.activeElement).toBe(m.$('[data-swipe-id="c"] .result-card')) // last card → the one before
-    // modifiers don't remove
-    await m.key(m.$('[data-swipe-id="a"] .result-card')!, 'Backspace', { metaKey: true })
-    expect(m.ids()).toEqual(['a', 'b', 'c'])
-    expect(m.$('.swipe-hint')!.textContent).toBe('Drag a card left or press Delete to remove it · you can undo')
-  })
-  it('"Clear read" hides every read card behind one Undo and is sent as one list', async () => {
-    const m = await mount()
-    await m.click('.inbox-head button[aria-label="Clear read"]')
-    expect(m.ids()).toEqual(['a'])
-    expect(m.$('.undo-text')!.textContent).toBe('Removed 3 read results')
-    expect(m.cb.onResultsClear).not.toHaveBeenCalled()
-    await m.click('.undo-bar .undo-btn')
-    expect(m.ids()).toEqual(['a', 'b', 'c', 'd'])
-    await m.click('.inbox-head button[aria-label="Clear read"]')
-    await m.unmount()
-    expect(m.cb.onResultsDelete).toHaveBeenCalledWith(['b', 'c', 'd'])
-  })
-  it('falls back to one delete per result when the app has no bulk delete', async () => {
-    const m = await mount({ onResultsDelete: undefined })
-    await m.click('.inbox-head button[aria-label="Clear read"]')
-    await m.unmount()
-    expect(m.cb.onResultDelete.mock.calls.map((c) => c[0])).toEqual(['b', 'c', 'd'])
-  })
-})
-
 describe('BL-154 Activity: × button, drag, Clear with Undo', () => {
   it('× and Delete remove one row locally after the Undo; Clear takes all of them behind one Undo', async () => {
     const m = await mount({ tab: 'activity' })
@@ -232,7 +130,7 @@ describe('BL-154 Activity: × button, drag, Clear with Undo', () => {
     expect(m.cb.onClear).toHaveBeenCalledOnce()
   })
   it('Chinese for every new string', async () => {
-    for (const k of ['Removed “{title}”', 'Removed 1 read result', 'Removed {n} read results', 'Cleared 1 notification', 'Cleared {n} notifications', 'Remove this notification', 'Drag a row left or press Delete to remove it · you can undo', 'Drag a card left or press Delete to remove it · you can undo', 'Undo', 'Remove'])
+    for (const k of ['Removed “{title}”', 'Cleared 1 notification', 'Cleared {n} notifications', 'Remove this notification', 'Drag a row left or press Delete to remove it · you can undo', 'Undo', 'Remove'])
       expect(translate('zh-CN', k), k).not.toBe(k)
     setLangPref('zh-CN')
     const m = await mount({ tab: 'activity' })

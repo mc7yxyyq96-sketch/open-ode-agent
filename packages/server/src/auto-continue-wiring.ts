@@ -1,6 +1,6 @@
 // BL-115c + SA-02: the automatic follow-up turn of an idle chat, moved out of createApp (app.ts is at its size cap).
 // Helpers (setting helpers.autoContinue) and background shell jobs (setting longCommands.wake, normal chats only: a bot's
-// own delivery waits for its jobs instead, see openbot-job-wait.ts) share one HelperAutoContinue per live session.
+// own delivery waits for its jobs instead, see the job-wait helper) share one HelperAutoContinue per live session.
 import { HelperAutoContinue, loadSettings, longCommandView } from '@ode/core'
 import type { LiveSession } from './live-session'
 

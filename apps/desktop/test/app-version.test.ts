@@ -44,13 +44,12 @@ describe('resolveAppVersion', () => {
 describe('one version everywhere', () => {
   it('desktop package.json, the agent server and the CLI agree', () => {
     const server = /export const VERSION = '([^']+)'/.exec(readFileSync(join(repo, 'packages/server/src/app.ts'), 'utf8'))?.[1]
-    const cli = /const VERSION = '([^']+)'/.exec(readFileSync(join(repo, 'apps/cli/src/index.ts'), 'utf8'))?.[1]
+    const cli = /const VERSION = '([^']+)'/.exec(readFileSync(join(repo, 'apps/cli/src/main.ts'), 'utf8'))?.[1]
     expect(server).toBe(pkgVersion)
     expect(cli).toBe(pkgVersion)
   })
   it('the main process never reads app.getVersion() directly outside version.ts', () => {
-    for (const f of ['updater.ts', 'diagnostics.ts', 'index.ts']) expect(readFileSync(join(desktop, 'src/main', f), 'utf8')).not.toMatch(/app\.getVersion\(\)/)
-    expect(readFileSync(join(desktop, 'src/main/updater.ts'), 'utf8')).toMatch(/current: appVersion\(\)/)
+    for (const f of ['diagnostics.ts', 'index.ts']) expect(readFileSync(join(desktop, 'src/main', f), 'utf8')).not.toMatch(/app\.getVersion\(\)/)
   })
 })
 
