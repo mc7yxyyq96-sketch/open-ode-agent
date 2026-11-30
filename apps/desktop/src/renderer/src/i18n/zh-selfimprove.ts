@@ -37,6 +37,7 @@ export const ZH_SELF_IMPROVE: Record<string, string> = {
   'Estimate…': '预估…',
   'Tasks run against a throwaway worktree of {cwd}.': '任务在 {cwd} 的临时工作树里运行。',
   'Open a chat in a project folder (a git repository) first.': '请先在一个项目文件夹（git 仓库）里打开对话。',
+  'Run history': '运行记录',
   'No runs yet.': '还没有运行记录。',
   '{calls} chats, {usd}': '{calls} 次对话，{usd}',
   'Applied. You can roll it back here.': '已应用。可以在这里回滚。',

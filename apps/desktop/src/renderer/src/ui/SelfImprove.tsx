@@ -236,7 +236,7 @@ function OptimizeTab({ client, data, runs, cwd, target0, busy, act, onError, onP
       </div>
       <div className="faint xsmall">{cwd ? t('Tasks run against a throwaway worktree of {cwd}.', { cwd }) : t('Open a chat in a project folder (a git repository) first.')}</div>
 
-      <h3 className="rm-section faint xsmall">{t('Runs')}</h3>
+      <h3 className="rm-section faint xsmall">{t('Run history')}</h3>
       {!runs.length && <div className="faint small">{t('No runs yet.')}</div>}
       {runs.map((r) => (
         <div className="si-run" key={r.id} data-testid="si-run">
