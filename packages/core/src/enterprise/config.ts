@@ -56,6 +56,13 @@ export interface ProxyPolicy {
   allowed: boolean
 }
 
+export interface SelfImprovePolicy {
+  /** the feature may be used (default true; a managed policy locks false to forbid it) */
+  allowed: boolean
+  /** a hard ceiling (USD) for one run's budget that the user cannot raise; unset = no ceiling */
+  maxUsd?: number
+}
+
 export interface EnterprisePolicy {
   enabled: boolean
   egress: EgressPolicy
@@ -63,6 +70,10 @@ export interface EnterprisePolicy {
   storage: StoragePolicy
   refine: RefinePolicy
   proxy: ProxyPolicy
+  /** `ode optimize` (GEPA-style offline prompt / skill optimization) */
+  optimize: SelfImprovePolicy
+  /** harness evolution (experimental) */
+  evolve: SelfImprovePolicy
   /** files that contributed (for `ode policy` / the settings page); no values */
   sources: string[]
   /** dotted field names fixed by the managed policy */
@@ -88,6 +99,8 @@ export function defaultPolicy(enabled = false): EnterprisePolicy {
     storage: { encrypt: true },
     refine: { autoSuggest: true },
     proxy: { allowed: true },
+    optimize: { allowed: true },
+    evolve: { allowed: true },
     sources: [],
     locked: [],
   }
@@ -127,6 +140,12 @@ export function cleanPolicyFile(raw: unknown): Record<string, unknown> {
   if (s && typeof s === 'object' && typeof s.encrypt === 'boolean') out['storage.encrypt'] = s.encrypt
   if (r.refine && typeof r.refine === 'object' && typeof r.refine.autoSuggest === 'boolean') out['refine.autoSuggest'] = r.refine.autoSuggest
   if (r.proxy && typeof r.proxy === 'object' && typeof r.proxy.allowed === 'boolean') out['proxy.allowed'] = r.proxy.allowed
+  for (const sec of ['optimize', 'evolve'] as const) {
+    const x = r[sec]
+    if (!x || typeof x !== 'object') continue
+    if (typeof x.allowed === 'boolean') out[`${sec}.allowed`] = x.allowed
+    if (typeof x.maxUsd === 'number' && Number.isFinite(x.maxUsd) && x.maxUsd >= 0) out[`${sec}.maxUsd`] = x.maxUsd
+  }
   return out
 }
 

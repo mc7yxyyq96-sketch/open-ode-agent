@@ -39,6 +39,10 @@ export type MockScript =
       commitMessage?: string
       /** reply to /refine review requests (default: one generated rule suggestion as JSON) */
       refine?: string
+      /** reply to `ode optimize` reflection requests (default: the current file plus one generated line) */
+      optimize?: string
+      /** reply to harness-evolution proposal requests (default: one generated edit of skills/working-notes/SKILL.md) */
+      evolve?: string
       /** reply to vision-relay requests (default: generated from the image's name, type and size) */
       imageDescription?: string
       /**
@@ -81,6 +85,8 @@ export class ScriptedMockModel implements LanguageModelV4 {
   private subagents: Array<{ match: string; steps: MockStep[] }>
   private commitMessage?: string
   private refine?: string
+  private optimize?: string
+  private evolve?: string
   private imageDescription?: string
   private sideChat?: string | Array<{ match: string; text: string }>
   private autoReview?: string | Array<{ match: string; text: string }>
@@ -95,6 +101,8 @@ export class ScriptedMockModel implements LanguageModelV4 {
     this.subagents = !script || Array.isArray(script) ? [] : (script.subagents ?? [])
     this.commitMessage = !script || Array.isArray(script) ? undefined : script.commitMessage
     this.refine = !script || Array.isArray(script) ? undefined : script.refine
+    this.optimize = !script || Array.isArray(script) ? undefined : script.optimize
+    this.evolve = !script || Array.isArray(script) ? undefined : script.evolve
     this.imageDescription = !script || Array.isArray(script) ? undefined : script.imageDescription
     this.sideChat = !script || Array.isArray(script) ? undefined : script.sideChat
     this.autoReview = !script || Array.isArray(script) ? undefined : script.autoReview
@@ -129,6 +137,17 @@ export class ScriptedMockModel implements LanguageModelV4 {
     if (sys && textOf(sys).startsWith('You are reviewing a coding-agent session')) {
       if (this.refine !== undefined) return { text: this.refine }
       return { text: JSON.stringify({ proposals: [{ kind: 'rule', title: '(mock) Run the tests before finishing', text: 'Run the project test command and read its result before saying a task is done.', scope: 'project', why: 'The chat ended with a passing test run.' }] }) }
+    }
+    if (sys && textOf(sys).startsWith('You are improving one instruction file of a coding agent')) {
+      if (this.optimize !== undefined) return { text: this.optimize }
+      const cur = /<current_file>\n([\s\S]*?)\n<\/current_file>/.exec(textOf(prompt[prompt.length - 1]))?.[1] ?? ''
+      return { text: `<new_file>\n${cur.replace(/\s+$/, '')}\n- (mock) Run the project's tests and read the result before you finish.\n</new_file>` }
+    }
+    if (sys && textOf(sys).startsWith('You are evolving the harness of a coding agent')) {
+      if (this.evolve !== undefined) return { text: this.evolve }
+      const cur = /<file path="skills\/working-notes\/SKILL\.md">\n([\s\S]*?)\n<\/file>/.exec(textOf(prompt[prompt.length - 1]))?.[1] ?? ''
+      const text = `${cur.replace(/\s+$/, '')}\n${(cur.match(/^\d+\./gm)?.length ?? 0) + 1}. (mock) Say which command you ran to check the change.\n`
+      return { text: JSON.stringify({ edits: [{ path: 'skills/working-notes/SKILL.md', text, hypothesis: '(mock) naming the check command makes the agent run it' }] }) }
     }
     if (sys && textOf(sys).startsWith('You are writing a git commit message')) {
       if (this.commitMessage) return { text: this.commitMessage }

@@ -61,6 +61,10 @@ export interface AgentSettings {
   experience?: { enabled?: boolean; /** retire lessons that keep coinciding with chats that end badly (default true) */ autoRetire?: boolean }
   /** `/refine` reviews (user settings only). `enabled` default true; `autoSuggest` (hint after a compaction) default false */
   refine?: { enabled?: boolean; autoSuggest?: boolean }
+  /** `ode optimize` (user settings only): on by default; every run still shows its estimate and needs a yes */
+  optimize?: { enabled?: boolean; maxUsd?: number; maxMetricCalls?: number }
+  /** harness evolution (user settings only, experimental): on by default; every run still shows its estimate and needs a yes */
+  evolve?: { enabled?: boolean; maxUsd?: number; maxRounds?: number }
   /** the local masking model proxy (`ode proxy`; user settings only). Off by default. */
   proxy?: { enabled?: boolean; port?: number; restorePlaceholders?: boolean; anthropic?: boolean }
   /**
@@ -201,6 +205,16 @@ export function loadSettings(cwd: string, home = os.homedir()): AgentSettings {
     if (f === settingsFiles(cwd, home)[0] && s.refine && typeof s.refine === 'object') {
       const x = { ...(typeof s.refine.enabled === 'boolean' ? { enabled: s.refine.enabled } : {}), ...(typeof s.refine.autoSuggest === 'boolean' ? { autoSuggest: s.refine.autoSuggest } : {}) }
       if (Object.keys(x).length) merged.refine = x
+    }
+    for (const sec of ['optimize', 'evolve'] as const) {
+      const v = s[sec] as Record<string, unknown> | undefined
+      if (f !== settingsFiles(cwd, home)[0] || !v || typeof v !== 'object') continue
+      const x: Record<string, number | boolean> = {}
+      if (typeof v.enabled === 'boolean') x.enabled = v.enabled
+      if (typeof v.maxUsd === 'number' && Number.isFinite(v.maxUsd) && v.maxUsd >= 0) x.maxUsd = v.maxUsd
+      const n = sec === 'optimize' ? 'maxMetricCalls' : 'maxRounds'
+      if (Number.isInteger(v[n]) && (v[n] as number) > 0) x[n] = v[n] as number
+      if (Object.keys(x).length) (merged as any)[sec] = x
     }
     if (f === settingsFiles(cwd, home)[0] && s.proxy && typeof s.proxy === 'object') {
       const x: NonNullable<AgentSettings['proxy']> = {}
