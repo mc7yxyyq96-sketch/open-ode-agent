@@ -1,4 +1,5 @@
 import type { ProxyPutBody, ProxyResponse, RefineBody, RefineResponse, RefineSettingsResponse } from '@ode/server'
+import type { Adoption, EstimateResponse, EvalSetResponse, EvalSetSummary, EvolveBody, EvolveDiffResponse, EvolveResponse, OptimizeBody, OptimizeRun, OptimizeRunSummary, OptimizeRunsResponse, SelfImprovePutBody, SelfImproveResponse } from '@ode/server'
 import type { EnterprisePutBody, EnterpriseResponse, ConnectionBody, ConnectionSummary, ConnectionsResponse, ConnectionTestResponse, ProbeKeyResponse, ServerInfoResponse, McpPresetsResponse, McpPresetCheckResponse, McpPresetCheckAllResponse, PluginInstallBody, PluginOp, PluginOpsResponse, PluginPreviewResponse, ActivityEvent, CompactBody, ForkBody, ExecutePlanBody, ExecutePlanResponse, StartGoalBody, StartGoalResponse, ForkResponse, ExportResponse, PermissionAuditResponse, PermissionAuditAllResponse, PermissionRulesResponse, PermissionCheckBody, PermissionCheckResponse, PermissionRuleChangeBody, PermissionRuleChangeResponse, SessionSearchResponse, ConfigResponse, CreateSessionBody, ModelChoicesResponse, FilesResponse, FilePeekResponse, FileStatResponse, SearchFilesResponse, JobInfo, HelperInfo, JobOutputResponse, WorkspaceResponse, McpResponse, HooksResponse, UsageResponse, PermissionAnswerBody, QuestionAnswerBody, QueueItem, SendResponse, SkillSummary, PluginsResponse, PluginSummary, RolesResponse, LocalModelsBody, LocalModelsResponse, SpendLimitBody, SpendLimitResponse, ReplyLanguageBody, ReplyLanguageResponse, SandboxBody, SandboxResponse, CodeIndexResponse, CodeIndexWarmResponse, CodeIndexClearResponse, LspStatusResponse, LspActionResponse, InstructionsResponse, UpdateQueueBody, SessionDetail, DismissInterruptedResponse, SessionSummary, SubagentSummary, SubagentTranscript, UpdateSessionBody, WireEvent, GitStatusResponse, GitCommitResponse, GitDiffResponse, GitDraftResponse, ReviewListResponse, ReviewDiffResponse, ReviewScope, WorktreesResponse, WorktreeInfo, MergeStrategy, MergeWorktreeResponse, RemoveWorktreeResponse, MergeSplitBranchResponse, DiscardSplitBranchResponse, MergeSplitOrderedResponse, RerunSplitChildBody, RerunSplitChildResponse, SendBody, SideChatBody, SideChatStreamEvent, SkillCreateBody, SkillDetailResponse, SkillViewResponse, SkillEditBody, SkillExportBody, SkillFromChatBody, SkillFromChatResponse, SkillImportBody, SkillImportPreview, SkillLibraryResponse, } from '@ode/server'
 import { WorkflowClientMethods } from './client-workflow' // workflow board (extends PresetClientMethods ->...)
 import { SSEParser } from './sse'
@@ -375,6 +376,69 @@ export class AgentClient extends WorkflowClientMethods {
   setProxy(b: ProxyPutBody) {
     return this.req<ProxyResponse>('PUT', '/api/proxy', b)
   }
+  // ---- ode optimize / harness evolution ----
+  selfImprove() {
+    return this.req<SelfImproveResponse>('GET', '/api/self-improve')
+  }
+  setSelfImprove(b: SelfImprovePutBody) {
+    return this.req<SelfImproveResponse>('PUT', '/api/self-improve', b)
+  }
+  evalSets() {
+    return this.req<{ evalsets: EvalSetSummary[] }>('GET', '/api/evalsets')
+  }
+  evalSet(name: string) {
+    return this.req<EvalSetResponse>('GET', `/api/evalsets/${encodeURIComponent(name)}`)
+  }
+  saveEvalSet(name: string, tasks: unknown) {
+    return this.req<EvalSetResponse>('PUT', `/api/evalsets/${encodeURIComponent(name)}`, { tasks })
+  }
+  deleteEvalSet(name: string) {
+    return this.req<{ ok: boolean }>('DELETE', `/api/evalsets/${encodeURIComponent(name)}`)
+  }
+  /** what a run would cost; nothing runs */
+  estimateOptimize(b: OptimizeBody) {
+    return this.req<EstimateResponse>('POST', '/api/optimize/estimate', b)
+  }
+  /** start a run (needs `confirm: true` after the estimate was shown) */
+  startOptimize(b: OptimizeBody & { confirm: true }) {
+    return this.req<OptimizeRunSummary>('POST', '/api/optimize/runs', b)
+  }
+  optimizeRuns() {
+    return this.req<OptimizeRunsResponse>('GET', '/api/optimize/runs')
+  }
+  optimizeRun(id: string) {
+    return this.req<OptimizeRun>('GET', `/api/optimize/runs/${id}`)
+  }
+  optimizeOp(id: string, op: 'stop' | 'approve' | 'reject' | 'rollback', b: { force?: boolean } = {}) {
+    return this.req<OptimizeRunSummary>('POST', `/api/optimize/runs/${id}/${op}`, b)
+  }
+  estimateEvolve(b: EvolveBody) {
+    return this.req<EstimateResponse>('POST', '/api/evolve/estimate', b)
+  }
+  startEvolve(b: EvolveBody & { confirm: true }) {
+    return this.req<{ run: string; estimate: EstimateResponse['estimate'] }>('POST', '/api/evolve/runs', b)
+  }
+  evolve() {
+    return this.req<EvolveResponse>('GET', '/api/evolve')
+  }
+  evolveDiff(commit: string) {
+    return this.req<EvolveDiffResponse>('GET', `/api/evolve/diff/${commit}`)
+  }
+  stopEvolve() {
+    return this.req<{ ok: true }>('POST', '/api/evolve/stop')
+  }
+  /** install a reviewed generation as the ode-harness plugin (default: the newest) */
+  adoptHarness(commit?: string) {
+    return this.req<Adoption>('POST', '/api/evolve/adopt', commit ? { commit } : {})
+  }
+  /** switch back to what was installed before the last adoption */
+  revertHarness() {
+    return this.req<{ restored?: string; removed: boolean }>('POST', '/api/evolve/revert')
+  }
+  resetEvolve(commit: string) {
+    return this.req<{ head: string }>('POST', '/api/evolve/reset', { commit })
+  }
+
   /** enterprise / intranet mode: the policy in effect, locked fields, at-rest encryption, blocked connections */
   enterprise() {
     return this.req<EnterpriseResponse>('GET', '/api/enterprise')

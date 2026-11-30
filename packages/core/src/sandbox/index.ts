@@ -398,7 +398,8 @@ export function sandboxedCommand(
   for (const w of writable) args.push('--bind', w, w)
   for (const p of protect) {
     if (fs.existsSync(p)) args.push('--ro-bind', p, p)
-    else if ((p.endsWith(`${path.sep}.ode`) || p.endsWith(`${path.sep}hooks`)) && fs.existsSync(path.dirname(p))) {
+    // (in a git worktree `.git` is a file, so there is no `.git/hooks` folder to cover there)
+    else if ((p.endsWith(`${path.sep}.ode`) || p.endsWith(`${path.sep}hooks`)) && isDir(path.dirname(p))) {
       const dirMount = `${p}/`
       args.push('--tmpfs', dirMount, '--remount-ro', dirMount)
     }
@@ -413,6 +414,14 @@ export function sandboxedCommand(
   if (!canonical.network) args.push('--unshare-net')
   args.push('--unshare-pid', '--die-with-parent', '--new-session', '--chdir', o.chdir ? path.resolve(o.chdir) : cwd, '--', shell, '-c', command)
   return { file: support.path, args }
+}
+
+const isDir = (p: string) => {
+  try {
+    return fs.statSync(p).isDirectory()
+  } catch {
+    return false
+  }
 }
 
 export class SandboxUnavailableError extends Error {

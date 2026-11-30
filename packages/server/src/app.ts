@@ -105,6 +105,7 @@ import { turnBudgetRoutes, turnGate } from './turn-budget-gate'
 import { createLocalReach } from './local-reach'
 import { enterpriseRoutes } from './enterprise-routes'
 import { refineProxyRoutes } from './refine-proxy-routes'
+import { selfImproveRoutes, type SelfImproveDeps } from './selfimprove-routes'
 import { mcpCatalogRoutes } from './mcp-catalog-routes'
 import { autoArchiveRoutes } from './auto-archive-routes'; import { presetRoutes, presetSessionOpts } from './preset-routes'; import { sessionReviewOpts } from './session-auto-review'
 import { createLiveSessionEvictor, dedupeEnsureSession, sessionUsageTotals } from './live-session-runtime'
@@ -162,6 +163,8 @@ export interface AppOptions extends SplitRerunOptions, SkillRouteOptions {
   sideChatTimeoutMs?: number
   /** start the local masking proxy at boot when the user switched it on (default true; `ode run` passes false) */
   proxyAutostart?: boolean
+  /** tests: replaces the worktree evaluator of ode optimize / harness evolution */
+  selfImproveEvaluator?: SelfImproveDeps['evaluator']
   /**
    * how often open chats look for permission rules changed in their settings files outside the Permissions
    * panel (default 1500 ms; 0 = no timer — every permission check, rules request and new turn still looks first)
@@ -1034,6 +1037,29 @@ export function createApp(o: AppOptions) {
     enterprise: () => enterprise,
     autostart: o.proxyAutostart !== false,
   })
+  const selfImprove = selfImproveRoutes(app, {
+    home,
+    env,
+    makeModel,
+    modelOptions: o.modelOptions,
+    modelEnv,
+    resolveConnection,
+    defaultProvider: () => config().defaultProvider,
+    enterprise: () => enterprise,
+    // evaluation chats talk to this server in-process (no port, no network)
+    inProcess: {
+      request: (p, init = {}) =>
+        Promise.resolve(
+          app.request(p, {
+            method: init.method ?? 'GET',
+            headers: { authorization: `Bearer ${o.token}`, host: o.allowedHosts?.()[0] ?? 'localhost', ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}) },
+            ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+            ...(init.signal ? { signal: init.signal } : {}),
+          }),
+        ),
+    },
+    ...(o.selfImproveEvaluator ? { evaluator: o.selfImproveEvaluator } : {}),
+  })
   riskRoutes(app, { home, metas: () => store.list(), defaultMode: () => loadSettings(home, home).permissions?.defaultMode }) // risk switches
 
   // open chats notice rule files edited outside the panel even while idle (views refresh on the event)
@@ -1043,6 +1069,7 @@ export function createApp(o: AppOptions) {
   async function close() {
     clearInterval(rulesTimer); autoArchive.close(); enterpriseView.close() // the sweep timer
     await refineProxy.close()
+    await selfImprove.close()
     for (const l of live.values()) l.controller?.abort()
     await Promise.all([...live.values()].map((l) => l.dispose({ quit: true })))
     // let aborted turns flush their last messages before the store closes

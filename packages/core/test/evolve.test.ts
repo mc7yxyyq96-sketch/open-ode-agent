@@ -173,7 +173,7 @@ describe('evolution loop', () => {
     const s = await runEvolve({ home, tasks, rounds: 5, candidatesPerRound: 1, repeats: 1, meter: new BudgetMeter(5, 5), evaluate: stepEval, propose: addStep })
     expect(s.stop).toBe('budget')
     expect(s.spent.calls).toBeLessThanOrEqual(5)
-    const s2 = await runEvolve({ home, tasks, rounds: 5, candidatesPerRound: 1, repeats: 1, meter: new BudgetMeter(5, 100), evaluate: async (d, t) => (requestStop(home), stepEval(d, t)), propose: addStep })
+    const s2 = await runEvolve({ home, tasks, rounds: 5, candidatesPerRound: 1, repeats: 1, meter: new BudgetMeter(5, 100), evaluate: async (d) => (requestStop(home), stepEval(d)), propose: addStep })
     expect(s2).toMatchObject({ state: 'stopped', stop: 'stopped' })
   })
   it('the evolved harness is only used after adopt; revert switches back in one step', async () => {

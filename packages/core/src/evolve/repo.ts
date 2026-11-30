@@ -207,7 +207,8 @@ export async function discard(home: string, d: Draft): Promise<void> {
 export async function generations(home: string, limit = 50): Promise<Array<{ commit: string; at: string; subject: string; version?: string }>> {
   const repo = evolveDir(home)
   if (!fs.existsSync(path.join(repo, '.git'))) return []
-  const out = await git(repo, ['log', `-${limit}`, '--format=%H%x09%cI%x09%s', EVOLVE_BRANCH])
+  // the repo may be in the middle of being created
+  const out = await git(repo, ['log', `-${limit}`, '--format=%H%x09%cI%x09%s', EVOLVE_BRANCH]).catch(() => '')
   return out
     .split('\n')
     .filter(Boolean)
