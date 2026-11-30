@@ -1,3 +1,4 @@
+import type { ProxyPutBody, ProxyResponse, RefineBody, RefineResponse, RefineSettingsResponse } from '@ode/server'
 import type { EnterprisePutBody, EnterpriseResponse, ConnectionBody, ConnectionSummary, ConnectionsResponse, ConnectionTestResponse, ProbeKeyResponse, ServerInfoResponse, McpPresetsResponse, McpPresetCheckResponse, McpPresetCheckAllResponse, PluginInstallBody, PluginOp, PluginOpsResponse, PluginPreviewResponse, ActivityEvent, CompactBody, ForkBody, ExecutePlanBody, ExecutePlanResponse, StartGoalBody, StartGoalResponse, ForkResponse, ExportResponse, PermissionAuditResponse, PermissionAuditAllResponse, PermissionRulesResponse, PermissionCheckBody, PermissionCheckResponse, PermissionRuleChangeBody, PermissionRuleChangeResponse, SessionSearchResponse, ConfigResponse, CreateSessionBody, ModelChoicesResponse, FilesResponse, FilePeekResponse, FileStatResponse, SearchFilesResponse, JobInfo, HelperInfo, JobOutputResponse, WorkspaceResponse, McpResponse, HooksResponse, UsageResponse, PermissionAnswerBody, QuestionAnswerBody, QueueItem, SendResponse, SkillSummary, PluginsResponse, PluginSummary, RolesResponse, LocalModelsBody, LocalModelsResponse, SpendLimitBody, SpendLimitResponse, ReplyLanguageBody, ReplyLanguageResponse, SandboxBody, SandboxResponse, CodeIndexResponse, CodeIndexWarmResponse, CodeIndexClearResponse, LspStatusResponse, LspActionResponse, InstructionsResponse, UpdateQueueBody, SessionDetail, DismissInterruptedResponse, SessionSummary, SubagentSummary, SubagentTranscript, UpdateSessionBody, WireEvent, GitStatusResponse, GitCommitResponse, GitDiffResponse, GitDraftResponse, ReviewListResponse, ReviewDiffResponse, ReviewScope, WorktreesResponse, WorktreeInfo, MergeStrategy, MergeWorktreeResponse, RemoveWorktreeResponse, MergeSplitBranchResponse, DiscardSplitBranchResponse, MergeSplitOrderedResponse, RerunSplitChildBody, RerunSplitChildResponse, SendBody, SideChatBody, SideChatStreamEvent, SkillCreateBody, SkillDetailResponse, SkillViewResponse, SkillEditBody, SkillExportBody, SkillFromChatBody, SkillFromChatResponse, SkillImportBody, SkillImportPreview, SkillLibraryResponse, } from '@ode/server'
 import { WorkflowClientMethods } from './client-workflow' // workflow board (extends PresetClientMethods ->...)
 import { SSEParser } from './sse'
@@ -357,6 +358,23 @@ export class AgentClient extends WorkflowClientMethods {
     return this.req<LspStatusResponse>('PUT', '/api/lsp/settings', { autoDiagnosticsLevel: level, ...(cwd ? { cwd } : {}) })
   }
   /** OS sandbox support and what new sessions in `cwd` get */
+  /** `/refine`: review this chat (masked first) and queue at most three lesson candidates */
+  refine(id: string, b: RefineBody = {}) {
+    return this.req<RefineResponse>('POST', `/api/sessions/${id}/refine`, b)
+  }
+  refineSettings() {
+    return this.req<RefineSettingsResponse>('GET', '/api/refine')
+  }
+  setRefineSettings(b: { enabled?: boolean; autoSuggest?: boolean }) {
+    return this.req<RefineSettingsResponse>('PUT', '/api/refine', b)
+  }
+  /** the local masking model proxy (127.0.0.1 only, token, off by default) */
+  proxy() {
+    return this.req<ProxyResponse>('GET', '/api/proxy')
+  }
+  setProxy(b: ProxyPutBody) {
+    return this.req<ProxyResponse>('PUT', '/api/proxy', b)
+  }
   /** enterprise / intranet mode: the policy in effect, locked fields, at-rest encryption, blocked connections */
   enterprise() {
     return this.req<EnterpriseResponse>('GET', '/api/enterprise')

@@ -12,6 +12,7 @@ export type { MemorySessionChangeEntry, MemorySessionChangeItemEntry } from './p
 export type { LongTasksBody, LongTasksView } from './protocol-long-tasks'
 export type { RiskConsentNeeded, RiskDisableBody, RiskEnableBody, RiskSwitchEntry, RiskSwitchesResponse } from './protocol-risk'
 export type * from './protocol-enterprise'
+export type * from './protocol-refine'
 export { createApp, generateToken, waitingText, resumedNote, VERSION, permissionRuleSources, type AppOptions } from './app'
 export type * from './protocol-auto-archive' // 自动归档
 export type * from './protocol-auto-review'

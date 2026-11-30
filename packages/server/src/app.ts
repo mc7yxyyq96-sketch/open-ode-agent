@@ -104,6 +104,7 @@ import { startRoutes } from './start-routes'
 import { turnBudgetRoutes, turnGate } from './turn-budget-gate'
 import { createLocalReach } from './local-reach'
 import { enterpriseRoutes } from './enterprise-routes'
+import { refineProxyRoutes } from './refine-proxy-routes'
 import { mcpCatalogRoutes } from './mcp-catalog-routes'
 import { autoArchiveRoutes } from './auto-archive-routes'; import { presetRoutes, presetSessionOpts } from './preset-routes'; import { sessionReviewOpts } from './session-auto-review'
 import { createLiveSessionEvictor, dedupeEnsureSession, sessionUsageTotals } from './live-session-runtime'
@@ -159,6 +160,8 @@ export interface AppOptions extends SplitRerunOptions, SkillRouteOptions {
   heartbeatMs?: number
   /** a side-chat answer is stopped after this long (default 180 s) */
   sideChatTimeoutMs?: number
+  /** start the local masking proxy at boot when the user switched it on (default true; `ode run` passes false) */
+  proxyAutostart?: boolean
   /**
    * how often open chats look for permission rules changed in their settings files outside the Permissions
    * panel (default 1500 ms; 0 = no timer — every permission check, rules request and new turn still looks first)
@@ -1016,6 +1019,21 @@ export function createApp(o: AppOptions) {
       for (const l of live.values()) if (!l.busy) l.session = undefined
     },
   })
+  const refineProxy = refineProxyRoutes(app, {
+    home,
+    env,
+    getLive,
+    store,
+    makeModel,
+    rawMakeModel,
+    modelOptions: o.modelOptions,
+    modelEnv,
+    resolveConnection,
+    splitModelId,
+    defaultProvider: () => config().defaultProvider,
+    enterprise: () => enterprise,
+    autostart: o.proxyAutostart !== false,
+  })
   riskRoutes(app, { home, metas: () => store.list(), defaultMode: () => loadSettings(home, home).permissions?.defaultMode }) // risk switches
 
   // open chats notice rule files edited outside the panel even while idle (views refresh on the event)
@@ -1024,6 +1042,7 @@ export function createApp(o: AppOptions) {
 
   async function close() {
     clearInterval(rulesTimer); autoArchive.close(); enterpriseView.close() // the sweep timer
+    await refineProxy.close()
     for (const l of live.values()) l.controller?.abort()
     await Promise.all([...live.values()].map((l) => l.dispose({ quit: true })))
     // let aborted turns flush their last messages before the store closes
