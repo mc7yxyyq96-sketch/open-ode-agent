@@ -37,6 +37,8 @@ export type MockScript =
       subagents?: Array<{ match: string; steps: MockStep[] }>
       /** reply to commit-message draft requests (default: generated from the file list) */
       commitMessage?: string
+      /** reply to /refine review requests (default: one generated rule suggestion as JSON) */
+      refine?: string
       /** reply to vision-relay requests (default: generated from the image's name, type and size) */
       imageDescription?: string
       /**
@@ -78,6 +80,7 @@ export class ScriptedMockModel implements LanguageModelV4 {
   private summary?: string
   private subagents: Array<{ match: string; steps: MockStep[] }>
   private commitMessage?: string
+  private refine?: string
   private imageDescription?: string
   private sideChat?: string | Array<{ match: string; text: string }>
   private autoReview?: string | Array<{ match: string; text: string }>
@@ -91,6 +94,7 @@ export class ScriptedMockModel implements LanguageModelV4 {
     this.summary = !script || Array.isArray(script) ? undefined : script.summary
     this.subagents = !script || Array.isArray(script) ? [] : (script.subagents ?? [])
     this.commitMessage = !script || Array.isArray(script) ? undefined : script.commitMessage
+    this.refine = !script || Array.isArray(script) ? undefined : script.refine
     this.imageDescription = !script || Array.isArray(script) ? undefined : script.imageDescription
     this.sideChat = !script || Array.isArray(script) ? undefined : script.sideChat
     this.autoReview = !script || Array.isArray(script) ? undefined : script.autoReview
@@ -121,6 +125,10 @@ export class ScriptedMockModel implements LanguageModelV4 {
       const b64 = typeof data === 'string' ? data : typeof data?.data === 'string' ? data.data : ''
       const bytes = b64 ? Buffer.from(b64, 'base64').byteLength : data instanceof Uint8Array ? data.byteLength : 0
       return { text: `(mock) ${file?.mediaType ?? 'image'} ${file?.filename ?? 'image'}, ${bytes} bytes: a small test picture.` }
+    }
+    if (sys && textOf(sys).startsWith('You are reviewing a coding-agent session')) {
+      if (this.refine !== undefined) return { text: this.refine }
+      return { text: JSON.stringify({ proposals: [{ kind: 'rule', title: '(mock) Run the tests before finishing', text: 'Run the project test command and read its result before saying a task is done.', scope: 'project', why: 'The chat ended with a passing test run.' }] }) }
     }
     if (sys && textOf(sys).startsWith('You are writing a git commit message')) {
       if (this.commitMessage) return { text: this.commitMessage }

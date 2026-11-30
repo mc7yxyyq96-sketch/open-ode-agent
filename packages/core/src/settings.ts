@@ -59,6 +59,10 @@ export interface AgentSettings {
    * true) only matters while memory is on. Read from the user's ~/.ode/settings.json only.
    */
   experience?: { enabled?: boolean; /** retire lessons that keep coinciding with chats that end badly (default true) */ autoRetire?: boolean }
+  /** `/refine` reviews (user settings only). `enabled` default true; `autoSuggest` (hint after a compaction) default false */
+  refine?: { enabled?: boolean; autoSuggest?: boolean }
+  /** the local masking model proxy (`ode proxy`; user settings only). Off by default. */
+  proxy?: { enabled?: boolean; port?: number; restorePlaceholders?: boolean; anthropic?: boolean }
   /**
    * after each successful edit, append the errors a language server finds in the edited files to the
    * tool result (default off; env ODE_AUTO_DIAGNOSTICS=1 turns it on too). Later files override.
@@ -193,6 +197,18 @@ export function loadSettings(cwd: string, home = os.homedir()): AgentSettings {
     if (f === settingsFiles(cwd, home)[0] && s.experience && typeof s.experience === 'object') {
       const x = { ...(typeof s.experience.enabled === 'boolean' ? { enabled: s.experience.enabled } : {}), ...(typeof s.experience.autoRetire === 'boolean' ? { autoRetire: s.experience.autoRetire } : {}) }
       if (Object.keys(x).length) merged.experience = x
+    }
+    if (f === settingsFiles(cwd, home)[0] && s.refine && typeof s.refine === 'object') {
+      const x = { ...(typeof s.refine.enabled === 'boolean' ? { enabled: s.refine.enabled } : {}), ...(typeof s.refine.autoSuggest === 'boolean' ? { autoSuggest: s.refine.autoSuggest } : {}) }
+      if (Object.keys(x).length) merged.refine = x
+    }
+    if (f === settingsFiles(cwd, home)[0] && s.proxy && typeof s.proxy === 'object') {
+      const x: NonNullable<AgentSettings['proxy']> = {}
+      if (typeof s.proxy.enabled === 'boolean') x.enabled = s.proxy.enabled
+      if (typeof s.proxy.port === 'number' && Number.isInteger(s.proxy.port) && s.proxy.port >= 0 && s.proxy.port <= 65535) x.port = s.proxy.port
+      if (typeof s.proxy.restorePlaceholders === 'boolean') x.restorePlaceholders = s.proxy.restorePlaceholders
+      if (typeof s.proxy.anthropic === 'boolean') x.anthropic = s.proxy.anthropic
+      if (Object.keys(x).length) merged.proxy = x
     }
     if (s.sandbox !== undefined) {
       if (f === settingsFiles(cwd, home)[0]) userSandbox = cleanSandboxSettings(s.sandbox, true)

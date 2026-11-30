@@ -46,11 +46,23 @@ export interface StoragePolicy {
   encrypt: boolean
 }
 
+export interface RefinePolicy {
+  /** the hint after a compaction that /refine exists may be switched on by the user (default true; lock false to forbid) */
+  autoSuggest: boolean
+}
+
+export interface ProxyPolicy {
+  /** the local masking model proxy (`ode proxy`) may be used (default true; lock false to forbid) */
+  allowed: boolean
+}
+
 export interface EnterprisePolicy {
   enabled: boolean
   egress: EgressPolicy
   redaction: RedactionPolicy
   storage: StoragePolicy
+  refine: RefinePolicy
+  proxy: ProxyPolicy
   /** files that contributed (for `ode policy` / the settings page); no values */
   sources: string[]
   /** dotted field names fixed by the managed policy */
@@ -74,6 +86,8 @@ export function defaultPolicy(enabled = false): EnterprisePolicy {
     egress: { mode: enabled ? 'allowlist' : 'open', allow: [], allowPrivateNetworks: true, allowModelHosts: true },
     redaction: { enabled, kinds: [...REDACTION_KINDS], internalDomains: [], terms: [], skipForLocalModels: false },
     storage: { encrypt: true },
+    refine: { autoSuggest: true },
+    proxy: { allowed: true },
     sources: [],
     locked: [],
   }
@@ -111,6 +125,8 @@ export function cleanPolicyFile(raw: unknown): Record<string, unknown> {
   }
   const s = r.storage
   if (s && typeof s === 'object' && typeof s.encrypt === 'boolean') out['storage.encrypt'] = s.encrypt
+  if (r.refine && typeof r.refine === 'object' && typeof r.refine.autoSuggest === 'boolean') out['refine.autoSuggest'] = r.refine.autoSuggest
+  if (r.proxy && typeof r.proxy === 'object' && typeof r.proxy.allowed === 'boolean') out['proxy.allowed'] = r.proxy.allowed
   return out
 }
 
@@ -172,11 +188,11 @@ export function loadEnterprisePolicy(o: LoadPolicyOptions = {}): EnterprisePolic
 }
 
 /** Save the user-editable part of the policy (fields the managed file locks are dropped). */
-export function saveUserPolicy(policy: Pick<EnterprisePolicy, 'enabled' | 'egress' | 'redaction' | 'storage'>, o: LoadPolicyOptions & { locked?: string[] } = {}): string {
+export function saveUserPolicy(policy: Pick<EnterprisePolicy, 'enabled' | 'egress' | 'redaction' | 'storage'> & Partial<Pick<EnterprisePolicy, 'refine' | 'proxy'>>, o: LoadPolicyOptions & { locked?: string[] } = {}): string {
   const file = path.join(odeHome(o.env ?? process.env, o.home), 'enterprise.json')
   const locked = new Set(o.locked ?? [])
-  const body: Raw = { enabled: policy.enabled, egress: {}, redaction: {}, storage: {} }
-  for (const [sec, obj] of Object.entries({ egress: policy.egress, redaction: policy.redaction, storage: policy.storage }))
+  const body: Raw = { enabled: policy.enabled, egress: {}, redaction: {}, storage: {}, ...(policy.refine ? { refine: {} } : {}), ...(policy.proxy ? { proxy: {} } : {}) }
+  for (const [sec, obj] of Object.entries({ egress: policy.egress, redaction: policy.redaction, storage: policy.storage, ...(policy.refine ? { refine: policy.refine } : {}), ...(policy.proxy ? { proxy: policy.proxy } : {}) }))
     for (const [k, v] of Object.entries(obj)) if (!locked.has(`${sec}.${k}`)) body[sec][k] = v
   if (locked.has('enabled')) delete body.enabled
   fs.mkdirSync(path.dirname(file), { recursive: true })
