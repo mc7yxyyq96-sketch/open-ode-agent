@@ -263,13 +263,13 @@ export type AgentEvent =
   /** the turn-end pass suggested memories from the user's message (pending until the user accepts them) */
   | { type: 'memory.suggested'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; kind: 'preference' | 'fact'; confidence: number; seen: number; created: boolean }> }
   /** lessons in this turn's prompt kept coinciding with chats that ended badly, so they were retired automatically (undo brings them back) */
-  | { type: 'experience.retired'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; failed: number; ok: number; reason: string }> }
+  | { type: 'experience.retired'; items: Array<{ id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; failed: number; ok: number; reason: string }> }
   /** lessons changed while this turn ran (retired / deleted / edited / approved elsewhere); the prompt was rebuilt before the next step */
   | { type: 'experience.refreshed'; items: Array<{ id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }> }
   /** saved memories changed while this turn ran (added / edited / forgotten in the app or the terminal); the prompt was rebuilt before the next step. Memories this chat's own Remember saved are not listed (the agent already knows them). */
   | { type: 'memory.refreshed'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; change: 'added' | 'edited' | 'forgotten' | 'removed' }> }
   /** memory and/or lessons were switched on or off for this chat while this turn ran; applied from this step (counts = what the prompt now carries) */
   | { type: 'learning.switched'; memory: boolean; experience: boolean; changed: Array<'memory' | 'experience'>; memories: number; lessons: number }
-  | { type: 'experience.recorded'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }> }
+  | { type: 'experience.recorded'; items: Array<{ id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }> }
   /** `blocked`: a UserPromptSubmit hook rejected the prompt (it was not stored or sent); `loop`: the loop guard stopped a repeating tool call */
   | { type: 'done'; reason: 'stop' | 'max_steps' | 'aborted' | 'error' | 'blocked' | 'loop'; /** model steps taken when the turn paused at the step cap */ steps?: number }

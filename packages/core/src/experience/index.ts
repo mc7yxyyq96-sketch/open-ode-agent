@@ -45,7 +45,20 @@ export const EXPERIENCE_STAGE_LIMIT = 3
 /** words-in-common ratio above which two lessons count as the same one */
 export const EXPERIENCE_SIMILAR = 0.7
 
-export type ExperienceKind = 'rule' | 'skill'
+/**
+ * rule = one instruction; skill = a small procedure saved as SKILL.md; role = guidance for one sub-agent role
+ * (`target` = the role name), passed along when the agent delegates to it; tool-note = how to use one tool well
+ * here (`target` = the tool name).
+ */
+export type ExperienceKind = 'rule' | 'skill' | 'role' | 'tool-note'
+export const EXPERIENCE_KINDS: readonly ExperienceKind[] = ['rule', 'skill', 'role', 'tool-note']
+export const isExperienceKind = (k: unknown): k is ExperienceKind => (EXPERIENCE_KINDS as readonly unknown[]).includes(k)
+/** kinds that go into the system prompt as text (skills are SKILL.md files instead) */
+export const PROMPT_KINDS: readonly ExperienceKind[] = ['rule', 'role', 'tool-note']
+export const EXPERIENCE_ROLE_MAX = 1200
+export const EXPERIENCE_TOOL_NOTE_MAX = 600
+/** a role or tool name: letters, digits, `_ . : -`, at most 64 */
+export const EXPERIENCE_TARGET_RE = /^[A-Za-z][\w.:-]{0,63}$/
 export type ExperienceScope = 'user' | 'project'
 export type ExperienceStatus = 'candidate' | 'active' | 'retired'
 export type ExperienceAction = 'proposed' | 'evidence' | 'promoted' | 'edited' | 'retired' | 'reactivated' | 'rolled-back' | 'restored' | 'imported'
@@ -55,6 +68,8 @@ export interface ExperienceEvidence {
   at: string
   /** what the run was about (the agent's one-line note), optional */
   note?: string
+  /** this evidence came from a `/refine` review the user asked for */
+  via?: 'refine'
 }
 
 export interface ExperienceSnapshot {
@@ -98,6 +113,10 @@ export interface ExperienceItem {
   text: string
   /** skill name (kebab-case) for kind "skill" */
   skillName?: string
+  /** role name (kind "role") or tool name (kind "tool-note") */
+  target?: string
+  /** where the proposal came from: the agent during a turn (default) or a `/refine` review the user asked for */
+  origin?: 'agent' | 'refine'
   scope: ExperienceScope
   /** absolute folder for project lessons */
   project?: string
@@ -183,7 +202,7 @@ export const experienceRuns = runs
 export const experienceReady = (i: ExperienceItem) => i.status === 'candidate' && (runs(i) >= EXPERIENCE_MIN_RUNS || (i.imported?.runs ?? 0) >= EXPERIENCE_MIN_RUNS)
 
 function isItem(x: any): x is ExperienceItem {
-  return !!x && typeof x === 'object' && typeof x.id === 'string' && (x.kind === 'rule' || x.kind === 'skill') && typeof x.title === 'string' && typeof x.text === 'string' && (x.scope === 'user' || x.scope === 'project') && ['candidate', 'active', 'retired'].includes(x.status) && Array.isArray(x.evidence)
+  return !!x && typeof x === 'object' && typeof x.id === 'string' && isExperienceKind(x.kind) && typeof x.title === 'string' && typeof x.text === 'string' && (x.scope === 'user' || x.scope === 'project') && ['candidate', 'active', 'retired'].includes(x.status) && Array.isArray(x.evidence)
 }
 
 export function loadExperience(home = os.homedir()): ExperienceData {
@@ -236,8 +255,12 @@ export interface ExperienceProposal {
   text: string
   /** kind "skill": kebab-case name (made from the title when missing) */
   skillName?: string
+  /** kind "role": the sub-agent role; kind "tool-note": the tool */
+  target?: string
   scope?: ExperienceScope
   note?: string
+  /** set by `/refine` (shown on the candidate card) */
+  origin?: 'agent' | 'refine'
 }
 
 const kebab = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48)
@@ -261,13 +284,13 @@ export function experienceSkillName(title: string, skillName?: string): string {
 }
 
 /** Check a proposal; throws ExperienceError. */
-export function validateProposal(p: ExperienceProposal): Required<Pick<ExperienceProposal, 'kind' | 'title' | 'text' | 'scope'>> & { skillName?: string; note?: string } {
-  if (p.kind !== 'rule' && p.kind !== 'skill') throw new ExperienceError('kind must be "rule" or "skill"', 'bad-input')
+export function validateProposal(p: ExperienceProposal): Required<Pick<ExperienceProposal, 'kind' | 'title' | 'text' | 'scope'>> & { skillName?: string; target?: string; note?: string } {
+  if (!isExperienceKind(p.kind)) throw new ExperienceError('kind must be "rule", "skill", "role" or "tool-note"', 'bad-input')
   const title = clean(String(p.title ?? '')).replace(/\s+/g, ' ')
   const text = clean(String(p.text ?? ''))
   if (!title || !text) throw new ExperienceError('A lesson needs a title and text.', 'empty')
   if (title.length > EXPERIENCE_TITLE_MAX) throw new ExperienceError(`The title can be at most ${EXPERIENCE_TITLE_MAX} characters.`, 'too-long')
-  const max = p.kind === 'rule' ? EXPERIENCE_RULE_MAX : EXPERIENCE_SKILL_MAX
+  const max = p.kind === 'rule' ? EXPERIENCE_RULE_MAX : p.kind === 'role' ? EXPERIENCE_ROLE_MAX : p.kind === 'tool-note' ? EXPERIENCE_TOOL_NOTE_MAX : EXPERIENCE_SKILL_MAX
   if (text.length > max) throw new ExperienceError(`A ${p.kind} can be at most ${max} characters (this one has ${text.length}).`, 'too-long')
   const secret = memorySecretReason(`${title}\n${text}`)
   if (secret) throw new ExperienceError(`Not kept: ${secret}. Experience never stores secrets.`, 'secret')
@@ -277,8 +300,14 @@ export function validateProposal(p: ExperienceProposal): Required<Pick<Experienc
   if (p.kind === 'skill') {
     skillName = experienceSkillName(title, p.skillName ? String(p.skillName) : undefined)
   }
+  let target: string | undefined
+  if (p.kind === 'role' || p.kind === 'tool-note') {
+    target = String(p.target ?? '').trim()
+    if (!target) throw new ExperienceError(`A ${p.kind} lesson needs a target (${p.kind === 'role' ? 'the sub-agent role' : 'the tool name'}).`, 'empty')
+    if (!EXPERIENCE_TARGET_RE.test(target)) throw new ExperienceError('target must be a role or tool name (letters, digits, _ . : -; at most 64).', 'bad-input')
+  }
   const note = p.note ? clean(String(p.note)).replace(/\s+/g, ' ').slice(0, 200) : undefined
-  return { kind: p.kind, title, text, scope, ...(skillName ? { skillName } : {}), ...(note ? { note } : {}) }
+  return { kind: p.kind, title, text, scope, ...(skillName ? { skillName } : {}), ...(target ? { target } : {}), ...(note ? { note } : {}) }
 }
 
 /** The tombstone that blocks this lesson, if the user deleted a similar one before. */
@@ -317,7 +346,7 @@ export function recordSuccessfulRun(home: string, run: { sessionId: string; cwd:
     let best: ExperienceItem | undefined
     let bestScore = 0
     for (const i of d.items) {
-      if (i.kind !== p.kind || !sameWhere(i, where)) continue
+      if (i.kind !== p.kind || !sameWhere(i, where) || (i.target ?? '') !== (p.target ?? '')) continue
       if (p.kind === 'skill' && i.skillName === p.skillName) {
         best = i
         bestScore = 1
@@ -329,7 +358,8 @@ export function recordSuccessfulRun(home: string, run: { sessionId: string; cwd:
         bestScore = s
       }
     }
-    const ev: ExperienceEvidence = { sessionId: run.sessionId, at, ...(p.note ? { note: p.note } : {}) }
+    const origin = raw.origin === 'refine' ? ('refine' as const) : undefined
+    const ev: ExperienceEvidence = { sessionId: run.sessionId, at, ...(p.note ? { note: p.note } : {}), ...(origin ? { via: origin } : {}) }
     if (best && bestScore >= EXPERIENCE_SIMILAR) {
       const repeat = best.evidence.some((e) => e.sessionId === run.sessionId)
       if (!repeat) {
@@ -348,6 +378,8 @@ export function recordSuccessfulRun(home: string, run: { sessionId: string; cwd:
       title: p.title,
       text: p.text,
       ...(p.skillName ? { skillName: p.skillName } : {}),
+      ...(p.target ? { target: p.target } : {}),
+      ...(origin ? { origin } : {}),
       ...where,
       status: 'candidate',
       evidence: [ev],
@@ -475,7 +507,7 @@ export function editExperience(home: string, id: string, patch: { title?: string
     home,
     id,
     (i, _d, at) => {
-      const p = validateProposal({ kind: i.kind, title: patch.title ?? i.title, text: patch.text ?? i.text, scope: i.scope, ...(i.skillName ? { skillName: i.skillName } : {}) })
+      const p = validateProposal({ kind: i.kind, title: patch.title ?? i.title, text: patch.text ?? i.text, scope: i.scope, ...(i.skillName ? { skillName: i.skillName } : {}), ...(i.target ? { target: i.target } : {}) })
       if (p.title === i.title && p.text === i.text) return i
       const prev = snap(i)
       i.title = p.title
@@ -598,12 +630,49 @@ export function forgetTombstone(home: string, id: string): boolean {
   return true
 }
 
-/** Active rules for a prompt in `cwd` (most-proven first, capped). Skills are not listed: they are SKILL.md files. */
-export function activeRulesFor(home: string, cwd: string): ExperienceItem[] {
+/**
+ * Words for relevance ranking: Latin / digit words (lower case, stop words dropped) plus CJK character bigrams
+ * (Chinese and Japanese have no spaces, so "运行单元测试" → 运行 行单 单元 元测 测试).
+ */
+export function relevanceTokens(s: string): Set<string> {
+  const out = new Set<string>()
+  const text = s.toLowerCase().normalize('NFKC')
+  for (const w of text.split(/[^\p{L}\p{N}_./-]+/u)) {
+    if (!w) continue
+    const cjk = w.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu)
+    const latin = w.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu, ' ').split(/\s+/)
+    for (const l of latin) if (l && l.length > 1 && !STOP.has(l)) out.add(l)
+    for (const run of cjk ?? []) {
+      if (run.length === 1) out.add(run)
+      for (let k = 0; k + 1 < run.length; k++) out.add(run.slice(k, k + 2))
+    }
+  }
+  return out
+}
+
+/** how well a lesson fits `query` (0 = no words in common); its target (role / tool name) counts double */
+export function experienceRelevance(i: Pick<ExperienceItem, 'title' | 'text' | 'target'>, query: Set<string>): number {
+  if (!query.size) return 0
+  const mine = relevanceTokens(`${i.title} ${i.text}`)
+  let hits = 0
+  for (const w of mine) if (query.has(w)) hits++
+  if (i.target && query.has(i.target.toLowerCase())) hits += 2
+  return mine.size ? hits / Math.sqrt(mine.size) : 0
+}
+
+/**
+ * Active prompt lessons (rules, sub-agent role notes, tool notes) for `cwd`, capped. With a `query` (the chat's
+ * title and latest messages) the most relevant come first; ties and an empty query fall back to most-proven,
+ * then newest. Skills are not listed: they are SKILL.md files.
+ */
+export function activeRulesFor(home: string, cwd: string, o: { query?: string; limit?: number } = {}): ExperienceItem[] {
+  const q = relevanceTokens(o.query ?? '')
   return experienceFor(home, cwd)
-    .filter((i) => i.status === 'active' && i.kind === 'rule')
-    .sort((a, b) => runs(b) - runs(a) || (b.promotedAt ?? '').localeCompare(a.promotedAt ?? ''))
-    .slice(0, EXPERIENCE_PROMPT_LIMIT)
+    .filter((i) => i.status === 'active' && PROMPT_KINDS.includes(i.kind))
+    .map((i) => ({ i, r: experienceRelevance(i, q) }))
+    .sort((a, b) => b.r - a.r || runs(b.i) - runs(a.i) || (b.i.promotedAt ?? '').localeCompare(a.i.promotedAt ?? ''))
+    .slice(0, o.limit ?? EXPERIENCE_PROMPT_LIMIT)
+    .map((x) => x.i)
 }
 
 /** Attribution: these experiences were put in this session's prompt. */
@@ -621,12 +690,27 @@ export function noteExperienceUse(home: string, ids: string[], sessionId: string
   if (changed) save(home, d)
 }
 
-/** The `<experience>` block for the system prompt ('' when there is nothing to say). */
-export function experiencePrompt(rules: ExperienceItem[], o: { tool: boolean; retired?: Array<ExperienceItem & { why: ExperienceRetiredWhy }> }): string {
+/**
+ * The `<experience>` block for the system prompt ('' when there is nothing to say). `tools` (names of the tools this
+ * session has) drops tool notes for tools it doesn't have.
+ */
+export function experiencePrompt(rules: ExperienceItem[], o: { tool: boolean; retired?: Array<ExperienceItem & { why: ExperienceRetiredWhy }>; tools?: string[] }): string {
   const lines: string[] = []
-  if (rules.length) {
+  const line = (r: ExperienceItem) => `- [${r.id}] ${r.title}: ${r.text.replace(/\n+/g, ' ')} (${runs(r)} runs${r.scope === 'project' ? ', this project' : ''})`
+  const plain = rules.filter((r) => r.kind === 'rule')
+  const roles = rules.filter((r) => r.kind === 'role' && r.target)
+  const notes = rules.filter((r) => r.kind === 'tool-note' && r.target && (!o.tools || o.tools.includes(r.target)))
+  if (plain.length || roles.length || notes.length) {
     lines.push('Lessons learned from your earlier successful runs, each approved by the user. Follow them when they apply; if one shaped what you did, mention its id (e.g. "per exp_1a2b3c4d"). Tell the user if one looks wrong or out of date.')
-    for (const r of rules) lines.push(`- [${r.id}] ${r.title}: ${r.text.replace(/\n+/g, ' ')} (${runs(r)} runs${r.scope === 'project' ? ', this project' : ''})`)
+    for (const r of plain) lines.push(line(r))
+  }
+  if (roles.length) {
+    lines.push('Sub-agent role notes: when you delegate to one of these roles, include its note in the brief.')
+    for (const r of roles) lines.push(`- (${r.target}) ${line(r).slice(2)}`)
+  }
+  if (notes.length) {
+    lines.push('Tool notes: how to use these tools well here.')
+    for (const r of notes) lines.push(`- (${r.target}) ${line(r).slice(2)}`)
   }
   const retired = retiredExperiencePrompt(o.retired ?? [])
   if (retired) lines.push(`${lines.length ? '\n' : ''}${retired}`)
@@ -642,23 +726,24 @@ export interface ExperienceStage {
 }
 
 /** `ProposeExperience`: stage one lesson for this turn; it becomes evidence only if the turn ends successfully. */
-export function createProposeExperienceTool(o: { stage: ExperienceStage; home: string; cwd: string }): AgentTool<{ kind: ExperienceKind; title: string; text: string; skill_name?: string; scope?: ExperienceScope; note?: string }> {
+export function createProposeExperienceTool(o: { stage: ExperienceStage; home: string; cwd: string }): AgentTool<{ kind: ExperienceKind; title: string; text: string; skill_name?: string; target?: string; scope?: ExperienceScope; note?: string }> {
   return defineTool({
     name: PROPOSE_EXPERIENCE_TOOL,
     kind: 'read',
-    description: `Propose a reusable lesson learned in this run, for future sessions. kind "rule" = one short instruction (max ${EXPERIENCE_RULE_MAX} chars, e.g. "Run the unit tests with pnpm test -- --run; plain pnpm test starts watch mode"); kind "skill" = a small procedure with numbered steps (max ${EXPERIENCE_SKILL_MAX} chars) saved as a skill. scope "project" (default) = this folder only, "user" = every project. It counts only if this run ends successfully, and it is used only after it held in ${EXPERIENCE_MIN_RUNS}+ separate successful sessions AND the user approved it. Never include secrets or personal data.`,
+    description: `Propose a reusable lesson learned in this run, for future sessions. kind "rule" = one short instruction (max ${EXPERIENCE_RULE_MAX} chars, e.g. "Run the unit tests with pnpm test -- --run; plain pnpm test starts watch mode"); kind "skill" = a small procedure with numbered steps (max ${EXPERIENCE_SKILL_MAX} chars) saved as a skill; kind "role" = guidance for one sub-agent role (target = the role name, max ${EXPERIENCE_ROLE_MAX} chars); kind "tool-note" = how to use one tool well here (target = the tool name, max ${EXPERIENCE_TOOL_NOTE_MAX} chars). scope "project" (default) = this folder only, "user" = every project. It counts only if this run ends successfully, and it is used only after it held in ${EXPERIENCE_MIN_RUNS}+ separate successful sessions AND the user approved it. Never include secrets or personal data.`,
     inputSchema: z.object({
-      kind: z.enum(['rule', 'skill']),
+      kind: z.enum(['rule', 'skill', 'role', 'tool-note']),
       title: z.string().describe('Short name, e.g. "Unit tests need --run"'),
       text: z.string().describe('The rule, or the skill steps'),
       skill_name: z.string().optional().describe('kebab-case name for a skill (default: from the title)'),
+      target: z.string().optional().describe('kind "role": the sub-agent role name; kind "tool-note": the tool name'),
       scope: z.enum(['user', 'project']).optional(),
       note: z.string().optional().describe('One line on what this run was, as evidence'),
     }),
     subject: () => ({ tool: PROPOSE_EXPERIENCE_TOOL, kind: 'read', paths: [] }),
     async execute(i) {
       try {
-        const p = validateProposal({ kind: i.kind, title: i.title, text: i.text, ...(i.skill_name ? { skillName: i.skill_name } : {}), scope: i.scope ?? 'project', ...(i.note ? { note: i.note } : {}) })
+        const p = validateProposal({ kind: i.kind, title: i.title, text: i.text, ...(i.skill_name ? { skillName: i.skill_name } : {}), ...(i.target ? { target: i.target } : {}), scope: i.scope ?? 'project', ...(i.note ? { note: i.note } : {}) })
         const d = loadExperience(o.home)
         const where = { scope: p.scope, ...(p.scope === 'project' ? { project: path.resolve(o.cwd) } : {}) }
         const grave = tombstoneFor(d, { ...p, ...where })
@@ -670,7 +755,7 @@ export function createProposeExperienceTool(o: { stage: ExperienceStage; home: s
         if (o.stage.proposals.length >= EXPERIENCE_STAGE_LIMIT) return { output: `At most ${EXPERIENCE_STAGE_LIMIT} lessons per turn; keep the most useful ones.`, isError: true }
         const sig = experienceSignature(p.kind, p.title, p.text)
         const same = experienceFor(o.home, o.cwd, d).find((x) => x.kind === p.kind && sameWhere(x, where) && similarity(sigOf(x), sig) >= EXPERIENCE_SIMILAR)
-        o.stage.proposals.push({ kind: p.kind, title: p.title, text: p.text, scope: p.scope, ...(p.skillName ? { skillName: p.skillName } : {}), ...(p.note ? { note: p.note } : {}) })
+        o.stage.proposals.push({ kind: p.kind, title: p.title, text: p.text, scope: p.scope, ...(p.skillName ? { skillName: p.skillName } : {}), ...(p.target ? { target: p.target } : {}), ...(p.note ? { note: p.note } : {}) })
         const why = same?.status === 'retired' ? experienceRetiredWhy(same) : undefined
         const tail = same
           ? same.status === 'retired'

@@ -114,11 +114,15 @@ export interface MemoryResponse {
 /** one lesson in the experience store (`runs` = distinct successful sessions; `active` = applies in the asked-about folder) */
 export interface ExperienceEntry {
   id: string
-  kind: 'rule' | 'skill'
+  kind: 'rule' | 'skill' | 'role' | 'tool-note'
   title: string
   text: string
   skillName?: string
   skillFile?: string
+  /** role name (kind "role") or tool name (kind "tool-note") */
+  target?: string
+  /** 'refine' = proposed by a /refine review the user asked for */
+  origin?: 'agent' | 'refine'
   scope: 'user' | 'project'
   project?: string
   status: 'candidate' | 'active' | 'retired'
@@ -171,7 +175,7 @@ export interface ExperienceImportResponse {
 /** a deleted lesson (its tombstone keeps it from being proposed again) */
 export interface ExperienceTombstoneEntry {
   id: string
-  kind: 'rule' | 'skill'
+  kind: 'rule' | 'skill' | 'role' | 'tool-note'
   title: string
   scope: 'user' | 'project'
   project?: string

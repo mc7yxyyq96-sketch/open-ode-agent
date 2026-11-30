@@ -25,7 +25,8 @@ const stampOf = (file: string) => {
   }
 }
 const memoryKey = (items: MemoryItem[]) => items.map((m) => `${m.id}:${m.updatedAt ?? m.createdAt}`).join('|')
-const expKey = (items: ExperienceItem[]) => items.map((m) => `${m.id}:${m.updatedAt}`).join('|')
+// order-free: relevance ranking may reorder the same lessons without making the prompt stale
+const expKey = (items: ExperienceItem[]) => items.map((m) => `${m.id}:${m.updatedAt}`).sort().join('|')
 
 export interface LearnDeps {
   o: SessionOptions
@@ -69,7 +70,18 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
   const profileText = () => (memoryOn ? readProfile(memHome).text : '')
   let profileShown = ''
   const memoryItems = () => (memoryOn ? memoriesFor(memHome, memProject, memSpace) : [])
-  const experienceRules = () => (experienceOn ? activeRulesFor(memHome, memProject) : [])
+  /** what lessons are ranked against: the chat's title and its latest user messages */
+  const relevanceQuery = () => {
+    try {
+      const s = store.get(id)
+      const users = (s?.messages ?? []).filter((m) => m.role === 'user').slice(-3)
+      const text = users.map((m) => (typeof m.content === 'string' ? m.content : m.content.map((p: any) => (p.type === 'text' ? p.text : '')).join(' '))).join('\n')
+      return `${s?.meta.title ?? ''}\n${text}`.slice(-4000)
+    } catch {
+      return ''
+    }
+  }
+  const experienceRules = () => (experienceOn ? activeRulesFor(memHome, memProject, { query: relevanceQuery() }) : [])
   let expShown = ''
   // retired rules with a reason are named in the prompt so the agent doesn't bring them back
   const experienceRetired = () => (experienceOn ? retiredRulesFor(memHome, memProject) : [])

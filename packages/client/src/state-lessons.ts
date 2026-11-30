@@ -1,7 +1,7 @@
 // memory / lesson notice rows of the chat state (moved verbatim from state.ts; state.ts re-exports them)
 export type MemorySuggestedItem = { id: string; text: string; scope: 'user' | 'project'; kind: 'preference' | 'fact'; confidence: number; seen: number; created: boolean }
 /** a lesson retired automatically because chats that used it kept getting stuck */
-export type ExperienceRetiredItem = { id: string; kind: 'rule' | 'skill'; title: string; failed: number; ok: number; reason: string }
+export type ExperienceRetiredItem = { id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; failed: number; ok: number; reason: string }
 /** a lesson that changed while a turn worked; the next step follows the new set */
 export type ExperienceRefreshedItem = { id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }
 /** a saved memory that changed while a turn worked; the next step uses the new set */
@@ -26,4 +26,4 @@ export type SavedLessonNotice =
   | { index: number; type: 'memory'; items: MemoryRefreshedItem[] }
   /** memory / lessons switched for the chat while it worked */
   | { index: number; type: 'switched'; memory: boolean; experience: boolean; changed: Array<'memory' | 'experience'>; memories: number; lessons: number }
-export type ExperienceRecordedItem = { id: string; kind: 'rule' | 'skill'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }
+export type ExperienceRecordedItem = { id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }

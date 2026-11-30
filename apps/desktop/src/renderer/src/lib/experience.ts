@@ -84,7 +84,7 @@ export function undoHint(e: Pick<ExperienceEntry, 'canUndo' | 'history'>): strin
 export interface RecordedLine {
   id: string
   title: string
-  kind: 'rule' | 'skill'
+  kind: 'rule' | 'skill' | 'role' | 'tool-note'
   tone: 'new' | 'more' | 'ready' | 'active' | 'approved' | 'gone'
   label: string
   canApprove: boolean
@@ -402,7 +402,7 @@ export function tombstoneWhy(tb: Pick<ExperienceTombstoneEntry, 'kind' | 'reason
 }
 
 /** the note after saving a deleted lesson's reason */
-export function tombstoneReasonNote(kind: 'rule' | 'skill', reason: string | undefined): string {
+export function tombstoneReasonNote(kind: 'rule' | 'skill' | 'role' | 'tool-note', reason: string | undefined): string {
   if (!reason) return kind === 'rule' ? t('Reason removed. The agent no longer gets told about it.') : t('Reason removed.')
   return kind === 'rule' ? t('Reason saved. The agent is told why.') : t('Reason saved.')
 }

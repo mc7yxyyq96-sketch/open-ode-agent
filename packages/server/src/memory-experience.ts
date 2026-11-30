@@ -58,6 +58,8 @@ export function memoryExperienceRoutes(app: Hono, d: { home: string; memoryChang
       text: i.text,
       ...(i.skillName ? { skillName: i.skillName } : {}),
       ...(i.skillFile ? { skillFile: i.skillFile } : {}),
+      ...(i.target ? { target: i.target } : {}),
+      ...(i.origin ? { origin: i.origin } : {}),
       scope: i.scope,
       ...(i.project ? { project: i.project } : {}),
       status: i.status,

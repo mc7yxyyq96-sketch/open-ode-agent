@@ -7,7 +7,7 @@ export type ProposeState = 'new' | 'candidate' | 'active' | 'retired' | 'deleted
 
 export interface ProposeView {
   state: ProposeState
-  kind?: 'rule' | 'skill'
+  kind?: 'rule' | 'skill' | 'role' | 'tool-note'
   scope?: 'project' | 'user'
   /** the lesson it matched (candidate / active / retired / deleted) */
   id?: string
@@ -31,9 +31,9 @@ export function parseProposeOutput(out: string | undefined): ProposeView | undef
     else if (del[2] !== undefined) Object.assign(v, { reason: del[2], reasonBy: 'agent' })
     return v
   }
-  const m = /^Staged: (rule|skill) "[\s\S]*?" \((this project|all projects)\)\.([\s\S]*)$/.exec(out.trim())
+  const m = /^Staged: (rule|skill|role|tool-note) "[\s\S]*?" \((this project|all projects)\)\.([\s\S]*)$/.exec(out.trim())
   if (!m) return
-  const base = { kind: m[1] as 'rule' | 'skill', scope: m[2] === 'this project' ? 'project' : 'user' } as const
+  const base = { kind: m[1] as 'rule' | 'skill' | 'role' | 'tool-note', scope: m[2] === 'this project' ? 'project' : 'user' } as const
   const tail = m[3]!
   const ret = /^ It matches retired lesson (exp_[\w-]+)(?: \((?:the user retired it: "([\s\S]*?)"|([\s\S]*?))\))?\. It stays retired/.exec(tail)
   if (ret) {
@@ -128,7 +128,7 @@ const PROPOSE_ERRORS: ErrRule[] = [
   [/^At most (\d+) lessons per turn; keep the most useful ones\.$/, (m) => t('Only {n} lessons can be suggested per turn; this one was left out.', { n: m[1]! })],
   // before an all-Chinese skill title failed with this (saved chats still have it)
   [/^A skill needs a name made of letters or digits\.$/, () => t('The skill had no name in Latin letters or digits (newer versions name it for you).')],
-  [/^(?:kind must be "rule" or "skill"|scope must be "user" or "project")$/, () => t('The suggestion was malformed.')],
+  [/^(?:kind must be "rule"(?: or "skill"|, "skill", "role" or "tool-note")|scope must be "user" or "project"|target must be a role or tool name.*|A (?:role|tool-note) lesson needs a target.*)$/, () => t('The suggestion was malformed.')],
 ]
 const STORE_ERRORS: ErrRule[] = [
   [/^A skill named "([^"]+)" already exists \(([\s\S]+)\); rename this one first\.$/, (m) => t('A skill named “{name}” already exists ({path}); rename this one first.', { name: m[1]!, path: m[2]! })],

@@ -23,6 +23,7 @@ import {
   ExperienceError,
   experienceFor,
   experienceRuns,
+  isExperienceKind,
   loadExperience,
   promoteExperience,
   saveExperienceData,
@@ -44,6 +45,8 @@ export interface ExperienceExportLesson {
   title: string
   text: string
   skillName?: string
+  /** role / tool name for kinds "role" and "tool-note" */
+  target?: string
   scope: ExperienceScope
   /** absolute folder of a project lesson on the computer it came from */
   project?: string
@@ -84,6 +87,7 @@ export function exportExperience(home: string, o: ExperienceExportOptions = {}):
       title: i.title,
       text: i.text,
       ...(i.skillName ? { skillName: i.skillName } : {}),
+      ...(i.target ? { target: i.target } : {}),
       scope: i.scope,
       ...(i.scope === 'project' && i.project ? { project: i.project } : {}),
       status: i.status,
@@ -151,6 +155,7 @@ interface RawLesson {
   title?: unknown
   text?: unknown
   skillName?: unknown
+  target?: unknown
   scope?: unknown
   project?: unknown
   status?: unknown
@@ -211,11 +216,11 @@ export function importExperience(home: string, input: string | unknown, o: Exper
     const pos = k + 1
     const title = typeof l.title === 'string' ? l.title : ''
     const skip = (code: ExperienceImportSkip['code'], reason: string, id?: string) => skipped.push({ title: title.trim().slice(0, 100) || `#${pos}`, at: pos, code, reason, ...(id ? { id } : {}) })
-    if (typeof l.text !== 'string' || (l.kind !== undefined && l.kind !== 'rule' && l.kind !== 'skill') || (l.scope !== undefined && l.scope !== 'user' && l.scope !== 'project'))
-      return skip('bad-entry', 'Not a lesson (needs a title and text; kind "rule" or "skill"; scope "user" or "project").')
+    if (typeof l.text !== 'string' || (l.kind !== undefined && !isExperienceKind(l.kind)) || (l.scope !== undefined && l.scope !== 'user' && l.scope !== 'project'))
+      return skip('bad-entry', 'Not a lesson (needs a title and text; kind "rule", "skill", "role" or "tool-note"; scope "user" or "project").')
     let p: ReturnType<typeof validateProposal>
     try {
-      p = validateProposal({ kind: (l.kind as ExperienceKind) ?? 'rule', title, text: l.text, ...(typeof l.skillName === 'string' ? { skillName: l.skillName } : {}), scope: (l.scope as ExperienceScope) ?? 'project' })
+      p = validateProposal({ kind: (l.kind as ExperienceKind) ?? 'rule', title, text: l.text, ...(typeof l.skillName === 'string' ? { skillName: l.skillName } : {}), ...(typeof l.target === 'string' ? { target: l.target } : {}), scope: (l.scope as ExperienceScope) ?? 'project' })
     } catch (e) {
       const code = e instanceof ExperienceError && (e.code === 'empty' || e.code === 'too-long' || e.code === 'secret') ? e.code : 'bad-entry'
       return skip(code, (e as Error).message)
@@ -247,6 +252,7 @@ export function importExperience(home: string, input: string | unknown, o: Exper
       title: p.title,
       text: p.text,
       ...(p.skillName ? { skillName: p.skillName } : {}),
+      ...(p.target ? { target: p.target } : {}),
       ...where,
       status: 'candidate',
       evidence: [],

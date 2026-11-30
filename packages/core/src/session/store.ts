@@ -140,7 +140,7 @@ export function notRememberedBefore(list: readonly NotRememberedEntry[] | undefi
 export interface LessonsRecordedEntry {
   index: number
   at: string
-  items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }>
+  items: Array<{ id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; status: 'candidate' | 'active' | 'retired'; runs: number; ready: boolean; created: boolean }>
 }
 
 /** at most this many turns' lesson chips are kept per chat (the oldest are dropped) */
@@ -158,7 +158,7 @@ export function lessonsRecordedUpTo(list: readonly LessonsRecordedEntry[] | unde
 
 /** a saved lesson row other than "this chat taught" (same fields as the `experience.retired` / `experience.refreshed` events) */
 export type LessonNoticeEntry =
-  | { index: number; at: string; type: 'retired'; items: Array<{ id: string; kind: 'rule' | 'skill'; title: string; failed: number; ok: number; reason: string }> }
+  | { index: number; at: string; type: 'retired'; items: Array<{ id: string; kind: 'rule' | 'skill' | 'role' | 'tool-note'; title: string; failed: number; ok: number; reason: string }> }
   | { index: number; at: string; type: 'refreshed'; items: Array<{ id: string; title: string; change: 'retired' | 'deleted' | 'edited' | 'approved' | 'removed' }> }
   /** saved memories changed while it worked (the `memory.refreshed` event's items) */
   | { index: number; at: string; type: 'memory'; items: Array<{ id: string; text: string; scope: 'user' | 'project'; change: 'added' | 'edited' | 'forgotten' | 'removed' }> }
