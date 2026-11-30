@@ -33,6 +33,7 @@ export const LanguageServersPage = lazyPage(() => import('./LanguageServers'), '
 export const ReviewDialog = lazyPage(() => import('./Review'), 'ReviewDialog')
 // the Git side panel loads when the panel is first opened
 export const SecuritySettingsPage = lazyPage(() => import('./SecuritySettings'), 'SecuritySettingsPage')
+export const SelfImprovePage = lazyPage(() => import('./SelfImprove'), 'SelfImprovePage')
 export const GitPanel = lazyPage(() => import('./Git'), 'GitPanel')
 export const RewindDialog = lazyPage(() => import('./Rewind'), 'RewindDialog')
 

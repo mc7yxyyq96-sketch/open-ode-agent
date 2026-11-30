@@ -66,7 +66,7 @@ import {
   Webhook,
   ShieldAlert,
 } from 'lucide-react'
-import { BookmarkPlus } from 'lucide-react'
+import { BookmarkPlus, FlaskConical } from 'lucide-react'
 import { LOCALE_NAME, LOCALES, t, type LangPref } from '../i18n'
 import { serverError } from '../lib/core-text'
 import { readyCount } from '../lib/experience'
@@ -104,6 +104,7 @@ export type AppOverlay =
   | { kind: 'goToFile' }
   | { kind: 'about'; licenses?: boolean }
   | { kind: 'feedback'; from?: 'about' }
+  | { kind: 'selfImprove'; tab?: 'optimize' | 'evolve' | 'evalsets'; target?: string }
 
 // Intentionally structural: App passes a bag; keeping every field optional-typed would fight the extract.
 export type AppCommandsDeps = {
@@ -334,6 +335,7 @@ function buildAppCommandsImpl(d: any): Command[] {
       : []),
     { id: 'about', group: 'Actions', label: 'About Open Ode Agent', hint: config?.version ? `v${config.version}` : undefined, keywords: 'about version release changelog electron privacy data key', icon: <Info size={15} />, run: () => setOverlay({ kind: 'about' }) },
     { id: 'security', group: 'Actions', label: 'Security & privacy…', hint: 'Intranet mode, outbound allowlist, masking', keywords: 'security privacy enterprise intranet offline allowlist egress network masking redaction 安全 隐私 企业 内网 白名单 出站 脱敏', icon: <ShieldCheck size={15} />, run: () => setOverlay({ kind: 'security' }) },
+    { id: 'selfImprove', group: 'Actions', label: 'Self-improvement…', hint: 'Optimize skills and roles, evolve the harness', keywords: 'optimize optimise gepa evolve evolution harness evaluation eval set benchmark self improve 优化 进化 自我改进 评测 评测集', icon: <FlaskConical size={15} />, run: () => setOverlay({ kind: 'selfImprove' }) },
     { id: 'sandbox', group: 'Actions', label: 'Sandbox', hint: sandboxChip(sandbox)?.label, keywords: 'sandbox bubblewrap bwrap seatbelt isolation network offline read-only workspace write security safety settings', icon: <ShieldCheck size={15} />, run: () => setOverlay({ kind: 'sandbox' }) },
     { id: 'codeIndex', group: 'Actions', label: 'Code index', hint: 'Repo map cache: status, rebuild, clear', keywords: 'code index repo map repomap cache rebuild clear reindex symbols outline tree-sitter workers 代码索引 仓库地图 缓存 重建 清除', icon: <Network size={15} />, run: () => setOverlay({ kind: 'codeIndex' }) },
     { id: 'languageServers', group: 'Actions', label: 'Language servers', hint: 'LSP: installed, running, restart, check edits', keywords: 'lsp language server servers diagnostics auto-diagnostics typescript tsserver pyright gopls rust-analyzer clangd jdtls restart stop 语言服务器 诊断 自动诊断 类型错误 重启', icon: <Braces size={15} />, run: () => setOverlay({ kind: 'languageServers' }) },

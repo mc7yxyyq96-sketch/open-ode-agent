@@ -1,0 +1,21 @@
+/* Settings → Self-improvement (ode optimize, harness evolution); builds on security.css */
+.si-page { width: min(820px, calc(100vw - 48px)); position: relative; }
+.si-tabs { display: flex; gap: 6px; padding: 0 18px 8px; flex-wrap: wrap; }
+.si-form { display: flex; gap: 8px; align-items: center; }
+.si-form .field { flex: 1; min-width: 0; }
+.si-num { width: 96px; }
+.si-run { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.si-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.si-badge { display: inline-flex; align-items: center; font-size: 11px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); margin-left: 6px; font-weight: normal; }
+.si-badge.st-running { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.si-badge.st-done, .si-badge.st-stopped { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+.si-badge.st-applied { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+.si-badge.st-failed { color: var(--danger, var(--warn)); }
+.si-history { display: flex; flex-direction: column; gap: 4px; }
+.si-hist-row { display: flex; gap: 8px; align-items: baseline; }
+.si-hist-row .grow { flex: 1; min-width: 0; }
+.si-dialog-back { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--overlay); border-radius: inherit; }
+.si-dialog { width: min(460px, 90%); padding: 16px 18px; border-radius: var(--r-lg, 10px); border: 1px solid var(--border); background: var(--surface-1); box-shadow: var(--shadow-lg, 0 10px 30px rgb(0 0 0 / 0.3)); display: flex; flex-direction: column; gap: 8px; }
+.si-dialog h3 { margin: 0; font-size: 14px; }
+.si-dialog ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.si-dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }

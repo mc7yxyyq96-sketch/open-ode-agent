@@ -10,7 +10,7 @@ import { type ToolItem } from './lib/group'
 import { localizeCommands } from './lib/command-names'
 import { builtinCommands, parseSlash, skillPrompt, type PathEntry, type SlashCommand } from './lib/picker'
 // pages and dialogs load on first use (not parsed before the first paint)
-import { ConnectionsPage, ExtensionsPage, GitPanel, ReviewDialog, RoleModelsPage, SandboxPage, CodeIndexPage, LanguageServersPage, SecuritySettingsPage, UsageDialog } from './ui/LazyPages'
+import { ConnectionsPage, ExtensionsPage, GitPanel, ReviewDialog, RoleModelsPage, SandboxPage, CodeIndexPage, LanguageServersPage, SecuritySettingsPage, SelfImprovePage, UsageDialog } from './ui/LazyPages'
 import { SideChatPanel } from './ui/SideChat'
 import { sideCount, sideDelta, sideDone, sideFail, sideHistory, sideStart, sideToComposer, type SideMsg } from './lib/side-chat'
 import { Composer, MODE_HINT, MODE_ICON, MODE_LABEL, type ComposerHandle } from './ui/Composer'
@@ -268,7 +268,7 @@ export function App() {
   const [gitDraftKey, setGitDraftKey] = useState(0)
   const [wtNewKey, setWtNewKey] = useState(0)
   const [workspace, setWorkspace] = useState<WorkspaceState>()
-  const [overlay, setOverlay] = useState<null | { kind: 'security' } | { kind: 'palette'; q?: string } | { kind: 'keys' } | { kind: 'rewind'; index: number; /** a tool call id */ step?: string } | { kind: 'timeline' } | { kind: 'usage' } | { kind: 'extensions'; cat?: ExtCategory; library?: boolean } | { kind: 'connections' } | { kind: 'roleModels' } | { kind: 'review'; scope: ReviewScope; index?: number; path?: string } | { kind: 'goal'; draft: GoalDraft } | { kind: 'sandbox' } | { kind: 'codeIndex' } | { kind: 'languageServers' } | { kind: 'memory'; tab?: MemoryTab } | { kind: 'goToFile' } | { kind: 'about'; licenses?: boolean } | { kind: 'feedback'; from?: 'about' }>(null)
+  const [overlay, setOverlay] = useState<null | { kind: 'security' } | { kind: 'palette'; q?: string } | { kind: 'keys' } | { kind: 'rewind'; index: number; /** a tool call id */ step?: string } | { kind: 'timeline' } | { kind: 'usage' } | { kind: 'extensions'; cat?: ExtCategory; library?: boolean } | { kind: 'connections' } | { kind: 'roleModels' } | { kind: 'review'; scope: ReviewScope; index?: number; path?: string } | { kind: 'goal'; draft: GoalDraft } | { kind: 'sandbox' } | { kind: 'codeIndex' } | { kind: 'languageServers' } | { kind: 'memory'; tab?: MemoryTab } | { kind: 'goToFile' } | { kind: 'about'; licenses?: boolean } | { kind: 'feedback'; from?: 'about' } | { kind: 'selfImprove'; tab?: 'optimize' | 'evolve' | 'evalsets'; target?: string }>(null)
   // which language the agent replies in; the server learns the interface language from us
   const [reply, setReply] = useState<ReplyLanguageResponse>()
   useEffect(() => {
@@ -681,6 +681,11 @@ export function App() {
   // the /refine review card (one per open chat) and whether a compaction may hint at /refine
   const [refineCard, setRefineCard] = useState<RefineCardState>()
   const refineHint = useRef(false)
+  // /optimize and /evolve are offered unless they are switched off (or the policy locks them off)
+  const [selfImproveOn, setSelfImproveOn] = useState({ optimize: true, evolve: true })
+  useEffect(() => {
+    if (client && !overlay) void Promise.resolve().then(() => client.selfImprove()).then((r) => setSelfImproveOn({ optimize: r.optimize.enabled, evolve: r.evolve.enabled }), () => {})
+  }, [client, overlay])
   const experienceFor = useRef<string | undefined>(undefined)
   experienceFor.current = cwd
   const loadExperience = useCallback(() => {
@@ -1033,6 +1038,8 @@ export function App() {
       const clearSlashDraft = () => textIn === undefined && setDraft('', sid)
       if (slash.kind === 'compact') return clearSlashDraft(), compact(slash.instructions)
       if (slash.kind === 'refine') return clearSlashDraft(), refineChat(slash.note)
+      if (slash.kind === 'optimize') return clearSlashDraft(), setOverlay({ kind: 'selfImprove', tab: 'optimize', ...(slash.target ? { target: slash.target } : {}) })
+      if (slash.kind === 'evolve') return clearSlashDraft(), setOverlay({ kind: 'selfImprove', tab: 'evolve' })
       if (slash.kind === 'mode') return clearSlashDraft(), setMode(slash.value)
       if (slash.kind === 'model') return clearSlashDraft(), setModel(slash.value)
       if (slash.kind === 'think') return clearSlashDraft(), setThinking(slash.value === 'default' ? null : (slash.value as ThinkingLevel))
@@ -1270,12 +1277,14 @@ export function App() {
           : [],
         canCompact: !!detail && !state.busy,
         canRefine: !!detail && !state.busy,
+        canOptimize: selfImproveOn.optimize,
+        canEvolve: selfImproveOn.evolve,
         canNew: !!detail,
         canGoal: !!detail && !state.busy && detail.mode !== 'plan',
       }),
       ...(skills?.list ?? []).map((sk) => ({ name: sk.name, description: sk.description, kind: 'skill' as const, args: '<task>' })),
     ], lang.locale),
-    [config, detail, state.busy, skills, thinkLevels.join(), lang.locale],
+    [config, detail, state.busy, skills, thinkLevels.join(), lang.locale, selfImproveOn],
   )
   const loadFiles = useCallback(
     async (): Promise<PathEntry[]> => {
@@ -2040,6 +2049,7 @@ export function App() {
       {overlay?.kind === 'goal' && client && detail && <GoalDialog initial={overlay.draft} onStart={startGoal} onClose={() => setOverlay(null)} />}
       <RiskSwitchesHost client={client} />
       {overlay?.kind === 'security' && client && <SecuritySettingsPage client={client} onClose={() => setOverlay(null)} />}
+      {overlay?.kind === 'selfImprove' && client && <SelfImprovePage client={client} cwd={detail?.meta.cwd ?? cwd} tab={overlay.tab} target={overlay.target} onClose={() => setOverlay(null)} />}
       {(overlay?.kind === 'rewind' || overlay?.kind === 'timeline') && rewindOverlay(overlay)}
     </div>
     </PastChatOpenContext.Provider>

@@ -13,7 +13,7 @@ import './security.css'
 
 const TONE_ICON: Record<Tone, ReactNode> = { ok: <ShieldCheck size={16} />, warn: <ShieldAlert size={16} />, off: <ShieldOff size={16} /> }
 
-function Switch({ on, disabled, label, onChange, testid }: { on: boolean; disabled?: boolean; label: string; onChange(v: boolean): void; testid?: string }) {
+export function Switch({ on, disabled, label, onChange, testid }: { on: boolean; disabled?: boolean; label: string; onChange(v: boolean): void; testid?: string }) {
   return (
     <label className="xa-switch">
       <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} aria-label={label} data-testid={testid} />
@@ -24,7 +24,7 @@ function Switch({ on, disabled, label, onChange, testid }: { on: boolean; disabl
   )
 }
 
-function Row({ title, sub, locked, children }: { title: string; sub?: string; locked?: boolean; children: ReactNode }) {
+export function Row({ title, sub, locked, children }: { title: string; sub?: string; locked?: boolean; children: ReactNode }) {
   return (
     <div className="sec-row">
       <div className="sec-row-text">

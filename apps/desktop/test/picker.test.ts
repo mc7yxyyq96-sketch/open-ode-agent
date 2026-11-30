@@ -65,9 +65,9 @@ describe('applyPick', () => {
 describe('rankCommands / rankOptions', () => {
   it('lists builtins before skills with an empty query and skips disabled ones', () => {
     const names = rankCommands(cmds, '').map((r) => r.item.name)
-    expect(names).toEqual(['compact', 'mode', 'model', 'new', 'preset', 'stock-report'])
+    expect(names).toEqual(['compact', 'optimize', 'evolve', 'mode', 'model', 'new', 'preset', 'stock-report'])
     const noCompact = builtinCommands({ modes, models: [], canCompact: false, canNew: true })
-    expect(rankCommands(noCompact, '').map((r) => r.item.name)).toEqual(['mode', 'new', 'preset'])
+    expect(rankCommands(noCompact, '').map((r) => r.item.name)).toEqual(['optimize', 'evolve', 'mode', 'new', 'preset'])
   })
   it('fuzzy-matches names with hit positions', () => {
     const r = rankCommands(cmds, 'cmp')

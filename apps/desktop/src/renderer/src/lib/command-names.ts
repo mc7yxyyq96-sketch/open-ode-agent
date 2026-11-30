@@ -20,6 +20,8 @@ export interface CommandName {
 export const BUILTIN_ZH: Record<string, CommandName> = {
   compact: { zh: '压缩', pinyin: ['yasuo', 'ys'] },
   refine: { zh: '复盘', pinyin: ['fupan', 'fp'] },
+  optimize: { zh: '优化', pinyin: ['youhua', 'yh'] },
+  evolve: { zh: '进化', pinyin: ['jinhua', 'jh'] },
   mode: { zh: '模式', pinyin: ['moshi', 'ms'] },
   model: { zh: '模型', pinyin: ['moxing', 'mx'] },
   think: { zh: '思考', pinyin: ['sikao', 'sk'] },
@@ -51,7 +53,7 @@ export const SKILL_ZH: Record<string, CommandName & { en: string }> = {
 }
 
 /** Argument hints shown after the name. */
-export const ARGS_EN = ['[focus]', '<mode>', '<model>', '<level>', '[objective]', '[name]', '<task>'] as const
+export const ARGS_EN = ['[focus]', '[skill:name]', '<mode>', '<model>', '<level>', '[objective]', '[name]', '<task>'] as const
 
 /**
  * The command list in `locale`. English: unchanged. Chinese: built-ins and bundled skills get their

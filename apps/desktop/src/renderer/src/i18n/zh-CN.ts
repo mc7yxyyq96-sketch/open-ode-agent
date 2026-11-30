@@ -5,6 +5,7 @@
 import { ZH_AFFINITY } from './zh-affinity'
 import { ZH_WORKFLOW } from './zh-workflow'
 import { ZH_REFINE } from './zh-refine'
+import { ZH_SELF_IMPROVE } from './zh-selfimprove'
 import { ZH_COMMANDS } from './zh-commands'
 
 export const ZH_CN: Record<string, string> = {
@@ -4897,6 +4898,7 @@ export const ZH_CN: Record<string, string> = {
   ...ZH_AFFINITY,
   ...ZH_WORKFLOW,
   ...ZH_REFINE,
+  ...ZH_SELF_IMPROVE,
   ...ZH_COMMANDS,
   // pruned by literal search but built from a template at runtime
   "Thinking: Off": "思考：关闭",
