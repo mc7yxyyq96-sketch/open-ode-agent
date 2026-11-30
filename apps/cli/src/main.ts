@@ -8,8 +8,9 @@ import { startServer } from '@ode/server'
 import { HELP, parseArgs } from './args'
 import { exitCodeFor, HEADLESS_DENY, headlessAction } from './headless'
 import { policyText } from './policy-text'
+import { evalsetCommand, evolveCommand, optimizeCommand } from './selfimprove-cmd'
 
-export const VERSION = '0.2.0'
+export const VERSION = '0.3.0'
 
 async function boot(port = 0, proxyAutostart = false) {
   const env: NodeJS.ProcessEnv = { ...process.env }
@@ -31,6 +32,15 @@ export async function main(argv: readonly string[]): Promise<number> {
     return 0
   }
   if (c.cmd === 'proxy') return proxyCommand(c)
+  if (c.cmd === 'evalset' || c.cmd === 'optimize' || c.cmd === 'evolve') {
+    const srv = await boot()
+    try {
+      const client = new AgentClient(srv.url, srv.token)
+      return c.cmd === 'evalset' ? await evalsetCommand(client, c) : c.cmd === 'optimize' ? await optimizeCommand(client, c) : await evolveCommand(client, c)
+    } finally {
+      await srv.close()
+    }
+  }
   if (c.cmd === 'serve') {
     const srv = await boot(c.port, true)
     process.stdout.write(`${JSON.stringify({ url: srv.url, token: srv.token })}\n`)
