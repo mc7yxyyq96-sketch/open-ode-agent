@@ -23,6 +23,11 @@ describe('ode arguments', () => {
     expect(parseArgs(['run', '--mode', 'fullAccess', 'x'])).toMatchObject({ cmd: 'error' })
     expect(parseArgs(['run'])).toMatchObject({ cmd: 'error' })
     expect(parseArgs(['nope'])).toMatchObject({ cmd: 'error' })
+    expect(parseArgs(['proxy'])).toEqual({ cmd: 'proxy', action: 'run', json: false })
+    expect(parseArgs(['proxy', 'on', '--port', '12001', '--anthropic', '--keep-placeholders'])).toEqual({ cmd: 'proxy', action: 'on', port: 12001, anthropic: true, restore: false, json: false })
+    expect(parseArgs(['proxy', 'status', '--json'])).toEqual({ cmd: 'proxy', action: 'status', json: true })
+    expect(parseArgs(['proxy', 'on', '--port', '80'])).toMatchObject({ cmd: 'error' })
+    expect(parseArgs(['proxy', 'maybe'])).toMatchObject({ cmd: 'error' })
   })
 })
 
@@ -46,6 +51,20 @@ describe('ode policy', () => {
     expect(s).toContain('allowlist (1): models.corp.internal:443')
     expect(s).toContain('configured model hosts: off (managed)')
     expect(s).toContain('Masking: on')
+  })
+
+  it('ode proxy: off by default, `on` saves the switch, status shows it', () => {
+    const home = tmp()
+    const env = { ...process.env, HOME: home, USERPROFILE: home, ODE_HOME: path.join(home, '.ode'), ODE_MANAGED_POLICY: path.join(home, 'none.json') }
+    const off = spawnSync(process.execPath, [bin, 'proxy'], { encoding: 'utf8', env, timeout: 60_000 })
+    expect(off.status).toBe(1)
+    expect(off.stderr).toContain('ode proxy on')
+    const on = spawnSync(process.execPath, [bin, 'proxy', 'on', '--port', '23456'], { encoding: 'utf8', env, timeout: 60_000 })
+    expect(on.status, on.stderr).toBe(0)
+    const st = spawnSync(process.execPath, [bin, 'proxy', 'status', '--json'], { encoding: 'utf8', env, timeout: 60_000 })
+    expect(JSON.parse(st.stdout.trim())).toMatchObject({ enabled: true, port: 23456, running: false, allowed: true })
+    const settings = JSON.parse(fs.readFileSync(path.join(home, '.ode', 'settings.json'), 'utf8'))
+    expect(settings.proxy).toEqual({ enabled: true, port: 23456 })
   })
 
   it('runs from the source checkout', () => {

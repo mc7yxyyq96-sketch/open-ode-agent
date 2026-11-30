@@ -192,7 +192,8 @@ export function refineProxyRoutes(app: Hono, d: RefineProxyDeps): { close(): Pro
     if (patch.enabled === true && policy().proxy.allowed === false) return c.json({ error: 'set by your administrator: proxy.allowed', code: 'locked' }, 403)
     saveSection(d.home, 'proxy', patch)
     await stopProxy()
-    if (proxySettings().enabled) {
+    // a short-lived CLI process (`ode proxy on`) only saves the switch
+    if (proxySettings().enabled && d.autostart !== false) {
       try {
         await startProxy()
       } catch (e: any) {

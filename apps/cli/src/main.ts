@@ -11,12 +11,12 @@ import { policyText } from './policy-text'
 
 export const VERSION = '0.1.0'
 
-async function boot(port = 0) {
+async function boot(port = 0, proxyAutostart = false) {
   const env: NodeJS.ProcessEnv = { ...process.env }
   const enterprise = applyEnterprisePolicy({ dataDir: odeHome(env, os.homedir()), env })
   delete process.env.ODE_DATA_KEY
   if (enterprise.storage.state === 'unavailable') process.stderr.write(`ode: local data is not encrypted: ${enterprise.storage.reason}\n`)
-  return startServer({ port, enterprise, enterpriseApply: (policy) => applyEnterprisePolicy({ policy, dataDir: odeHome(env, os.homedir()), env }) })
+  return startServer({ port, proxyAutostart, enterprise, enterpriseApply: (policy) => applyEnterprisePolicy({ policy, dataDir: odeHome(env, os.homedir()), env }) })
 }
 
 export async function main(argv: readonly string[]): Promise<number> {
@@ -30,8 +30,9 @@ export async function main(argv: readonly string[]): Promise<number> {
     process.stdout.write(c.json ? `${JSON.stringify({ ...p, ...files }, null, 2)}\n` : policyText(p, files))
     return 0
   }
+  if (c.cmd === 'proxy') return proxyCommand(c)
   if (c.cmd === 'serve') {
-    const srv = await boot(c.port)
+    const srv = await boot(c.port, true)
     process.stdout.write(`${JSON.stringify({ url: srv.url, token: srv.token })}\n`)
     await new Promise<void>((resolve) => {
       const stop = () => void srv.close().then(resolve)
@@ -68,6 +69,39 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (c.json) process.stdout.write(`${JSON.stringify({ sessionId: id, reason, answer })}\n`)
     else if (answer && !answer.endsWith('\n')) process.stdout.write('\n')
     return exitCodeFor(reason)
+  } finally {
+    await srv.close()
+  }
+}
+
+async function proxyCommand(c: Extract<ReturnType<typeof parseArgs>, { cmd: 'proxy' }>): Promise<number> {
+  const srv = await boot(0, c.action === 'run')
+  try {
+    const client = new AgentClient(srv.url, srv.token)
+    const show = (p: Awaited<ReturnType<AgentClient['proxy']>>) => {
+      if (c.json) return void process.stdout.write(`${JSON.stringify(p)}\n`)
+      const lines = [`local proxy: ${p.running ? 'running' : p.enabled ? 'on (starts with the app)' : 'off'}${p.allowed ? '' : ' — not allowed by the enterprise policy'}`, `port: ${p.port}  restore placeholders: ${p.restorePlaceholders ? 'yes' : 'no'}  anthropic: ${p.anthropic ? 'yes' : 'no'}`]
+      if (p.url && p.token) lines.push(`OPENAI_BASE_URL=${p.url}`, `OPENAI_API_KEY=${p.token}`)
+      if (p.error) lines.push(`problem: ${p.error}`)
+      process.stdout.write(`${lines.join('\n')}\n`)
+    }
+    if (c.action === 'status') return show(await client.proxy()), 0
+    if (c.action === 'on' || c.action === 'off') {
+      const p = await client.setProxy({ enabled: c.action === 'on', ...(c.port ? { port: c.port } : {}), ...(c.anthropic ? { anthropic: true } : {}), ...(c.restore === false ? { restorePlaceholders: false } : {}) })
+      // the switch is saved; this short-lived process does not keep it running
+      return show({ ...p, running: false, url: undefined, token: undefined }), 0
+    }
+    const p = await client.proxy()
+    if (!p.allowed) return process.stderr.write('ode: the enterprise policy does not allow the local proxy\n'), 1
+    if (!p.enabled) return process.stderr.write('ode: the local proxy is off. Turn it on with: ode proxy on\n'), 1
+    if (!p.running) return process.stderr.write(`ode: the local proxy did not start${p.error ? `: ${p.error}` : ''}\n`), 1
+    show(p)
+    if (!c.json) process.stderr.write('ode: press Ctrl+C to stop. Request contents are never logged.\n')
+    await new Promise<void>((resolve) => {
+      process.once('SIGINT', resolve)
+      process.once('SIGTERM', resolve)
+    })
+    return 0
   } finally {
     await srv.close()
   }

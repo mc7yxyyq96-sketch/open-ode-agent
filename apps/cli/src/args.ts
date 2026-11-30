@@ -6,6 +6,7 @@ export type Command =
   | { cmd: 'policy'; json: boolean }
   | { cmd: 'serve'; port: number }
   | { cmd: 'run'; prompt: string; cwd?: string; model?: string; mode: 'plan' | 'default' | 'acceptEdits'; json: boolean }
+  | { cmd: 'proxy'; action: 'run' | 'on' | 'off' | 'status'; port?: number; anthropic?: boolean; restore?: boolean; json: boolean }
   | { cmd: 'error'; message: string }
 
 const RUN_MODES = ['plan', 'default', 'acceptEdits'] as const
@@ -41,6 +42,21 @@ export function parseArgs(argv: readonly string[]): Command {
     if (!Number.isInteger(port) || port < 0 || port > 65535) return { cmd: 'error', message: '--port must be 0–65535' }
     return { cmd: 'serve', port }
   }
+  if (first === 'proxy') {
+    const action = (positional[0] ?? 'run') as 'run' | 'on' | 'off' | 'status'
+    if (!['run', 'on', 'off', 'status'].includes(action)) return { cmd: 'error', message: 'ode proxy takes on, off, status or nothing (run it)' }
+    const p = str('port')
+    const port = p === undefined ? undefined : Number(p)
+    if (port !== undefined && (!Number.isInteger(port) || port < 1024 || port > 65535)) return { cmd: 'error', message: '--port must be 1024–65535' }
+    return {
+      cmd: 'proxy',
+      action,
+      ...(port !== undefined ? { port } : {}),
+      ...(flags.get('anthropic') === true ? { anthropic: true } : {}),
+      ...(flags.get('keep-placeholders') === true ? { restore: false } : {}),
+      json: flags.get('json') === true,
+    }
+  }
   if (first === 'run') {
     const prompt = positional.join(' ').trim()
     if (!prompt) return { cmd: 'error', message: 'ode run needs a task, e.g. ode run "explain src/index.ts"' }
@@ -59,6 +75,12 @@ Usage:
       anything that needs an approval is refused, since nobody is there to answer.
   ode serve [--port <n>]
       Start the local agent server on 127.0.0.1 and print its URL and token as one JSON line.
+  ode proxy on [--port <n>] [--anthropic] [--keep-placeholders] | off | status [--json]
+      Switch the local masking model proxy on or off (off by default), or show it.
+  ode proxy [--json]
+      Run it in the foreground: an OpenAI-compatible endpoint on 127.0.0.1 for local tools
+      (GEPA, OpenEvolve…). Prompts are masked before they go to your configured provider,
+      the outbound allowlist applies, and every request needs the random token it prints.
   ode policy [--json]
       Show the enterprise / intranet policy in effect: outbound allowlist, masking, local encryption.
   ode version
