@@ -101,6 +101,12 @@
 
 ---
 
+### 8. 本机脱敏代理与 /refine（策略开关）
+
+- `{"proxy": {"allowed": false}}`：禁止本机脱敏模型代理（`ode proxy`）。代理默认关闭，只监听 127.0.0.1，需要随机令牌。
+- `{"refine": {"autoSuggest": false}}`：锁定关闭「压缩后提醒复盘」。`/refine` 只在用户手动输入时运行，请求先脱敏并受出站允许列表约束。
+- 详见 [local-proxy.md](local-proxy.md)。
+
 ## English
 
 ### 1. Defaults (personal install)
@@ -173,3 +179,9 @@ An example MCP server lives in `examples/mcp-inventory`.
 ### 7. Offline installation
 
 See [offline-install.md](offline-install.md).
+
+### 8. Local masking proxy and /refine (policy switches)
+
+- `{"proxy": {"allowed": false}}` forbids the local masking model proxy (`ode proxy`). It is off by default, listens on 127.0.0.1 only and needs a random token.
+- `{"refine": {"autoSuggest": false}}` locks the "hint after compaction" off. `/refine` runs only when the user types it; its request is masked and goes through the outbound allowlist.
+- See [local-proxy.md](local-proxy.md).
