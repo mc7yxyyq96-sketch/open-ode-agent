@@ -1,6 +1,6 @@
 {
   "name": "@ode/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Open Ode Agent command line: run the local server, show the enterprise policy, run one task headless",

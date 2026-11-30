@@ -124,7 +124,7 @@ import type {
 import { doneSummary, questionWaitingText, resumedNote, waitingText } from './waiting-text'
 export { resumedNote, waitingText }
 
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 
 export interface AppOptions extends SplitRerunOptions, SkillRouteOptions {
   /**

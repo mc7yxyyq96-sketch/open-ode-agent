@@ -9,7 +9,7 @@ import { HELP, parseArgs } from './args'
 import { exitCodeFor, HEADLESS_DENY, headlessAction } from './headless'
 import { policyText } from './policy-text'
 
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 
 async function boot(port = 0, proxyAutostart = false) {
   const env: NodeJS.ProcessEnv = { ...process.env }
