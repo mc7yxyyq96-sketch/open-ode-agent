@@ -270,7 +270,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
                 {e.target && <span className="mono faint xsmall">{e.target}</span>}
                 {e.origin === 'refine' && (
                   <span className="exp-imported" title={t('Suggested by a /refine review you asked for')}>
-                    <Sparkles size={10} /> /refine
+                    <Sparkles size={10} /> {t('/refine')}
                   </span>
                 )}
                 {importedBadge(e) && (

@@ -20,7 +20,24 @@ export interface SlashCommand {
   /** a fixed set of arguments, offered in a second step (`/mode ` → Ask, Plan, …) */
   options?: SlashOption[]
   disabled?: boolean
+  /** a second name that runs the same command, e.g. the Chinese `复盘` for `refine` (lib/command-names.ts); the menu shows it */
+  alias?: string
+  /** extra filter keys that are not shown, e.g. pinyin for the alias, so the menu filters while an IME composes */
+  keys?: string[]
 }
+
+/** The name the menu shows and inserts: the alias when there is one. */
+export const shownName = (c: Pick<SlashCommand, 'name' | 'alias'>) => c.alias || c.name
+/** The command typed as `name` (its own name or its alias). */
+export const findCommand = (commands: SlashCommand[], name: string) => commands.find((c) => c.name === name) ?? commands.find((c) => c.alias === name)
+
+// command names: letters of any script (so `/复盘` works), digits and `_ : . -`
+const NAME = String.raw`[\p{L}\p{N}_:.\-]`
+const CMD_RE = new RegExp(`^\\/(${NAME}*)$`, 'u')
+// while an IME composes, the draft holds raw pinyin, which some IMEs split with ' or spaces (`/fu'pan`)
+const CMD_COMPOSING_RE = new RegExp(`^\\/(${NAME}[\\p{L}\\p{N}_:.\\-' ]*|)$`, 'u')
+const OPT_RE = new RegExp(`^\\/(${NAME}+)[ \\t]+(\\S*)$`, 'u')
+const SLASH_RE = new RegExp(`^\\/(${NAME}+)(?:\\s+([\\s\\S]*))?$`, 'u')
 
 export type Trigger =
   | { kind: 'command'; query: string; start: number; end: number }
@@ -36,13 +53,17 @@ const tokenTail = (text: string, caret: number) => /^\S*/.exec(text.slice(caret)
  * - `/mode pl` (a command with options, one argument, caret in it) → option
  * - `@pa` after whitespace or at the start → mention
  */
-export function findTrigger(text: string, caret: number, commands: SlashCommand[] = []): Trigger | null {
+export function findTrigger(text: string, caret: number, commands: SlashCommand[] = [], o: { composing?: boolean } = {}): Trigger | null {
   const before = text.slice(0, caret)
-  let m = /^\/([\w:.\-]*)$/.exec(before)
+  let m = CMD_RE.exec(before)
   if (m) return { kind: 'command', query: m[1]!, start: 0, end: caret + tokenTail(text, caret) }
-  m = /^\/([\w:.\-]+)[ \t]+(\S*)$/.exec(before)
+  if (o.composing) {
+    m = CMD_COMPOSING_RE.exec(before)
+    if (m) return { kind: 'command', query: m[1]!.replace(/[' ]/g, ''), start: 0, end: text.length }
+  }
+  m = OPT_RE.exec(before)
   if (m) {
-    const cmd = commands.find((c) => c.name === m![1])
+    const cmd = findCommand(commands, m[1]!)
     if (cmd?.options?.length) {
       const start = caret - m[2]!.length
       return { kind: 'option', command: cmd.name, query: m[2]!, start, end: caret + tokenTail(text, caret) }
@@ -70,15 +91,17 @@ export interface Ranked<T> {
   hits: number[]
 }
 
-/** Commands sorted by fuzzy score on the name (description as a weaker fallback); builtins first when empty. */
+/** Commands sorted by fuzzy score on the shown name, the other name and the hidden keys (description as a weaker fallback); builtins first when empty. Hits index the shown name. */
 export function rankCommands(commands: SlashCommand[], q: string): Ranked<SlashCommand>[] {
   const avail = commands.filter((c) => !c.disabled)
   if (!q) return [...avail].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'builtin' ? -1 : 1)).map((item) => ({ item, hits: [] }))
   return avail
     .map((item) => {
-      const n = fuzzy(q, item.name)
+      const n = fuzzy(q, shownName(item))
+      const other = item.alias ? fuzzy(q, item.name) : null
+      const key = Math.max(-Infinity, ...(item.keys ?? []).map((k) => fuzzy(q, k)?.score ?? -Infinity))
       const d = fuzzy(q, item.description)
-      const s = Math.max(n?.score ?? -Infinity, (d?.score ?? -Infinity) - 8)
+      const s = Math.max(n?.score ?? -Infinity, other?.score ?? -Infinity, key - 1, (d?.score ?? -Infinity) - 8)
       return { item, hits: n?.hits ?? [], s }
     })
     .filter((r) => r.s > -Infinity)
@@ -182,12 +205,12 @@ export type SlashAction =
  * command (so `/etc/hosts is broken` is sent as a normal message).
  */
 export function parseSlash(text: string, commands: SlashCommand[]): SlashAction | null {
-  const m = /^\/([\w:.\-]+)(?:\s+([\s\S]*))?$/.exec(text.trim())
+  const m = SLASH_RE.exec(text.trim())
   if (!m) return null
-  const name = m[1]!
   const arg = (m[2] ?? '').trim()
-  const cmd = commands.find((c) => c.name === name)
+  const cmd = findCommand(commands, m[1]!)
   if (!cmd || cmd.disabled) return null
+  const name = cmd.name
   if (cmd.kind === 'skill') return { kind: 'skill', name, rest: arg }
   if (name === 'compact') return { kind: 'compact', ...(arg ? { instructions: arg } : {}) }
   if (name === 'refine') return { kind: 'refine', ...(arg ? { note: arg } : {}) }

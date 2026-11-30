@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { type ToolItem } from './lib/group'
+import { localizeCommands } from './lib/command-names'
 import { builtinCommands, parseSlash, skillPrompt, type PathEntry, type SlashCommand } from './lib/picker'
 // pages and dialogs load on first use (not parsed before the first paint)
 import { ConnectionsPage, ExtensionsPage, GitPanel, ReviewDialog, RoleModelsPage, SandboxPage, CodeIndexPage, LanguageServersPage, SecuritySettingsPage, UsageDialog } from './ui/LazyPages'
@@ -1260,7 +1261,7 @@ export function App() {
   const thinkLevels = levelsFor(config?.providers ?? [], pick?.provider, pick?.model)
   const mode = detail?.mode ?? 'default'
   const slashCommands = useMemo<SlashCommand[]>(
-    () => [
+    () => localizeCommands([
       ...builtinCommands({
         modes: !state.busy ? (config?.modes ?? []).map((m) => ({ value: m, label: MODE_LABEL[m] ?? m, description: MODE_HINT[m] })) : [],
         models: slashModelOptions(config?.providers ?? [], state.busy),
@@ -1273,8 +1274,8 @@ export function App() {
         canGoal: !!detail && !state.busy && detail.mode !== 'plan',
       }),
       ...(skills?.list ?? []).map((sk) => ({ name: sk.name, description: sk.description, kind: 'skill' as const, args: '<task>' })),
-    ],
-    [config, detail, state.busy, skills, thinkLevels.join()],
+    ], lang.locale),
+    [config, detail, state.busy, skills, thinkLevels.join(), lang.locale],
   )
   const loadFiles = useCallback(
     async (): Promise<PathEntry[]> => {

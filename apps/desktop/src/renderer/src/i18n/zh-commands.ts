@@ -1,0 +1,45 @@
+// zh-CN strings for the `/` command menu (built-in commands, bundled skills, argument hints).
+// Command names themselves live in lib/command-names.ts.
+export const ZH_COMMANDS: Record<string, string> = {
+  // built-in commands
+  'Summarize the conversation to free up context': '总结对话，腾出上下文空间',
+  'Review this chat (masked first) and suggest up to 3 lessons': '复盘本次对话（先脱敏），最多提出 3 条经验',
+  'Switch permission mode': '切换权限模式',
+  'Switch model': '切换模型',
+  'Set how hard the model thinks': '设置模型的思考强度',
+  'Start a new session in this folder': '在此文件夹中开始新会话',
+  'Work until acceptance criteria are verified': '持续工作，直到验收标准得到验证',
+  'Pick, switch or save a preset (model, mode, instructions, tools, effort)': '选择、切换或保存预设（模型、模式、指令、工具、思考强度）',
+  // bundled skills
+  'Review a diff, branch or pull request: find bugs, risks and missing tests, then report by severity.': '审查改动、分支或拉取请求：找出缺陷、风险和缺失的测试，按严重程度汇报。',
+  'Find the cause of a bug before changing code: reproduce, narrow down, fix the cause, prove the fix.': '先找到缺陷原因再改代码：复现、缩小范围、修复根因、证明已修好。',
+  'Write a new SKILL.md (name, description, steps) so a repeatable task becomes a reusable skill.': '编写新的 SKILL.md（名称、说明、步骤），把重复的任务变成可复用的技能。',
+  'Review a UI (screenshot, URL or description): clarity, hierarchy, accessibility and concrete fixes.': '评审界面（截图、网址或描述）：清晰度、层级、无障碍，并给出具体改法。',
+  "Write or update an AGENTS.md (or ASSISTANT.md) with the project's real commands, layout and do/don't rules.": '编写或更新 AGENTS.md（或 ASSISTANT.md）：写明项目真实的命令、目录结构和该做与不该做的规则。',
+  'Draft a clear commit message from the staged or unstaged diff; split unrelated changes when needed.': '根据已暂存或未暂存的改动起草清晰的提交信息；必要时拆分无关改动。',
+  'Add or extend tests for a change: find coverage gaps, write failing cases first, then make them pass.': '为改动添加或补充测试：找出覆盖缺口，先写失败用例，再让它们通过。',
+  'Refactor without changing behaviour: keep tests green, take small steps, leave a short note of what moved.': '不改变行为地重构：保持测试通过，小步进行，简短记下挪动了什么。',
+  'Diagnose a CI or local check failure: reproduce, find the first real error, fix the cause, re-run the check.': '诊断 CI 或本地检查失败：复现、找到第一个真正的错误、修复根因、重新运行检查。',
+  'Design or apply a small API change: contract, callers, tests, and a short migration note.': '设计或实施小的接口变更：约定、调用方、测试，以及简短的迁移说明。',
+  'Draft release notes from commits or a changelog: user-facing highlights, breaking changes, and upgrade steps.': '根据提交记录或更新日志起草发布说明：面向用户的亮点、不兼容变更和升级步骤。',
+  'Generate varied ideas for a goal, then cluster and pick a shortlist with next steps.': '围绕目标提出多样的想法，再归类、挑出候选并给出下一步。',
+  'Turn a goal or process into a clear checklist: ordered steps, owners optional, done-when criteria.': '把目标或流程整理成清晰的清单：有序步骤、可选负责人、完成标准。',
+  'Resolve a git merge or rebase conflict: find files, choose sides, test, then continue.': '解决 git 合并或变基冲突：找到文件、选择保留哪方、测试，然后继续。',
+  'Walk a pull-request checklist before merge: scope, tests, docs, risk and reviewer notes.': '合并前逐项检查拉取请求：范围、测试、文档、风险和给审阅者的说明。',
+  'Sketch a small API design: resources, errors, compatibility and a short example.': '草拟小型接口设计：资源、错误、兼容性和一个简短示例。',
+  'Craft or explain a regex with plain examples, capture groups and a safe test plan.': '编写或解释正则表达式：配上直白的例子、捕获组和稳妥的测试方案。',
+  'Debug a CSS layout issue: reproduce, isolate overflow/flex/grid/stacking, then fix with a minimal change.': '调试 CSS 布局问题：复现，隔离溢出/flex/grid/层叠问题，再用最小改动修复。',
+  // argument hints
+  '[focus]': '[重点]',
+  '<mode>': '<模式>',
+  '<model>': '<模型>',
+  '<level>': '<强度>',
+  '[objective]': '[目标]',
+  '[name]': '[名称]',
+  '<task>': '<任务>',
+  // the menu itself
+  'Files and folders': '文件和文件夹',
+  'No files match “{q}”': '没有匹配“{q}”的文件',
+  'No files in this folder': '此文件夹中没有文件',
+  'Nothing matches “{q}”': '没有匹配“{q}”的命令',
+}

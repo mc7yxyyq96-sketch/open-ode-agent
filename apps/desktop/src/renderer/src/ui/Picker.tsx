@@ -100,8 +100,9 @@ export function ComposerPicker(p: {
                 <>
                   <span className={`cpick-icon ${row.r.item.kind}`}>{row.r.item.kind === 'skill' ? <Sparkles size={14} /> : <SquareSlash size={14} />}</span>
                   <span className="cpick-name mono">
-                    /<Hits text={row.r.item.name} hits={row.r.hits} />
+                    /<Hits text={row.r.item.alias || row.r.item.name} hits={row.r.hits} />
                   </span>
+                  {row.r.item.alias && <span className="cpick-args mono">/{row.r.item.name}</span>}
                   {row.r.item.args && <span className="cpick-args mono">{row.r.item.args}</span>}
                   <span className="cpick-desc">{row.r.item.description}</span>
                   {row.r.item.kind === 'skill' && <span className="cpick-tag">{tr('skill')}</span>}

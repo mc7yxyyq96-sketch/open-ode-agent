@@ -48,6 +48,8 @@ r = client.chat.completions.create(model="deepseek/deepseek-chat", messages=[{"r
 
 在对话里输入 `/refine [关注点]`，Open Ode Agent 会复盘当前对话，最多提出 3 条可复用的经验（规则、技能、子智能体角色说明、工具使用说明）。
 
+中文界面下命令菜单显示中文命令名：`/refine` 也可以写成 `/复盘`，两种写法效果相同。其他命令和内置技能同样有中文名，例如 `/压缩`、`/新会话`、`/代码审查`。用拼音输入法组字时，菜单也会按拼音过滤（如 `/fupan`、`/fp`）。
+
 - **只在你手动输入时运行。** 「压缩后提醒复盘」默认关闭，打开后也只是提醒，不会自动执行；托管策略可以用 `{"refine": {"autoSuggest": false}}` 锁定关闭。
 - **先脱敏。** 对话内容始终在本机脱敏后才发给模型（即使没开企业模式）；模型地址必须通过出站允许列表。
 - **建议只进候选队列。** 每条建议算作这次对话的一条证据：需要在 **两次不同的对话** 中成功，并由 **你批准** 才会生效。批准、编辑、停用、删除都能回滚；删除过的经验不会再被提出。
@@ -83,6 +85,8 @@ In the desktop app the proxy starts with the app once switched on; the settings 
 ### 2. /refine lesson review
 
 Type `/refine [focus]` in a chat to review it. The model suggests at most 3 reusable lessons (rule, skill, sub-agent role note, tool note).
+
+In the Chinese UI the command menu shows Chinese command names (`/复盘` for `/refine`, `/压缩` for `/compact`, and so on). The English names always keep working.
 
 - **Runs only when you type it.** "Hint after compaction" is off by default and only reminds you; a managed policy can lock it off with `{"refine": {"autoSuggest": false}}`.
 - **Masked first.** The chat is always masked on this computer before it is sent, also outside enterprise mode; the model endpoint must pass the outbound allowlist.

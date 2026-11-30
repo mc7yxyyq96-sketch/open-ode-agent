@@ -1,6 +1,6 @@
 // 简体中文: /refine lesson review and the local masking model proxy
 export const ZH_REFINE: Record<string, string> = {
-  'This chat was compacted. Type /refine to review it for reusable lessons.': '这个对话刚压缩过。可以输入 /refine 复盘，看看有没有值得沉淀的经验。',
+  'This chat was compacted. Type /refine to review it for reusable lessons.': '这个对话刚压缩过。可以输入 /复盘（或 /refine），看看有没有值得沉淀的经验。',
   'Already in use; this chat adds evidence': '已在使用，这次对话多加一条证据',
   'Matches a retired lesson; it stays retired': '与一条已停用的经验相同，仍保持停用',
   'Ready for your approval ({runs} chats)': '可以批准了（{runs} 次对话）',
@@ -9,16 +9,17 @@ export const ZH_REFINE: Record<string, string> = {
   'No suggestion kept ({n} dropped).': '没有保留任何建议（丢弃 {n} 条）。',
   '{n} suggestions queued, {d} dropped.': '{n} 条建议已进入候选队列，丢弃 {d} 条。',
   '{n} suggestions queued as candidates.': '{n} 条建议已进入候选队列。',
-  'Suggested by a /refine review you asked for': '由你发起的 /refine 复盘提出',
-  'Lesson review (/refine)': '经验复盘（/refine）',
+  'Suggested by a /refine review you asked for': '由你发起的 /复盘 提出',
+  '/refine': '/复盘',
+  'Lesson review (/refine)': '经验复盘（/复盘）',
   'Masking this chat and reviewing it…': '正在脱敏并复盘这个对话…',
   'Review in Experience': '去经验库审核',
   'Nothing is used until you approve it; every change can be undone.': '你批准之前不会生效；每一步都可以回滚。',
-  'Offer /refine': '提供 /refine 命令',
+  'Offer /refine': '提供 /复盘（/refine）命令',
   'Type /refine in a chat to review it: the chat is masked first, then the model suggests up to 3 lessons. They wait as candidates until they held in 2 chats and you approve them.':
-    '在对话里输入 /refine 即可复盘：先在本机脱敏，再由模型提出最多 3 条经验。它们先进候选队列，需在 2 次不同对话中成功、并经你批准才会生效。',
+    '在对话里输入 /复盘 即可复盘：先在本机脱敏，再由模型提出最多 3 条经验。它们先进候选队列，需在 2 次不同对话中成功、并经你批准才会生效。',
   'Hint after compaction': '压缩后提醒复盘',
-  'After a long chat is compacted, remind me that /refine exists. It never runs on its own.': '长对话压缩后，提醒我可以用 /refine。它绝不会自动运行。',
+  'After a long chat is compacted, remind me that /refine exists. It never runs on its own.': '长对话压缩后，提醒我可以用 /复盘。它绝不会自动运行。',
   'Local masking model proxy': '本机脱敏模型代理',
   'OpenAI-compatible proxy on 127.0.0.1': '在 127.0.0.1 上提供 OpenAI 兼容代理',
   'For tools on this computer such as GEPA or OpenEvolve. Prompts are masked before they go to your configured model, the outbound allowlist applies, and every request needs a random token. Request contents are never logged.':

@@ -6,7 +6,7 @@ import type { MemoryChip } from '../lib/memory'
 import { applySkillPick, skillMenuItems } from '../lib/skill-chip'
 import { noRememberTitle } from '../lib/no-remember'
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { applyPick, findTrigger, rankCommands, rankOptions, rankPaths, type PathEntry, type SlashCommand, type Trigger } from '../lib/picker'
+import { applyPick, findCommand, findTrigger, rankCommands, rankOptions, rankPaths, shownName, type PathEntry, type SlashCommand, type Trigger } from '../lib/picker'
 import { ComposerPicker, type PickerRow } from './Picker'
 import { ContextRing } from './Compaction'
 import { Kbd, Menu } from './Menu'
@@ -210,7 +210,9 @@ export const Composer = forwardRef<
   const [dismissed, setDismissed] = useState<string | null>(null)
   const [files, setFiles] = useState<{ list: PathEntry[]; loading: boolean; for?: unknown }>({ list: [], loading: false })
   const commands = p.commands ?? []
-  const trig = p.disabled ? null : findTrigger(p.draft, caret, commands)
+  // true while an IME composes (pinyin is in the draft); the command menu then filters by pinyin too
+  const [composing, setComposing] = useState(false)
+  const trig = p.disabled ? null : findTrigger(p.draft, caret, commands, { composing })
   const trigKey = trig ? `${trig.kind}:${trig.start}` : null
   const open = !!trig && trigKey !== dismissed
   // (re)load the file list each time an `@` mention starts; the server caches it for a few seconds
@@ -231,7 +233,7 @@ export const Composer = forwardRef<
     if (!trig) return []
     if (trig.kind === 'command') return rankCommands(commands, trig.query).map((r) => ({ kind: 'command', r }))
     if (trig.kind === 'option') {
-      const cmd = commands.find((c) => c.name === trig.command)
+      const cmd = findCommand(commands, trig.command)
       const cur = trig.command === 'mode' ? p.mode ?? 'default' : trig.command === 'model' ? p.model : trig.command === 'think' ? (p.thinking ?? 'default') : undefined
       return rankOptions(cmd?.options ?? [], trig.query).map((r) => ({
         kind: 'option',
@@ -277,21 +279,22 @@ export const Composer = forwardRef<
     }
     const c = row.r.item
     if (c.options?.length || c.kind === 'skill' || how === 'tab' || (c.args && !c.args.startsWith('['))) {
-      put(trig, `/${c.name}`, true)
+      put(trig, `/${shownName(c)}`, true)
       return
     }
     // runnable as is (no args or optional ones): run on Enter/click
-    const text = put(trig, `/${c.name}`, false)
+    const text = put(trig, `/${shownName(c)}`, false)
     p.onSend(text)
   }
-  const pickerTitle = !trig ? '' : trig.kind === 'command' ? 'Commands' : trig.kind === 'option' ? `/${trig.command}` : 'Files and folders'
+  const optCmd = trig?.kind === 'option' ? findCommand(commands, trig.command) : undefined
+  const pickerTitle = !trig ? '' : trig.kind === 'command' ? t('Commands') : trig.kind === 'option' ? `/${optCmd ? shownName(optCmd) : trig.command}` : t('Files and folders')
   const pickerEmpty = !trig
     ? ''
     : trig.kind === 'mention'
       ? trig.query
-        ? `No files match “${trig.query}”`
-        : 'No files in this folder'
-      : `Nothing matches “${trig.query}”`
+        ? t('No files match “{q}”', { q: trig.query })
+        : t('No files in this folder')
+      : t('Nothing matches “{q}”', { q: trig.query })
 
   const modelName = (p.model ?? '').split('|').slice(1).join('|')
   // one group per provider / saved connection (enabled models only); feat/model-picker: one popover
@@ -499,6 +502,8 @@ export const Composer = forwardRef<
             p.onAttach!(files)
           }}
           onSelect={syncCaret}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => (setComposing(false), syncCaret())}
           onBlur={(e) => {
             if ((e.relatedTarget as HTMLElement | null)?.closest?.('.cpick')) return
             setDismissed(trigKey)
