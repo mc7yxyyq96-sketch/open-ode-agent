@@ -30,7 +30,7 @@ describe('product name: Open Ode Agent', () => {
   it('package names and the CLI command', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'apps/desktop/package.json'), 'utf8'))
     expect(pkg.name).toBe('@ode/desktop')
-    expect(pkg.version).toBe('0.2.0')
+    expect(pkg.version).toBe('0.3.0')
     const cli = JSON.parse(readFileSync(join(ROOT, 'apps/cli/package.json'), 'utf8'))
     expect(Object.keys(cli.bin ?? {})).toEqual(['ode'])
   })

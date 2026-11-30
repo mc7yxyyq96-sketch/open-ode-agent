@@ -71,7 +71,7 @@ describe('ode policy', () => {
     const home = tmp()
     const env = { ...process.env, ODE_HOME: home, ODE_MANAGED_POLICY: path.join(home, 'none.json'), ODE_ENTERPRISE: '1' }
     const v = spawnSync(process.execPath, [bin, 'version'], { encoding: 'utf8', env })
-    expect(v.stdout.trim()).toBe('ode 0.2.0')
+    expect(v.stdout.trim()).toBe('ode 0.3.0')
     const r = spawnSync(process.execPath, [bin, 'policy', '--json'], { encoding: 'utf8', env })
     expect(r.status).toBe(0)
     const j = JSON.parse(r.stdout)
