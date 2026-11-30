@@ -203,6 +203,13 @@ export function refineProxyRoutes(app: Hono, d: RefineProxyDeps): { close(): Pro
     return c.json(proxyView())
   })
   // a proxy switched on earlier starts with the app (only when the policy allows it)
-  if (d.autostart !== false && proxySettings().enabled && policy().proxy.allowed !== false) void startProxy().catch(() => {})
+  // A broken settings.json must not stop the app from booting; the routes report it later.
+  let autoOn = false
+  try {
+    autoOn = d.autostart !== false && proxySettings().enabled && policy().proxy.allowed !== false
+  } catch {
+    autoOn = false
+  }
+  if (autoOn) void startProxy().catch(() => {})
   return { close: stopProxy, proxy: () => running }
 }
