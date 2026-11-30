@@ -104,6 +104,8 @@ Repository layout: `packages/core` (agent core), `packages/server` (local HTTP s
 
 - [docs/enterprise.md](docs/enterprise.md): intranet mode, masking, encrypted storage and extension points (Chinese and English)
 - [docs/offline-install.md](docs/offline-install.md): installing from source without internet
+- [docs/local-proxy.md](docs/local-proxy.md): the local masking model proxy and `/refine` (Chinese and English)
+- [docs/self-improve.md](docs/self-improve.md): `/optimize` and harness evolution `/evolve` on your own evaluation tasks (Chinese and English)
 - [SECURITY.md](SECURITY.md): security model, known limits and how to report a vulnerability
 
 ## Where it comes from

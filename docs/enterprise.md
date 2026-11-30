@@ -107,6 +107,14 @@
 - `{"refine": {"autoSuggest": false}}`：锁定关闭「压缩后提醒复盘」。`/refine` 只在用户手动输入时运行，请求先脱敏并受出站允许列表约束。
 - 详见 [local-proxy.md](local-proxy.md)。
 
+### 9. /优化 与 /进化（策略开关）
+
+- 两者默认打开，但每次运行都要用户先看预估并确认，结果要用户批准或采用才生效。
+- `{"optimize": {"allowed": false}}`、`{"evolve": {"allowed": false}}`：锁定关闭 `ode optimize` / 工具链进化。
+- `{"optimize": {"maxUsd": 1}, "evolve": {"maxUsd": 2}}`：每次运行的预算上限（美元），用户只能在上限以内调整。
+- 评测对话的模型请求同样经过脱敏和出站允许列表；评测集和结果只加密保存，本地数据加密关闭时拒绝运行。
+- 详见 [self-improve.md](self-improve.md)。
+
 ## English
 
 ### 1. Defaults (personal install)
@@ -185,3 +193,11 @@ See [offline-install.md](offline-install.md).
 - `{"proxy": {"allowed": false}}` forbids the local masking model proxy (`ode proxy`). It is off by default, listens on 127.0.0.1 only and needs a random token.
 - `{"refine": {"autoSuggest": false}}` locks the "hint after compaction" off. `/refine` runs only when the user types it; its request is masked and goes through the outbound allowlist.
 - See [local-proxy.md](local-proxy.md).
+
+### 9. /optimize and /evolve (policy switches)
+
+- Both are on by default, but every run needs the user to see the estimate and confirm, and results only take effect after the user approves or adopts them.
+- `{"optimize": {"allowed": false}}` / `{"evolve": {"allowed": false}}` lock `ode optimize` / harness evolution off.
+- `{"optimize": {"maxUsd": 1}, "evolve": {"maxUsd": 2}}` caps the budget per run (USD); users can only choose budgets below it.
+- Model calls of evaluation chats are masked and checked against the outbound allowlist as usual; evaluation sets and results are stored encrypted only, and runs are refused with local data encryption off.
+- See [self-improve.md](self-improve.md).

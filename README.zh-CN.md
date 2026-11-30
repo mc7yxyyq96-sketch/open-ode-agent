@@ -104,6 +104,8 @@ Open Ode Agent 就是为了让你按自己的技术栈改造而设计的。
 
 - [docs/enterprise.md](docs/enterprise.md)：内网模式、脱敏、加密存储和扩展点（中英文）
 - [docs/offline-install.md](docs/offline-install.md)：断网环境从源码安装
+- [docs/local-proxy.md](docs/local-proxy.md)：本机脱敏模型代理与 `/复盘`（中英文）
+- [docs/self-improve.md](docs/self-improve.md)：用你自己的评测任务做 `/优化` 和工具链 `/进化`（中英文）
 - [SECURITY.md](SECURITY.md)：安全模型、已知限制和漏洞报告方式
 
 ## 项目来源
