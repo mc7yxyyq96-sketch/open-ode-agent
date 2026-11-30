@@ -67,6 +67,7 @@ import { loadTour, saveTour, shouldAutoTour } from './lib/onboarding'
 import { MemoryPage, type MemoryTab } from './ui/Memory'
 import { memoryChip, memoryRefreshKey } from './lib/memory'
 import { noRememberArmed, offerNoRemember } from './lib/no-remember'
+import { RefineCard, type RefineCardState } from './ui/RefineCard'
 import { chatLessons, experienceRefreshKey, experienceChipsKey, lessonsSwitchValue, readyCount, withChatLessons, withLessons } from './lib/experience'
 import { isEscalation, sandboxChip } from './lib/sandbox'
 import { OPEN_CONNECTIONS } from './ui/Welcome'
@@ -676,6 +677,9 @@ export function App() {
   )
   // the experience store (end-of-turn chips, palette, composer badge); refreshed after each turn
   const [experience, setExperience] = useState<ExperienceResponse>()
+  // the /refine review card (one per open chat) and whether a compaction may hint at /refine
+  const [refineCard, setRefineCard] = useState<RefineCardState>()
+  const refineHint = useRef(false)
   const experienceFor = useRef<string | undefined>(undefined)
   experienceFor.current = cwd
   const loadExperience = useCallback(() => {
@@ -686,6 +690,9 @@ export function App() {
   useEffect(() => {
     if (!state.busy) void loadExperience()
   }, [loadExperience, state.busy])
+  useEffect(() => {
+    if (client) void client.refineSettings().then((r) => void (refineHint.current = r.autoSuggest), () => {})
+  }, [client, state.busy])
   /** the lessons changed while the agent works — re-read them so the chat row's Undo and the chip are current */
   const refreshedKey = useMemo(() => experienceRefreshKey(state.items), [structKey])
   useEffect(() => {
@@ -833,6 +840,8 @@ export function App() {
       getViewId: () => viewRef.current,
       onEvent: (e) => {
         dispatch({ t: 'event', e })
+        // optional hint (off by default): a compacted chat is a good moment for /refine; it never runs on its own
+        if (e.type === 'context.compacted' && refineHint.current) setNotice(t('This chat was compacted. Type /refine to review it for reusable lessons.'))
         // a settings file was edited outside the panel: the Rules view reloads and says what changed; a broken
         // file is worth a notice even with the panel closed (the chat keeps its old rules until it's fixed)
         if (e.type === 'permissions.rules') {
@@ -1022,6 +1031,7 @@ export function App() {
     if (slash) {
       const clearSlashDraft = () => textIn === undefined && setDraft('', sid)
       if (slash.kind === 'compact') return clearSlashDraft(), compact(slash.instructions)
+      if (slash.kind === 'refine') return clearSlashDraft(), refineChat(slash.note)
       if (slash.kind === 'mode') return clearSlashDraft(), setMode(slash.value)
       if (slash.kind === 'model') return clearSlashDraft(), setModel(slash.value)
       if (slash.kind === 'think') return clearSlashDraft(), setThinking(slash.value === 'default' ? null : (slash.value as ThinkingLevel))
@@ -1071,6 +1081,19 @@ export function App() {
   const queueOp = (f: (c: AgentClient, id: string) => Promise<unknown>) => {
     if (client && detail) f(client, detail.meta.id).catch((e: any) => setError(e.message))
   }
+  async function refineChat(note?: string) {
+    if (!client || !detail || state.busy) return
+    const sid = detail.meta.id
+    setRefineCard({ sid, busy: true, ...(note ? { note } : {}) })
+    try {
+      const result = await client.refine(sid, note ? { note } : {})
+      setRefineCard((x) => (x?.sid === sid ? { sid, result } : x))
+      void loadExperience()
+    } catch (e: any) {
+      setRefineCard((x) => (x?.sid === sid ? { sid, error: serverError(e?.message ?? String(e)) } : x))
+    }
+  }
+
   async function compact(instructions?: string) {
     if (!client || !detail || state.busy) return
     stick.current = true
@@ -1245,6 +1268,7 @@ export function App() {
           ? [{ value: 'default', label: t('Default'), description: t('Let the provider decide') }, ...thinkLevels.map((l) => ({ value: l, label: t(THINKING_INFO[l].label), description: t(THINKING_INFO[l].description) }))]
           : [],
         canCompact: !!detail && !state.busy,
+        canRefine: !!detail && !state.busy,
         canNew: !!detail,
         canGoal: !!detail && !state.busy && detail.mode !== 'plan',
       }),
@@ -1632,6 +1656,9 @@ export function App() {
               <X size={13} />
             </button>
           </div>
+        )}
+        {refineCard && detail && refineCard.sid === detail.meta.id && (
+          <RefineCard s={refineCard} minRuns={experience?.minRuns ?? 2} onClose={() => setRefineCard(undefined)} onOpen={() => (setRefineCard(undefined), setOverlay({ kind: 'memory', tab: 'experience' as const }))} />
         )}
         <SessionsSetAsideNote note={config?.sessionsSetAside} home={config?.home} />
         <div className="stage">

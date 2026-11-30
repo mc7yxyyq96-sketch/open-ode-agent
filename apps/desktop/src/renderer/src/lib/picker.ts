@@ -167,6 +167,7 @@ export function rankPaths(entries: PathEntry[], q: string, limit = 50): Ranked<P
 
 export type SlashAction =
   | { kind: 'compact'; instructions?: string }
+  | { kind: 'refine'; note?: string }
   | { kind: 'mode'; value: string }
   | { kind: 'model'; value: string }
   | { kind: 'think'; value: string }
@@ -189,6 +190,7 @@ export function parseSlash(text: string, commands: SlashCommand[]): SlashAction 
   if (!cmd || cmd.disabled) return null
   if (cmd.kind === 'skill') return { kind: 'skill', name, rest: arg }
   if (name === 'compact') return { kind: 'compact', ...(arg ? { instructions: arg } : {}) }
+  if (name === 'refine') return { kind: 'refine', ...(arg ? { note: arg } : {}) }
   if (name === 'new') return { kind: 'new' }
   if (name === 'goal') return { kind: 'goal', objective: arg }
   if (name === 'preset') return { kind: 'preset', name: arg }
@@ -206,9 +208,10 @@ export function parseSlash(text: string, commands: SlashCommand[]): SlashAction 
 export const skillPrompt = (name: string, rest: string) => (rest ? `Use the ${name} skill: ${rest}` : `Use the ${name} skill.`)
 
 /** Builtin slash commands for the current session. */
-export function builtinCommands(o: { modes: SlashOption[]; models: SlashOption[]; thinking?: SlashOption[]; canCompact: boolean; canNew: boolean; canGoal?: boolean; canBestOf?: boolean }): SlashCommand[] {
+export function builtinCommands(o: { modes: SlashOption[]; models: SlashOption[]; thinking?: SlashOption[]; canCompact: boolean; canNew: boolean; canGoal?: boolean; canBestOf?: boolean; canRefine?: boolean }): SlashCommand[] {
   return [
     { name: 'compact', kind: 'builtin', args: '[focus]', description: 'Summarize the conversation to free up context', disabled: !o.canCompact },
+    { name: 'refine', kind: 'builtin', args: '[focus]', description: 'Review this chat (masked first) and suggest up to 3 lessons', disabled: !o.canRefine },
     { name: 'mode', kind: 'builtin', args: '<mode>', description: 'Switch permission mode', options: o.modes, disabled: !o.modes.length },
     { name: 'model', kind: 'builtin', args: '<model>', description: 'Switch model', options: o.models, disabled: !o.models.length },
     { name: 'think', kind: 'builtin', args: '<level>', description: 'Set how hard the model thinks', options: o.thinking ?? [], disabled: !o.thinking?.length },

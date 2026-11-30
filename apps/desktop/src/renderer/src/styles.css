@@ -23229,3 +23229,10 @@ button.fo-open:hover {
 :root[data-chrome='mac'] .widget.expanded {
   top: max(5vh, var(--chrome-overlay-top));
 }
+
+/* /refine result card (above the composer) */
+.refine-card { margin: 8px auto; max-width: 760px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.refine-head { display: flex; align-items: center; gap: 8px; }
+.refine-item { border-top: 1px solid var(--border); padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.refine-kind { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--border); margin-right: 4px; }
+.refine-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

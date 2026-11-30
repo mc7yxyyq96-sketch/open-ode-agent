@@ -4,6 +4,7 @@
  */
 import { ZH_AFFINITY } from './zh-affinity'
 import { ZH_WORKFLOW } from './zh-workflow'
+import { ZH_REFINE } from './zh-refine'
 
 export const ZH_CN: Record<string, string> = {
 
@@ -4894,6 +4895,7 @@ export const ZH_CN: Record<string, string> = {
   "Wrong password.": "密码不对。",
   ...ZH_AFFINITY,
   ...ZH_WORKFLOW,
+  ...ZH_REFINE,
   // pruned by literal search but built from a template at runtime
   "Thinking: Off": "思考：关闭",
   "Thinking: Low": "思考：低",

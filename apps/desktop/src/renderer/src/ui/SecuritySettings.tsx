@@ -1,8 +1,8 @@
 // Settings → Security & privacy: intranet (enterprise) mode, the outbound allowlist, masking (脱敏) before text leaves
 // the computer, and the state of local data encryption. Reads and saves GET/PUT /api/enterprise.
 import type { AgentClient } from '@ode/client'
-import type { EnterprisePutBody, EnterpriseResponse } from '@ode/server'
-import { Check, CircleAlert, Lock, ShieldAlert, ShieldCheck, ShieldOff, X } from 'lucide-react'
+import type { EnterprisePutBody, EnterpriseResponse, ProxyPutBody, ProxyResponse, RefineSettingsResponse } from '@ode/server'
+import { Check, CircleAlert, Copy, Lock, ShieldAlert, ShieldCheck, ShieldOff, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { t } from '../i18n'
 import { dataKeyText } from './About'
@@ -244,6 +244,8 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
               </Row>
               {maskedTotal(data) > 0 && <div className="faint xsmall">{t('{n} placeholders made since the app started.', { n: maskedTotal(data) })}</div>}
 
+              <RefineProxySection client={client} onError={setError} onNote={setNote} />
+
               <h3 className="rm-section faint xsmall">{t('Local data')}</h3>
               <div className={`sec-status tone-${st.tone}`} data-testid="security-storage">
                 <span className="sec-status-icon">{TONE_ICON[st.tone]}</span>
@@ -265,5 +267,89 @@ export function SecuritySettingsPage({ client, onClose }: { client: AgentClient;
         </div>
       </div>
     </div>
+  )
+}
+
+/** Settings → Security & privacy: the /refine hint and the local masking model proxy for tools on this computer */
+function RefineProxySection({ client, onError, onNote }: { client: AgentClient; onError(e?: string): void; onNote(n: string): void }) {
+  const [refine, setRefine] = useState<RefineSettingsResponse>()
+  const [proxy, setProxy] = useState<ProxyResponse>()
+  const [busy, setBusy] = useState(false)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    void client.refineSettings().then(setRefine, () => {})
+    void client.proxy().then(setProxy, () => {})
+  }, [client])
+  const run = async <T,>(f: () => Promise<T>, set: (v: T) => void) => {
+    setBusy(true)
+    onError(undefined)
+    try {
+      set(await f())
+      onNote(t('Saved'))
+    } catch (e: any) {
+      onError(serverError(e?.message ?? String(e)))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const saveProxy = (b: ProxyPutBody) => run(() => client.setProxy(b), setProxy)
+  const copy = (s: string) => void navigator.clipboard?.writeText(s).then(() => onNote(t('Copied')), () => {})
+  return (
+    <>
+      <h3 className="rm-section faint xsmall">{t('Lesson review (/refine)')}</h3>
+      {refine && (
+        <>
+          <Row title={t('Offer /refine')} sub={t('Type /refine in a chat to review it: the chat is masked first, then the model suggests up to 3 lessons. They wait as candidates until they held in 2 chats and you approve them.')}>
+            <Switch on={refine.enabled} disabled={busy} label={t('Offer /refine')} onChange={(v) => void run(() => client.setRefineSettings({ enabled: v }), setRefine)} testid="refine-enabled" />
+          </Row>
+          <Row title={t('Hint after compaction')} sub={t('After a long chat is compacted, remind me that /refine exists. It never runs on its own.')} locked={refine.autoSuggestLocked}>
+            <Switch on={refine.autoSuggest} disabled={busy || !refine.enabled || refine.autoSuggestLocked} label={t('Hint after compaction')} onChange={(v) => void run(() => client.setRefineSettings({ autoSuggest: v }), setRefine)} testid="refine-hint" />
+          </Row>
+        </>
+      )}
+
+      <h3 className="rm-section faint xsmall">{t('Local masking model proxy')}</h3>
+      {proxy && (
+        <div data-testid="proxy-section">
+          <Row title={t('OpenAI-compatible proxy on 127.0.0.1')} sub={t('For tools on this computer such as GEPA or OpenEvolve. Prompts are masked before they go to your configured model, the outbound allowlist applies, and every request needs a random token. Request contents are never logged.')} locked={proxy.locked}>
+            <Switch on={proxy.enabled} disabled={busy || (!proxy.allowed && !proxy.enabled)} label={t('OpenAI-compatible proxy on 127.0.0.1')} onChange={(v) => void saveProxy({ enabled: v })} testid="proxy-enabled" />
+          </Row>
+          {!proxy.allowed && <div className="small sec-warn">{t('Your administrator does not allow the local proxy.')}</div>}
+          {proxy.error && (
+            <div className="small sec-warn">
+              <CircleAlert size={12} /> {serverError(proxy.error)}
+            </div>
+          )}
+          {proxy.running && proxy.url && proxy.token && (
+            <div className="sec-status tone-ok" data-testid="proxy-status">
+              <span className="sec-status-icon">{TONE_ICON.ok}</span>
+              <div className="small">
+                <div>
+                  {t('Base URL')}: <span className="mono">{proxy.url}</span>{' '}
+                  <button className="icon-btn sm" title={t('Copy')} aria-label={t('Copy the base URL')} onClick={() => copy(proxy.url!)}>
+                    <Copy size={12} />
+                  </button>
+                </div>
+                <div>
+                  {t('Token')}: <span className="mono">{shown ? proxy.token : '•'.repeat(16)}</span>{' '}
+                  <button className="btn ghost sm" onClick={() => setShown(!shown)}>{shown ? t('Hide') : t('Show')}</button>
+                  <button className="icon-btn sm" title={t('Copy')} aria-label={t('Copy the token')} onClick={() => copy(proxy.token!)}>
+                    <Copy size={12} />
+                  </button>
+                </div>
+                <div className="faint xsmall">{t('A new token is made each time the proxy starts.')}</div>
+              </div>
+            </div>
+          )}
+          <Row title={t('Put masked values back in answers')} sub={t('Off: answers keep placeholders such as <SECRET_1>.')}>
+            <Switch on={proxy.restorePlaceholders} disabled={busy || !proxy.allowed} label={t('Put masked values back in answers')} onChange={(v) => void saveProxy({ restorePlaceholders: v })} />
+          </Row>
+          <Row title={t('Also serve the Anthropic Messages API')} sub={t('POST /v1/messages next to /v1/chat/completions.')}>
+            <Switch on={proxy.anthropic} disabled={busy || !proxy.allowed} label={t('Also serve the Anthropic Messages API')} onChange={(v) => void saveProxy({ anthropic: v })} />
+          </Row>
+          <div className="faint xsmall">{t('Port {port}. From a terminal: ode proxy status', { port: proxy.port })}</div>
+        </div>
+      )}
+    </>
   )
 }

@@ -61,6 +61,7 @@ import { Spinner } from './Tool'
 import { t, tn } from '../i18n'
 import { tj } from '../i18n/react'
 import { serverError } from '../lib/core-text'
+import { REFINE_KIND_LABEL } from '../lib/refine'
 
 const GROUP_ICON: Record<ExperienceGroupKey, React.ReactNode> = {
   ready: <Sparkles size={13} />,
@@ -218,7 +219,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
   const row = (e: ExperienceEntry) => {
     const ed = editing?.id === e.id ? editing : undefined
     const expanded = open.has(e.id)
-    const max = e.kind === 'skill' ? 4000 : 600
+    const max = e.kind === 'skill' ? 4000 : e.kind === 'role' ? 1200 : 600
     const conf = confirm?.id === e.id ? confirm.what : undefined
     const undo = undoHint(e)
     const harm = harmInfo(e, data.harm, data.autoRetire)
@@ -263,9 +264,15 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
           ) : (
             <>
               <div className="exp-title-row">
-                <span className={`exp-kind ${e.kind}`}>{e.kind === 'skill' ? t('Skill') : t('Rule')}</span>
+                <span className={`exp-kind ${e.kind}`}>{t(REFINE_KIND_LABEL[e.kind])}</span>
                 <span className="exp-title">{e.title}</span>
                 {e.skillName && <span className="mono faint xsmall">/{e.skillName}</span>}
+                {e.target && <span className="mono faint xsmall">{e.target}</span>}
+                {e.origin === 'refine' && (
+                  <span className="exp-imported" title={t('Suggested by a /refine review you asked for')}>
+                    <Sparkles size={10} /> /refine
+                  </span>
+                )}
                 {importedBadge(e) && (
                   <span className={`exp-imported ${e.status === 'candidate' && e.ready ? 'ready' : ''}`} title={t('Brought in from a lesson export on {when}. It was {status} there.', { when: new Date(e.imported!.at).toLocaleDateString(), status: statusWord(e.imported!.status) })}>
                     <FolderInput size={10} /> {importedBadge(e)}
@@ -672,7 +679,7 @@ export function ExperiencePanel({ client, cwd, home, onChange, onNote, onMemoryT
               }
               return (
                 <li key={tb.id} className={`exp-item tomb ${ed ? 'editing' : ''}`} data-id={tb.id}>
-                  <span className={`exp-kind ${tb.kind}`}>{tb.kind === 'skill' ? t('Skill') : t('Rule')}</span>
+                  <span className={`exp-kind ${tb.kind}`}>{t(REFINE_KIND_LABEL[tb.kind])}</span>
                   <div className="exp-main">
                     <span className="exp-title">{tb.title}</span>
                     <div className="exp-meta faint xsmall">
@@ -863,7 +870,7 @@ function ImportPreview({ imp, busy, minRuns, project, onChange, onApprove, onCan
                 const ready = runs >= minRuns
                 return (
                   <li key={e.id} data-title={e.title} className={ready ? 'ready' : ''}>
-                    <span className={`exp-kind ${e.kind}`}>{e.kind === 'skill' ? t('Skill') : t('Rule')}</span>
+                    <span className={`exp-kind ${e.kind}`}>{t(REFINE_KIND_LABEL[e.kind])}</span>
                     <span className="mem-import-text" title={e.text}>
                       {e.title}
                     </span>
