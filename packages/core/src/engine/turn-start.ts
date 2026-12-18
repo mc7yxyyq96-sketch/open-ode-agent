@@ -64,31 +64,37 @@ export function createTurnStart({ o, id, store, hooks, hookEvents, ctx, helpers,
     // background jobs that ended on their own since the model last heard of them (an automatic turn, or the user's next message)
     for (const j of ctx.jobs?.pendingEnded() ?? []) (ctx.jobs!.markNoticed(j.id), reminders.push(jobEndedNote(j)))
     for (const c of opts.context ?? []) if (c.trim()) reminders.push(c)
-    // the switch is not in the message's words, so the model is told (it then doesn't save it with Remember)
-    if (opts.dontRemember) reminders.push(DONT_REMEMBER_NOTE)
-    const attached = imageMeta(opts.images)
-    store.append(id, {
-      role: 'user',
-      content:
-        reminders.length || attached
-          ? [
-              ...reminders.map((r) => ({ type: 'text' as const, text: `<${REWIND_NOTE_TAG}>${r}</${REWIND_NOTE_TAG}>\n\n` })),
-              { type: 'text' as const, text, ...(attached ? { providerOptions: attached } : {}) },
-            ]
-          : text,
-    })
-    const userIndex = store.get(id)!.messages.length - 1
+    const { userIndex } = appendUserInput(store, id, text, opts, reminders)
     setUserIndex(userIndex)
     runMark(newRunMarker({ runId: `${id}:${Date.now().toString(36)}`, userIndex, prompt: text }))
-    // tag a message that asked not to be remembered (the switch, or saying so) so reopened chats show it
-    const notRemBy = opts.dontRemember ? 'switch' : opts.remember !== false && NO_REMEMBER.test(text) ? 'words' : undefined
-    if (notRemBy) {
-      try {
-        store.updateMeta(id, { notRemembered: withNotRemembered(store.get(id)!.meta.notRemembered, { index: userIndex, by: notRemBy }) })
-      } catch {
-        /* the message is still not remembered; only the tag is lost */
-      }
-    }
     return true
   }
+}
+
+/** Direct and mid-turn user messages share hidden reminders, image metadata and the same privacy marker. */
+export function appendUserInput(store: SessionStore, id: string, text: string, opts: Pick<SendOptions, 'images' | 'remember' | 'dontRemember'>, reminders: string[] = []) {
+  // the switch is not in the message's words, so the model is told (it then doesn't save it with Remember)
+  if (opts.dontRemember) reminders.push(DONT_REMEMBER_NOTE)
+  const attached = imageMeta(opts.images)
+  store.append(id, {
+    role: 'user',
+    content:
+      reminders.length || attached
+        ? [
+            ...reminders.map((r) => ({ type: 'text' as const, text: `<${REWIND_NOTE_TAG}>${r}</${REWIND_NOTE_TAG}>\n\n` })),
+            { type: 'text' as const, text, ...(attached ? { providerOptions: attached } : {}) },
+          ]
+        : text,
+  })
+  const userIndex = store.get(id)!.messages.length - 1
+  // tag a message that asked not to be remembered (the switch, or saying so) so reopened chats show it
+  const notRemBy = opts.dontRemember ? 'switch' : opts.remember !== false && NO_REMEMBER.test(text) ? 'words' : undefined
+  if (notRemBy) {
+    try {
+      store.updateMeta(id, { notRemembered: withNotRemembered(store.get(id)!.meta.notRemembered, { index: userIndex, by: notRemBy }) })
+    } catch {
+      /* the message is still not remembered; only the tag is lost */
+    }
+  }
+  return { userIndex, notRemembered: notRemBy } as const
 }

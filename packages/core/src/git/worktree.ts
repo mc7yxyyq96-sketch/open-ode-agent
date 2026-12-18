@@ -305,6 +305,10 @@ export async function mergeWorktree(cwd: string, id: string, o: { strategy?: Mer
   const strategy = o.strategy ?? 'merge'
   if (!MERGE_STRATEGIES.includes(strategy)) throw new GitError(`bad strategy: ${strategy}`, 'bad-path')
   let w = await getWorktree(cwd, id)
+  // Retained Split worktrees (including a failed verification repair) are for
+  // recovery only. The ordinary worktree UI must not bypass the Split gate.
+  if (/^split-(?:[a-f0-9]{8}-[a-f0-9]{3}|rerun-[a-f0-9]{12}|verify-[a-f0-9]{12}|check-[a-f0-9]{12})(?:-\d+)?$/.test(id))
+    throw new GitError('Use Split verification before merging this worktree.', 'verification-required')
   const root = w.root
   if (w.missing) throw new GitError(`the worktree folder is gone: ${w.path}`, 'not-found')
   if (w.dirty) {

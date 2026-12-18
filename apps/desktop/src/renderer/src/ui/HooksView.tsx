@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { relTime } from '../lib/dates'
 import { canEnable, fmtMs, groupHooks, outcomeLabel, runTone, shortFile, summarize, type HookRunRow, type Tone } from '../lib/hooks-panel'
 import { Collapse } from './Collapse'
+import { PanelEmpty, PanelError } from './Panels'
 import { Spinner } from './Tool'
 import { t as tr, tn } from '../i18n'
 import { tj } from '../i18n/react'
@@ -118,7 +119,7 @@ function RunRow({ r, cwd, showCwd }: { r: HookRunRow; cwd: string; showCwd?: boo
 
 /** Side panel: hooks configured for this workspace (by event, with their last run) and recent runs from the hook log. */
 export function HooksPanel({ data, error, home, busy, onRefresh, onToggle }: { data?: HooksResponse; error?: string; home?: string; busy?: boolean; onRefresh(): void; onToggle(disabled: boolean): void }) {
-  if (error) return <div className="panel-empty">{error}</div>
+  if (error) return <PanelError error={error} onRefresh={onRefresh} />
   if (!data)
     return (
       <div className="panel-empty">
@@ -162,12 +163,12 @@ export function HooksPanel({ data, error, home, busy, onRefresh, onToggle }: { d
         </div>
       )}
       {!data.hooks.length && !data.disabled && (
-        <div className="panel-empty">
+        <PanelEmpty color="orange">
           <span>
             {tj('No hooks. Add a {hooks} map to {project} or {user} — the same shape as Claude Code, e.g.', { hooks: <code>hooks</code>, project: <code>.agent/settings.json</code>, user: <code>~/.ode/settings.json</code> })}
           </span>
           <pre className="hp-example mono">{`"PreToolUse": [{ "matcher": "Bash",\n  "hooks": [{ "type": "command",\n    "command": "sh guard.sh" }] }]`}</pre>
-        </div>
+        </PanelEmpty>
       )}
       {groups.map((g) => (
         <section key={g.event} className={`hp-group ${data.disabled ? 'off' : ''}`}>

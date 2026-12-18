@@ -2,6 +2,11 @@
 import {
   registerSecret,
   addConnection,
+  checkConnectionModel,
+  connectionProviderId,
+  connectionResolver,
+  recordUsage,
+  usageCostUSD,
   connectionKey,
   ConnectionError,
   listConnections,
@@ -29,6 +34,8 @@ export interface ConnectionRouteOptions {
   env: NodeJS.ProcessEnv
   keys: ConnectionKeys
   fetch?: typeof globalThis.fetch
+  usageFile: string | false
+  spendNow(): { blocked: boolean }
   /** called after any change (the config's provider availability may change) */
   onChange?: () => void
 }
@@ -108,6 +115,37 @@ export function connectionRoutes(app: Hono<any>, o: ConnectionRouteOptions) {
     const r = await probeConnection(cur, connectionKey(cur, o.keys, o.env).key, { fetch: o.fetch })
     const res: ConnectionTestResponse = r
     return c.json(res)
+  })
+  // Explicitly requested inference, separate from free list/key checks. Recheck the daily cap between calls.
+  const checking = new Set<string>()
+  app.post('/api/connections/:id/model-check', async (c) => {
+    const id = c.req.param('id')
+    const saved = connectionResolver(o.home, o.keys, o.env)(id)
+    if (!saved) return c.json({ error: 'no such connection' }, 404)
+    const b = await c.req.json().catch(() => null)
+    if (!b || Object.keys(b).length !== 1 || typeof b.model !== 'string' || !saved.models.includes(b.model))
+      return c.json({ error: 'choose an enabled model' }, 400)
+    if (!saved.enabled || saved.keySource === 'missing') return c.json({ error: 'connection unavailable' }, 400)
+    if (checking.has(id)) return c.json({ error: 'check already running' }, 409)
+    const provider = connectionProviderId(id)
+    checking.add(id)
+    try {
+      const result = await checkConnectionModel(saved, b.model, {
+        fetch: o.fetch, signal: c.req.raw.signal, blocked: () => o.spendNow().blocked,
+        onUsage: (usage) => {
+          if (!o.usageFile) return
+          recordUsage(o.usageFile, {
+            ...usage, at: new Date().toISOString(), source: 'server', pid: process.pid, provider, model: b.model,
+            cwd: '', costUSD: usageCostUSD(provider, b.model, usage, listConnections(o.home)),
+          })
+        },
+      })
+      return c.json(result)
+    } catch {
+      return c.json({ error: 'model check failed' }, 500)
+    } finally {
+      checking.delete(id)
+    }
   })
   // check a key while it is typed: the saved URL, the candidate key, nothing stored
   app.post('/api/connections/:id/probe-key', async (c) => {

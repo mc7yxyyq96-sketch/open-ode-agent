@@ -3,14 +3,17 @@
 import type { AgentClient } from '@ode/client'
 import type { ConnectionSummary } from '@ode/server'
 import { Check, Cpu, Plug, Plus, Search, TriangleAlert, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { connMonogram, connStatus, customURLError, keyFileSetAsideNote, filterPresets, modelCount, orderPresets, presetById, presetGroups, PROTOCOL_LABELS, PROVIDER_PRESETS, type ProviderPreset } from '../lib/connections'
 import { getLocale, t } from '../i18n'
 import { ConnectionDetail } from './ConnectionDetail'
+import { ConnectionBook, FoldDirectory, type LinkDestination } from './FoldLinks'
+import { maskText } from '../lib/mask'
 import { serverError } from '../lib/core-text'
 import { CONNECTION_PROTOCOLS, type ConnectionProtocol } from '../../../../../../packages/core/src/provider/presets'
 
 export interface ConnectionsProps {
+  fold?: boolean
   client: AgentClient
   onClose(): void
   /** something changed that may affect provider availability (reload the config) */
@@ -27,7 +30,15 @@ export function Mono({ name, tint, size = 'md' }: { name: string; tint: string; 
   )
 }
 
-export function ConnectionsPage({ client, onClose, onChanged }: ConnectionsProps) {
+export function ConnectionsPage({ client, onClose, onChanged, fold = false }: ConnectionsProps) {
+  const [dirty, setDirty] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [creating, setCreating] = useState('')
+  const [query, setQuery] = useState('')
+  const [route, setRoute] = useState<LinkDestination>()
+  const lock = useRef(false)
+  const request = useRef(0)
   const [list, setList] = useState<ConnectionSummary[]>()
   const [open, setOpen] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
@@ -45,24 +56,41 @@ export function ConnectionsPage({ client, onClose, onChanged }: ConnectionsProps
   const keysKept = keyFileSetAsideNote(vault)
 
   const load = useCallback(async () => {
+    const seq = ++request.current
     try {
       const own = r0(await client.connections())
+      if (seq !== request.current) return
       setList(own)
       return own
     } catch (e: any) {
-      fail(serverError(e.message))
+      if (seq === request.current) fail(maskText(serverError(e.message)))
       return undefined
+    } finally {
+      if (seq === request.current) setLoading(false)
     }
   }, [client])
-  useEffect(() => {
-    void load().then((l) => l && (l.length ? setOpen((cur) => cur ?? l[0]!.id) : setAdding(true)))
-    void window.agent?.keys?.status().then(setVault, () => setVault({ available: false, strength: 'weak' }))
+  const reload = useCallback(() => {
+    setLoading(true)
+    setError(undefined)
+    void load().then((l) => {
+      if (!l) return
+      setAdding(!l.length)
+      setOpen((cur) => l.some((c) => c.id === cur) ? cur : l[0]?.id ?? null)
+    })
   }, [load])
   useEffect(() => {
+    reload()
+    const missing = { available: false, strength: 'weak' as const }
+    if (window.agent?.keys) void window.agent.keys.status().then(setVault, () => setVault(missing))
+    else setVault(missing)
+    return () => { request.current++ }
+  }, [reload])
+  useEffect(() => {
+    if (fold) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [onClose])
+  }, [fold, onClose])
   useEffect(() => {
     if (!note) return
     const t = setTimeout(() => setNote(undefined), 3500)
@@ -72,18 +100,31 @@ export function ConnectionsPage({ client, onClose, onChanged }: ConnectionsProps
   async function create(p: ProviderPreset, extra?: { baseURL: string; protocol: ConnectionProtocol }): Promise<boolean> {
     // Custom has no URL to start from: open the inline form instead of a create that can only fail
     if (!extra && !p.baseURL) return (setError(undefined), setDraft(true), true)
+    if (lock.current) return false
+    lock.current = true
+    setCreating(p.id)
+    setError(undefined)
+    setNote(undefined)
     try {
       const r = await client.addConnection({ preset: p.id, ...extra })
-      await load()
+      const latest = await load()
+      if (!latest?.some((c) => c.id === r.connection.id)) {
+        setList((prev) => [...(prev ?? []).filter((c) => c.id !== r.connection.id), r.connection])
+      }
+      setQuery('')
+      setDirty(false)
       setAdding(false)
       setDraft(false)
       setOpen(r.connection.id)
-      setNote(p.local ? t('{name} added', { name: r.connection.name }) : t('{name} added — paste a key to finish', { name: r.connection.name }))
+      setNote(r.connection.key !== 'missing' ? t('{name} added', { name: r.connection.name }) : t('{name} added — paste a key to finish', { name: r.connection.name }))
       onChanged()
       return true
     } catch (e: any) {
-      fail(serverError(e.message))
+      fail(maskText(serverError(e.message)))
       return false
+    } finally {
+      lock.current = false
+      setCreating('')
     }
   }
   const changed = async (msg?: string) => {
@@ -92,6 +133,54 @@ export function ConnectionsPage({ client, onClose, onChanged }: ConnectionsProps
     onChanged()
   }
   const current = list?.find((c) => c.id === open)
+  const locked = !!creating || saving
+  function go(dest: LinkDestination, confirmed = false) {
+    if (locked || (!confirmed && route)) return
+    if (dest.kind === 'provider' && current?.id === dest.id && !adding) return
+    if (dirty && !confirmed) return setRoute(dest)
+    setRoute(undefined)
+    if (dest.kind === 'close') return onClose()
+    setDirty(false)
+    setNote(undefined)
+    setError(undefined)
+    setDraft(false)
+    setAdding(dest.kind === 'add')
+    setOpen(dest.kind === 'provider' ? dest.id : null)
+    if (dest.kind !== 'add') setQuery('')
+  }
+  useLayoutEffect(() => {
+    if (fold) mainRef.current?.scrollTo?.({ top: 0 })
+  }, [fold, draft, adding, open])
+  if (fold) return (
+    <ConnectionBook list={list} current={current?.id} adding={adding} draft={draft} locked={locked}
+      onNavigate={go} route={route} stay={() => setRoute(undefined)} vault={vault}
+      mainRef={mainRef} pageKey={draft ? 'draft' : adding ? 'gallery' : current?.id ?? 'loading'}>
+      {keysKept && <div className="ext-banner warn" role="status" data-testid="key-file-set-aside"><TriangleAlert size={15} />{keysKept}</div>}
+      {note && <div className="fl-success" role="status"><Check size={15} />{maskText(note)}</div>}
+      {error && <div className="fl-error" role="alert"><TriangleAlert size={16} /><span>{maskText(error)}</span>
+        <button type="button" className="icon-btn" onClick={() => setError(undefined)} aria-label={t('Dismiss')}><X size={15} /></button>
+      </div>}
+      {!list ?
+        <div className="fl-loading" role="status">{loading ? (getLocale() === 'zh-CN' ? '正在读取连接…' : 'Loading connections…')
+          : <button type="button" className="btn" onClick={reload}>{t('Retry')}</button>}</div>
+        : draft ?
+          <CustomDraft fold onDirty={setDirty} onCancel={() => go({ kind: 'add' })} onCreate={(x) => create(presetById('custom')!, x)} />
+          : adding || !current ?
+            <FoldDirectory query={query} setQuery={setQuery} creating={creating} onPick={(p) => void create(p)} />
+            : <ConnectionDetail key={current.id} fold suspended={!!route} client={client} conn={current} vault={vault} onChanged={changed}
+                onBusy={setSaving} onDirty={setDirty} onError={setError}
+                onRemoved={(msg) => {
+                  setError(undefined)
+                  setNote(msg)
+                  const remaining = list.filter((c) => c.id !== current.id)
+                  setList(remaining)
+                  setAdding(!remaining.length)
+                  setOpen(remaining[0]?.id ?? null)
+                  onChanged()
+                  void load()
+                }} />}
+    </ConnectionBook>
+  )
 
   return (
     <div className="overlay ext-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -230,18 +319,24 @@ function Gallery({ first, onPick }: { first: boolean; onPick(p: ProviderPreset):
           </div>
         </section>
       ))}
-      {!groups.length && <div className="faint small conn-none">No provider matches “{q}”. Try Custom for any compatible endpoint.</div>}
+      {!groups.length && <div className="faint small conn-none">{t('No provider matches “{q}”. Try Custom for any compatible endpoint.', { q: maskText(q) })}</div>}
     </div>
   )
 }
 
 /** Inline form for a Custom (OpenAI- or Anthropic-compatible) endpoint, e.g. a New API or Sub2API relay. */
-function CustomDraft({ onCancel, onCreate }: { onCancel(): void; onCreate(x: { baseURL: string; protocol: ConnectionProtocol }): Promise<boolean> }) {
+function CustomDraft({ fold, onDirty, onCancel, onCreate }: { fold?: boolean; onDirty?(dirty: boolean): void; onCancel(): void; onCreate(x: { baseURL: string; protocol: ConnectionProtocol }): Promise<boolean> }) {
   const [url, setURL] = useState('')
   const [protocol, setProtocol] = useState<ConnectionProtocol>('openai-chat')
   const [err, setErr] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const zh = getLocale() === 'zh-CN'
+  useLayoutEffect(() => {
+    onDirty?.(!!url.trim() || protocol !== 'openai-chat')
+    return () => onDirty?.(false)
+  }, [url, protocol, onDirty])
   const submit = async () => {
+    if (busy) return
     const e = customURLError(url)
     if (e) return setErr(t(e))
     setBusy(true)
@@ -251,13 +346,13 @@ function CustomDraft({ onCancel, onCreate }: { onCancel(): void; onCreate(x: { b
   return (
     <section className="conn-card conn-custom" aria-label={t('Custom endpoint')}>
       <div className="conn-card-head">
-        <h4>{t('Custom endpoint')}</h4>
+        <h4 tabIndex={-1}>{t('Custom endpoint')}</h4>
       </div>
-      <p className="faint small">{t('Any OpenAI- or Anthropic-compatible endpoint, such as a New API or Sub2API relay. You add the key and models next.')}</p>
+      <p className="faint small">{fold ? (zh ? '填写服务地址并选择对应协议。创建后可以设置密钥和模型。' : 'Enter the server address and choose its protocol. Add keys and models after creation.') : t('Any OpenAI- or Anthropic-compatible endpoint, such as a New API or Sub2API relay. You add the key and models next.')}</p>
       <div className="conn-form">
         <label>
           <span className="faint xsmall">{t('Protocol')}</span>
-          <select className="field conn-custom-protocol" value={protocol} onChange={(e) => setProtocol(e.target.value as ConnectionProtocol)}>
+          <select disabled={busy} className="field conn-custom-protocol" value={protocol} onChange={(e) => setProtocol(e.target.value as ConnectionProtocol)}>
             {CONNECTION_PROTOCOLS.map((x) => (
               <option key={x} value={x}>
                 {PROTOCOL_LABELS[x]}
@@ -269,27 +364,30 @@ function CustomDraft({ onCancel, onCreate }: { onCancel(): void; onCreate(x: { b
           <span className="faint xsmall">{t('Base URL')}</span>
           <input
             autoFocus
+            autoComplete="off"
+            disabled={busy}
+            aria-describedby={err ? 'custom-url-error' : undefined}
             className={`field mono conn-custom-url ${err ? 'invalid' : ''}`}
             value={url}
             onChange={(e) => (setURL(e.target.value), setErr(undefined))}
-            onKeyDown={(e) => e.key === 'Enter' && void submit()}
+            onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && void submit()}
             spellCheck={false}
             placeholder="https://relay.example.com/v1"
             aria-invalid={!!err}
           />
           {err && (
-            <span className="conn-custom-err xsmall" role="alert">
+            <span id="custom-url-error" className="conn-custom-err xsmall" role="alert">
               {err}
             </span>
           )}
         </label>
       </div>
       <div className="row" style={{ gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
-        <button className="btn sm ghost" onClick={onCancel}>
+        <button className="btn sm ghost" disabled={busy} onClick={onCancel}>
           {t('Back')}
         </button>
         <button className="btn sm primary conn-custom-create" disabled={busy} onClick={() => void submit()}>
-          {t('Create connection')}
+          {busy && fold ? (zh ? '正在创建…' : 'Creating…') : t('Create connection')}
         </button>
       </div>
     </section>

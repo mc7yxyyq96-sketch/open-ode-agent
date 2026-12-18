@@ -9,7 +9,7 @@ function itemSig(it: ChatItem): string {
       return `${it.id}:${it.kind}:${it.streaming ? 1 : 0}`
     case 'tool': {
       const ag = it.agent
-        ? `:${it.agent.status}:${it.agent.items.filter((c) => c.status !== 'running' && c.status !== 'awaiting').length}`
+        ? `:${it.agent.status}:${it.agent.control ?? ''}:${it.agent.items.some((c) => c.status === 'awaiting') ? 1 : 0}:${it.agent.items.filter((c) => c.status !== 'running' && c.status !== 'awaiting').length}`
         : ''
       return `${it.id}:t:${it.name}:${it.status}:${it.agent?.items?.length ?? 0}${ag}`
     }

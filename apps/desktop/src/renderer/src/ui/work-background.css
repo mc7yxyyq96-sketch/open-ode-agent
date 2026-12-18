@@ -1,0 +1,65 @@
+.work-bg {
+  container: work-bg / inline-size;
+  --bg-rule: color-mix(in srgb, var(--fold-hill) 20%, transparent);
+  color: var(--text-2);
+  font: var(--fs-13)/1.55 var(--font-ui);
+}
+.work-bg ul { list-style: none; margin: 0; padding: 0; }
+.work-bg-caption, .work-bg-row, .work-bg-actions, .work-bg button, .work-bg-info > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.work-bg-caption { justify-content: space-between; padding: 15px 0; font-size: var(--fs-12); }
+.work-bg-empty { display: grid; justify-items: center; gap: 12px; padding: 15% 0; }
+.work-bg-empty svg { color: var(--fold-violet); }
+.work-bg .work-bg-row {
+  --bg-state: var(--fold-violet);
+  padding: 16px 0;
+  gap: 12px;
+  border-top: 1px solid var(--bg-rule);
+}
+.work-bg-row:is([data-status=failed], [data-status=waiting]), .work-bg [role=alert] { --bg-state: var(--warn); color: var(--warn); }
+.work-bg-row:is([data-status=paused], [data-status=queued], [data-status=pausing]) { --bg-state: var(--text-2); }
+.work-bg-row[data-status=recoverable] { --bg-state: color-mix(in srgb, var(--fold-green) 60%, var(--text-1)); }
+.work-bg-icon {
+  width: 34px; height: 39px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--bg-state);
+  background: linear-gradient(135deg, transparent 80%, color-mix(in srgb, var(--bg-state) 40%, transparent) 81%),
+              color-mix(in srgb, var(--bg-state) 11%, transparent);
+  clip-path: polygon(0 0,100% 0,100% 75%,72% 100%,0 100%);
+}
+.work-bg-info { flex: 1; min-width: 0; }
+.work-bg-info bdi {
+  display: block;
+  font-size: var(--fs-14);
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.work-bg-info > div { flex-wrap: wrap; gap: 3px 12px; margin-top: 3px; color: var(--text-2); font-size: var(--fs-12); }
+.work-bg-info strong { color: var(--bg-state); font-weight: var(--fw-medium, 500); }
+.work-bg-actions { flex-wrap: wrap; gap: 4px; }
+.work-bg button {
+  padding: 6px 8px;
+  gap: 5px;
+  color: var(--text-2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--fs-12);
+}
+.work-bg button:disabled { opacity: .6; cursor: wait; }
+.work-bg button:focus-visible { outline: 2px solid var(--fold-violet); outline-offset: -1px; }
+.work-bg button:hover, .work-bg button.work-bg-open { color: var(--fold-violet); background: color-mix(in srgb, currentColor 8%, transparent); }
+.work-bg button.work-bg-open:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.work-bg button.work-bg-stop:hover { color: var(--warn); }
+@container work-bg (max-width: 540px) {
+  .work-bg .work-bg-row { flex-wrap: wrap; gap: 11px; }
+  .work-bg-actions { width: 100%; justify-content: flex-end; }
+  .work-bg-info { flex: 1 0 calc(100% - 50px); }
+}

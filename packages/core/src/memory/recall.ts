@@ -14,21 +14,27 @@ export interface RecallHit {
 }
 
 /** Rank `items` for `query` (and/or `tag`); only memories with a match come back, best first. */
-export function recallMemories(items: MemoryItem[], query: string, o: { tag?: string; limit?: number } = {}): RecallHit[] {
+export function recallMemories(items: MemoryItem[], query: string, o: { tag?: string; limit?: number; preferProject?: boolean } = {}): RecallHit[] {
   const limit = Math.max(1, Math.min(o.limit ?? 8, 30))
   const tag = o.tag?.trim().toLowerCase()
   const q = memoryTokens(query)
   if (!q.length && !tag) return []
-  const docs = items.map((m) => ({ m, toks: new Set([...memoryTokens(m.text), ...(m.tags ?? []).flatMap((t) => memoryTokens(t.replace(/-/g, ' ')))]) }))
-  const n = docs.length
-  const idf = new Map(q.map((t) => [t, Math.log(1 + n / (1 + docs.filter((d) => d.toks.has(t)).length))]))
+  // Count only intersections. Large pasted prompts should not require a full
+  // pass over all memories for every word or CJK bigram in the query.
+  const counts = new Map(q.map((t) => [t, 0]))
+  const docs = items.map((m) => {
+    const toks = memoryTokens([m.text, ...(m.tags ?? []).map((t) => t.replace(/-/g, ' '))].join(' ')).filter((t) => counts.has(t))
+    for (const t of toks) counts.set(t, counts.get(t)! + 1)
+    return { m, toks }
+  })
+  const idf = new Map(q.map((t) => [t, Math.log(1 + docs.length / (1 + counts.get(t)!))]))
   const max = q.reduce((s, t) => s + idf.get(t)!, 0) || 1
   const hits: RecallHit[] = []
   for (const d of docs) {
     const tagHit = !!tag && (d.m.tags ?? []).includes(tag)
     if (tag && !tagHit && !q.length) continue
     let s = 0
-    for (const t of q) if (d.toks.has(t)) s += idf.get(t)!
+    for (const t of d.toks) s += idf.get(t)!
     let score = s / max
     if (tagHit) score += 0.5
     if (score <= 0) continue
@@ -36,7 +42,9 @@ export function recallMemories(items: MemoryItem[], query: string, o: { tag?: st
     score += Math.min(0.1, (d.m.uses ?? 0) * 0.01)
     hits.push({ memory: d.m, score: Math.round(score * 1000) / 1000 })
   }
-  return hits.sort((a, b) => b.score - a.score || (b.memory.updatedAt ?? b.memory.createdAt).localeCompare(a.memory.updatedAt ?? a.memory.createdAt)).slice(0, limit)
+  return hits.sort((a, b) => b.score - a.score
+    || (o.preferProject ? Number(b.memory.scope === 'project') - Number(a.memory.scope === 'project') : 0)
+    || (b.memory.updatedAt ?? b.memory.createdAt).localeCompare(a.memory.updatedAt ?? a.memory.createdAt)).slice(0, limit)
 }
 
 /** count a use for each memory Recall returned (best effort) */

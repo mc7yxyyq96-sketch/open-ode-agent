@@ -6,7 +6,7 @@
 import { openRiskPanel } from '../lib/risk'
 import { openAutoArchive } from '../lib/auto-archive'
 import { openPresets } from '../lib/presets'
-import { PLAN_MODES, } from '@ode/client'
+import { MODE_LABELS, PLAN_MODES } from '@ode/client'
 import type {
   ReviewScope,
 } from '@ode/server'
@@ -67,7 +67,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { BookmarkPlus, FlaskConical } from 'lucide-react'
-import { LOCALE_NAME, LOCALES, t, type LangPref } from '../i18n'
+import { LOCALE_NAME, LOCALES, t, tn, type LangPref } from '../i18n'
 import { serverError } from '../lib/core-text'
 import { readyCount } from '../lib/experience'
 import type { ExtCategory } from '../lib/extensions'
@@ -223,7 +223,7 @@ function buildAppCommandsImpl(d: any): Command[] {
       id: 'notify.inbox',
       group: 'Actions',
       label: 'Show notifications',
-      hint: badge ? `${badge} new` : 'approvals, questions, finished runs',
+      hint: badge ? tn(badge, '{n} new notification', '{n} new notifications') : 'approvals, questions, finished runs',
       keywords: 'notifications inbox bell activity waiting approvals',
       icon: <Bell size={15} />,
       run: () => setInboxTab('activity'),
@@ -256,9 +256,9 @@ function buildAppCommandsImpl(d: any): Command[] {
     {
       id: 'experience',
       group: 'Actions',
-      label: readyCount(experience) ? `Review lessons · ${readyCount(experience)} ready to approve` : 'Experience (learned lessons)',
+      label: readyCount(experience) ? t('Review lessons · {n} ready to approve', { n: readyCount(experience) }) : 'Experience (learned lessons)',
       hint: experience ? (experience.enabled && experience.memoryEnabled ? t('{n} in use', { n: experience.items.filter((i) => i.status === 'active').length }) : 'Off') : undefined,
-      keywords: 'experience lessons learned self-improve evolution rules skills approve candidates retire undo',
+      keywords: 'review lessons experience lessons learned self-improve evolution rules skills approve candidates retire undo',
       icon: <GraduationCap size={15} />,
       run: () => setOverlay({ kind: 'memory', tab: 'experience' }),
     },
@@ -428,20 +428,21 @@ function buildAppCommandsImpl(d: any): Command[] {
     ...PLAN_MODES.map((m, i) => ({
       id: `plan.execute.${m.mode}`,
       group: 'Actions' as const,
-      label: i === 0 ? 'Execute plan' : `Execute plan: ${m.label}`,
+      label: i === 0 ? 'Execute plan' : t('Execute plan: {mode}', { mode: t(m.label) }),
       hint: m.hint,
       icon: <Play size={15} />,
-      keywords: 'plan run implement start',
+      keywords: `Execute plan: ${m.label} plan run implement start`,
       disabled: !planWaiting || state.busy,
       run: () => void executePlan(m.mode),
     })),
     ...(config?.modes ?? []).map((m) => ({
       id: `mode.${m}`,
       group: 'Settings' as const,
-      label: `Mode: ${MODE_LABEL[m] ?? m}`,
+      label: t('Mode: {mode}', { mode: MODE_LABEL[m] ?? m }),
       hint: MODE_HINT[m],
       icon: MODE_ICON[m],
-      keywords: 'permission mode',
+      // The composer opens the palette with literal Mode: and Model: queries in both locales.
+      keywords: `Mode: ${MODE_LABELS[m] ?? m} permission mode`,
       disabled: !detail,
       run: () => setMode(m),
     })),
@@ -473,7 +474,7 @@ function buildAppCommandsImpl(d: any): Command[] {
     { id: 'diff.split', group: 'Settings', label: 'Diff layout: Side by side', icon: <ListChecks size={15} />, run: () => setDiffMode('split') },
     ...(config?.providers ?? [])
       .filter((p) => p.available && p.id !== 'mock')
-      .flatMap((p) => p.models.map((m) => ({ id: `model.${p.id}.${m}`, group: 'Settings' as const, label: `Model: ${m}`, hint: p.label ?? p.id, icon: <CommandIcon size={15} />, disabled: state.busy, run: () => setModel(`${p.id}|${m}`) }))),
+      .flatMap((p) => p.models.map((m) => ({ id: `model.${p.id}.${m}`, group: 'Settings' as const, label: t('Model: {model}', { model: m }), keywords: `Model: ${m}`, hint: p.label ?? p.id, icon: <CommandIcon size={15} />, disabled: state.busy, run: () => setModel(`${p.id}|${m}`) }))),
     ...thinkLevels.map((l) => ({
       id: `think.${l}`,
       group: 'Settings' as const,

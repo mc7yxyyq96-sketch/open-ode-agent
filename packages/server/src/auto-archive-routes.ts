@@ -51,7 +51,7 @@ export function autoArchiveRoutes(app: Hono, d: AutoArchiveDeps) {
       if (l.busy) running.add(l.id)
       if (l.waiting.size) waiting.add(l.id)
       if (l.queue.some((q) => q.kind === 'queue')) queued.add(l.id)
-      if (l.listeners.size) open.add(l.id)
+      if (l.listeners.size || l.closePreviews) open.add(l.id)
     }
     return { now: now(), running, waiting, open, queued }
   }

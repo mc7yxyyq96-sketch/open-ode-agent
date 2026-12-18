@@ -102,7 +102,7 @@ describe('turn start / end ( golden transcripts)', () => {
   it('a steer that arrives while the model answers keeps the turn going', async () => {
     let steered = false
     const { got, want } = await play('steer-continue', [{ text: 'answer one' }, { text: 'answer two' }], [
-      { text: 'start', onEvent: (e, s) => { if (e.type === 'step.start' && !steered) { steered = true; s.steer('also check b') } } },
+      { text: 'start', onEvent: (e, s) => { if (e.type === 'message.delta' && !steered) { steered = true; s.steer('also check b') } } },
     ])
     expect(got).toEqual(want)
   })

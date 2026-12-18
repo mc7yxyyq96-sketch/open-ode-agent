@@ -47,6 +47,8 @@ export const writeTool = defineTool({
       return { output: fileErrorText(e, i.file_path, 'write'), isError: true }
     }
     markFileWritten(ctx, abs)
-    return { output: `Wrote ${i.content.split('\n').length} lines to ${rel(ctx.cwd, abs)}` }
+    // Match Read, which treats a trailing newline as a terminator, not an extra line.
+    const lines = i.content ? i.content.split('\n').length - Number(i.content.endsWith('\n')) : 0
+    return { output: `Wrote ${lines} ${lines === 1 ? 'line' : 'lines'} to ${rel(ctx.cwd, abs)}` }
   },
 })

@@ -186,7 +186,7 @@ export function sessionRoutes(app: Hono, d: SessionRouteDeps): void {
   app.post('/api/sessions/:id/abort', (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
-    l.controller?.abort()
+    l.stop()
     return c.json({ ok: true, wasBusy: l.busy })
   })
 

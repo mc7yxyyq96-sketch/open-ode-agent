@@ -1,0 +1,8 @@
+.vs-opinion { min-width: 0; color: var(--text-2); font: 12px/1.5 var(--font-ui); }
+.vs-opinion > div { display:flex; gap:5px; align-items:center; color:var(--fold-violet,var(--accent)); }
+.vs-opinion :is(svg, strong) { flex:none; font-weight:550; }
+.vs-opinion:not([data-verdict=pass]) :is(svg, strong) { color:var(--danger); }
+.vs-opinion bdi { margin-inline-start:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-2); }
+.vs-opinion p { margin:3px 0 0; overflow-wrap:anywhere; user-select:text; }
+.ll-facts .vs-opinion { grid-column:1/-1; padding:6px 10px 8px; border-top:1px solid var(--fc-rule,var(--border)); }
+.vc-receipt .vs-opinion { padding-block:6px 0; border-top:1px solid var(--fc-rule,var(--border)); }

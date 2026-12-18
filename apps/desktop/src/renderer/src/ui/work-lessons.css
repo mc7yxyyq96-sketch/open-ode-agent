@@ -1,0 +1,62 @@
+.wl-lessons .wl-count { padding: 20px var(--wl-gutter) 9px; }
+.wl-lessons .wl-list { padding-top: 0; }
+.wl-lessons .wl-list span { align-items: center; gap: 5px; }
+.wl-lessons [data-status=active] :is(.wl-phase, span:has(svg)) { color: color-mix(in srgb, var(--fold-green) 59%, var(--text-1)); }
+.wl-phase { font-weight: var(--fw-semibold); white-space: nowrap; color: var(--fold-violet); }
+.wl-phase::after { content: "·"; margin-inline-start: 8px; }
+.wl-panel .wl-origin { font-size: var(--fs-12); min-width: 0; padding: 2px 4px; }
+.wl-origin bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wl-lesson .wl-page { padding-block: 19px 12px; }
+.wl-page .wl-intro { margin-top: 9px; line-height: 1.7; }
+.wl-field { display: block; margin-top: 17px; color: var(--fold-violet); font: var(--fw-medium) var(--fs-12)/1.6 var(--font-ui); }
+.wl-field :is(input,textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 12px;
+  font: var(--fs-14)/1.75 var(--font-ui);
+  border: 1px solid var(--wl-rule);
+  border-radius: 10px;
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--fold-hill) 4%, transparent);
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  resize: vertical;
+}
+.wl-field :is(input,textarea):focus { outline: 0; border-color: var(--fold-violet); box-shadow: 0 0 0 3px var(--wl-tint); }
+.wl-field small { display: block; text-align: end; font-size: var(--fs-12); margin-top: 4px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.wl-lesson [role=alert], .wl-lesson button.wl-remove { color: var(--warn); }
+.wl-lesson p[role=alert] { font-size: var(--fs-12); }
+.wl-lesson h3[role=alert] { color: var(--text-1); }
+.wl-lessons [data-status=conflict] span { color: var(--warn); }
+.wl-lifetime, .wl-lifetime label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wl-lifetime { font-size: var(--fs-12); margin-top: 5px; }
+.wl-lifetime small { font: inherit; }
+.wl-lifetime label { color: var(--fold-violet); }
+.wl-lifetime select {
+  border: 1px solid var(--wl-rule);
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: var(--text-1);
+  background-color: var(--fold-paper);
+  font: inherit;
+}
+.wl-lifetime select:focus-visible { outline: 2px solid var(--fold-violet); }
+.wl-advice { padding: 13px 16px; border-radius: 12px; background: color-mix(in srgb, var(--fold-hill) 7%, transparent); margin-bottom: 8px; user-select: text; }
+.wl-advice p { white-space: pre-wrap; line-height: 1.7; margin-top: 5px; }
+.wl-advice strong { color: var(--text-1); }
+.wl-revision { background: var(--wl-tint); }
+.wl-revision strong { color: var(--fold-violet); }
+.wl-lesson .wl-actions [data-testid=work-lesson-edit] { margin-inline-end: auto; }
+.wl-lesson .wl-actions small[data-testid] { color: var(--fold-violet); }
+@container work-library (max-width: 655px) {
+  .wl-tabs { gap: clamp(10px, 4cqw, 18px); font-size: var(--fs-12); }
+  .wl-tabs button { white-space: nowrap; }
+  .wl-lessons .wl-count { padding: 8px var(--wl-gutter) 2px; }
+  .wl-lessons .wl-list:empty { display: none; }
+  .wl-lesson .wl-page { padding-block: 12px; }
+  .wl-field { margin-top: 12px; }
+  .wl-field :is(input,textarea) { font-size: var(--fs-13); }
+}

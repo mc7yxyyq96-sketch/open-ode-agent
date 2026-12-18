@@ -40,6 +40,12 @@ export interface ToolContext {
   lsp?: LspPool
   /** P10: extra variables for Bash commands (a ticket worker's PATH stand-ins and execution variables) */
   commandEnv?: () => Record<string, string> | undefined
+  /** A host can constrain the inherited environment for an isolated foreground command. */
+  commandBaseEnv?: NodeJS.ProcessEnv
+  /** Set to false for short-lived command records that should never spill raw output to disk. */
+  spillOutput?: boolean
+  /** Trusted host callback, separate from model-visible text. No invocation for background jobs. */
+  onForegroundExit?: (code: number | null) => void
   /** the agent shell (folder + variables kept between Bash calls; main chats only) */
   shell?: AgentShell
 }

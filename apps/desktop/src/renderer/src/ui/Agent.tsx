@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
+import { useSplitRetries } from './SplitRetryContext'
 import { taskState } from '@ode/client'
 import { acceptanceMet } from '../lib/plan'
-import { Binary, Bot, CircleAlert, CircleSlash, Compass, FlaskConical, Globe, Hammer, Hourglass, ListChecks, Map as MapIcon, Network, PanelRightOpen, Route, ScanSearch, Square, SquareCheck } from 'lucide-react'
+import { shortModel } from '../lib/agents'
+import { teamRoleOf } from '../lib/fold-team'
+import { maskText } from '../lib/mask'
+import { Binary, Bot, CircleAlert, CircleSlash, Compass, FileSearch, FlaskConical, Globe, Hammer, Hourglass, ListChecks, Map as MapIcon, Network, PanelRightOpen, Route, ScanSearch, Scale, ShieldCheck, Square, SquareCheck } from 'lucide-react'
 import type { ToolItem } from '../lib/group'
 import { Md } from './Code'
 import { Card, Spinner } from './Tool'
 import { t as tr, tn } from '../i18n'
 import { tj } from '../i18n/react'
 import { localDuration } from '../lib/duration'
-import { localizeReport, localizeSkipped } from '../lib/core-text'
+import { localizeReport, localizeSkipped, ROLE_WORD } from '../lib/core-text'
 
 export const ROLE_ICON: Record<string, typeof Bot> = {
   explore: Compass,
@@ -20,12 +24,19 @@ export const ROLE_ICON: Record<string, typeof Bot> = {
   map: MapIcon,
   trace: Route,
   reverse: Binary,
+  analyst: FileSearch,
+  challenger: Scale,
+  verifier: ShieldCheck,
 }
 
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s)
 /** Built-in role names (English keys, translated where shown); other roles show as written. */
-export const ROLE_NAME: Record<string, string> = { explore: 'Explore', review: 'Review', research: 'Research', test: 'Test', build: 'Build', map: 'Map', trace: 'Trace', reverse: 'Reverse' }
+export const ROLE_NAME = ROLE_WORD
 export const roleName = (role: string) => (ROLE_NAME[role] ? tr(ROLE_NAME[role]!) : cap(role))
+const depLabel = (id: string) => {
+  const role = teamRoleOf(id)
+  return role ? roleName(role) : id
+}
 const kTok = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 const secs = (ms: number) => localDuration(ms >= 60_000 ? `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s` : `${(ms / 1000).toFixed(1)}s`)
 
@@ -43,6 +54,7 @@ export function agentStats(a: NonNullable<ToolItem['agent']>): string {
  * then its report. Open while running or waiting on you; folds to a one-line summary when done.
  */
 export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; renderSteps: (items: ToolItem[]) => ReactNode; /** show this child's own transcript in the Agents panel */ onOpen?: (id: string) => void; /** the background helper id (h-N) when run_in_background */ helperId?: string }) {
+  const earlier = useSplitRetries()?.records.some(r => r.taskId === t.id)
   const a = t.agent
   const background = t.input?.run_in_background === true
   const ps = taskState(t)
@@ -53,6 +65,7 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
   const acceptance: string[] = Array.isArray(t.input?.acceptance) ? t.input.acceptance.filter((d: unknown) => typeof d === 'string') : []
   const waitOn = t.waitingOn?.length ? t.waitingOn : deps
   const role = a?.role ?? String(t.input?.subagent_type ?? 'sub')
+  const teamStep = planId && teamRoleOf(planId) === role
   const desc = a?.description || String(t.input?.description ?? '')
   const steps = a?.items ?? []
   const awaiting = steps.some((c) => c.status === 'awaiting')
@@ -68,14 +81,14 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
   const live = steps.filter((c) => c.status !== 'running' && c.status !== 'awaiting').length
   return (
     <Card
-      tone={`agent-card ${awaiting ? 'awaiting' : waiting ? 'waiting' : skipped ? 'skipped' : failed ? 'error' : running ? 'running' : 'done'}`}
+      tone={`agent-card ${awaiting ? 'awaiting' : waiting ? 'waiting' : skipped ? 'skipped' : earlier ? 'original' : failed ? 'error' : running ? 'running' : 'done'}`}
       collapsed={!open}
       onToggle={() => setUserOpen(!open)}
       icon={running && !awaiting ? <Spinner /> : waiting ? <Hourglass size={14} className="agent-wait-icon" /> : <Icon size={14} />}
       title={
         <span className="agent-title">
-          <span className="agent-role">{tr('{role} agent', { role: roleName(role) })}</span>
-          {planId && <span className="agent-pid mono">#{planId}</span>}
+          <span className="agent-role" title={teamStep ? planId : undefined}>{earlier ? tr('Original attempt') : teamStep ? roleName(role) : tr('{role} agent', { role: roleName(role) })}</span>
+          {planId && !teamStep && <span className="agent-pid mono">#{planId}</span>}
           {background && (
             <span className="agent-bg" title={tr('Runs in the background; the chat stays free while it works')}>
               {helperId ? tr('Background · {id}', { id: helperId }) : tr('Background')}
@@ -95,10 +108,10 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
       meta={
         <span className="agent-meta">
           {peek && <span className="agent-peek">{peek}</span>}
-          {deps.length > 0 && !waiting && <span className="agent-after" title={tr('Started after {deps} reported done', { deps: deps.join(', ') })}>{tr('after {deps}', { deps: deps.join(', ') })}</span>}
+          {deps.length > 0 && !waiting && !skipped && a && <span className="agent-after" title={tr('Started after {deps} reported done', { deps: deps.map(depLabel).join(', ') })}>{tr('after {deps}', { deps: deps.map(depLabel).join(', ') })}</span>}
           {waiting ? (
             <span className="st agent-waiting">
-              <Hourglass size={12} /> {tr('Waiting on {deps}', { deps: waitOn.join(', ') })}
+              <Hourglass size={12} /> {tr('Waiting on {deps}', { deps: waitOn.map(depLabel).join(', ') })}
             </span>
           ) : skipped ? (
             <span className="st muted agent-skipped" title={t.output}>
@@ -109,13 +122,13 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
           ) : running ? (
             <span className="st muted">{live ? tn(live, '{n} step', '{n} steps') : tr('starting')}</span>
           ) : failed ? (
-            <span className="st err">
+            <span className={earlier ? 'st muted' : 'st err'}>
               <CircleAlert size={13} /> {a?.status === 'interrupted' ? tr('Stopped') : tr('Failed')}
             </span>
           ) : a ? (
             <span className="st muted">{agentStats(a)}</span>
           ) : null}
-          {a?.model && !a.model.startsWith('mock/') && <span className="agent-model mono">{a.model.replace(/^[a-z]+\//, '')}</span>}
+          {a?.model && !a.model.startsWith('mock/') && <span className="agent-model mono" title={maskText(a.model)}>{maskText(shortModel(a.model) ?? '')}</span>}
         </span>
       }
     >
@@ -126,7 +139,7 @@ export function AgentCard({ t, renderSteps, onOpen, helperId }: { t: ToolItem; r
             deps: waitOn.map((d, i) => (
               <span key={d}>
                 {i > 0 && (i === waitOn.length - 1 ? tr(' and ') : tr(', '))}
-                <code>{d}</code>
+                <code title={d}>{depLabel(d)}</code>
               </span>
             )),
           })}

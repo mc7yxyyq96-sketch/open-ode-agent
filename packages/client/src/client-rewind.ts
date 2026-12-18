@@ -1,6 +1,7 @@
 // rewind and restore points / undo. Kept off client.ts (size cap).
 import type { ChildMessageBody, ChildMessageResponse, ChildStopResponse, RestorePointsResponse, RewindDiffResponse, TimelineResponse, SnapshotPruneBody, SnapshotPruneResponse, SnapshotStorageResponse, RewindBody, RewindPreview, RewindResponse, RewindStepsResponse, StepRewindPreview, UndoRewindResponse } from '@ode/server'
 import type { FileEditResponse, FileSaveBody, FileSaveResponse } from '@ode/server'
+import type { ChildControlBody, ChildControlResponse } from '@ode/server'
 import { LongTaskClientMethods } from './client-long-tasks'
 
 export abstract class RewindClientMethods extends LongTaskClientMethods {
@@ -52,6 +53,10 @@ export abstract class RewindClientMethods extends LongTaskClientMethods {
   /** apply the caps now (lower caps in `budget` for this run only); removes records only, reports freed bytes */
   pruneSnapshots(budget?: SnapshotPruneBody['budget']) {
     return this.req<SnapshotPruneResponse>('POST', '/api/snapshots/prune', budget ? { budget } : {})
+  }
+  /** Operate an active team member only, without waking a finished worker. */
+  controlAgent(id: string, childId: string, b: ChildControlBody) {
+    return this.req<ChildControlResponse>('POST', `/api/sessions/${id}/agents/${childId}/control`, b)
   }
   /** message a sub-agent — steers it while it runs, wakes it up (same session) after it ended */
   messageAgent(id: string, childId: string, b: ChildMessageBody) {

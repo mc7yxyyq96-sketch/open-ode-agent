@@ -5,7 +5,7 @@ import { DatabaseSync, type StatementSync } from 'node:sqlite'
 import type { ModelMessage } from 'ai'
 import { blobHash, type Checkpoint, type CheckpointStore } from './checkpoints'
 import { buildSnippet, ftsExpression, isFtsTerm, likePattern, parseSearchQuery, type MessageMatch, type ParsedQuery } from './search'
-import { finishHits, messageText, sessionHit, type RankedHit, type SessionMeta, type SessionSearchHit, type SessionStore } from './store'
+import { finishHits, messageText, sessionHit, type LessonWrite, type RankedHit, type SessionMeta, type SessionSearchHit, type SessionStore, type StoredLesson } from './store'
 import { wakePatch } from './auto-archive'
 import { dataCipher, DataKeyUnavailableError, isSealed, type FieldCipher } from '../enterprise/at-rest'
 
@@ -61,6 +61,15 @@ export class SqliteSessionStore implements SessionStore {
     try {
       this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;')
       this.migrate()
+      // Short-lived, encrypted like the messages. Kept out of chat search, forks
+      // and public metadata. Deleting a chat also removes its pending workflow.
+      this.db.exec('CREATE TABLE IF NOT EXISTS work_resume (session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE, state TEXT NOT NULL)')
+      // Use the source message as the parent so rewind and deletion revoke
+      // saved lessons as part of the same SQLite operation.
+      this.db.exec(`CREATE TABLE IF NOT EXISTS work_lessons (
+        session_id TEXT NOT NULL, seq INTEGER NOT NULL, pin TEXT NOT NULL, revision TEXT NOT NULL,
+        state TEXT NOT NULL, PRIMARY KEY(session_id, pin),
+        FOREIGN KEY(session_id, seq) REFERENCES messages(session_id, seq) ON DELETE CASCADE)`)
       if (file !== ':memory:') this.walTightened = tightenDbFileModes(file)
       const p = (sql: string) => this.db.prepare(sql)
       this.q = {
@@ -308,6 +317,59 @@ export class SqliteSessionStore implements SessionStore {
     return this.q.list.all().map((r) => this.toMeta(r))
   }
 
+  saveWork(id: string, entry?: { info: import('./store').WorkCheckpoint; state: string }) {
+    this.syncExternalWrites()
+    this.tx(() => {
+      const row = this.q.getSession.get(id)
+      if (!row) throw new Error('Missing work session')
+      const meta = { ...this.toMeta(row), workCheckpoint: entry?.info }
+      if (entry) this.db.prepare('INSERT OR REPLACE INTO work_resume(session_id, state) VALUES (?, ?)').run(id, this.seal(entry.state))
+      else this.db.prepare('DELETE FROM work_resume WHERE session_id = ?').run(id)
+      this.q.update.run(meta.cwd, meta.model, this.seal(meta.title ?? null), meta.mode ?? null, this.extra(meta), id)
+    })
+    const c = this.cache.get(id)
+    if (c) c.meta = { ...c.meta, workCheckpoint: entry?.info }
+  }
+
+  lessonSessions() {
+    return this.db.prepare('SELECT DISTINCT session_id FROM work_lessons').all().map(row => String(row.session_id))
+  }
+
+  loadLessons(id: string): StoredLesson[] {
+    const rows = this.db.prepare('SELECT seq, pin, revision, state FROM work_lessons WHERE session_id = ?').all(id)
+    return rows.map(row => ({
+      pin: String(row.pin), revision: String(row.revision), state: this.open(String(row.state)),
+      index: Number(this.q.msgIndex.get(id, row.seq)?.n),
+    }))
+  }
+
+  writeLesson(id: string, entry: StoredLesson, expected: string) {
+    return this.writeLessons(() => [{ id, entry, expected }])
+  }
+
+  writeLessons(prepare: () => LessonWrite[] | undefined) {
+    return this.tx(() => {
+      const changes = prepare()
+      if (!changes?.length) return false
+      const previous = this.db.prepare('SELECT revision FROM work_lessons WHERE session_id = ? AND pin = ?')
+      const write = this.db.prepare('INSERT OR REPLACE INTO work_lessons(session_id, seq, pin, revision, state) VALUES (?, ?, ?, ?, ?)')
+      const ready = []
+      for (const { id, entry, expected } of changes) {
+        const seq = this.q.seqAt.get(id, entry.index)?.seq
+        if (seq === undefined || this.q.msgText.get(id, seq)?.role !== 'tool') return false
+        if ((previous.get(id, entry.pin)?.revision ?? '') !== expected) return false
+        ready.push({ id, seq, entry })
+      }
+      for (const { id, seq, entry } of ready) write.run(id, seq, entry.pin, entry.revision, this.seal(entry.state))
+      return true
+    })
+  }
+
+  loadWork(id: string) {
+    const row = this.db.prepare('SELECT state FROM work_resume WHERE session_id = ?').get(id) as { state: string } | undefined
+    return row && this.open(row.state)
+  }
+
   updateMeta(id: string, patch: Partial<SessionMeta>) {
     this.syncExternalWrites()
     const row = this.q.getSession.get(id)
@@ -336,6 +398,7 @@ export class SqliteSessionStore implements SessionStore {
     // messages keep their seq numbers; drop everything after the count-th one
     const row = count > 0 ? (this.q.seqAt.get(id, count - 1) as { seq: number } | undefined) : { seq: 0 }
     if (!row) return
+    if (this.loadWork(id) && (this.get(id)?.messages.length ?? 0) > count) this.saveWork(id)
     this.q.truncate.run(id, row.seq)
     this.syncExternalWrites()
     const c = this.cache.get(id)

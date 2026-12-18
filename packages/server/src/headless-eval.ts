@@ -6,7 +6,7 @@
  * - the chat is headless: approvals are refused, questions skipped; memory and lessons are off for it;
  * - the model calls go through this server's own model layer, so enterprise masking (脱敏) and the outbound
  *   allowlist apply exactly as in a normal chat;
- * - the task's check command runs afterwards in the same sandbox, network off; exit 0 = pass.
+ * - a pass requires a normal chat end and a successful check in the same sandbox with the network off.
  * The chat is deleted when it is done, so it does not appear in the sidebar.
  */
 import { execFile, spawn } from 'node:child_process'
@@ -33,6 +33,7 @@ export interface HeadlessResult {
 
 /** run one prompt as a headless chat in `cwd`; the chat is deleted afterwards */
 export async function headlessTask(d: InProcess, o: { cwd: string; prompt: string; provider?: string; model?: string; timeoutMs: number; signal?: AbortSignal }): Promise<HeadlessResult> {
+  if (o.signal?.aborted) return { reason: 'aborted', answer: '' }
   const json = async (res: Response) => {
     const j = (await res.json().catch(() => ({}))) as any
     if (!res.ok) throw new Error(j?.error ?? `HTTP ${res.status}`)
@@ -45,7 +46,9 @@ export async function headlessTask(d: InProcess, o: { cwd: string; prompt: strin
   o.signal?.addEventListener('abort', abort)
   const timer = setTimeout(abort, o.timeoutMs)
   let answer = ''
+  let sawError = false
   try {
+    if (o.signal?.aborted) return { reason: 'aborted', answer }
     const events = await d.request(`/api/sessions/${id}/events`, { signal: ctl.signal })
     if (!events.ok || !events.body) throw new Error(`event stream failed (${events.status})`)
     const reader = events.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -75,11 +78,12 @@ export async function headlessTask(d: InProcess, o: { cwd: string; prompt: strin
         if (a.kind === 'text') answer += a.text
         else if (a.kind === 'deny') void d.request(`/api/sessions/${id}/permissions/${a.requestId}`, { method: 'POST', body: { decision: 'deny', message: HEADLESS_DENY } }).catch(() => {})
         else if (a.kind === 'skip') void d.request(`/api/sessions/${id}/questions/${a.requestId}`, { method: 'POST', body: { skipped: true, message: HEADLESS_DENY } }).catch(() => {})
-        else if (a.kind === 'done') reason = a.reason
+        else if (a.kind === 'error') sawError = true
+        else if (a.kind === 'done') reason = sawError && a.reason === 'stop' ? 'error' : a.reason
       }
     }
     void reader.cancel().catch(() => {})
-    if (!reason) {
+    if (!reason || ctl.signal.aborted) {
       await d.request(`/api/sessions/${id}/abort`, { method: 'POST' }).catch(() => {})
       reason = o.signal?.aborted ? 'aborted' : 'timeout'
     }
@@ -106,7 +110,7 @@ function forceSandbox(wt: string) {
   writeSettingsJson(file, { ...s, sandbox: { mode: 'workspace-write', network: false } })
 }
 
-async function runCheck(command: string, wt: string, timeoutMs: number, support?: SandboxSupport): Promise<{ code: number; out: string }> {
+async function runCheck(command: string, wt: string, timeoutMs: number, support?: SandboxSupport, signal?: AbortSignal): Promise<{ code: number; out: string }> {
   let argv: { file: string; args: string[] }
   try {
     argv = sandboxedCommand(command, { mode: 'workspace-write', network: false, writableRoots: [] }, { cwd: wt, ...(support ? { support } : {}) })
@@ -120,9 +124,21 @@ async function runCheck(command: string, wt: string, timeoutMs: number, support?
     const add = (b: Buffer) => void (out = (out + b.toString('utf8')).slice(-4000))
     p.stdout.on('data', add)
     p.stderr.on('data', add)
-    const t = setTimeout(() => p.kill('SIGKILL'), timeoutMs)
-    p.on('close', (code) => (clearTimeout(t), resolve({ code: code ?? 1, out })))
-    p.on('error', (e) => (clearTimeout(t), resolve({ code: 1, out: String(e.message) })))
+    let stopped = false
+    const stop = () => {
+      stopped = true
+      p.kill('SIGKILL')
+    }
+    const t = setTimeout(stop, timeoutMs)
+    signal?.addEventListener('abort', stop, { once: true })
+    if (signal?.aborted) stop()
+    const finish = (code: number, output: string) => {
+      clearTimeout(t)
+      signal?.removeEventListener('abort', stop)
+      resolve({ code: stopped ? 1 : code, out: stopped ? (signal?.aborted ? 'Cancelled' : 'Timed out') : output })
+    }
+    p.once('close', (code) => finish(code ?? 1, out))
+    p.once('error', (e) => finish(1, String(e.message)))
   })
 }
 
@@ -138,9 +154,17 @@ export interface EvaluatorOptions {
 /** files to place in the worktree for one candidate, relative to it */
 export type Overlay = Array<{ rel: string; text: string }>
 
+// A model's prose and a clean stream close are never evidence of a passing check.
+export function evaluationVerdict(reason: string, code?: number, cancelled = false): Pick<TaskResult, 'score' | 'verification'> {
+  if (cancelled || reason !== 'stop') return { score: 0, verification: 'failed' }
+  if (code === undefined) return { score: 0, verification: 'unverified' }
+  return code === 0 ? { score: 1, verification: 'passed' } : { score: 0, verification: 'failed' }
+}
+
 /** the worktree evaluator shared by optimize and evolve */
 export function worktreeEvaluator(d: InProcess, o: EvaluatorOptions): (overlay: Overlay, task: EvalTask) => Promise<TaskResult> {
   return async (overlay, task) => {
+    if (o.signal?.aborted) return { score: 0, verification: 'failed', feedback: 'Evaluation cancelled.' }
     const root = (await exec('git', ['-C', o.project, 'rev-parse', '--show-toplevel'], { timeout: 15_000 }).catch(() => {
       throw new SelfImproveError('The project folder must be a git repository with at least one commit (each task runs in a throwaway worktree).', 'bad-input')
     })).stdout.trim()
@@ -158,15 +182,23 @@ export function worktreeEvaluator(d: InProcess, o: EvaluatorOptions): (overlay: 
       }
       forceSandbox(cwd)
       const ms = (task.timeoutSec ?? 300) * 1000
+      const deadline = Date.now() + ms
       const chat = await headlessTask(d, { cwd, prompt: task.prompt, ...(o.provider ? { provider: o.provider } : {}), ...(o.model ? { model: o.model } : {}), timeoutMs: ms, ...(o.signal ? { signal: o.signal } : {}) })
-      let score = chat.reason === 'stop' ? 1 : 0
-      let check = ''
-      if (task.check && !o.signal?.aborted) {
-        const r = await runCheck(task.check, cwd, ms, o.support)
-        score = r.code === 0 ? 1 : 0
-        check = ` Check exited ${r.code}: ${r.out.slice(-1200)}`
+      const command = task.check?.trim()
+      const remaining = deadline - Date.now()
+      const check = chat.reason === 'stop' && command && !o.signal?.aborted
+        ? remaining > 0 ? await runCheck(command, cwd, remaining, o.support, o.signal) : { code: 1, out: 'Timed out before checking.' }
+        : undefined
+      const verdict = evaluationVerdict(chat.reason, check?.code, o.signal?.aborted)
+      const evidence = o.signal?.aborted ? 'Evaluation cancelled.'
+        : check ? `Check exited ${check.code}: ${check.out.slice(-1200)}`
+        : command ? 'Check skipped after abnormal chat termination.' : 'No check configured. The answer is unverified.'
+      return {
+        ...verdict,
+        feedback: `The chat ended with "${chat.reason}". Answer: ${chat.answer.slice(-600)} ${evidence}`,
+        ...(chat.costUSD !== undefined ? { usd: chat.costUSD } : {}),
+        ...(chat.tokens !== undefined ? { tokens: chat.tokens } : {}),
       }
-      return { score, feedback: `The chat ended with "${chat.reason}". Answer: ${chat.answer.slice(-600)}${check}`, ...(chat.costUSD !== undefined ? { usd: chat.costUSD } : {}), ...(chat.tokens !== undefined ? { tokens: chat.tokens } : {}) }
     } finally {
       await exec('git', ['-C', root, 'worktree', 'remove', '--force', wt], { timeout: 60_000 }).catch(() => {})
       await exec('git', ['-C', root, 'worktree', 'prune'], { timeout: 15_000 }).catch(() => {})

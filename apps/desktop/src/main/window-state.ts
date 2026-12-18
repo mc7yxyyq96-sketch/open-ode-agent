@@ -121,7 +121,7 @@ export function bindWindowState(
   win: TrackableWindow,
   file: string,
   initial: SavedWindowState,
-  opts: { fs?: WindowStateFs; debounceMs?: number } = {},
+  opts: { fs?: WindowStateFs; debounceMs?: number; normalState?: () => SavedWindowState | undefined } = {},
 ): { flush(): void } {
   const fsImpl = opts.fs ?? defaultFs
   const debounceMs = opts.debounceMs ?? 300
@@ -132,6 +132,11 @@ export function bindWindowState(
 
   const capture = () => {
     if (win.isDestroyed()) return
+    const normal = opts.normalState?.()
+    if (normal) {
+      current = normal
+      return
+    }
     const maximized = win.isMaximized()
     if (!maximized && !win.isMinimized() && !win.isFullScreen()) {
       const b = win.getBounds()

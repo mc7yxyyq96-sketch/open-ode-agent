@@ -90,6 +90,7 @@ const RULE_ALIASES: Record<string, string[]> = {
   // An `Edit(...)` rule governs every file-mutating tool, a `Read(...)` rule every file-reading tool.
   Edit: EDIT_PATH_TOOLS,
   Read: READ_PATH_TOOLS,
+  WebFetch: ['BrowserOpen', 'BrowserFollow'],
 }
 
 /** the rule names that apply to a tool (its own, plus Edit / Read for file tools; MCP tools also their server) */

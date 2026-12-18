@@ -47,6 +47,7 @@ export interface SessionSwitchDeps<D extends { context?: ChatState['context'] }>
   storage: StorageLike | undefined
   sessionId?: string
   updateSession?: (id: string, patch: { provider?: any; model?: string; thinking?: Thinking | null }) => Promise<D>
+  current?: (reply?: D) => boolean
   setPick: (p: SavedPick | undefined) => void
   savePick: (p: SavedPick) => void
   saveThinking: (t: Thinking | null) => void
@@ -56,6 +57,7 @@ export interface SessionSwitchDeps<D extends { context?: ChatState['context'] }>
 
 /** Switch model with optimistic UI, effort isolation, context sync, and rollback on backend error. */
 export async function applyModelSwitch<D extends { context?: ChatState['context'] }>(value: string, d: SessionSwitchDeps<D>): Promise<void> {
+  if (d.current?.() === false) return
   const prev = d.pick
   const next = planModelSwitch(d.providers, d.storage, value)
   d.setPick({ provider: next.provider, model: next.model, thinking: next.thinking })
@@ -65,10 +67,12 @@ export async function applyModelSwitch<D extends { context?: ChatState['context'
   }
   try {
     const updated = await d.updateSession(d.sessionId, { provider: next.provider as any, model: next.model, thinking: next.thinking })
+    if (d.current?.(updated) === false) return
     d.savePick(next.savePick)
     d.onUpdated(updated)
     d.onError(undefined)
   } catch (e: any) {
+    if (d.current?.() === false) return
     d.setPick(prev)
     d.onError(e?.message ?? String(e))
   }
@@ -76,6 +80,7 @@ export async function applyModelSwitch<D extends { context?: ChatState['context'
 
 /** Switch thinking effort with optimistic UI and rollback on backend error. */
 export async function applyThinkingSwitch<D extends { context?: ChatState['context'] }>(thinking: Thinking | null, d: SessionSwitchDeps<D>): Promise<void> {
+  if (d.current?.() === false) return
   const prev = d.pick
   if (prev) d.setPick({ ...prev, thinking })
   if (!d.updateSession || !d.sessionId) {
@@ -84,10 +89,12 @@ export async function applyThinkingSwitch<D extends { context?: ChatState['conte
   }
   try {
     const updated = await d.updateSession(d.sessionId, { thinking })
+    if (d.current?.(updated) === false) return
     d.saveThinking(thinking)
     d.onUpdated(updated)
     d.onError(undefined)
   } catch (e: any) {
+    if (d.current?.() === false) return
     d.setPick(prev)
     d.onError(e?.message ?? String(e))
   }

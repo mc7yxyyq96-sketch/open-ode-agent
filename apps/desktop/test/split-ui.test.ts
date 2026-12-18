@@ -63,7 +63,7 @@ describe('parallel run cards', () => {
 })
 
 describe('parallel run merge actions', () => {
-  it('shows Chinese merge/discard controls and merge-all when client+cwd are set', () => {
+  it('never enables legacy merge controls without an independent verification service', () => {
     setLangPref('zh-CN')
     const fake = {
       mergeSplitBranch: async () => ({ branch: 'agent/split-one', into: 'main', sha: 'abc', subject: 'm', commits: 1, files: 1 }),
@@ -93,7 +93,8 @@ describe('parallel run merge actions', () => {
       cwd: '/tmp/proj',
     }))
     expect(withClient).toContain('检查后可合并或丢弃')
-    expect(withClient).toContain('data-testid="split-merge"')
+    expect(withClient).toMatch(/<button[^>]*data-testid="split-merge"[^>]*disabled/)
+    expect(withClient).toMatch(/<button[^>]*data-testid="split-merge-all"[^>]*disabled/)
     expect(withClient).toContain('data-testid="split-discard"')
     expect(withClient).toContain('按顺序全部合并')
     expect(withClient).toContain('合并')
@@ -137,7 +138,7 @@ describe('parallel run re-run', () => {
     expect(out).toContain('agent/split-rerun-abc123def456')
     expect(out).toContain('data-testid="split-rerun-note"')
     expect(out).toContain('由 agent/split-one 重新运行')
-    expect(out).toContain('data-testid="split-merge"')
+    expect(out).toMatch(/<button[^>]*data-testid="split-merge"[^>]*disabled/)
   })
   it('has zh strings for the confirm and progress text', () => {
     expect(ZH_CN['Re-run this task in a fresh worktree? The old branch stays until you Discard it.']).toContain('旧分支会保留，直到你点「丢弃」')

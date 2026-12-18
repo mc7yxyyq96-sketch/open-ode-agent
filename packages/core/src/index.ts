@@ -1,5 +1,13 @@
 export * from './events'
 export * from './loop'
+export { workLessons, saveWorkLesson, workLessonChange } from './engine/work-learning'
+export type { WorkLesson, WorkLessonPage, WorkLessonChange } from './engine/work-learning'
+export { workBaselines, saveWorkBaseline, workBaselineChange } from './engine/work-baselines'
+export type { WorkBaseline, WorkBaselinePage, WorkBaselineChange, BaselineSample } from './engine/work-baselines'
+export type { WorkInsight } from './agents/split'
+export { workHistory, validWorkReference, workLibrary, checkWorkFile, previewWorkFile } from './engine/work-library'
+export type { WorkFilePreview, WorkPreviewRequest } from './engine/work-preview'
+export type { WorkLibraryItem, WorkLibraryPage, WorkLibraryQuery, WorkFileState } from './engine/work-library'
 export * from './resilience'
 export * from './permission/engine'
 export { splitBashCommand } from './permission/bash-parse'
@@ -92,6 +100,8 @@ export { SKILL_TOOLS, createSkillToolUnlock } from './engine/defer-skill-tools' 
 export { SPLIT_TOOL, splitInput, createSplitTool, SPLIT_CHANGES_MAX, SPLIT_DIFF_MAX_CHARS, type SplitInput, type SplitTaskState, type SplitFileChange } from './agents/split'
 export {
   isSplitBranch,
+  splitBranchStates,
+  type SplitBranchStates,
   splitConflictHelp,
   mergeSplitBranch,
   discardSplitBranch,
@@ -100,6 +110,16 @@ export {
   type SplitConflictHelp,
   type SplitOrderedMergeResult,
 } from './engine/split-merge'
+export {
+  verifySplitCandidate,
+  isSplitRepairSource,
+  type SplitVerificationOptions,
+  type SplitVerificationContext,
+  type SplitRepairContext,
+  type SplitVerifyProgress,
+  type SplitVerificationResult,
+  type SplitMergeProof,
+} from './engine/split-verification'
 export { runSplit, type IsolatedTask } from './engine/split'
 export {
   SPLIT_RERUN_NAME,
@@ -117,3 +137,15 @@ export * from './proxy'
 export * from './selfimprove'
 export * from './optimize'
 export * from './evolve'
+export { liveMatchesCommit } from './tools/live-commit'
+export { auditVisual, validVisualSpec, failureVisual } from './tools/visual-audit'
+export { resolveVisualReviewer } from './tools/visual-model'
+export type { VisionReviewer } from './tools/vision-review'
+export { inspectVisualProject, loadVisualProject, launchVisualProject } from './tools/visual-project'
+export { validLiveStack } from './tools/live-stack'
+export { visualStackAllowed } from './engine/author-visual'
+export type { LiveStack, VisualReview } from './live-types'
+export type { VisualSpec, VisualFinding, VisualScreen, VisualReport, LiveSource } from './live-types'
+export type { LiveViewport, LiveTarget, LiveAction, LiveFrame, LiveRequest, LiveResponse, LiveView, LiveProject, LiveAsset, LiveBrowser } from './live-types'
+export { openLiveBrowser } from './tools/live-browser'
+export { loadLiveProject, listLiveEntries } from './tools/live-project'

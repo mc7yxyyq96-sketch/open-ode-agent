@@ -1,0 +1,130 @@
+/* A single, scope-bound strip under the task grid keeps approvals and merge
+   receipts together. No layout assumptions about Fold or the classic shell. */
+.sc-panel {
+  --sc-tint: var(--fold-violet, var(--accent));
+  --sc-paper: var(--fold-paper, var(--surface-1));
+  --sc-line: var(--ode-line, var(--border));
+  --sc-wash: color-mix(in srgb, var(--sc-tint) 9%, var(--sc-paper));
+  margin-top: 12px;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--sc-tint) 28%, var(--sc-line));
+  background: linear-gradient(140deg, var(--sc-wash), var(--sc-paper) 69%);
+  container: verification / inline-size;
+  min-width: 0;
+}
+.sc-panel:focus { outline: none; }
+.sc-panel[data-status^=awaiting] { --sc-tint: var(--warn); }
+.sc-panel:is([data-status=failed],[data-status=error],[data-status=conflict]) { --sc-tint: var(--danger); }
+.sc-panel:is([data-status=passed],[data-status=merged]) { --sc-tint: var(--success); }
+.sc-panel:is([data-status=stale],[data-status=stopped]) { --sc-tint: var(--text-2); }
+.sc-panel :is(.sc-head,.sc-actions,.sc-command,.sc-path), .split-btn.sc-verify, .sc-panel .split-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.split-btn.sc-verify, .sc-panel .split-btn {
+  display: inline-flex;
+  justify-content: center;
+  gap: 5px;
+}
+.sc-head strong { font-size: 14px; font-weight: 600; color: var(--text-1); }
+.sc-head .icon-btn,.sc-count,.sc-hash { margin-inline-start: auto; }
+.sc-count,.sc-scope,.sc-note,.sc-hash,.sc-exit,.sc-path,.sc-history { font-size: 12px; color: var(--text-2); }
+.sc-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  color: var(--sc-tint);
+  background: color-mix(in srgb, var(--sc-tint) 13%, var(--sc-paper));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sc-panel[data-live=true] .sc-mark { animation: sc-tick 1.8s ease-in-out infinite alternate; }
+}
+@keyframes sc-tick { to { box-shadow: 0 0 0 4px color-mix(in srgb, var(--sc-tint) 10%, transparent); } }
+.sc-scope { margin: 2px 0 9px 31px; }
+.sc-form { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: end; gap: 9px; }
+.sc-form label { display: grid; gap: 4px; color: var(--text-2); font-size: 12px; min-width: 0; }
+.sc-form select {
+  font: inherit;
+  height: 32px;
+  min-width: 0;
+  width: 100%;
+  background-color: var(--sc-paper);
+  border-radius: 8px;
+  padding-inline: 7px;
+  border: 1px solid var(--sc-line);
+  color: var(--text-1);
+}
+.sc-form select:focus-visible { outline: 2px solid var(--sc-tint); outline-offset: 1px; }
+.sc-form .split-btn { min-height: 32px; }
+.sc-panel .sc-note, .sc-panel .sc-problem { margin: 9px 0 0; }
+.sc-panel .sc-problem { color: var(--danger); }
+.sc-panel .sc-command {
+  margin: 6px 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--sc-tint) 7%, var(--sc-paper));
+}
+.sc-command code { color: var(--text-1); }
+.sc-command .sc-hash { color: var(--text-2); font-size: 11px; }
+.sc-exit { color: var(--success); font-variant-numeric: tabular-nums; }
+.sc-exit[data-failed=true] { color: var(--danger); }
+.sc-files { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-block: 6px; font-size: 12px; }
+.sc-fold { font-size: 12px; border-top: 1px solid var(--sc-line); }
+.sc-fold summary { cursor: pointer; padding-block: 5px; }
+.sc-fold summary svg { margin-inline-end: 4px; vertical-align: text-bottom; }
+.sc-fold summary::marker { color: var(--sc-tint); }
+.sc-fold pre {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: min(33vh, 280px);
+  background: var(--sc-wash);
+  white-space: pre-wrap;
+  overflow: auto;
+  user-select: text;
+  padding: 8px;
+}
+.sc-fold .sc-history { list-style: none; display: grid; gap: 7px; margin: 4px 0 9px; padding: 0; max-height: min(30vh, 255px); overflow: auto; }
+.sc-history li { display: flex; align-items: baseline; gap: 12px; }
+.sc-history time { flex: none; font-size: 11px; font-variant-numeric: tabular-nums; }
+.sc-history b { color: var(--text-1); font-weight: 500; }
+.sc-history p { margin: 0; white-space: pre-wrap; }
+.sc-history li > div { min-width: 0; }
+.sc-history details summary { padding: 1px 0; }
+.sc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: inherit;
+  color: var(--fold-violet, var(--accent));
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 1px 5px;
+  margin-inline-start: 3px;
+  cursor: pointer;
+}
+.sc-open:is(:hover,:focus-visible) { text-decoration: underline; }
+.sc-path code { user-select: text; }
+.sc-actions { margin-top: 9px; justify-content: flex-end; }
+@container verification (max-width: 460px) {
+  .sc-form { grid-template-columns: 1fr 1fr; }
+  .sc-form .split-btn { grid-column: 1/-1; }
+  .sc-actions .split-btn { flex: 1 0 auto; max-width: 100%; }
+  .sc-history li { gap: 7px; }
+}
+@container verification (max-width: 310px) {
+  .sc-form { grid-template-columns: minmax(0, 1fr); }
+  .sc-command .sc-hash { margin-inline-start: 0; }
+  .sc-actions .split-btn { flex-basis: 100%; }
+}

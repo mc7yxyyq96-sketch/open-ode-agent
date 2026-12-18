@@ -1,10 +1,26 @@
 // session detail, rewind, fork, model choices, permissions, jobs (split out of protocol.ts; types only, re-exported by protocol.ts)
 import type { CommandExplanation, CommandShell, AuditSummary, PermissionAuditEntry, JobInfo, HelperInfo, PermissionMode, ProviderId, QuestionReply, Session, SessionMeta, ThinkingLevel, InterruptedRun } from '@ode/core'
-import type { QueueItem } from './protocol-chat'
+import type { QueueItem, TurnControl } from './protocol-chat'
+
+/** Only operational metadata. No prompts, output, queued text, commands or approval payloads. */
+export interface WorkBackgroundItem {
+  sessionId: string
+  title?: string
+  status: 'waiting' | 'running' | 'pausing' | 'paused' | 'queued' | 'recoverable' | 'failed'
+  attention?: 'question' | 'approval' | 'budget'
+  queued: number
+  helpers: number
+  jobs: number
+  control?: TurnControl
+  progress?: Pick<NonNullable<SessionMeta['workCheckpoint']>, 'stage' | 'completed' | 'total' | 'long' | 'autoResume' | 'recoveries'>
+}
 
 type ModelMessage = ReturnType<Session['messages']>[number]
 
 export interface SessionDetail {
+  /** A read-only retry transcript can refer to a checkout already cleaned up. */
+  retryTranscript?: boolean
+  checkTranscript?: boolean
   meta: SessionMeta
   mode: PermissionMode
   busy: boolean

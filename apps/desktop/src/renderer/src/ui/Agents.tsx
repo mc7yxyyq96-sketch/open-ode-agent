@@ -44,7 +44,7 @@ function Facts({ r, now, full }: { r: AgentRow; now: number; full?: boolean }) {
   const calls = ext ? 0 : (r.toolCalls ?? r.steps)
   return (
     <span className="ag-facts">
-      {model && <span className="ag-model mono">{model}</span>}
+      {model && <span className="ag-model mono" title={r.model}>{model}</span>}
       <span title={tr('Run time')}>
         <Clock size={11} /> {fmtElapsed(elapsedMs(r, now))}
       </span>

@@ -79,7 +79,8 @@ export function useModeLayout(d: Deps): {
 
   // Keep prefs in sync with the open panel (and flip to chat-focused when the user closes it)
   useEffect(() => {
-    if (!d.inChat) return
+    // An event-driven preview must never opt the user into an IDE layout.
+    if (!d.inChat || d.panel === 'canvas') return
     const cur = prefsRef.current
     if (d.panel) {
       if (skipClose.current) skipClose.current = false

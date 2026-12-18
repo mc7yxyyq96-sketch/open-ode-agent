@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { APPROVAL_ARM_MS, approvalClock, type ToolItem } from '@ode/client'
 import type { OutboundDraft } from '@ode/core'
+import { REPLAY_WARNING } from '@ode/core/always-offer'
 import { ApprovalBar } from '../src/renderer/src/ui/Tool'
 import { setLangPref } from '../src/renderer/src/i18n'
 
@@ -47,6 +48,15 @@ async function mount(onAnswer: (d: string, m?: string) => unknown = vi.fn()) {
 }
 
 describe('approval draft card', () => {
+  it('keeps the destination and displays an interrupted replay warning in Chinese', async () => {
+    setLangPref('zh-CN')
+    const m = await mount()
+    await m.show(tool('replay', { reason: REPLAY_WARNING + ' dangerous command: pushes code to a remote', safety: true, draft }))
+    expect(m.$('[role="alert"]')!.textContent).toContain('请先核对结果')
+    expect(m.$('[data-testid="outbound-draft-to"]')!.textContent).toContain('origin main')
+    expect(m.buttons().some((b) => b.includes('始终允许'))).toBe(false)
+  })
+
   it('shows the draft card with Send / Edit / Cancel when draft fields are present', async () => {
     const onAnswer = vi.fn(() => new Promise(() => {}))
     const m = await mount(onAnswer)

@@ -6,6 +6,7 @@ import { checkHooks, goalCard, goalRequest, goalShort, GOAL_ROUNDS, pastGoalSumm
 import { modKey } from './hooks'
 import { Kbd } from './Menu'
 import { HookChips } from './HooksView'
+import { maskText } from '../lib/mask'
 import { t, tmap } from '../i18n'
 
 // Goal mode: the start dialog, the goal card, round dividers and verdict rows.
@@ -17,6 +18,13 @@ const MODE_HINT: Record<PlanExecuteMode, string> = tmap({
   auto: 'Runs unattended (deny rules still apply)',
   fullAccess: 'No Approve prompts — only your deny rules block (Codex-style)',
 })
+
+function Evidence({ criterion }: { criterion: Pick<CriterionView, 'source' | 'evidence'> }) {
+  const { source, evidence } = criterion
+  return <>{maskText(evidence ?? '')}{source && <small className="goal-source">
+    {source.kind === 'checks' ? t('Verified by check commands') : t('Source: {name} · {id}', { name: maskText(source.name), id: maskText(source.toolCallId) })}
+  </small>}</>
+}
 
 function CritIcon({ s, size = 14 }: { s: CriterionView['status']; size?: number }) {
   if (s === 'pass') return <CircleCheck size={size} className="gl-ic ok" aria-label={t('passed')} />
@@ -85,7 +93,7 @@ export function GoalCard({ goal, checks, onRunAgain, busy, past }: { goal: GoalR
                   <span className="gc-text">{c.text}</span>
                   {c.evidence && <ChevronDown size={12} className={`gc-caret ${open === i ? 'up' : ''}`} />}
                 </button>
-                {c.evidence && open === i && <div className="gc-evidence">{c.evidence}</div>}
+                {c.evidence && open === i && <div className="gc-evidence"><Evidence criterion={c} /></div>}
               </li>
             ))}
           </ol>
@@ -157,7 +165,7 @@ export function GoalVerdictRow({ round, criteria }: { round: GoalRound; criteria
                   <CritIcon s={c.status} size={13} />
                   <span>
                     <span className="gv-crit">{criteria[c.index] ?? t('Criterion {n}', { n: c.index + 1 })}</span>
-                    {c.evidence && <span className="gv-ev">{c.evidence}</span>}
+                    {c.evidence && <span className="gv-ev"><Evidence criterion={c} /></span>}
                   </span>
                 </li>
               ))}

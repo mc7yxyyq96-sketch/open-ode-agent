@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { LONG_TASKS } from './work-limits'
 import { DEFAULT_TASK_LIMITS, type TaskLimits } from '../agents/task'
 import { readSettingsText, writeSettingsJson } from '../settings-text'
 
@@ -47,7 +48,9 @@ export function saveSubagentParallel(home: string, n: number): void {
 /** spread into `createSession(...)`: `{}` when automatic */
 export function sessionTaskLimits(n: number | undefined): { taskLimits?: Partial<TaskLimits> } {
   const l = subagentTaskLimits(n)
-  return l ? { taskLimits: l } : {}
+  // The preference controls the number of simultaneous readers, not the
+  // number of sequential checks the user opted into for a sustained turn.
+  return l ? { taskLimits: { ...l, maxSustained: LONG_TASKS } } : {}
 }
 
 /** Settings view for the app (Usage → Step limit card) */

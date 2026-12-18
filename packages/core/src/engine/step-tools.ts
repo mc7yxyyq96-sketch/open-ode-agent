@@ -17,7 +17,7 @@ import type { ToolRun } from './tool-runner'
 import type { createParallelReads } from './parallel-reads'
 import type { SessionOptions } from './types'
 
-export type StepCall = { toolCallId: string; toolName: string; input: any }
+export type StepCall = { toolCallId: string; toolName: string; input: any; /** Provided only by the explicit team runner, never by model input. */ dispatchPrompt?: string }
 export interface StepToolsDeps {
   o: SessionOptions
   id: string
@@ -69,7 +69,10 @@ export function createStepTools({ o, id, store, registry, ctx, agentRoles, jobs,
           } else {
             const wf = startWorkflowBatch(id, store, group, nodes, prior)
             finishWf = wf.finish
-            gens = group.map((g, k) => runPlanned(g, wf.nodes[k]!, wf.run))
+            gens = group.map((g, k) => {
+              const call = g.dispatchPrompt ? { ...g, input: { ...g.input, prompt: g.dispatchPrompt } } : g
+              return runPlanned(call, wf.nodes[k]!, wf.run)
+            })
           }
         }
         try {

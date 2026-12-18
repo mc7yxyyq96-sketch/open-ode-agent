@@ -5,6 +5,8 @@ import { t } from '../i18n'
 // the grid column, not the element: a peeking sidebar floats wider than its 56px rail column
 const sidebarW = () => {
   const app = document.querySelector('.app')
+  const leaf = app?.querySelector('.fold-leaf')?.getBoundingClientRect().width
+  if (app?.classList.contains('has-leaf') && leaf) return leaf
   const v = app ? parseFloat(getComputedStyle(app).getPropertyValue('--sidebar-w')) : NaN
   return Number.isFinite(v) ? v : (document.querySelector('.sidebar')?.getBoundingClientRect().width ?? 264)
 }

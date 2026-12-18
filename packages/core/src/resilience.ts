@@ -318,6 +318,9 @@ export class LoopGuard {
   }
   record(tool: string, input: unknown, output: string): LoopVerdict {
     const key = `${tool}\u0000${stableStringify(input)}`
+    // Every Task generates a new session id and fresh runtime counters. Strip
+    // only our complete trailing receipt, preserving role, outcome and report.
+    if (tool === 'Task') output = output.replace(/\n\n\[([\w-]+) agent · (done|failed|interrupted) · \d+ tool calls? · \d+\.\dk tokens · \d+\.\ds · session [\w-]+\]$/, '\n\n[$1 agent · $2]')
     const prev = this.seen.get(key)
     const count = prev && prev.output === output ? prev.count + 1 : 1
     this.seen.set(key, { count, output })

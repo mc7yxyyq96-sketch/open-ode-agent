@@ -7,6 +7,7 @@ import { AUDIT_MAX, AUDIT_PAGE, AUDIT_RANGES, auditCounts, dayLabel, earlierButt
 import { Menu } from './Menu'
 import { Collapse } from './Collapse'
 import { PermRules } from './PermRules'
+import { PanelError } from './Panels'
 import { ChatAutoReview } from './ChatAutoReview'
 import type { OutsideRulesEvent } from '../lib/perm-rules'
 import { Spinner, toolIcon } from './Tool'
@@ -264,7 +265,7 @@ export function AuditPanel({ data, error, loading, cwd, onRefresh, sid, loadAll,
   }, [loaded, viewKey])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const { locale } = useLocale()
-  if (error) return <div className="panel-empty">{error}</div>
+  if (error) return <PanelError error={error} onRefresh={onRefresh} />
   if (!data)
     return (
       <div className="panel-empty">

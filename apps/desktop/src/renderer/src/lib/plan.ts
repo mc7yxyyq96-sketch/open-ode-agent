@@ -3,13 +3,44 @@ import { t, tmap } from '../i18n'
 
 // pure helpers behind the plan graph and the agent card's acceptance checklist.
 
-/** the report marks a criterion as met: a line naming it (or its start) that says "met" and not "not met" */
+// The checklist mirrors explicit self-reports. Do not infer a verdict from
+// the words of the criterion, its evidence, a different task, or human approval.
+const positive = /^(?:met|pass(?:ed)?|done|yes|✅|✓|\[x\]|已?(?:通过|完成|达标|满足))[.。!！]?$/
+const negative = /\b(?:no|not|never|unmet|fail(?:ed|s|ure)?|pending|skipped|unverified|incomplete|blocked|unknown|partial)\b|n['’]t\b|[未不没否]|失败|待验证|✗|❌|✘|\[ \]/
+const label = (v: string) => v.trim().replace(/^\*\*(.+)\*\*$/, '$1').trim()
+const verdict = (v: string) => label(v.replace(/^[\s|:：—–-]+|[\s|:：—–-]+$/g, ''))
+
 export function acceptanceMet(report: string, criterion: string): boolean {
-  const key = criterion.toLowerCase().slice(0, 40)
-  return report
-    .toLowerCase()
-    .split('\n')
-    .some((l) => l.includes(key) && /\b(met|pass(ed)?|done|yes)\b|✅|✓/.test(l) && !/\bnot met\b|\bunmet\b|✗|❌/.test(l))
+  const key = label(criterion.toLowerCase())
+  if (!key) return false
+  let marked = false
+  let fenced = false
+  for (const raw of report.toLowerCase().split('\n')) {
+    if (/^\s*(?:~~~|```)/.test(raw)) {
+      fenced = !fenced
+      continue
+    }
+    if (fenced || /^\s*>/.test(raw)) continue
+    const line = raw.replace(/^\s*(?:[-*•]\s+|\d+[.)]\s*)?/, '').trim()
+    const start = line.indexOf(key)
+    if (start < 0) continue
+    let before = line.slice(0, start)
+    let after = line.slice(start + key.length)
+    if (before.endsWith('**') && after.startsWith('**')) {
+      before = before.slice(0, -2)
+      after = after.slice(2)
+    }
+    if (/\w$/.test(before) && /^\w/.test(key) || /\w$/.test(key) && /^\w/.test(after)) continue
+    const prefix = verdict(before)
+    const suffix = verdict(after)
+    // A separate criterion such as "Integration tests: failed" must not
+    // override a matching "Tests: passed" in the same checklist.
+    if (prefix && !positive.test(prefix) && !negative.test(prefix) && /^[\s]*[:：|—–]/.test(after)) continue
+    if (negative.test(prefix + ' ' + suffix)) return false
+    if ((!prefix && positive.test(suffix)) || (!suffix && positive.test(prefix))) marked = true
+    else if ((!prefix && /^[\s:：|—–-]/.test(after)) || positive.test(prefix)) return false
+  }
+  return marked
 }
 
 /** (7): node state labels in the UI language (the client table stays English) */

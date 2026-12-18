@@ -19,6 +19,7 @@ import { defineTool, type AgentTool } from '../tools/types'
 import { readSettingsText, writeSettingsJson, writeTextAtomic } from '../settings-text'
 import { keepUnreadableJson, readDataJson } from '../data-file-keep'
 import { sealText } from '../enterprise/at-rest'
+import { recallMemories } from './recall'
 
 export const REMEMBER_TOOL = 'Remember'
 export const RECALL_TOOL = 'Recall'
@@ -256,7 +257,7 @@ export const memoryInSpace = (m: Pick<MemoryItem, 'space'>, space?: MemorySpace)
  * with `space`, user memories of the other space (life memory in Coding, coding habits in Assistant) are left out.
  */
 export function memoriesFor(home: string, cwd: string, space?: MemorySpace): MemoryItem[] {
-  return loadMemories(home).filter((m) => (m.scope === 'user' && memoryInSpace(m, space)) || (m.project && inProject(m.project, cwd)))
+  return loadMemories(home).filter((m) => m.scope === 'user' ? memoryInSpace(m, space) : m.project && inProject(m.project, cwd))
 }
 
 export interface AddMemoryInput {
@@ -558,25 +559,39 @@ export function saveCustomInstructions(home: string, text: string): { path: stri
 /** with more memories than this, only pinned + the most useful go in the prompt; Recall finds the rest */
 export const MEMORY_PROMPT_SHOWN = 30
 
-/** Which memories go in the prompt: all of them when few; else pinned first, then the most used / newest. */
-export function promptMemories(memories: MemoryItem[], limit = MEMORY_PROMPT_SHOWN): { shown: MemoryItem[]; hidden: number } {
+export interface PromptMemories {
+  shown: MemoryItem[]
+  hidden: number
+}
+
+/** Keep pins, then promote up to six matches inside the existing budget. The rest
+ * keep the usage/recency policy. Only user-entered or reviewed facts get a boost.
+ * This ranking is local and never increments Recall usage or saves the query. */
+export function promptMemories(memories: MemoryItem[], limit = MEMORY_PROMPT_SHOWN, query = ''): PromptMemories {
+  if (limit <= 0) return { shown: [], hidden: memories.length }
   if (memories.length <= limit) return { shown: memories, hidden: 0 }
   const pinned = memories.filter((m) => m.pinned).slice(-limit)
+  const keep = new Set(pinned)
+  if (query && keep.size < limit) {
+    const approved = memories.filter((m) => !m.pinned && (m.source === 'user' || m.reviewedAt || (m.source === 'learned' && !m.tags?.includes('auto-project'))))
+    const hits = recallMemories(approved, query, { limit: Math.min(6, limit - keep.size), preferProject: true })
+    for (const hit of hits) keep.add(hit.memory)
+  }
   const rest = memories
-    .filter((m) => !m.pinned)
+    .filter((m) => !m.pinned && !keep.has(m))
     .map((m, i) => ({ m, i }))
     .sort((a, b) => (b.m.uses ?? 0) - (a.m.uses ?? 0) || b.i - a.i)
-    .slice(0, Math.max(0, limit - pinned.length))
+    .slice(0, limit - keep.size)
     .map((x) => x.m)
-  const keep = new Set([...pinned, ...rest])
+  for (const m of rest) keep.add(m)
   // keep file order (oldest first) so the prompt is stable between turns
   const shown = memories.filter((m) => keep.has(m))
   return { shown, hidden: memories.length - shown.length }
 }
 
 /** The `<memory>` block for the system prompt ('' when there's nothing to say and the tool is off). */
-export function memoryPrompt(memories: MemoryItem[], o: { tool: boolean; recall?: boolean; space?: MemorySpace }): string {
-  const { shown, hidden } = promptMemories(memories)
+export function memoryPrompt(memories: MemoryItem[] | PromptMemories, o: { tool: boolean; recall?: boolean; space?: MemorySpace }): string {
+  const { shown, hidden } = Array.isArray(memories) ? promptMemories(memories) : memories
   const lines: string[] = []
   const life = o.space === 'assistant'
   if (shown.length) {

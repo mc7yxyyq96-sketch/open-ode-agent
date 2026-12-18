@@ -3,12 +3,14 @@
 // uploads anything: sharing is the user's own Copy / Save as file.
 import type { ConfigResponse } from '@ode/server'
 import { ArrowLeft, ArrowRight, Bug, Cpu, Check, CircleCheck, ClipboardCopy, FileDown, FolderOpen, KeyRound, Languages, Lightbulb, MessageSquareText, Monitor, Moon, Brain, Plug, RotateCcw, ShieldCheck, Sparkles, Sun, Trash2, Undo2, Wallet, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKey } from 'react'
 import { feedbackText, type DiagState, type FeedbackEntry, type FeedbackKind } from '../../../shared/diagnostics'
 import { LOCALE_NAME, LOCALES, t, type LangPref } from '../i18n'
 import { connectStatus, crashLine, diagSummary, dumpLine, dumpSummary, feedbackLine, TOUR_STEPS } from '../lib/onboarding'
 import { relTime } from '../lib/dates'
 import type { ThemePref } from '../lib/theme'
+import { useFold } from '../lib/fold-mode'
+import { FoldSprite } from './FoldSprite'
 import { OdeMark } from './OdeMark'
 
 /** The bridge's diagnostics state, kept fresh (undefined outside the desktop app). */
@@ -34,6 +36,18 @@ function Switch({ on, label, onChange, testid }: { on: boolean; label: string; o
   )
 }
 
+/** Keep keyboard navigation within the active tour, feedback or notices sheet. */
+export function keepSystemFocus(e: ReactKey<HTMLDivElement>) {
+  if (e.key !== 'Tab' || e.defaultPrevented) return
+  const stops = e.currentTarget.querySelectorAll<HTMLElement>('button:enabled, input:enabled, textarea:enabled')
+  const first = stops[0], last = stops[stops.length - 1]
+  if (first && last && (e.shiftKey ? e.target === first || e.target === e.currentTarget.querySelector('.onb-main') : e.target === last)) {
+    e.preventDefault()
+    const next = e.shiftKey ? last : first
+    next.focus()
+  }
+}
+
 type TourProps = {
   step: number
   config?: ConfigResponse
@@ -48,18 +62,25 @@ type TourProps = {
 }
 
 export function OnboardingTour({ step, config, diag, theme, lang, onStep, onClose, onConnect, onOpenFolder }: TourProps) {
+  const fold = useFold()
   const id = TOUR_STEPS[step] ?? 'welcome'
   const last = step === TOUR_STEPS.length - 1
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return
+      if (e.defaultPrevented || e.isComposing || document.documentElement.hasAttribute('data-app-locked')) return
       if (e.key === 'Escape') onClose('skip')
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
-  useEffect(() => box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus(), [step])
+  useEffect(() => {
+    const page = box.current?.querySelector<HTMLElement>('.onb-main')
+    if (!page) return
+    page.scrollTop = 0
+    const target = page.scrollHeight > page.clientHeight ? page : page.querySelector<HTMLElement>('[data-autofocus]')
+    target?.focus({ preventScroll: true })
+  }, [step])
   const titles: Record<(typeof TOUR_STEPS)[number], string> = {
     welcome: t('Welcome to Open Ode Agent'),
     connect: t('Connect a model'),
@@ -68,13 +89,13 @@ export function OnboardingTour({ step, config, diag, theme, lang, onStep, onClos
   }
   return (
     <div className="overlay onb-overlay">
-      <div className="onb pop-in" role="dialog" aria-modal="true" aria-labelledby="onb-title" data-testid="onboarding" data-step={id} ref={box}>
+      <div className="onb pop-in" role="dialog" aria-modal="true" aria-labelledby="onb-title" data-testid="onboarding" data-step={id} ref={box} onKeyDown={keepSystemFocus}>
         <aside className="onb-rail" aria-hidden>
           <span className="onb-mark">
-            <OdeMark size={30} tone="solid" />
+            {fold ? <FoldSprite size={60} /> : <OdeMark size={30} tone="solid" />}
           </span>
           <div className="onb-rail-name">Open Ode Agent</div>
-          <div className="onb-rail-tag">{t('A coding agent that asks first and remembers what you teach it.')}</div>
+          <div className="onb-rail-tag">{fold ? t('What would you like to do?') : t('A coding agent that asks first and remembers what you teach it.')}</div>
           <ol className="onb-rail-steps">
             {TOUR_STEPS.map((s, i) => (
               <li key={s} className={i === step ? 'now' : i < step ? 'past' : ''}>
@@ -83,8 +104,15 @@ export function OnboardingTour({ step, config, diag, theme, lang, onStep, onClos
               </li>
             ))}
           </ol>
+          {fold && (
+            <svg className="onb-hills" viewBox="0 0 248 95" aria-hidden>
+              <path fill="currentColor" opacity=".11" d="M0 40 Q55 12 133 55 T248 37 V95 H0Z" />
+              <path fill="currentColor" opacity=".21" d="M0 78 C73 106 166 20 248 37 V95 H0Z" />
+              <path fill="currentColor" opacity=".22" d="M0 45 Q59 82 140 75 T248 84 V95 H0Z" />
+            </svg>
+          )}
         </aside>
-        <section className="onb-main">
+        <section className="onb-main" tabIndex={-1}>
           <header className="onb-head">
             <div className="faint xsmall onb-count">{t('Step {n} of {total}', { n: step + 1, total: TOUR_STEPS.length })}</div>
             <span className="grow" />
@@ -457,6 +485,9 @@ const KINDS: Array<{ id: FeedbackKind; label: string; icon: React.ReactNode }> =
 /** The feedback box: kind + text (+ recent crash reports), saved on this computer; then Copy / Show folder. */
 export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; version?: string; onClose(): void }) {
   const bridge = window.agent?.diagnostics
+  const fold = useFold()
+  const savingRef = useRef(false)
+  const [saving, setSaving] = useState(false)
   const [kind, setKind] = useState<FeedbackKind>('bug')
   const [text, setText] = useState('')
   const [withCrashes, setWithCrashes] = useState(true)
@@ -464,12 +495,20 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
   const [copied, setCopied] = useState(false)
   const [err, setErr] = useState('')
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && (e.stopPropagation(), onClose())
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented || document.documentElement.hasAttribute('data-app-locked')) return
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    }
     window.addEventListener('keydown', k, true)
     return () => window.removeEventListener('keydown', k, true)
   }, [onClose])
   const crashes = diag?.crashes.length ?? 0
   const save = async () => {
+    if (savingRef.current || saved || !text.trim()) return
+    savingRef.current = true
+    setSaving(true)
     setErr('')
     try {
       const r = await bridge?.feedback({ kind, text, includeCrashes: withCrashes && crashes > 0 })
@@ -477,14 +516,17 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
       else setErr(t('Write a few words first.'))
     } catch {
       setErr(t('Couldn’t save it. Try again.'))
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
   }
   const copy = (f: FeedbackEntry) => void navigator.clipboard?.writeText(feedbackText(f, t)).then(() => setCopied(true), () => {})
   return (
     <div className="overlay fb-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="fb pop-in" role="dialog" aria-modal="true" aria-labelledby="fb-title" data-testid="feedback">
+      <div className="fb pop-in" role="dialog" aria-modal="true" aria-labelledby="fb-title" data-testid="feedback" onKeyDown={keepSystemFocus}>
         <header className="onb-head">
-          <MessageSquareText size={16} className="fb-icon" />
+          {fold ? <FoldSprite size={32} /> : <MessageSquareText size={16} className="fb-icon" />}
           <h2 id="fb-title" className="fb-title">
             {t('Feedback')}
           </h2>
@@ -515,10 +557,10 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
             </div>
           </div>
         ) : (
-          <div className="fb-body">
+          <div className="fb-body" aria-busy={saving}>
             <div className="onb-choice" role="radiogroup" aria-label={t('What is it about?')}>
               {KINDS.map((k) => (
-                <button key={k.id} role="radio" aria-checked={kind === k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)} data-kind={k.id}>
+                <button key={k.id} role="radio" disabled={saving} aria-checked={kind === k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)} data-kind={k.id}>
                   {k.icon}
                   {t(k.label)}
                 </button>
@@ -526,6 +568,7 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
             </div>
             <textarea
               className="fb-text"
+              readOnly={saving}
               value={text}
               autoFocus
               maxLength={4000}
@@ -533,7 +576,12 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
               placeholder={kind === 'bug' ? t('What happened, and what did you expect?') : kind === 'idea' ? t('What would make Open Ode Agent better for you?') : t('Tell us anything')}
               onChange={(e) => setText(e.target.value)}
               aria-label={t('Your feedback')}
-              onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && void save()}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  void save()
+                }
+              }}
             />
             <div className="fb-meta faint xsmall">
               <span>{t('Adds the app version ({v}) and your system. Keys and tokens are hidden.', { v: version ?? '?' })}</span>
@@ -542,7 +590,7 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
             </div>
             {crashes > 0 && (
               <label className="fb-check small">
-                <input type="checkbox" checked={withCrashes} onChange={(e) => setWithCrashes(e.target.checked)} />
+                <input type="checkbox" disabled={saving} checked={withCrashes} onChange={(e) => setWithCrashes(e.target.checked)} />
                 {t('Include the last {n} crash reports (message only)', { n: Math.min(crashes, 5) })}
               </label>
             )}
@@ -557,8 +605,8 @@ export function FeedbackDialog({ diag, version, onClose }: { diag?: DiagState; v
               <button className="btn sm" onClick={onClose}>
                 {t('Cancel')}
               </button>
-              <button className="btn sm primary" onClick={() => void save()} disabled={!text.trim()} data-testid="feedback-save">
-                <Check size={13} /> {t('Save feedback')}
+              <button className="btn sm primary" onClick={() => void save()} disabled={saving || !text.trim()} data-testid="feedback-save">
+                <Check size={13} /> {saving ? t('Saving…') : t('Save feedback')}
               </button>
             </div>
           </div>

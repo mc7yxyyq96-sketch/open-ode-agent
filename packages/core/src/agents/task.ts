@@ -40,6 +40,8 @@ export interface TaskLimits {
   maxWriters: number
   /** Task calls allowed in one user turn (default 8) */
   maxPerTurn: number
+  /** Optional separate cap for explicitly sustained work. Otherwise an explicit maxPerTurn still wins. */
+  maxSustained?: number
   /** sub-agents running at once, readers included (unset = readers unlimited) */
   maxRunning?: number
 }

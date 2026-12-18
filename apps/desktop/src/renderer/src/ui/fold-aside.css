@@ -1,0 +1,97 @@
+/* The note stays in the stage, above the transcript and below modal dialogs. */
+.fold-aside {
+  position: absolute;
+  z-index: 6;
+  max-width: calc(100% - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-13);
+  -webkit-app-region: no-drag;
+}
+.fold-aside button,
+.fa-note header,
+.fa-note footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fold-aside button {
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-2);
+  min-height: 26px;
+  padding: 0 5px;
+}
+.fold-aside button:hover { color: var(--text-1); background: var(--accent-soft); }
+.fold-aside button:focus-visible { outline-offset: -2px; }
+.fa-options { display: flex; align-items: center; flex-wrap: wrap; }
+.fold-aside .fa-insert { padding: 7px 12px; color: var(--fold-violet); }
+.fold-aside .fa-prompt {
+  padding: 7px 12px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+.fa-prompt svg,
+.fa-note header > svg,
+.fa-cursor { color: var(--accent); }
+.fa-note {
+  width: 348px;
+  max-width: 100%;
+  padding: 10px 13px 12px;
+  background: linear-gradient(135deg, var(--accent-ring) 0 8px, transparent 8.5px),
+    linear-gradient(154deg, var(--accent-soft), transparent 40%);
+}
+.fa-note header strong { font-weight: 550; margin-right: auto; }
+.fa-note header button { font-size: var(--fs-12); gap: 2px; }
+.fa-note blockquote,
+.fa-note .fa-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 8px 0;
+}
+.fa-note blockquote {
+  max-height: 4.5em;
+  padding-left: 9px;
+  line-height: 1.5;
+  border-left: 2px solid var(--accent-ring);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+.fa-note .fa-answer { max-height: min(28vh, 220px); line-height: 1.65; }
+.fa-note textarea {
+  display: block;
+  resize: none;
+  width: 100%;
+  background: transparent;
+  color: var(--text-1);
+  padding: 9px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  font: inherit;
+  line-height: 1.55;
+  outline: none;
+  box-sizing: content-box;
+}
+.fa-note textarea:focus { border-color: var(--accent-ring); }
+.fa-note textarea::placeholder { color: var(--text-3); }
+.fa-note small { display: block; font-size: var(--fs-12); color: var(--text-2); }
+.fa-note footer { justify-content: space-between; margin-top: 5px; }
+.fa-note footer button {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--text-on-accent);
+  background: var(--accent);
+  border-radius: 50%;
+}
+.fa-note footer button:hover { background: var(--accent-hover); }
+.fa-note footer button:disabled { background: var(--surface-3); color: var(--text-3); }

@@ -70,9 +70,6 @@ export function ReviewDialog({
 }) {
   const [scope, setScope] = useState<ReviewScope>(initial.scope)
   const [index, setIndex] = useState<number | undefined>(initial.index)
-  const [list, setList] = useState<ReviewListResponse | null>(null)
-  const [listErr, setListErr] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
   const [path, setPath] = useState<string | undefined>(initial.path)
   const [diff, setDiff] = useState<{ key: string; res?: ReviewDiffResponse; lines: DiffLine[]; err?: string } | null>(null)
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -82,34 +79,37 @@ export function ReviewDialog({
   const [tick, setTick] = useState(0)
   const note = useRef<HTMLTextAreaElement>(null)
 
-  // the file list for the scope
+  // A scope change invalidates the previous list immediately. Its selected
+  // file may not even exist in the new review (e.g. tree → session).
+  const target = useMemo(() => ({ client, sessionId, scope, index, tick }), [client, sessionId, scope, index, tick])
+  const [result, setResult] = useState<{ target: typeof target; list?: ReviewListResponse; error?: string }>()
+  const loading = result?.target !== target
+  const list = loading ? undefined : result?.list
+  const listErr = loading ? undefined : result?.error
   useEffect(() => {
     let live = true
-    setLoading(true)
     client
       .review(sessionId, scope, scope === 'turn' ? index : undefined)
       .then((l) => {
         if (!live) return
-        setList(l)
-        setListErr(null)
+        setResult({ target, list: l })
         const files = treeFiles(buildFileTree(l.files))
         setPath((p) => (p && files.some((f) => f.path === p) ? p : files[0]?.path))
       })
-      .catch((e: Error) => live && (setList(null), setListErr(serverError(e.message)), setPath(undefined)))
-      .finally(() => live && setLoading(false))
+      .catch((e: Error) => live && (setResult({ target, error: serverError(e.message) }), setPath(undefined)))
     return () => {
       live = false
     }
-  }, [client, sessionId, scope, index, tick])
+  }, [client, sessionId, scope, index, target])
 
   const shownIndex = scope === 'turn' ? (list?.index ?? index) : undefined
-  const key = `${scope}:${shownIndex ?? ''}:${path ?? ''}:${tick}`
+  const key = JSON.stringify([sessionId, scope, shownIndex, path, tick])
   // the selected file's full-context diff
   useEffect(() => {
-    if (!path || !list) return setDiff(null)
-    let live = true
     setExpanded(new Set())
     setSel(null)
+    if (!path || !list || !list.files.some((f) => f.path === path)) return setDiff(null)
+    let live = true
     client
       .reviewDiff(sessionId, scope, path, shownIndex)
       .then((res) => live && setDiff({ key, res, lines: res.binary ? [] : parseUnifiedDiff(res.diff) }))
@@ -124,7 +124,7 @@ export function ReviewDialog({
   const rows = useMemo(() => flattenTree(tree, collapsed), [tree, collapsed])
   const order = useMemo(() => treeFiles(tree), [tree])
   const file = list?.files.find((f) => f.path === path)
-  const lines = diff?.lines ?? []
+  const lines = diff?.key === key && list ? diff.lines : []
   const shown = useMemo(() => foldContext(lines, { expanded }), [lines, expanded])
   const selected = useMemo(() => (sel ? rowsIn(shown, sel.a, sel.b) : undefined), [shown, sel])
   const mine = useCallback((c: DraftComment) => c.path === path && c.scope === scope && (scope !== 'turn' || c.index === shownIndex), [path, scope, shownIndex])
@@ -211,7 +211,7 @@ export function ReviewDialog({
 
   return (
     <div className="overlay rv-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="review-dialog pop-in" role="dialog" aria-label={t('Review changes')}>
+      <div className="review-dialog pop-in" role="dialog" aria-modal="true" aria-label={t('Review changes')}>
         <header className="rv-head">
           <div className="rv-title">
             <FileDiff size={16} />
@@ -368,7 +368,9 @@ export function ReviewDialog({
               </div>
             ) : null}
             <div className="rv-diff">
-              {listErr ? (
+              {loading ? (
+                <div className="rv-loading faint" role="status"><Loader2 size={15} className="spin" /> {t('Loading…')}</div>
+              ) : listErr ? (
                 <Empty title={t("Couldn't load changes")} sub={listErr} />
               ) : empty ? (
                 list?.notRepo ? (

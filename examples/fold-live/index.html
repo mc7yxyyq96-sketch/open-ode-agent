@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>晴岚线 · 山野铁道</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="postcard">
+      <svg class="mountains" aria-hidden="true" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#96c6c2"/><stop offset=".29" stop-color="#cce0cb"/><stop offset=".62" stop-color="#ffedc1"/>
+          </linearGradient>
+          <linearGradient id="back" x2="0" y2="1">
+            <stop stop-color="#719fa1"/><stop offset="1" stop-color="#dce4c6"/>
+          </linearGradient>
+          <linearGradient id="lake" x2="0" y2="1">
+            <stop stop-color="#dbe2b8"/><stop offset=".55" stop-color="#79b6af"/><stop offset="1" stop-color="#418589"/>
+          </linearGradient>
+          <radialGradient id="glow"><stop stop-color="#fff5c9"/><stop offset="1" stop-color="#fff5c9" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#fdd692"/><stop offset="1" stop-color="#ff994f"/>
+          </linearGradient>
+          <g id="pine">
+            <path d="M0 0l-5 17 3-2-7 14 5-2-8 15 7-2-10 16 13-3v9h4V53l12 3-9-16 6 2-7-15 5 2-7-14 3 2Z"/>
+            <path d="M0 0v52l-13 3 10-8-3 1 5-10-10 3 9-13-6 1 6-7-2 1Z" fill="#96b77e" opacity=".26"/>
+          </g>
+          <g id="grove">
+            <use href="#pine" transform="translate(2 26) scale(.62)"/>
+            <use href="#pine" transform="translate(17 5) scale(.96)"/>
+            <use href="#pine" transform="translate(33 18) scale(.75)"/>
+            <use href="#pine" transform="translate(48 0) scale(1.14)"/>
+            <use href="#pine" transform="translate(65 22) scale(.72)"/>
+            <use href="#pine" transform="translate(79 12) scale(.89)"/>
+            <use href="#pine" transform="translate(90 27) scale(.62)"/>
+          </g>
+          <g id="arch">
+            <path d="M0 0h128v142h-11V72a53 53 0 0 0-106 0v70H0Z" fill="#1c4d48"/>
+            <path d="M0 9h128v133h-6V69A58 58 0 0 0 6 69v73H0Z" fill="#72917a"/>
+            <path d="M6 71v71h6V71a54 53 0 0 1 39-52Q6 33 6 71" fill="#b9b890"/>
+            <path d="M0 0h128v3H0" fill="#e1b978"/>
+          </g>
+          <g id="window">
+            <rect width="19" height="17" rx="2.4" fill="#264c4d"/>
+            <path d="M2 15V2h14L8 15Z" fill="#76a3a1"/>
+            <path d="M13 16H6v-4q1-2 2-2v-2a2 2 0 0 1 4 0v2Z" fill="#2c5555"/>
+          </g>
+          <g id="car">
+            <rect x="7" y="12" width="147" height="52" rx="12" fill="#203d39"/>
+            <path d="M7 14h145q8 1 8 11v31q0 4-6 4H5q-5 0-5-5V24q0-10 7-10" fill="#fff0ba"/>
+            <path d="M0 38h160v17H0Z" fill="#ed6e35"/>
+            <path d="M0 50h160v2H0Z" fill="#f6aa5c"/>
+            <path d="M0 18Q3 9 16 9h126q13 0 17 9" fill="#345554"/>
+            <path d="M22 7h30v3H22Zm82 0h23v3h-23Z" fill="#315052"/>
+            <path d="M69 10 59 5l15-6m-10 0h25M75 10 65 5l16-6" stroke="#325451" stroke-width="2" fill="none"/>
+            <g stroke="#89673b" stroke-width="1.1" fill="#ffd57e"><path d="M17 21h16v36H17Z"/><path d="M127 21h16v36h-16Z"/></g>
+            <use href="#window" x="38" y="20"/><use href="#window" x="60" y="20"/><use href="#window" x="82" y="20"/><use href="#window" x="104" y="20"/>
+            <path d="M4 36V21h10v15Zm16 0V23h10v13Zm110 0V23h10v13Zm16 0V21h11v15Z" fill="#295251"/>
+            <path d="M21 61h20m76 0h20" stroke="#203d39" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="153" cy="43" r="3.6" fill="#fffdd9"/>
+            <circle cx="8" cy="43" r="2.8" fill="#bd411f"/>
+          </g>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h1200v480H0z"/>
+        <ellipse fill="url(#glow)" cx="831" cy="141" rx="366" ry="281"/>
+        <circle cx="825" cy="128" r="73" fill="url(#sun)"/>
+        <g fill="#fff7dd" opacity=".69">
+          <path d="M402 98q58-2 76-9 40-19 62-9 23-8 59 1l71 3-64 6 25 2-57 5Z"/>
+          <path d="M680 154q34-2 83-11l88 7-62 4Z"/>
+          <path d="M904 82q16-2 59-8l71 3-42 7Z"/>
+          <path d="M92 35q41 0 76-3 61-6 104-4l63-6h108l-66 8-90 5Z"/>
+        </g>
+        <g stroke="#315856" fill="none" stroke-width="2.9" stroke-linecap="round">
+          <path d="M623 132q13-1 18 6 2-9 14-16m14-12q8-1 11 4 1-6 8-10m-105 15q8 0 11 6 0-7 8-10"/>
+        </g>
+        <path fill="url(#back)" d="M0 231 128 214 225 227 327 208 356 210 456 146 477 155 491 152 569 211 643 168 688 200 708 196 761 232 852 188 864 190 963 115 982 131 1007 110 1070 172 1136 147 1200 188V315H0Z"/>
+        <path fill="#fff5d5" d="m370 202 86-56 21 9 14-3 52 40-48-24-11 7-28-12-23 25 5-15Zm530-51 63-36 19 16 25-21 40 39-38-23-24 26 2-16-13 5-13-11-6 15-4-6-39 33 7-13Z"/>
+        <path fill="#82a29a" d="M0 251 93 249 245 279 392 219 505 249 681 285 821 222 872 223 1028 155 1200 218V330H0Z"/>
+        <path fill="#63928a" d="m0 241 120-6 160 27 77-7 167 30 211 19 42-19 136-50 54-32 56 11 177-90v226H0Z"/>
+        <path fill="url(#lake)" d="M0 295h1200v185H0Z"/>
+        <path fill="#fff7da" opacity=".8" d="M372 311h401l-176 6Zm-15 23h159l-93 4Zm23 87h320l-27 4Zm233-92h204l-91 6Zm-3 110h212l-129 5Z"/>
+        <path fill="#39746a" d="M0 280 92 276 220 286 351 287 395 301 517 313 370 322l-49 19L0 359ZM1200 164l-141 74-107 16-194 47-138 7 166 7-85 7 287 10 212-22Z"/>
+        <g fill="#39746a">
+          <use href="#grove" transform="translate(999 211) scale(.5)"/><use href="#grove" transform="translate(945 233) scale(.37)"/>
+          <use href="#grove" transform="translate(900 238) scale(.44)"/><use href="#grove" transform="translate(840 260) scale(.33)"/>
+          <use href="#grove" transform="translate(1054 168) scale(.75)"/><use href="#grove" transform="translate(1117 132) scale(.85)"/>
+          <use href="#grove" transform="translate(211 247) scale(.57)"/><use href="#grove" transform="translate(276 247) scale(.67)"/>
+          <use href="#grove" transform="translate(341 272) scale(.47)"/><use href="#grove" transform="translate(388 289) scale(.35)"/>
+        </g>
+        <path fill="#265c54" d="M0 270q135-35 271 64l141 93L0 467Zm1200-45q-33 2-111 31l-65 60-87 33-89 84 352-4Z"/>
+        <g fill="#265c54">
+          <use href="#grove" transform="translate(94 247) scale(1.02)"/>
+          <use href="#grove" transform="translate(177 270) scale(1.13)"/>
+          <use href="#grove" transform="translate(292 298) scale(.82)"/>
+          <use href="#grove" transform="translate(888 286) scale(.92)"/>
+          <use href="#grove" transform="translate(960 219) scale(1.39)"/>
+          <use href="#grove" transform="translate(1050 133) scale(1.65)"/>
+        </g>
+        <g transform="translate(83 372)">
+          <use href="#arch"/><use href="#arch" x="128"/><use href="#arch" x="256"/>
+          <use href="#arch" x="384"/><use href="#arch" x="512"/><use href="#arch" x="640"/>
+          <use href="#arch" x="768"/><use href="#arch" x="896"/>
+        </g>
+        <path stroke="#143e3c" stroke-width="5" d="M72 369h1068"/>
+        <path stroke="#254e4b" stroke-width="2" fill="none" d="M103 268q187 31 269 8 244 16 512 0 111 19 220-10M372 365v-98m-6 4h17m501 94v-97m-7 4h16"/>
+        <g transform="translate(505 284) scale(1.245)">
+          <g class="train"><use href="#car"/><path d="M-12 49H0" stroke="#204749" stroke-width="5"/><use href="#car" transform="translate(-10 0) scale(-1 1)"/></g>
+        </g>
+        <path fill="#143e39" d="M0 327q158 15 239 57l194 96H0Zm1200-11q-71 16-147 33l-189 88-117 43h453Z"/>
+        <g fill="#153f39">
+          <use href="#grove" transform="translate(-38 251) scale(2.52)"/>
+          <use href="#grove" transform="translate(139 294) scale(1.86)"/>
+          <use href="#grove" transform="translate(306 398) scale(1.46)"/>
+          <use href="#grove" transform="translate(988 223) scale(2.57)"/>
+          <use href="#grove" transform="translate(1041 137) scale(3.43)"/>
+          <use href="#grove" transform="translate(905 337) scale(2.12)"/>
+          <use href="#grove" transform="translate(808 413) scale(1.13)"/>
+        </g>
+      </svg>
+      <header>
+        <p class="brand"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 17 12 3l7 8 5-6 7 12H1Zm8 0 6-8 7 8" /></svg>山野铁道</p>
+        <h1>晴岚线</h1>
+        <p class="line">QINGLAN LINE</p>
+      </header>
+    </section>
+    <section class="booking" aria-label="车票预订">
+      <div class="row journey">
+        <div class="route">
+          <div class="stop">松溪<time>09:20</time></div>
+          <div class="duration">48 分钟<i></i></div>
+          <div class="stop">云岭<time>10:08</time></div>
+        </div>
+        <div class="options">
+          <div class="kind" role="group" aria-label="票种"><span id="single">单程</span></div>
+          <div class="stepper" role="group" aria-label="乘客人数">
+            <button id="minus" aria-label="减少一人">−</button>
+            <span><b id="count">1</b> 人</span>
+            <button id="plus" aria-label="增加一人">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="row checkout">
+        <div class="quote">
+          <span id="fare">单程票 · ¥120 / 人</span>
+          <output id="total" aria-live="polite">¥120</output>
+        </div>
+        <button id="book">预订车票<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+    <dialog id="ticket" aria-labelledby="receipt">
+      <p class="brand">山野铁道　/　晴岚线</p>
+      <h2 id="receipt">松溪 → 云岭</h2>
+      <p id="details"></p>
+      <strong id="paid"></strong>
+      <p>模拟车票，仅供演示，未实际购票。</p>
+      <button id="close">返回选票</button>
+    </dialog>
+  </main>
+</body>
+</html>

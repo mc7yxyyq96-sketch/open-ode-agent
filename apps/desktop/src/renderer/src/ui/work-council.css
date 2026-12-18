@@ -1,0 +1,48 @@
+.wc-mode {
+  color: var(--fold-violet);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.wc-quick { font-size: var(--fs-12); margin: 6px 4px; }
+.wc-exchange {
+  display: grid;
+  gap: 6px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 5px;
+}
+.wc-exchange > :not([data-role="propose"], [data-role="challenge"]) { grid-column: 1 / -1; }
+.wc-slot { min-width: 0; }
+.wc-entry {
+  --wc-tone: var(--fold-violet);
+  --wc-ink: color-mix(in srgb, var(--wc-tone) 65%, var(--text-1));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 11px 10px;
+  border-radius: 10px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--wc-tone) 8%, transparent), color-mix(in srgb, var(--wc-tone) 3%, transparent));
+  color: var(--text-2);
+  font: var(--fs-13)/1.55 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.wc-slot .wc-entry { height: 100%; }
+.wc-entry[data-role="challenge"], .wc-entry:is([data-verdict="revise"], [data-verdict="object"]) { --wc-tone: var(--warn); }
+.wc-entry:is([data-verdict="accept"], [data-verdict="resolved"]) { --wc-tone: var(--fold-green); }
+.wc-entry[data-verdict="block"] { --wc-tone: var(--danger, var(--warn)); }
+.work-team button.wc-entry:is([aria-current=true], :hover) { box-shadow: inset 0 0 0 1px var(--wc-ink); color: var(--text-2); }
+.wc-head, .wc-files { display: flex; align-items: center; gap: 6px; }
+.wc-head { color: var(--text-1); flex-wrap: wrap; }
+.wc-head strong { font-weight: var(--fw-semibold); }
+.wc-head .fold-sprite { margin-inline-start: -4px; }
+.wc-outcome { margin-inline-start: auto; font-size: var(--fs-12); color: var(--wc-ink); }
+.wc-files, .wc-draft { font-size: var(--fs-12); }
+.wc-files { margin-block-start: auto; }
+.wc-slot .wc-files bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-draft b { font-weight: var(--fw-semibold); margin-inline-end: 6px; color: var(--wc-ink); }
+.wc-draft { border-inline-start: 2px solid var(--wc-ink); padding-inline-start: 8px; }
+.wc-slot :is(.wc-report, .wc-draft) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@container work-team (max-width: 460px) {
+  .wc-exchange { grid-template-columns: minmax(0, 1fr); }
+}

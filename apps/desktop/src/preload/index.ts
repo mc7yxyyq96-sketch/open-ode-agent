@@ -37,6 +37,10 @@ const api = {
   setLocale: (locale: string): Promise<void> => ipcRenderer.invoke('app:locale', locale),
   /** save dialog + write (exports); resolves to the saved path, or null when cancelled */
   saveFile: (o: { name: string; content: string; kind: 'markdown' | 'json'; private?: boolean }): Promise<string | null> => ipcRenderer.invoke('file:save', o),
+  fold: {
+    setCompact: (compact: boolean): Promise<boolean> => ipcRenderer.invoke('fold:compact', compact),
+    onChange: (cb: (compact: boolean) => void) => on<boolean>('fold:changed', cb),
+  },
   /** floating quick-ask mini window + global hotkey */
   quickAsk: {
     demo: (o: { show?: boolean; paths?: string[] } | null): Promise<{ ok: true; registered?: boolean }> => ipcRenderer.invoke('quick-ask:demo', o),

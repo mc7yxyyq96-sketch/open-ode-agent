@@ -1,0 +1,264 @@
+/* In classic layout, keep the original flow and the send action in the bar. */
+.composer-contents { display: contents; }
+.app.fold-mode.panel-plan.has-leaf { --sidebar-w: clamp(285px, 23vw, 390px); }
+.app.fold-mode.panel-plan .side-panel { background: color-mix(in srgb, var(--fold-sky) 22%, var(--fold-paper)); }
+.fold-mode.panel-plan .plan-list { gap: 6px; }
+.fold-mode.panel-plan .plan-list li { padding: 9px 8px; }
+.fold-mode.panel-plan .plan-list li.completed { text-decoration: none; }
+.fold-mode.panel-plan .plan-list li.in_progress { background: color-mix(in srgb, var(--fold-lilac) 13%, transparent); }
+.fold-mode.panel-plan .plan-list li.in_progress .plan-mark { color: var(--fold-violet); }
+.fold-mode.panel-plan .progress-bar { background: var(--wing); }
+.fold-plan-note, .fold-plan-count, .fold-plan-resume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.fold-plan-note {
+  margin: 0 14px;
+  padding: 9px 0 7px;
+  border-bottom: 1px solid var(--letter-rim);
+}
+.fold-plan-note > svg, .fold-plan-note strong, .fold-plan-count b { flex: none; color: var(--wing); }
+.fold-plan-note > span { flex: 1; overflow-wrap: anywhere; }
+.fold-plan-note > button { padding: 5px; display: flex; border-radius: 6px; }
+.fold-plan-count { padding: 4px 0 10px; }
+.fold-plan-count b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.fold-plan-resume { padding: 7px 10px; margin-top: 14px; border-radius: 8px; border: 1px solid var(--letter-rim); }
+.fold-plan-note > button:hover, .fold-plan-resume:hover { background: var(--surface-2); color: var(--text-1); }
+.fold-mode .plan-list li span:last-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 630px) {
+  .fold-plan-note { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; }
+  .fold-plan-note > button { margin-left: auto; }
+  .fold-plan-note > span { order: 1; flex-basis: 100%; }
+}
+.ink-mark { display: none; }
+
+/* A writing sheet resting on a second leaf, with the lower corner rolled back. */
+.fold-mode .composer .composer-box,
+.fold-mode .composer .composer-box:focus-within {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.fold-letter {
+  position: relative;
+  isolation: isolate;
+  background: var(--letter);
+  border-radius: 14px 14px 43px 14px;
+  box-shadow: 0 0 0 1px var(--letter-rim), 0 6px 16px var(--letter-shadow);
+  transition: box-shadow .2s ease;
+}
+.fold-letter::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: auto 4px 0 6px;
+  height: 42px;
+  border-radius: 0 0 43px 14px;
+  box-shadow: 0 5px 0 -1px var(--letter-flap);
+  transform: rotate(-.12deg);
+}
+.fold-letter::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  width: 37px;
+  height: 34px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(137deg, var(--letter) 14%, var(--letter-flap) 40%, var(--wing-back) 87%);
+  box-shadow: -2px -2px 5px var(--letter-shadow);
+  transform-origin: bottom right;
+  transition: transform .22s ease;
+}
+.fold-letter:focus-within {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fold-lilac) 50%, var(--letter-rim)),
+    0 7px 18px var(--letter-shadow);
+}
+.fold-letter:has(.send:enabled:hover)::after { transform: scale(1.1); }
+.fold-letter .ta-wrap {
+  display: flex;
+  align-items: flex-start;
+  padding: 0 15px 0 12px;
+  gap: 7px;
+}
+.fold-mode .composer .fold-letter textarea {
+  min-width: 0;
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+  padding: 0 4px;
+  margin-block: 20px;
+  font-size: 16px;
+  line-height: 26px;
+  caret-color: var(--fold-violet);
+  scrollbar-width: thin;
+}
+.fold-letter :is(.fold-expand, .fold-attach) {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  margin-top: 17px;
+  color: var(--text-2);
+  border-radius: 9px;
+}
+.fold-letter :is(.fold-expand, .fold-attach):hover,
+.fold-letter .fold-expand[aria-expanded="true"] { color: var(--fold-violet); background: var(--letter-flap); }
+.fold-letter .send,
+.fold-letter .send:hover:not(:disabled) {
+  z-index: 1;
+  margin: 5px 10px 5px 0;
+  align-self: flex-end;
+  height: 56px;
+  width: 53px;
+  background: none;
+  border-radius: 10px;
+}
+.ink-plane { width: 100%; height: auto; }
+.fold-letter .ink-plane {
+  width: 41px;
+  filter: drop-shadow(0 3px 2px var(--letter-shadow));
+  transition: transform .23s ease;
+}
+.fold-letter .send:enabled:is(:hover, :focus-visible) .ink-plane { transform: translate(3px, -4px) rotate(-7deg); }
+.fold-letter .send:disabled .ink-plane { opacity: .53; }
+.fold-letter .send.stop svg {
+  color: var(--letter);
+  background: var(--text-1);
+  border-radius: 12px;
+  height: 34px;
+  width: 34px;
+  padding: 10px;
+}
+.fold-writing-hint {
+  position: absolute;
+  left: 59px;
+  bottom: 9px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.fold-mode .composer .fold-letter.expanded textarea { margin-bottom: 12px; }
+.fold-letter.expanded { padding-bottom: 27px; }
+.fold-letter.expanded .send { margin-bottom: -14px; }
+.fold-mode .composer-box.dropping .fold-letter { outline: 2px dashed var(--fold-violet); }
+.fold-mode .composer .cpick {
+  max-height: clamp(76px, calc(100vh - var(--composer-h) - 54px), min(360px, 48vh));
+}
+.fold-mode .composer-dock { background: linear-gradient(transparent, var(--bg) 24px); }
+.fold-mode .composer .composer-bar.slim {
+  padding: 16px 5px 0;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.fold-mode .composer-bar.slim :is(.chip, .composer-add) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 8px;
+}
+.fold-mode .composer-bar.slim :is(.chip, .composer-add):enabled:hover { background: var(--surface-2); }
+.fold-mode .composer-bar.slim .chip.sandbox:is(.off, .warn) { color: var(--warn); }
+.fold-mode .composer-bar.slim .chip.model { padding-right: 4px; }
+
+/* The margin separates the two authors without enclosing text or code in bubbles. */
+.fold-mode .thread {
+  --margin-mark: 28px;
+  --gutter: 42px;
+  padding-left: clamp(calc(var(--gutter) + 14px), 6.5cqw, 66px);
+  padding-right: clamp(20px, 4.3cqw, 44px);
+}
+.fold-mode .thread .msg:is(.user, .assistant[data-reply]) { position: relative; }
+.fold-mode .thread .msg > .ink-mark {
+  display: grid;
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  top: 1px;
+  width: var(--margin-mark);
+  height: var(--margin-mark);
+  place-items: center;
+  pointer-events: none;
+}
+.fold-mode .thread .msg.user {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0 0 5px;
+  padding: 0 100px 0 0;
+}
+.fold-mode .thread .msg.user:not(:first-child) { margin-top: 22px; }
+.fold-mode .thread .msg.user:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  height: 1px;
+  inset-inline: 0;
+  background: linear-gradient(to right, var(--letter-rim), transparent);
+}
+.fold-mode .thread .user-stack {
+  max-width: 100%;
+  align-items: flex-start;
+}
+.fold-mode .thread .msg.user:has(.user-inline-edit) { padding-right: 0; }
+.fold-mode .thread .user-stack > .bubble {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--text-1);
+  font: 550 clamp(16px, 2.1cqw, 19px)/1.58 Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  letter-spacing: .012em;
+}
+.fold-mode .thread .msg-blocked .bubble { padding: 4px 8px; }
+.fold-mode .thread .user-stack > .bubble.ink-long {
+  font: 450 clamp(14px, 1.8cqw, 16px)/1.75 var(--font-ui);
+  letter-spacing: normal;
+}
+.fold-mode .thread .msg.user .msg-actions { position: absolute; right: 0; top: 1px; }
+.fold-mode .thread .msg.user .rewind-btn {
+  padding: 0;
+  font-size: 0;
+  gap: 0;
+  width: 28px;
+  justify-content: center;
+  height: 28px;
+}
+.fold-mode .thread .msg.user:focus-within .rewind-btn { opacity: 1; }
+.fold-mode .thread .msg.assistant[data-reply] { padding: 0; margin-top: 5px; }
+.fold-mode .thread .msg.assistant > .md { font-size: clamp(14px, 1.8cqw, 16px); line-height: 1.78; }
+.fold-mode .thread .msg.assistant .branch-btn {
+  position: static;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  font-size: 12px;
+}
+.fold-mode .thread .msg.assistant :is(.dl-reply-actions, .branch-btn) { vertical-align: middle; }
+.fold-mode .thread .msg.assistant:not(:hover, :focus-within) > .dl-reply-actions { opacity: 0; }
+.fold-mode .thread .msg.assistant.live .ink-mark { animation: ink-nod 2.4s ease-in-out infinite; }
+@keyframes ink-nod { 50% { transform: translateY(-2px) rotate(6deg); } }
+
+@container writing (max-width: 620px) {
+  .fold-mode .thread { --margin-mark: 22px; --gutter: 30px; }
+  .fold-mode .thread .msg.user { padding-right: 0; padding-bottom: 24px; }
+  .fold-mode .thread .msg.user .msg-actions { top: auto; bottom: -3px; }
+  .fold-mode .thread .msg.user .rewind-btn { opacity: .78; }
+  .fold-letter .ta-wrap { padding: 0 8px 0 5px; gap: 0; }
+  .fold-letter .send { width: 44px; margin-right: 8px; }
+  .fold-letter .ink-plane { width: 33px; }
+  .fold-letter::after { width: 28px; height: 26px; }
+  .fold-writing-hint { left: 13px; }
+  .fold-mode .composer .composer-bar.slim { gap: 2px; padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-mode .thread .msg.assistant.live .ink-mark { animation: none; }
+  .fold-letter, .fold-letter::after, .fold-letter .ink-plane { transition: none; }
+  .fold-letter .send:enabled:is(:hover, :focus-visible) .ink-plane,
+  .fold-letter:has(.send:enabled:hover)::after { transform: none; }
+}

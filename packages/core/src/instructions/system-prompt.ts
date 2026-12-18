@@ -7,7 +7,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import type { PermissionMode } from '../permission/engine'
 import type { AgentTool } from '../tools/types'
-import { memoryPrompt, profilePrompt, RECALL_TOOL, REMEMBER_TOOL, type MemoryItem } from '../memory'
+import { memoryPrompt, profilePrompt, RECALL_TOOL, REMEMBER_TOOL, type MemoryItem, type PromptMemories } from '../memory'
 import { experiencePrompt, PROPOSE_EXPERIENCE_TOOL, type ExperienceItem, type ExperienceRetiredWhy } from '../experience'
 import { builtinSkillsDir, builtinSkillsEnabled, syncBuiltinSkills } from '../skills/builtin-sync'
 import { describeSandbox, type SandboxPolicy, type SandboxSupport } from '../sandbox'
@@ -84,7 +84,7 @@ export interface SystemPromptOptions {
   /** Bash runs in an OS sandbox */
   sandbox?: { policy: SandboxPolicy; support?: SandboxSupport }
   /** long-term memories for this cwd and whether the Remember tool is offered (unset = memory off) */
-  memory?: { items: MemoryItem[]; tool: boolean; recall?: boolean; /** the user's profile document */ profile?: string }
+  memory?: { items: MemoryItem[] | PromptMemories; tool: boolean; recall?: boolean; /** the user's profile document */ profile?: string }
   /** approved experience rules for this cwd and whether ProposeExperience is offered (unset = off) */
   experience?: { rules: ExperienceItem[]; tool: boolean; /** retired rules (with why) the agent must not follow */ retired?: Array<ExperienceItem & { why: ExperienceRetiredWhy }> }
   /** reply in this language (from the replyLanguage setting or the client's interface language) */

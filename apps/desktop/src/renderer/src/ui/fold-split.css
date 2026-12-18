@@ -1,0 +1,179 @@
+/* Each branch has a numbered fold. Keep the link to the worker on screen
+   even when worktree creation finishes out of submission order. */
+:root[data-fold=on] :is(.split-card, .split-brief) {
+  --branch-ink: color-mix(in srgb, var(--fold-violet) 75%, var(--text-1));
+  --branch-wash: color-mix(in srgb, var(--fold-sky) 47%, var(--fold-paper));
+  container: split / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+:root[data-fold=on] .split-brief { padding: 13px 18px; font-size: 13px; }
+.split-brief p { margin: 0 0 10px; }
+.split-brief ol { padding-left: 20px; list-style-type: decimal-leading-zero; margin: 9px 0; }
+.split-brief li::marker { color: var(--branch-ink); font-size: 12px; }
+.split-brief li { padding: 3px 6px; border-top: 1px solid var(--ode-line); }
+.split-brief li code { color: var(--text-2); font-size: 12px; }
+.split-brief > details { color: var(--text-2); font-size: 12px; }
+:root[data-fold=on] .split-card {
+  margin: 12px 0 16px;
+  background: linear-gradient(155deg, var(--branch-wash), var(--fold-paper) 68%);
+  border: 1px solid var(--ode-line);
+  border-radius: 20px;
+  padding: clamp(10px, 2vw, 18px);
+  box-shadow: var(--fp-shadow);
+}
+:root[data-fold=on] .split-card > header { gap: 4px 9px; margin-bottom: 14px; }
+.split-refresh { margin-left: auto; }
+:root[data-fold=on] .split-card > header svg { color: var(--branch-ink); }
+:root[data-fold=on] .split-card > header strong { font: 600 17px/1.45 var(--ode-title); }
+:root[data-fold=on] :is(.split-card > header > span, .split-task small, .split-card footer) {
+  color: var(--text-2); opacity: 1; font-size: 12px;
+}
+:root[data-fold=on] .split-tasks {
+  grid-template-columns: repeat(auto-fit, minmax(min(264px, 100%), 1fr));
+  gap: 12px;
+}
+:root[data-fold=on] .split-task {
+  --dye: var(--fold-blue);
+  --branch-color: color-mix(in srgb, var(--dye) 50%, var(--text-1));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 14px;
+  background: var(--fold-paper);
+  border: 1px solid var(--ode-line);
+  padding: 14px;
+  min-width: 0;
+  font-size: 13px;
+}
+:root[data-fold=on] .split-task:nth-child(3n + 2) { --dye: var(--fold-green); }
+:root[data-fold=on] .split-task:nth-child(3n) { --dye: var(--fold-orange); }
+:root[data-fold=on] .split-task:is(.running,.queued) {
+  background: linear-gradient(147deg, color-mix(in srgb, var(--dye) 12%, var(--fold-paper)), var(--fold-paper) 70%);
+}
+:root[data-fold=on] .split-task-title { align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+:root[data-fold=on] .split-task-title strong { flex: 1 1 92px; font-size: 14px; line-height: 1.5; }
+:root[data-fold=on] .split-task-title > span { opacity: 1; color: var(--text-2); }
+:root[data-fold=on] .split-task-title .split-leaf {
+  width: 31px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 4px 4px 10px 4px;
+  background: linear-gradient(135deg, transparent calc(100% - 10px), var(--dye) calc(100% - 9px), var(--fold-paper) calc(100% - 2px)),
+    color-mix(in srgb, var(--dye) 23%, var(--fold-paper));
+  clip-path: polygon(0 0,100% 0,100% 68%,68% 100%,0 100%);
+  color: var(--branch-color);
+  font: 600 14px Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-fold=on] .split-task.running [role=status] { color: var(--branch-ink); }
+:root[data-fold=on] .split-task.done [role=status] { color: var(--success); }
+:root[data-fold=on] .split-task.failed [role=status],
+:root[data-fold=on] .split-stats [data-result=failed] { color: var(--danger); }
+:root[data-fold=on] .split-task > code { font-size: 12px; color: var(--text-2); opacity: 1; }
+:root[data-fold=on] .split-task > code svg { vertical-align: middle; margin-right: 5px; }
+.split-activity { font-size: 12px; color: var(--text-2); margin: 14px 0 1px; }
+.split-task.running .split-activity::after {
+  content: '';
+  display: block;
+  margin-top: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 12%, var(--dye), transparent 88%) center/200% 100%, var(--ode-wash);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .split-task.running .split-activity::after { animation: branch-motion 2.4s ease-in-out infinite alternate; }
+  .split-task:nth-child(even) .split-activity::after { animation-delay: -1.1s; }
+}
+@keyframes branch-motion { from { background-position: 100% 0; } to { background-position: 0 0; } }
+:root[data-fold=on] .split-stats { gap: 2px; color: var(--text-2); }
+:root[data-fold=on] .split-stats > span:first-child { color: var(--text-1); font-weight: 500; }
+:root[data-fold=on] .split-task details { margin: 0; border-top: 1px solid var(--ode-line); font-size: 12px; }
+:root[data-fold=on] :is(.split-card, .split-brief) summary { cursor: pointer; padding-block: 5px; color: var(--text-1); opacity: 1; }
+:root[data-fold=on] .split-task summary::marker { color: var(--branch-color); }
+:root[data-fold=on] :is(.split-card, .split-brief) pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: min(33vh, 280px);
+  font-size: 12px;
+  padding: 9px;
+  border-radius: 9px;
+  background: var(--branch-wash);
+  color: var(--text-1);
+  user-select: text;
+}
+:root[data-fold=on] .split-files ul { margin: 0 0 8px; }
+:root[data-fold=on] .split-file { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; }
+:root[data-fold=on] .split-file-status { font-size: 11px; opacity: 1; }
+:root[data-fold=on] .split-file-path { font-size: 12px; }
+:root[data-fold=on] .split-actions { padding-top: 12px; margin-top: auto; gap: 6px; }
+:root[data-fold=on] .split-btn { border-color: var(--ode-line); border-radius: 10px; min-height: 30px; }
+:root[data-fold=on] .split-btn:hover:enabled { background: var(--ode-wash); }
+:root[data-fold=on] .split-btn.primary { background: var(--fold-violet); color: var(--fold-paper); }
+:root[data-fold=on] .split-btn.primary:hover:enabled { background: var(--branch-ink); }
+:root[data-fold=on] :is(.split-card, .split-brief) :is(summary, button):focus-visible {
+  outline: 2px solid var(--fold-violet); outline-offset: 2px;
+}
+:root[data-fold=on] .split-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+:root[data-fold=on] .split-footer > span { flex: 1 1 230px; }
+.split-cross { vertical-align: middle; margin-right: 4px; color: var(--warn); }
+.split-shared {
+  display: flex; gap: 8px; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--fold-orange) 14%, var(--fold-paper)); font-size: 13px;
+}
+.split-shared > svg { flex: none; margin-top: 2px; color: var(--warn); }
+.split-shared ul { margin: 4px 0 0; padding-left: 15px; font-size: 12px; }
+@container split (max-width: 440px) {
+  .split-card > header > span { flex-basis: 100%; }
+  .split-card .split-footer .split-btn { width: 100%; }
+}
+
+/* A round occupies the same grid as the existing branch cards. Its handoff
+   links keep their original task numbers even if a retry is selected. */
+.sw-head {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sw-head:first-child { margin-top: 0; }
+.sw-head + .split-task:is(:last-child, :has(+ .sw-head)) { grid-column: 1 / -1; }
+.sw-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.sw-label i { flex: 1; min-width: 8px; border-bottom: 1px solid var(--ode-line, var(--border)); }
+.sw-label :is(svg, strong) { color: var(--branch-ink, var(--accent)); }
+.sw-head[data-review=blocked] :is(svg, [role=status]), .sw-warning { color: var(--warn); }
+.sw-head p { margin: 4px 0 0; }
+.sw-head small { display: block; margin-top: 3px; font-size: 12px; }
+.sw-head small, .sw-result { color: var(--text-2); }
+.sw-from { font-size: 12px; margin-bottom: 7px; color: var(--text-2); }
+.sw-from > div {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 3px;
+}
+.sw-from button {
+  font-size: 12px;
+  max-width: 100%;
+  padding: 3px 7px;
+  background: var(--branch-wash, var(--accent-soft));
+  border-radius: 7px;
+  color: var(--branch-ink, var(--accent));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sw-from button:enabled:hover { text-decoration: underline; }
+.sw-warning { font-size: 13px; }

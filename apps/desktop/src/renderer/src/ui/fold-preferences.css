@@ -1,0 +1,168 @@
+/* Both themes need to keep the shortcut sheet's Close button on screen. */
+.overlay > .sheet:has(> .shortcut-grid) {
+  display: flex;
+  flex-direction: column;
+  max-height: min(80vh, calc(100vh - var(--chrome-overlay-top, 0px) - var(--sp-4)));
+}
+.overlay > .sheet > .shortcut-grid { overflow: auto; overscroll-behavior: contain; }
+.overlay > .sheet > .shortcut-grid + .btn { flex: none; align-self: flex-start; }
+
+/* Shared Fold settings. Extensions and shortcuts share generic dialog classes
+   with unrelated pages, so identify those two by their own controls. */
+:root[data-fold='on'] .overlay > :is(
+  .ext-page:is(.mem-page, .sec-page, .sbx-page, .ci-page, .about-page),
+  .ext-page:has(> .ext-body > .ext-nav > .ext-nav-sep),
+  .sheet:has(> .shortcut-grid),
+  .usage-dash
+) {
+  --bg: var(--fold-paper);
+  --bg-sidebar: color-mix(in srgb, var(--fold-sky) 65%, var(--fold-paper));
+  --surface-1: color-mix(in srgb, var(--fold-sky) 24%, var(--fold-paper));
+  --surface-2: color-mix(in srgb, var(--fold-hill) 10%, var(--fold-paper));
+  --surface-3: color-mix(in srgb, var(--fold-hill) 19%, var(--fold-paper));
+  --border: color-mix(in srgb, var(--fold-hill) 19%, var(--fold-paper));
+  --border-strong: color-mix(in srgb, var(--fold-hill) 35%, var(--fold-paper));
+  --accent: var(--fold-violet);
+  --accent-hover: color-mix(in srgb, var(--fold-violet) 84%, var(--text-1));
+  --accent-soft: color-mix(in srgb, var(--fold-violet) 10%, transparent);
+  --accent-ring: color-mix(in srgb, var(--fold-violet) 80%, transparent);
+  --pref-inset: clamp(var(--sp-4), 2.6vw, var(--sp-6));
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--sp-5);
+  color: var(--text-1);
+  box-shadow: var(--shadow-2);
+
+  & > :is(.ext-head, .ud-head) {
+    padding: var(--sp-4) var(--pref-inset);
+    border-color: var(--border);
+    background: var(--fold-paper);
+  }
+  & > h2,
+  & :is(.ext-title, .ud-title) h2 {
+    font: 550 var(--fs-20)/1.35 'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+    color: var(--text-1);
+    text-wrap: balance;
+  }
+  & .ext-title-icon { border-radius: var(--r-lg); }
+  & .ext-title .faint {
+    color: var(--text-2);
+    font-size: var(--fs-12);
+    margin-top: var(--sp-1);
+    line-height: 1.5;
+  }
+  & :is(.mem-switch-text, .sec-row-text, .sbx-mode-text, .ci-row-text) > .faint.xsmall {
+    color: var(--text-2);
+    font-size: var(--fs-12);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  & :is(.rm-body, .ext-main, .ud-body) {
+    padding-inline: var(--pref-inset);
+    overscroll-behavior: contain;
+  }
+  & :is(.rm-section, .ext-section-head) {
+    margin-top: var(--sp-3);
+    color: var(--text-2);
+    font-size: var(--fs-12);
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: var(--fw-semibold);
+  }
+  & .rm-foot {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    font-size: var(--fs-12);
+  }
+
+  /* Keep the status colours and disabled states of individual controls. */
+  & .btn { border-radius: calc(var(--r-md) + 2px); }
+  & .btn:not(.primary, .danger, .ghost, .danger-text) { border-color: var(--border); }
+  & .btn.primary { color: var(--fold-paper); }
+  /* Keep the thumb's 3px margin inside the track. */
+  & .xa-track { display: flow-root; }
+  & .switch.on .knob,
+  & .xa-switch input:checked + .xa-track .xa-thumb { background-color: var(--fold-paper); }
+  & :is(.field, .search-field, .sec-textarea, .mem-edit textarea) {
+    border-radius: calc(var(--r-md) + 2px);
+    background-color: var(--fold-paper);
+    color: var(--text-1);
+    caret-color: var(--fold-violet);
+  }
+  & :is(.search-field:focus-within, .field:focus, textarea:focus):not([aria-invalid='true'], .invalid) {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--accent);
+  }
+  & :is(button, a, input[type='checkbox'], input[type='radio'], select):focus-visible {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 2px;
+  }
+  & :is(input, select, textarea) { accent-color: var(--accent); }
+  & .ext-head > .icon-btn, & .ud-head > .icon-btn { border-radius: var(--r-full); }
+
+  & :is(.si-tabs, .mem-tabs) {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: var(--sp-4);
+    padding: 0 var(--pref-inset);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    border-bottom: 1px solid var(--border);
+  }
+  & :is(.si-tabs, .mem-tabs) > [role='tab'] {
+    flex: none;
+    border-radius: 0;
+    padding: var(--sp-2) 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin: 0;
+    background: transparent;
+    font-size: var(--fs-13);
+    color: var(--text-2);
+    white-space: nowrap;
+    outline-offset: -2px;
+  }
+  & :is(.si-tabs, .mem-tabs) > [role='tab']:hover { color: var(--text-1); }
+  & :is(.si-tabs, .mem-tabs) > [role='tab'][aria-selected='true'] {
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+    border-bottom-color: currentColor;
+  }
+  & .ext-nav {
+    background: linear-gradient(165deg, var(--bg-sidebar), var(--surface-1));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  & .ext-nav > button {
+    border-radius: calc(var(--r-md) + 2px);
+    flex-shrink: 0;
+  }
+  & .ext-nav > button.on {
+    color: var(--accent);
+    background: var(--fold-paper);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--fold-hill) 12%, transparent);
+  }
+  & .ext-nav > :is(.ext-install, .ext-install:hover) { border-style: solid; }
+  & .ext-nav > button.on .ext-count { color: inherit; background: var(--accent-soft); }
+  & .ud-seg button.on { color: var(--accent); }
+  & .ud-stat.accent { background: var(--bg-sidebar); }
+
+  &:has(> .shortcut-grid) { padding: var(--sp-5) var(--pref-inset); }
+  & > .shortcut-grid + .btn { align-self: flex-end; }
+  & .shortcut { color: var(--text-1); }
+  & .shortcut .kbd {
+    height: var(--sp-5);
+    border-radius: var(--r-sm);
+    background: var(--surface-1);
+    color: var(--text-2);
+  }
+  @media (max-width: 650px) {
+    & .shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+    & .ud-head { flex-wrap: wrap; }
+    & .ud-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .ud-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}

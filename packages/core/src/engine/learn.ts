@@ -6,7 +6,7 @@ import { statSync } from 'node:fs'
 import os from 'node:os'
 import type { AgentEvent } from '../events'
 import { activeRulesFor, createProposeExperienceTool, experienceFile, experienceOutcomeOf, experienceReady, experienceRuns, loadExperience, noteExperienceUse, PROPOSE_EXPERIENCE_TOOL, recordExperienceOutcome, recordSuccessfulRun, retiredRulesFor, type ExperienceItem, type ExperienceStage } from '../experience'
-import { createPastChatsTool, createRecallTool, createRememberTool, loadMemories, memoriesFor, memoryFile, PAST_CHATS_TOOL, promptMemories, readProfile, RECALL_TOOL, REMEMBER_TOOL, suggestMemories, type MemoryItem, type MemorySpace } from '../memory'
+import { createPastChatsTool, createRecallTool, createRememberTool, loadMemories, memoriesFor, memoryFile, NO_REMEMBER, PAST_CHATS_TOOL, promptMemories, readProfile, RECALL_TOOL, REMEMBER_TOOL, suggestMemories, type MemoryItem, type MemorySpace } from '../memory'
 import { type LessonNoticeEntry, withLessonNotice, withLessonsRecorded, type SessionStore } from '../session/store'
 import type { AgentTool, ToolRegistry } from '../tools'
 import type { SessionOptions } from './types'
@@ -19,12 +19,14 @@ type NoticeInput = LessonNoticeEntry extends infer E ? (E extends LessonNoticeEn
 const stampOf = (file: string) => {
   try {
     const st = statSync(file)
-    return `${st.mtimeMs}:${st.size}`
+    return `${st.ino}:${st.mtimeMs}:${st.size}`
   } catch {
     return 'none'
   }
 }
-const memoryKey = (items: MemoryItem[]) => items.map((m) => `${m.id}:${m.updatedAt ?? m.createdAt}`).join('|')
+// Pins and reviews do not change updatedAt. Usage alone (an explicit Recall)
+// should only affect the next turn, never interrupt a run with a notice.
+const memoryKey = (m: MemoryItem) => JSON.stringify([m.text, m.scope, m.tags, m.pinned, m.source, m.reviewedAt, m.updatedAt])
 // order-free: relevance ranking may reorder the same lessons without making the prompt stale
 const expKey = (items: ExperienceItem[]) => items.map((m) => `${m.id}:${m.updatedAt}`).sort().join('|')
 
@@ -55,10 +57,12 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
   /** the memory / lesson tools this session registered itself (hidden from the model while switched off) */
   const memToolNames = new Set<string>()
   const expToolNames = new Set<string>()
-  let memoryShown = ''
+  let memoryQuery = ''
   /** memories in the prompt now (id → text/scope), every memory id that applied, and memory.json's stamp when it was built */
   let memShownMap = new Map<string, { text: string; scope: 'user' | 'project' }>()
-  let memAllIds = new Set<string>()
+  let memAllKeys = new Map<string, string>()
+  const memoriesChanged = (items: MemoryItem[]) => items.length !== memAllKeys.size || items.some((m) => memAllKeys.get(m.id) !== memoryKey(m))
+  const select = (items: MemoryItem[]) => promptMemories(items, undefined, memoryQuery)
   let memStamp = ''
   const memFileStamp = () => stampOf(memoryFile(memHome))
   // experience store (lessons staged during a turn become evidence only when it ends well)
@@ -155,14 +159,14 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     } catch {
       return
     }
-    if (memoryKey(items) === memoryShown) return
+    if (!memoriesChanged(items)) return
     const short = (t: string) => {
       const one = t.replace(/\s+/g, ' ').trim()
       return one.length > 160 ? `${one.slice(0, 159)}…` : one
     }
     const own = (m: MemoryItem) => m.source === 'agent' && m.sessionId === id
     const byId = new Map(items.map((m) => [m.id, m]))
-    const shownNow = promptMemories(items).shown
+    const shownNow = select(items).shown
     const out: MemChange[] = []
     let everywhere: Set<string> | undefined
     for (const [mid, was] of memShownMap) {
@@ -170,9 +174,14 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
       if (!now) {
         everywhere ??= new Set(loadMemories(memHome).map((m) => m.id))
         out.push({ id: mid, text: short(was.text), scope: was.scope, change: everywhere.has(mid) ? 'removed' : 'forgotten' })
-      } else if (now.text !== was.text || now.scope !== was.scope) out.push({ id: mid, text: short(now.text), scope: now.scope, change: 'edited' })
+      } else if (now.text !== was.text || now.scope !== was.scope || (memAllKeys.get(mid) !== memoryKey(now) && !shownNow.includes(now))) out.push({ id: mid, text: short(now.text), scope: now.scope, change: 'edited' })
     }
-    for (const m of shownNow) if (!memAllIds.has(m.id) && !own(m)) out.push({ id: m.id, text: short(m.text), scope: m.scope, change: 'added' })
+    for (const m of shownNow) {
+      if (memShownMap.has(m.id)) continue
+      const before = memAllKeys.get(m.id)
+      if (before === undefined && !own(m)) out.push({ id: m.id, text: short(m.text), scope: m.scope, change: 'added' })
+      else if (before !== undefined && before !== memoryKey(m)) out.push({ id: m.id, text: short(m.text), scope: m.scope, change: 'edited' })
+    }
     return out
   }
 
@@ -202,7 +211,11 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     experienceOn = exp
     if (!changed.length) return
     registerTools()
-    if (!memoryOn) memShownMap = new Map()
+    if (!memoryOn) {
+      memoryQuery = ''
+      memShownMap.clear()
+      memAllKeys.clear()
+    }
     if (!experienceOn) expShownRules = new Map()
     return { changed }
   }
@@ -237,10 +250,10 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     /** what the system prompt is built from; remembers what was shown so later changes can be diffed */
     capture() {
       if (memoryOn) memStamp = memFileStamp()
-      const items = memoryItems()
-      memoryShown = memoryKey(items)
-      memShownMap = new Map(promptMemories(items).shown.map((m) => [m.id, { text: m.text, scope: m.scope }]))
-      memAllIds = new Set(items.map((m) => m.id))
+      const all = memoryItems()
+      const items = select(all)
+      memShownMap = new Map(items.shown.map((m) => [m.id, { text: m.text, scope: m.scope }]))
+      memAllKeys = new Map(all.map((m) => [m.id, memoryKey(m)]))
       if (experienceOn) expStamp = expFileStamp()
       const rules = experienceRules()
       expShown = expKey(rules)
@@ -250,8 +263,17 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
       profileShown = profileText()
       return { items, rules, retired, profile: profileShown }
     },
-    /** memories saved since the prompt was built apply from the next turn */
-    promptStale: () => (memoryOn && (memoryKey(memoryItems()) !== memoryShown || profileText() !== profileShown)) || (experienceOn && (expKey(experienceRules()) !== expShown || expRetiredKey(experienceRetired()) !== expRetiredShown)),
+    /** Rank against this user request before the first model call. Never use
+     * tool output, hidden reminders or compressed history as the query. */
+    promptStale(text = '') {
+      memoryQuery = memoryOn && !NO_REMEMBER.test(text) ? (text.length > 1024 ? `${text.slice(0, 512)} ${text.slice(-512)}` : text) : ''
+      if (memoryOn) {
+        const items = memoryItems()
+        if (memoriesChanged(items) || profileText() !== profileShown) return true
+        if (items.length > memShownMap.size && select(items).shown.some((m) => !memShownMap.has(m.id))) return true
+      }
+      return experienceOn && (expKey(experienceRules()) !== expShown || expRetiredKey(experienceRetired()) !== expRetiredShown)
+    },
     /** start of a turn: staged lessons are cleared and the rules the prompt carries are noted as used */
     startTurn() {
       projectTurn.reset()
@@ -326,7 +348,8 @@ export function createLearning({ o, id, store, registry }: LearnDeps) {
     *afterEvent(e: AgentEvent, c: { turnError: boolean; text: string; remember: boolean }): Generator<AgentEvent> {
       projectTurnAllowed = projectTurnAllowed && autoLearnOn() && c.remember
       if (projectTurnAllowed) projectTurn.observe(e)
-      if (e.type === 'done' && projectTurnAllowed) {
+      if (e.type === 'done') memoryQuery = ''
+      if (e.type === 'done' && projectTurnAllowed && !NO_REMEMBER.test(c.text)) {
         try {
           projectTurn.finish(memHome, { text: c.text, sessionId: id, reason: e.reason, hadError: c.turnError })
         } catch {

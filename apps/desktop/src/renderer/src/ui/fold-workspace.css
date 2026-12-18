@@ -1,0 +1,171 @@
+/* One document surface, with a retractable leaf. The original rail remains available as a drawer. */
+.app.fold-mode {
+  --sidebar-w: 0px;
+  --bg: var(--fold-paper);
+  --thread-w: 820px;
+  background: var(--bg);
+}
+.app.fold-mode.has-leaf { --sidebar-w: clamp(285px, 32vw, 462px); }
+.fold-mode > .sidebar.rail { display: none; }
+.fold-mode > .main { grid-column: 2; grid-row: 1; container: writing / inline-size; }
+.fold-mode > .side-panel { grid-column: 3; grid-row: 1; }
+:root[data-chrome='mac'] .fold-mode:not(.has-leaf) .topbar { padding-left: 83px; }
+.fold-mode .topbar { gap: 6px; color: var(--text-2); }
+.fold-mode .topbar .chip.branch { background: transparent; border-color: transparent; }
+.fold-mode .topbar .crumb-title.faint { font: 19px Georgia, serif; color: var(--text-1); }
+.fold-mode .thread { padding-inline: clamp(20px, 5cqw, 52px); }
+.fold-mode .thread:has(.fold-start) { min-height: 100%; justify-content: center; }
+.fold-mode .composer-dock { padding-inline: clamp(18px, 5cqw, 46px); padding-bottom: 16px; }
+.fold-mode .composer-dock:has(.composer.disabled) { display: none; }
+.fold-mode .dock-meta:has(.helpers-chip, .jobs-chip), .fold-mode .dock-meta:focus-within { opacity: 1; }
+.fold-mode .fold-curl {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 5;
+  height: 42px;
+  width: 42px;
+  background: linear-gradient(135deg, var(--fold-lilac) 38%, var(--fold-lilac-light) 57%, var(--fold-lilac) 78%, var(--fold-sky) 87%);
+  border-radius: 100% 0 0 0;
+  box-shadow: -3px -2px 7px color-mix(in srgb, var(--fold-ink) 10%, transparent);
+  transform-origin: bottom right;
+  transition: transform .22s ease;
+}
+.fold-curl:hover, .fold-curl:focus-visible { transform: scale(1.15); }
+@container writing (max-width: 615px) {
+  .fold-mode .topbar { gap: 2px; padding-right: 4px; }
+  .fold-mode .topbar :is(.crumb-project, .crumb-sep, .chip.branch) { display: none; }
+  .fold-mode .composer-dock:has(.composer:not(.disabled)) { padding-bottom: 31px; }
+  .fold-mode .fold-curl { width: 30px; height: 30px; }
+}
+@container writing (max-width: 470px) {
+  .fold-mode .topbar :is(.plugpick, .crumbs, .kbar) { display: none; }
+  .fold-mode .topbar > button { width: 26px; padding: 0; }
+}
+
+.fold-leaf, .fold-mini {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 95% 24%, color-mix(in srgb, var(--fold-dusk) 70%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--fold-paper), var(--fold-sky) 42%, color-mix(in srgb, var(--fold-sky) 86%, var(--fold-dusk)));
+}
+.fold-leaf { grid-area: 1 / 1; }
+.fold-mountains { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; fill: var(--fold-hill); mask-image: linear-gradient(var(--text-1) 18%, transparent 90%); }
+.fold-leaf-head { display: flex; align-items: center; padding: 0 18px; height: var(--header-h); -webkit-app-region: drag; }
+.fold-leaf-head button, .fold-mini button { -webkit-app-region: no-drag; }
+:root[data-chrome='mac'] .fold-leaf-head { padding-left: 86px; }
+.fold-scene { flex: 1 1 0; min-height: 0; padding-inline: 12px; }
+.fold-desk { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; container: desk / size; }
+.fold-actions button, .fold-mini button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-2);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.fold-actions button:hover, .fold-mini button:hover { background: color-mix(in srgb, var(--fold-hill) 12%, transparent); color: var(--text-1); }
+.fold-sprite {
+  --tint: var(--fold-lilac);
+  --tint-light: var(--fold-lilac-light);
+  overflow: visible;
+  filter: drop-shadow(0 7px 6px color-mix(in srgb, var(--fold-ink) 16%, transparent));
+}
+.fold-sprite.tint-blue { --tint: var(--fold-blue); --tint-light: var(--fold-blue-light); }
+.fold-sprite.tint-green { --tint: var(--fold-green); --tint-light: var(--fold-green-light); }
+.fold-sprite.tint-orange { --tint: var(--fold-orange); --tint-light: var(--fold-orange-light); }
+.fold-desk .fold-sprite { width: min(47cqw, 32cqh, 175px); height: auto; transform: rotate(-12deg); margin-bottom: 1cqh; }
+.fold-eyes { transform-origin: 50% 46%; }
+@media (prefers-reduced-motion: no-preference) {
+  .fold-sprite.busy { animation: fold-float 2.8s ease-in-out infinite; }
+  .fold-eyes { animation: fold-blink 7s ease-in-out infinite; }
+}
+@keyframes fold-float { 50% { translate: 0 -6%; } }
+@keyframes fold-blink { 0%, 70%, 74%, 100% { transform: scaleY(1); } 72% { transform: scaleY(.08); } }
+
+.fold-pocket {
+  width: min(83cqw, 54cqh, 318px);
+  position: relative;
+  aspect-ratio: 1.36;
+  filter: drop-shadow(0 13px 11px color-mix(in srgb, var(--fold-ink) 15%, transparent));
+  color: var(--fold-ink);
+}
+.fold-pocket:not(:has(.fold-sheet)) { aspect-ratio: 2.3; }
+.fold-pocket::before, .fold-flap {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 58%;
+  border-radius: 7% 7% 15% 15% / 8% 8% 24% 24%;
+  background: linear-gradient(170deg, var(--fold-lilac-light), var(--fold-ivory));
+  clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+}
+.fold-pocket:not(:has(.fold-sheet))::before, .fold-pocket:not(:has(.fold-sheet)) .fold-flap { height: 96%; }
+.fold-flap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: clamp(12px, 4.2cqw, 16px);
+  padding-top: 11%;
+  background: linear-gradient(145deg, var(--fold-lilac-light), var(--fold-ivory) 66%, var(--fold-edge));
+  clip-path: polygon(0 0, 33% 25%, 50% 30%, 67% 25%, 100% 0, 93% 100%, 7% 100%);
+}
+.fold-pocket > * { pointer-events: none; }
+.fold-papers { display: flex; justify-content: center; position: absolute; inset: 5% 0 0; transition: transform .24s ease; }
+.fold-pocket:hover .fold-papers, .fold-pocket.over .fold-papers { transform: translateY(-7%); }
+.fold-sheet { padding: 4%; width: 41%; height: 85%; border-radius: 10px; background: var(--fold-ivory); transform: rotate(-9deg); box-shadow: var(--shadow-1); text-align: left; overflow: hidden; }
+.fold-sheet + .fold-sheet { transform: rotate(11deg); }
+.fold-sheet small { display: block; width: fit-content; font: bold 10px var(--font-ui); color: var(--fold-ivory); background: var(--fold-violet); border-radius: 4px; padding: 1px 4px; }
+.fold-sheet b { display: block; font-weight: 560; font-size: clamp(12px, 4.3cqw, 17px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: 6px 13px; }
+.fold-sheet i { display: block; height: 42px; background: repeating-linear-gradient(var(--fold-ink) 0 6px, transparent 6px 12px); opacity: .11; }
+.fold-start { max-width: 100%; padding-block: 26px; }
+.fold-hint { display: flex; align-items: center; gap: 14px; color: var(--text-2); font-size: 17px; }
+.fold-wave { display: flex; gap: 4px; align-items: center; height: 26px; }
+.fold-wave i { background: var(--fold-lilac); width: 3px; height: 10px; border-radius: 3px; }
+.fold-wave i:nth-child(even) { height: 18px; }
+.fold-wave i:nth-child(3) { height: 100%; }
+.fold-start h1 { font: 400 clamp(28px, 4.7cqw, 44px)/1.4 'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif; margin: 22px 0 30px; letter-spacing: -.025em; }
+.fold-start p { color: var(--text-2); font-size: 15px; }
+.fold-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 16px -10px; }
+.fold-actions button { font-size: clamp(14px, 2cqw, 18px); text-align: left; overflow-wrap: anywhere; }
+.fold-actions button svg { flex-shrink: 0; }
+.app.fold-hidden { display: none; }
+.fold-mini { height: 100%; align-items: center; gap: 8px; overflow-y: auto; padding-bottom: 10px; }
+.fold-mini-head { width: 100%; flex: none; padding: 14px; font: 16px Georgia, serif; text-align: center; -webkit-app-region: drag; }
+:root[data-chrome='windows'] .fold-mini-head { text-align: left; }
+.fold-mini-task { display: grid; justify-items: center; width: 100%; gap: 8px; margin: auto; padding: 0 20px; }
+.fold-mini-task strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; min-width: 0; font-size: 16px; }
+.fold-mini-task span, .fold-mini small { color: var(--text-2); font-size: 12px; }
+.fold-mini-helpers { display: grid; width: 100%; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 10px; }
+.fold-mini-helpers button { flex-direction: column; min-width: 0; }
+.fold-mini-helpers b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; font-weight: 500; }
+.fold-mini .fold-restore { background: color-mix(in srgb, var(--fold-paper) 68%, transparent); border-radius: 24px; padding-inline: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .fold-mode .fold-curl, .fold-mode .fold-papers { transition: none; }
+}
+
+.fold-live {
+  margin-top: 14px;
+  padding: 18px 22px;
+  text-align: left;
+  width: min(90%, 328px);
+  border-radius: 16px 16px 20px 16px;
+  background: color-mix(in srgb, var(--fold-paper) 85%, transparent);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--fold-ink) 9%, transparent);
+}
+.fold-live span { display: flex; gap: 9px; align-items: center; color: var(--fold-violet); overflow-wrap: anywhere; }
+.fold-live span > svg:last-child { margin-left: auto; }
+.fold-live code { display: block; margin-top: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 14px var(--font-mono); }
+.fold-live:hover { background: var(--fold-paper); }
+.goal-source { display: block; font-size: 12px; overflow-wrap: anywhere; margin-top: 5px; color: var(--text-2); }
+.fold-mode .fold-choose[aria-pressed='true'] { background: var(--fold-sky); color: var(--fold-violet); }
+.fold-mode .fold-choose:disabled { opacity: .48; }

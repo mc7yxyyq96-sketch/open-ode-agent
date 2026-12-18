@@ -13,6 +13,8 @@ import type { BudgetMeter } from '../selfimprove/common'
 export interface TaskResult {
   /** 0..1 (1 = the check passed) */
   score: number
+  /** An unchecked headless task carries no credit, even if its chat stopped normally. */
+  verification?: 'passed' | 'failed' | 'unverified'
   /** short text for the reflection: how the chat ended, the check's output tail */
   feedback: string
   usd?: number

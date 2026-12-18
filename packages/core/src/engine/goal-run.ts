@@ -1,4 +1,5 @@
-// goal mode (work → checks + verify → repair) moved out of the `createSession` closure. No behavior change.
+// Goal mode (work → checks + verify → repair).
+import { verificationLog } from '../goal/observations'
 import type { AgentEvent } from '../events'
 import { deniedCheck, GOAL_DONE_STATUSES, goalBrief, goalCheckToolId, goalDenialMessage, hookBlockedCheck, hookBlockReason, judgeRound, newGoalRecord, nextStep, normalizeGoal, repairMessage, runCheck, verifyMessage, withPastGoal, type CheckResult, type GoalRecord, type GoalSpec, type GoalVerdictInput } from '../goal'
 import type { HookDecision, HookRunner, HookRun } from '../hooks'
@@ -118,9 +119,10 @@ export function createGoalRunner({ o, id, store, permissions, hooks, hookEvents,
       save({})
       yield { type: 'goal.started', goal }
       /** run one inner turn; its `done` is swallowed and returned */
-      async function* inner(text: string, context: string): AsyncGenerator<AgentEvent, Extract<AgentEvent, { type: 'done' }>['reason']> {
+      async function* inner(text: string, context: string, observe?: (event: AgentEvent) => void): AsyncGenerator<AgentEvent, Extract<AgentEvent, { type: 'done' }>['reason']> {
         let reason: Extract<AgentEvent, { type: 'done' }>['reason'] = 'error'
         for await (const e of send(text, { signal, context: [context], remember: false })) {
+          observe?.(e)
           if (e.type === 'done') reason = e.reason
           else yield e
         }
@@ -150,20 +152,21 @@ export function createGoalRunner({ o, id, store, permissions, hooks, hookEvents,
           if (signal?.aborted) return yield* finish('stopped', stoppedBy('aborted'), 'aborted')
           let r: Extract<AgentEvent, { type: 'done' }>['reason'] = 'stop'
           state.verdict = undefined
+          const log = verificationLog()
           // a refused check ends the run without a verify turn (nothing the agent can repair)
           if (goal.criteria.length && !checks.some((c) => c.denied)) {
             const v = verifyMessage(goal, round, checks)
             state.verifying = true
             rebuildPrompt()
             try {
-              r = yield* inner(v.text, v.context)
+              r = yield* inner(v.text, v.context, log.observe)
             } finally {
               state.verifying = false
               rebuildPrompt()
             }
             if (interrupted(r)) return yield* finish(r === 'aborted' ? 'stopped' : 'error', stoppedBy(r), r)
           }
-          const result = judgeRound(goal, round, state.verdict, checks)
+          const result = judgeRound(goal, round, state.verdict, checks, new Date(), log.atVerdict())
           state.verdict = undefined
           save({ rounds: [...goal.rounds, result] })
           yield { type: 'goal.verdict', goal, round: result }

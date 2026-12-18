@@ -17,7 +17,7 @@ async function boot(port = 0, proxyAutostart = false) {
   const enterprise = applyEnterprisePolicy({ dataDir: odeHome(env, os.homedir()), env })
   delete process.env.ODE_DATA_KEY
   if (enterprise.storage.state === 'unavailable') process.stderr.write(`ode: local data is not encrypted: ${enterprise.storage.reason}\n`)
-  return startServer({ port, proxyAutostart, enterprise, enterpriseApply: (policy) => applyEnterprisePolicy({ policy, dataDir: odeHome(env, os.homedir()), env }) })
+  return startServer({ port, proxyAutostart, recoverWork: false, enterprise, enterpriseApply: (policy) => applyEnterprisePolicy({ policy, dataDir: odeHome(env, os.homedir()), env }) })
 }
 
 export async function main(argv: readonly string[]): Promise<number> {

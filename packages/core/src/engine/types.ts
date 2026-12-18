@@ -1,5 +1,5 @@
 import type { AgentTree } from './agent-depth'
-import type { ChildMessageResult, ChildState } from '../agents/child-talk'
+import type { ChildMessageResult, ChildState, TeamCommand, TeamControl, TeamControlEvent } from '../agents/child-talk'
 import type { InterruptedRun } from '../session/run-state'
 import { type LanguageModel, type ModelMessage } from 'ai'
 import { type CompactionSettings } from '../context/compact'
@@ -25,6 +25,12 @@ import { type QuestionReply, type UserQuestion } from '../tools/ask-user'
 import { type LocalModelSettings } from '../context/local-model'
 
 export interface SessionOptions {
+  /** Bind image sharing to the saved destination and budget at the start of a development turn. */
+  pinVisualDestination?: (id: string) => () => boolean
+  /** @internal Installed only by the development scheduler in an isolated author. */
+  authorVisual?: Pick<import('./author-visual').AuthorVisual, 'begin' | 'repair' | 'launchCommands' | 'invalidate'>
+  /** Control changes may occur while a child is held and no generator can yield. */
+  onTeamControl?: (event: TeamControlEvent) => void
   /** sending / publishing / pushing / paying / deleting always asks (default off; enterprise mode turns it on) */
   outboundGate?: boolean
   /** the host's Full access risk-switch check; without consent a Full access chat works like Auto (sub-agents copy it) */
@@ -162,6 +168,9 @@ export interface SessionOptions {
    * (default on; false = the `memory.pastChats` setting is off). Sub-agents never get it.
    */
   pastChats?: boolean
+  /** Recheck host privacy settings before reusing a result from a different chat. */
+  canReadWorkHistory?: () => boolean
+  canReadWorkLessons?: () => boolean
   /**
    * experience store — approved lessons from earlier successful runs go into the prompt and the agent may
    * propose new ones (ProposeExperience). Follows `memory` (default on when memory is on; false turns it off).
@@ -221,6 +230,12 @@ export interface Session {
   messages(): ModelMessage[]
   /** the unfinished turn a crash left behind (undefined when the last turn ended cleanly or runs now) */
   interrupted(): InterruptedRun | undefined
+  planFirstError(): string | undefined
+  /** Validate the team against this live session before admitting the turn. */
+  teamError(profile: TeamProfile, workResume?: string, workRetry?: string, workResearch?: true): string | undefined
+  /** Check the live PastChats policy and, for a file check, Read permissions. */
+  canReadWorkLibrary(absolute?: string): boolean
+  workHistory(): { id: string; title: string; summary: string; updatedAt: string }[]
   /** Run one user turn; yields events until `done`. */
   send(text: string, opts?: SendOptions): AsyncGenerator<AgentEvent>
   /** Answer a pending `permission.request`. A deny `message` is passed back to the model. */
@@ -279,7 +294,7 @@ export interface Session {
    * current tool calls finish). If the model is already writing its final answer, the turn continues with
    * one more step so the message is not lost. Returns the steer id. Throws when no turn is running.
    */
-  steer(text: string, id?: string, images?: ToolImage[]): string
+  steer(text: string, id?: string, images?: ToolImage[], remember?: boolean): string
   /** steering messages not yet delivered to the model */
   pendingSteers(): SteerItem[]
   /** withdraw an undelivered steering message; returns it, or undefined when it was already delivered */
@@ -291,6 +306,7 @@ export interface Session {
   /** talk to one of this chat's sub-agents (Task children): where it is, send it a message (steer / wake up), stop it */
   readonly childAgents: {
     state(childId: string): ChildState
+    control(childId: string, command: TeamCommand): TeamControl | 'stopping'
     message(childId: string, text: string): ChildMessageResult
     stop(childId: string): Promise<boolean>
   }
@@ -309,6 +325,8 @@ export interface Session {
   readonly vision: boolean
   /** model that describes images for this text-only session model (settings `vision.relay`), when set */
   readonly visionRelay?: string
+  /** Explicit screenshot checks use only this session's own model or configured relay. */
+  resolveVisualReviewer?(): Promise<import('../tools/vision-review').VisionReviewer | undefined>
   /** a turn is running */
   readonly busy: boolean
   /** long-term memory is on (memories in the prompt, Remember tool offered) */
@@ -333,7 +351,41 @@ export interface Session {
 /** the hidden note a message sent with the "Don't remember this message" switch carries for the model */
 export const DONT_REMEMBER_NOTE = "The user turned on \"Don't remember this message\" for this message: don't save anything from it as a memory (no Remember call for it). It still counts for this conversation."
 
+export type TeamProfile = 'brief' | 'code' | 'dynamic' | 'develop' | 'work'
+
+export type WorkMode = 'quick' | 'council'
+
+/** This also runs at the HTTP boundary before any provider is initialized. */
+export function workModeError(text: unknown, opts: SendOptions) {
+  if (opts.workMode === undefined) return
+  if (opts.team !== 'work' || opts.workRetry !== undefined || (opts.workMode !== 'quick' && opts.workMode !== 'council'))
+    return 'Choose a supported mode for a fresh general task.'
+  if (opts.workMode === 'quick' && (opts.workLong !== undefined || opts.workResearch !== undefined ||
+      opts.workResume !== undefined || typeof text !== 'string' || /(?:https?|ftp):\/\/|\bwww\./i.test(text)))
+    return 'Quick checks require a local request without links, history, research or sustained execution.'
+}
+
 export interface SendOptions {
+  /** Host-approved local preview for this development turn only. */
+  visual?: import('../live-types').VisualSpec
+  /** One validated checklist, followed by execution under ordinary permissions. */
+  planFirst?: true
+  /** One explicit team turn. Only develop can dispatch writers. Never inherited by a subsequent message. */
+  team?: TeamProfile
+  /** Only the id of the last completed work result in this chat, never caller-provided content. */
+  workResume?: string
+  /** Existing same-chat checkpoint, exclusive with new research or a prior selection. */
+  workRetry?: string
+  /** Allow the coordinator to propose new public searches. Network calls still require approval. */
+  workResearch?: true
+  /** One explicit, bounded long-running work turn. Resumption inherits this from its saved plan. */
+  workLong?: true
+  /** One-shot general task mode. Resuming uses the saved selection only. */
+  workMode?: WorkMode
+  /** @internal Claimed by the server only when recovering an eligible crashed work turn. */
+  workAuto?: true
+  /** Full Git commit captured by the host while admitting a development request. */
+  developHead?: string
   signal?: AbortSignal
   /** hidden context for the model, sent with the user message (clients don't show it) */
   context?: string[]
@@ -354,6 +406,8 @@ export interface SendOptions {
 
 export interface SteerItem {
   id: string
+  /** A steering message may go back into the queue after an interruption. */
+  remember?: false
   /** may be empty when `images` are given */
   text: string
   at: string

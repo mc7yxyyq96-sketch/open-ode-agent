@@ -17,6 +17,7 @@ export * from './presets'
 export * from './affinity'
 export * from './connections'
 export * from './connection-model'
+export * from './model-check'
 export * from './retired'
 export * from './self-hosted'
 

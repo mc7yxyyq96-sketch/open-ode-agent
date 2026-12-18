@@ -1,5 +1,4 @@
 // Multi-stage gated workflow orchestration engine (Node-free for safe @ode/core/workflow subpath).
-import type { ModelMessage } from 'ai'
 import type { ChildMessageResult } from './child-talk'
 import { checkPlan, cleanWriteScope, PlanRun, scopesOverlap, SKIPPED_PREFIX, type DepOutcome, type PlanNode, type PriorTask } from './plan'
 import type { SessionStore } from '../session/store'
@@ -412,7 +411,6 @@ export function recordWorkflowTaskFinish(
   sessionId: string,
   info: { toolCallId: string; agentId: string; status: 'done' | 'failed' | 'interrupted'; summary: string },
 ): void {
-  liveRuns.get(sessionId)?.releaseScope(info.toolCallId)
   updateStoredWorkflow(store, sessionId, (cur) => {
     const now = new Date().toISOString()
     const ts = cur.tasks.map((t) => {
@@ -426,40 +424,24 @@ export function recordWorkflowTaskFinish(
   })
 }
 
-function lastAssistantText(messages: readonly ModelMessage[]): string | undefined {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const m = messages[i]!
-    if (m.role !== 'assistant') continue
-    if (typeof m.content === 'string' && m.content.trim()) return m.content.trim()
-    if (Array.isArray(m.content)) {
-      const txt = m.content
-        .map((p: any) => (p.type === 'text' && typeof p.text === 'string' ? p.text : ''))
-        .filter(Boolean)
-        .join('\n')
-        .trim()
-      if (txt) return txt
-    }
-  }
-  return undefined
-}
-
 export function recordWorkflowReworkFinish(
   store: SessionStore,
   sessionId: string,
   childId: string,
   outcome: 'done' | 'failed' | 'interrupted',
+  report?: string,
 ): void {
-  const child = store.get(childId)
-  const freshReport = child ? lastAssistantText(child.messages) : undefined
+  // Only this follow-up's report is evidence. The transcript may end with
+  // an earlier successful attempt when a follow-up fails before any text.
+  const summary = report?.trim() || undefined
   const run = liveRuns.get(sessionId)
   updateStoredWorkflow(store, sessionId, (cur) => {
     const now = new Date().toISOString()
     const ts = cur.tasks.map((t) => {
       if (t.agentId !== childId) return t
-      const summary = freshReport ?? t.summary
-      if (outcome === 'done' && summary) run?.updateGateReport(t.id, summary)
+      if (outcome === 'done') run?.updateGateReport(t.id, summary ?? '')
       const status: WorkflowTaskStatus = outcome === 'done' ? (t.gate ? 'awaiting_review' : 'done') : outcome
-      return { ...t, status, ...(summary ? { summary } : {}), updatedAt: now }
+      return { ...t, status, summary, updatedAt: now }
     })
     return withRebuiltStages(cur, ts)
   })
@@ -608,11 +590,17 @@ export function applyWorkflowAction(opts: {
   if (body.action === 'approve') {
     const matchTask = (t: WorkflowTask): boolean => {
       if (body.taskId) return t.id === body.taskId || t.toolCallId === body.taskId
-      if (body.stage) return t.stage === body.stage && (t.status === 'awaiting_review' || t.status === 'done' || t.status === 'rework')
+      if (body.stage) return t.stage === body.stage && (t.status === 'awaiting_review' || t.status === 'done')
       return t.status === 'awaiting_review'
     }
     const targets = current.tasks.filter(matchTask)
     if (!targets.length) throw new WorkflowActionError('not-found', 'No matching task or stage to approve.')
+    if (body.taskId && targets.length > 1) throw new WorkflowActionError('conflict', 'Ambiguous workflow task id.')
+    for (const target of targets) {
+      if (target.status !== 'awaiting_review' && target.status !== 'done') {
+        throw new WorkflowActionError('conflict', 'Only completed tasks can be approved.')
+      }
+    }
     const targetIds = new Set(targets.map((t) => t.id))
     for (const t of targets) live?.approveGate(t.id, t.summary)
     const tasks = current.tasks.map((t) =>
@@ -637,7 +625,7 @@ export function applyWorkflowAction(opts: {
         ? current.tasks.find((t) => t.stage === body.stage && t.agentId) ?? current.tasks.find((t) => t.stage === body.stage)
         : current.tasks.find((t) => t.status === 'awaiting_review')
     if (!target) throw new WorkflowActionError('not-found', 'Workflow task not found for rework.')
-    if (target.status === 'approved' || target.status === 'pending' || target.status === 'paused') {
+    if (target.status === 'approved' || target.status === 'pending' || target.status === 'paused' || target.status === 'running' || target.status === 'rework') {
       throw new WorkflowActionError('conflict', `Cannot request rework for task "${target.id}" while its status is "${target.status}".`)
     }
     if (!target.agentId) throw new WorkflowActionError('no-agent', `Task "${target.id}" has no sub-agent session to wake up yet.`)
@@ -651,6 +639,8 @@ export function applyWorkflowAction(opts: {
             ...t,
             gate: true,
             status: 'rework' as const,
+            summary: undefined,
+            approvedAt: undefined,
             reworkEvidence: evidence,
             reworkCount: (t.reworkCount ?? 0) + 1,
             updatedAt: now,

@@ -1,9 +1,11 @@
 // About → Open-source licenses. A summary card (package counts by license) and a dialog to search the bundled packages and read each one's license and NOTICE text. Read-only: the
 // data is the notices file shipped next to the app (resources/THIRD_PARTY_NOTICES.txt).
 import { Check, ChevronRight, ClipboardCopy, FileText, Scale, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { filterPackages, licenseChips, OTHER_LICENSES, packageText, withNotice, type LicensesState, type ThirdPartyPackage } from '../../../shared/licenses'
 import { t } from '../i18n'
+import { useFold } from '../lib/fold-mode'
+import { keepSystemFocus } from './Onboarding'
 
 export function useLicenses(): LicensesState | undefined {
   const [s, setS] = useState<LicensesState>()
@@ -65,12 +67,19 @@ export function LicensesSection({ startOpen = false }: { startOpen?: boolean }) 
 }
 
 export function LicensesDialog({ state, onClose }: { state: Extract<LicensesState, { available: true }>; onClose(): void }) {
+  const search = useRef<HTMLInputElement>(null)
+  const fold = useFold()
   const [q, setQ] = useState('')
   const [lic, setLic] = useState<string | null>(null)
   const [openRow, setOpenRow] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && (e.preventDefault(), e.stopPropagation(), onClose())
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented || document.documentElement.hasAttribute('data-app-locked')) return
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    }
     window.addEventListener('keydown', k, true)
     return () => window.removeEventListener('keydown', k, true)
   }, [onClose])
@@ -81,7 +90,7 @@ export function LicensesDialog({ state, onClose }: { state: Extract<LicensesStat
   const copy = (p: ThirdPartyPackage) => void navigator.clipboard?.writeText(packageText(p)).then(() => setCopied(key(p)), () => {})
   return (
     <div className="overlay fb-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="fb tp pop-in" role="dialog" aria-modal="true" aria-labelledby="tp-title" data-testid="tp-dialog">
+      <div className="fb tp pop-in" role="dialog" aria-modal="true" aria-labelledby="tp-title" data-testid="tp-dialog" onKeyDown={keepSystemFocus}>
         <header className="onb-head">
           <Scale size={16} className="fb-icon" />
           <div className="grow">
@@ -97,10 +106,15 @@ export function LicensesDialog({ state, onClose }: { state: Extract<LicensesStat
             <X size={15} />
           </button>
         </header>
-        <label className="tp-search">
+        <div className="tp-search">
           <Search size={14} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search packages or licenses')} aria-label={t('Search packages or licenses')} autoFocus data-testid="tp-search" />
-        </label>
+          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search packages or licenses')} aria-label={t('Search packages or licenses')} autoFocus data-testid="tp-search" />
+          {fold && q && (
+            <button type="button" className="icon-btn sm" aria-label={t('Clear search')} onClick={() => { setQ(''); search.current?.focus() }}>
+              <X size={13} />
+            </button>
+          )}
+        </div>
         <div className="tp-chips" role="radiogroup" aria-label={t('Filter by license')}>
           <button role="radio" aria-checked={lic === null} className={lic === null ? 'on' : ''} onClick={() => setLic(null)} data-testid="tp-chip" data-license="">
             {t('All')} <span className="tp-n">{state.count}</span>
@@ -112,7 +126,7 @@ export function LicensesDialog({ state, onClose }: { state: Extract<LicensesStat
           ))}
         </div>
         <ul className="tp-list" aria-label={t('Packages')}>
-          {list.length === 0 && <li className="tp-empty faint small">{t('No package matches “{q}”.', { q })}</li>}
+          {list.length === 0 && <li className="tp-empty faint small" role="status">{t('No package matches “{q}”.', { q })}</li>}
           {list.map((p) => {
             const k = key(p)
             const isOpen = openRow === k

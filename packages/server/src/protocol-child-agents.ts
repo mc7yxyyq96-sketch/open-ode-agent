@@ -8,6 +8,10 @@ declare module './protocol-chat' {
 
 /** extra fields on SubagentSummary */
 export interface ChildAgentLiveFields {
+  /** Served only while an explicit team child still belongs to its original foreground turn. */
+  control?: import('@ode/core').TeamControl
+  /** Recent workspace-relative sources read in the initial explicit team task, newest first. */
+  readPaths?: string[]
   /** running now as `foreground` (inside the parent's turn) or as a background `helper` (h-N) */
   live?: 'foreground' | 'helper'
   helper?: string
@@ -28,4 +32,9 @@ export interface ChildMessageResponse {
 /** POST /api/sessions/:id/agents/:childId/stop */
 export interface ChildStopResponse {
   stopped: boolean
+}
+/** POST /api/sessions/:id/agents/:childId/control */
+export type ChildControlBody = import('@ode/core').TeamCommand
+export interface ChildControlResponse {
+  control: import('@ode/core').TeamControl | 'stopping'
 }

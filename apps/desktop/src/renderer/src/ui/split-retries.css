@@ -1,0 +1,84 @@
+/* Keep task choices and destructive confirmations attached to the right task.
+ * These controls also work in the original layout without Fold's theme tokens. */
+.sr-return {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 6px 18px;
+  font-size: 13px;
+  border-block: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-2);
+}
+.sr-path { display: flex; gap: 4px; align-items: flex-start; }
+.sr-path pre { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.sr-path button { flex: none; margin-top: 6px; }
+.sr-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-2);
+  padding: 13px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sr-dock span { max-width: calc(100% - 26px); }
+.sr-dock button { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); border-radius: 8px; padding: 6px 8px; }
+.sr-dock button:hover { background: var(--accent-soft); }
+.sr-return button, .sr-return span, .sr-actions .split-btn, .sr-attempts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sr-return button { color: var(--accent); font-weight: 500; border-radius: 8px; padding: 6px 8px; }
+.sr-return button:hover { background: var(--accent-soft); }
+.sr-return > span { font-size: 12px; }
+.sr-attempts { max-width: 100%; font-size: 12px; margin-bottom: 6px; color: var(--text-2); }
+.sr-attempts svg { flex: none; }
+.sr-attempts select {
+  font: inherit;
+  color: inherit;
+  max-width: calc(100% - 24px);
+  min-width: 0;
+  padding: 4px 6px;
+  background: var(--surface-1);
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.sr-attempts select:disabled { opacity: 1; appearance: none; border-color: transparent; padding-inline: 0; }
+.sr-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 10px; margin-top: auto; }
+.sr-actions + .split-actions { padding-top: 6px; }
+.sr-actions > p { margin: 0; font-size: 12px; flex-basis: 100%; }
+.sr-confirm {
+  flex: 1 0 100%;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.sr-confirm p { margin: 0 0 8px; }
+.sr-confirm button + button { margin-left: 6px; }
+.sr-stop { color: var(--danger); }
+:root[data-fold=on] .sr-return {
+  background: color-mix(in srgb, var(--fold-hill) 7%, var(--fold-paper));
+  border-color: var(--ode-line);
+}
+:root[data-fold=on] .sr-return button { color: var(--fold-violet); }
+:root[data-fold=on] .split-task[data-retry=awaiting] {
+  border-color: color-mix(in srgb, var(--fold-orange) 74%, var(--fold-hill));
+  background: linear-gradient(152deg, color-mix(in srgb, var(--fold-orange) 13%, var(--fold-paper)), var(--fold-paper) 75%);
+}
+:root[data-fold=on] .split-task[data-retry=awaiting] [role=status] { color: var(--warn); }
+:root[data-fold=on] .split-task:is([data-retry=awaiting],[data-retry=stopping]) .split-activity::after { animation: none; }
+:root[data-fold=on] .split-task:focus, .sr-return button:focus-visible, .sr-attempts select:focus-visible {
+  outline: 2px solid var(--accent-ring); outline-offset: 2px;
+}
+:root[data-fold=on] .split-task .sr-actions + .split-actions { padding-top: 6px; margin-top: 0; }
+:root[data-fold=on] .split-task .sr-stop { color: var(--danger); }

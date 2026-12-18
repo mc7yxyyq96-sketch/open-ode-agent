@@ -1,7 +1,19 @@
 import { approvalArmLeft, approvalClock, approvalPressAllowed, parseDiff, type ChatItem, type DiffLine } from '@ode/client'
 import { StepRewindButton } from './StepRewind'
-import { maskCommand } from '../lib/mask' // commands shown masked (copy keeps the real one)
+import './fold-tools.css'
+import { useFold } from '../lib/fold-mode'
+import { SplitBrief } from './Split'
+import { previewCalculation, restricted } from '../lib/fold-inspector'
+import { workApproval, workBrowserText, workFile, workPath, workVerb } from '../lib/work-team'
+import { teamOutput } from '../lib/split-retries'
+import { TableResult } from './WorkTeam'
+import { displayTarget } from '../lib/fold-canvas'
+import { CanvasBesideChat, FoldToolMark, FoldToolTrace, foldPreview } from './FoldTool'
+import { maskCommand, maskOutput, maskText } from '../lib/mask' // commands shown masked (copy keeps the real one)
 import {
+  FileOutput,
+  Table2,
+  Layers3,
   Network,
   LocateFixed,
   Braces,
@@ -70,9 +82,9 @@ import { Kbd } from './Menu'
 import { modKey } from './hooks'
 import { HookChips } from './HooksView'
 import { ToolImages } from './ToolImages'
-import { t as tr, tn } from '../i18n'
+import { getLocale, t as tr, tn } from '../i18n'
 import { localizeToolOutput } from '../lib/core-text'
-import { alwaysOffer } from '@ode/core/always-offer'
+import { alwaysOffer, REPLAY_WARNING } from '@ode/core/always-offer'
 import { DENY_REASON_MAX } from '@ode/core/draft-edit'
 import { isSafetyReason, permReason } from '../lib/transcript-text'
 import { draftHasPreview, DRAFT_EDIT_DENY } from '../lib/outbound-draft'
@@ -121,6 +133,24 @@ export const rel = (p: string | undefined, cwd?: string) => {
 export function toolArg(name: string, input: any, cwd?: string): string {
   if (!input || typeof input !== 'object') return ''
   switch (name) {
+    case 'OfficeGraphic':
+      return workPath(input.name) ? workPath(input.name) + '.png' : ''
+    case 'OfficeSlides':
+      return workPath(input.name) ? workPath(input.name) + '.pptx' : ''
+    case 'BrowserOpen':
+      return shortUrl(maskText(String(input.url ?? '')))
+    case 'BrowserFollow':
+      return Number.isSafeInteger(input.link) ? (getLocale() === 'zh-CN' ? '链接 ' : 'Link ') + input.link : ''
+    case 'OfficePDF':
+      return workPath(input.file_path).split('/').pop() || (workPath(input.name) ? workPath(input.name) + '.pdf' : '')
+    case 'BrowserInspect':
+      return workPath(input.file_path).split('/').pop() ?? ''
+    case 'OfficeExport':
+      return input.format === 'both' ? 'Word · Excel' : input.format === 'docx' ? 'Word' : input.format === 'xlsx' ? 'Excel' : ''
+    case 'AnalyzeTable':
+      return [workPath(input.file_path).split('/').pop(), input.sheet ? maskText(String(input.sheet)) : ''].filter(Boolean).join(' · ')
+    case 'WorkTeam':
+      return ''
     case 'WebSearch':
       return [input.query, input.site ? `site:${input.site}` : '', input.recency ? tr(`past ${input.recency}`) : ''].filter(Boolean).map(String).join(' · ')
     // the words looked for (and "every folder"), or the chat opened (and the part it jumped to)
@@ -130,11 +160,18 @@ export function toolArg(name: string, input: any, cwd?: string): string {
       if (typeof input.file === 'string' && input.file.trim()) return [rel(input.file.trim(), cwd), input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
       if (input.recent && !String(input.query ?? '').trim()) return [tr('latest chats'), input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
       return [input.query ? String(input.query) : '', input.scope === 'all' ? tr('every folder') : ''].filter(Boolean).join(' · ')
+    case 'PageFind':
+      return [shortUrl(String(input.url ?? '')), maskText(String(input.query ?? ''))].filter(Boolean).join(' · ')
+    case 'PageRead':
     case 'WebFetch':
       return shortUrl(String(input.url ?? ''))
     case 'Bash':
       return maskCommand(String(input.command ?? ''))
-    case 'Read':
+    case 'Read': {
+      const target = rel(input.file_path ?? input.path, cwd)
+      const detail = input.sheet ? maskText(String(input.sheet)) : Number.isInteger(input.page) ? (getLocale() === 'zh-CN' ? '第 ' + input.page + ' 页' : 'Page ' + input.page) : ''
+      return [target, detail].filter(Boolean).join(' · ')
+    }
     case 'Write':
     case 'Edit':
     case 'LS':
@@ -219,7 +256,7 @@ export const VERB: Record<string, [string, string, string]> = {
 
 export function toolIcon(name: string, size = 14) {
   if (mcpParts(name)) return <Plug size={size} />
-  const I = { Read: FileText, Grep: Search, Glob: FolderSearch, LS: FolderSearch, RepoMap: Network, CodeOutline: ListTree, CodeSymbol: Crosshair, CodeImpact: Waypoints, CodeCalls: Workflow, Diagnostics: ShieldCheck, FindReferences: Link2, GoToDefinition: LocateFixed, TypeInfo: Braces, Symbols: Shapes, RenameSymbol: TextCursorInput, MoveFile: FolderInput, Bash: SquareTerminal, BashOutput: SquareTerminal, KillBash: Square, Edit: FilePen, Write: FilePlus2, Skill: Sparkles, ProposeExperience: GraduationCap, Remember: Brain, WebSearch: Globe, WebFetch: FileText, PastChats: MessagesSquare, TodoWrite: ListChecks }[name] ?? Wrench
+  const I = { WorkTeam: Layers3, OfficeExport: FileOutput, OfficePDF: FileOutput, OfficeSlides: FileOutput, OfficeGraphic: FileOutput, BrowserOpen: Globe, BrowserFollow: Globe, BrowserInspect: Globe, AnalyzeTable: Table2, Read: FileText, Grep: Search, Glob: FolderSearch, LS: FolderSearch, RepoMap: Network, CodeOutline: ListTree, CodeSymbol: Crosshair, CodeImpact: Waypoints, CodeCalls: Workflow, Diagnostics: ShieldCheck, FindReferences: Link2, GoToDefinition: LocateFixed, TypeInfo: Braces, Symbols: Shapes, RenameSymbol: TextCursorInput, MoveFile: FolderInput, Bash: SquareTerminal, BashOutput: SquareTerminal, KillBash: Square, Edit: FilePen, Write: FilePlus2, Skill: Sparkles, ProposeExperience: GraduationCap, Remember: Brain, WebSearch: Globe, WebFetch: FileText, PageRead: FileText, PageFind: Search, PastChats: MessagesSquare, TodoWrite: ListChecks }[name] ?? Wrench
   return <I size={size} />
 }
 
@@ -257,6 +294,8 @@ export function verbKey(t: Pick<ToolItem, 'name' | 'input'>): string {
 }
 
 export function verb(t: ToolItem) {
+  const work = workVerb(t, getLocale() === 'zh-CN')
+  if (work) return work
   const mcp = mcpParts(t.name)
   if (mcp) return `${mcp.server} · ${mcp.tool}`
   const key = verbKey(t)
@@ -372,18 +411,23 @@ export const clip = (s: string, n = 8000) => (s.length > n ? s.slice(0, n) + `\n
 
 /** Compact one-line tool row that expands to its output. */
 export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; nested?: boolean; /** an earlier MoveFile / RenameSymbol of a batched step */ step?: StepDiagLink }) {
+  const fold = useFold()
+  const mcp = fold && !!mcpParts(t.name)
   const [open, setOpen] = useState(t.name === 'WebSearch' && t.status === 'done' && !nested)
   // a live search starts collapsed (running) — open it once the results land
   useEffect(() => {
     if (t.name === 'WebSearch' && t.status === 'done' && !nested) setOpen(true)
   }, [t.name, t.status, nested])
   const web = t.name === 'WebSearch' && t.status === 'done' && t.output ? parseWebResults(t.output) : undefined
-  const page = t.name === 'WebFetch' && t.status === 'done' && t.output ? parseWebPage(t.output) : undefined
+  const table = previewCalculation(t)
+  const browser = workBrowserText(t)
+  const office = (t.name === 'OfficeExport' || t.name === 'OfficePDF' || t.name === 'OfficeSlides' || t.name === 'OfficeGraphic') && t.status === 'done' ? teamOutput(t.output)?.files : undefined
+  const page = (t.name === 'WebFetch' || t.name === 'PageRead') && t.status === 'done' && t.output ? parseWebPage(t.output) : undefined
   // PastChats answers as a list of chats / a short transcript (the raw text stays for anything else)
   const pastHits = t.name === 'PastChats' && t.status === 'done' ? parsePastChatSearch(t.output) : undefined
   const pastRead = t.name === 'PastChats' && t.status === 'done' && !pastHits ? parsePastChatRead(t.output) : undefined
   const pastList = t.name === 'PastChats' && t.status === 'done' && !pastHits && !pastRead ? parsePastChatList(t.output) : undefined
-  const arg = pastRead ? (pastRead.title ? `“${pastRead.title}”` : tr('(untitled chat)')) : toolArg(t.name, t.input, cwd)
+  const arg = mcp ? '' : pastRead ? (pastRead.title ? `“${pastRead.title}”` : tr('(untitled chat)')) : toolArg(t.name, t.input, cwd)
   // a suggested lesson opens as the lesson itself (the raw text was written for the model)
   const refused = t.name === 'ProposeExperience' && t.status === 'error' ? proposeErrorText(t.output) : undefined
   const proposed: ProposeView | undefined = t.name === 'ProposeExperience' && t.status === 'done' ? parseProposeOutput(t.output) : refused ? { state: 'failed', error: refused } : undefined
@@ -399,8 +443,8 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
   const opsStep = useMemo(() => (fileOps && !opsDiag && step?.all ? sumCounts(entryProblems(fileOps, step.all, cwd, (p) => !!step.laterPaths?.some((l) => sameFile(l, p, cwd) || sameFile(p, l, cwd))).values()) : undefined), [fileOps && t.output, opsDiag, step, cwd]) // eslint-disable-line react-hooks/exhaustive-deps
   const checkEdits = useContext(StepEditsCtx)
   const opsEditLinks = useMemo(() => (opsDiag?.earlier ? checkEdits?.(t.id) : undefined), [opsDiag?.earlier, checkEdits, t.id])
-  const has = !!t.output && !isUserDenial(t)
-  const hint = failHint(t, cwd)
+  const has = !isUserDenial(t) && (!!t.output || (fold && (mcp || t.output === '')))
+  const hint = failHint(fold && t.status === 'error' && t.output ? { ...t, output: maskOutput(t.output) } : t, cwd)
   const remRow = rememberRowWraps(t.name)
   const wrap = proposeRowWraps(t.name) || remRow
   const tone = remRow ? rememberRowTone(t.status) : proposeRowTone(t.status, t.output)
@@ -410,6 +454,7 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
       <button className="trow-head" onClick={() => has && setOpen(!open)} aria-expanded={has ? open : undefined} disabled={!has}>
         <span className="trow-icon">{toolIcon(t.name)}</span>
         <span className="trow-verb">{verb(t)}</span>
+        {mcp && <span className="fold-tool-type">MCP</span>}
         {arg && <span className={`trow-arg ${plainArg ? 'plain' : 'mono'}`} title={t.name === 'WebFetch' ? String(t.input?.url ?? '') : plainArg ? arg : undefined}>{arg}</span>}
         <span className="grow" />
         {opsDiag && (
@@ -427,6 +472,7 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
           </span>
         ) : null)}
         <StatusMark t={t} />
+        {fold && !wrap && <FoldToolMark t={t} />}
         {has && <ChevronRight size={14} className="chev" />}
       </button>
       {/* MoveFile / RenameSymbol (any recorded edit step shown as a row) can rewind to before it too */}
@@ -441,7 +487,13 @@ export function ToolRow({ t, cwd, nested, step }: { t: ToolItem; cwd?: string; n
       {t.images?.length ? <ToolImages t={t} /> : null}
       <Collapse open={open && has}>
         <div className="trow-body">
-          {proposed ? <ProposeCard v={proposed} input={t.input} /> : remembered ? <RememberCard v={remembered} input={t.input} /> : web ? <WebResultList results={web.results} /> : page ? <WebPageCard page={page} /> : pastHits ? <PastChatHits r={pastHits} /> : pastRead ? <PastChatTranscript r={pastRead} /> : pastList ? <PastChatRecaps r={pastList} cwd={cwd} /> : symbols ? <SymbolsCard v={symbols} raw={t.output ?? ''} {...(cwd ? { cwd } : {})} /> : fileOps ? <FileOpsCard v={fileOps} raw={t.output ?? ''} {...(cwd ? { cwd } : {})} {...(step ? { step } : {})} {...(opsEditLinks?.size ? { editLinks: opsEditLinks } : {})} onJump={jumpToToolCard} /> : <LinkedOutput className={`out ${t.isError ? 'err' : ''}`} text={clip(localizeToolOutput(t.output ?? '', t.name))} tool={t.name} file={outputFile(t)} cwd={cwd} />}
+          {fold && <FoldToolTrace t={t} mcp={mcp} />}
+          {table ? <><TableResult table={table} expanded />{browser && <details><summary>{getLocale() === 'zh-CN' ? '页面原文' : 'Page text'}</summary>
+              <pre className="out web-page-text">{clip(browser)}</pre></details>}</> :
+            browser !== undefined ? <pre className="out web-page-text">{clip(browser)}</pre> :
+            t.name === 'AnalyzeTable' && restricted(t) ? null :
+            Array.isArray(office) ? <pre className="out">{office.filter(workFile).map(f => f.path).join('\n')}</pre> :
+            fold && !t.output ? null : proposed ? <ProposeCard v={proposed} input={t.input} /> : remembered ? <RememberCard v={remembered} input={t.input} /> : web ? <WebResultList results={web.results} /> : page ? <WebPageCard page={page} /> : pastHits ? <PastChatHits r={pastHits} /> : pastRead ? <PastChatTranscript r={pastRead} /> : pastList ? <PastChatRecaps r={pastList} cwd={cwd} /> : symbols ? <SymbolsCard v={symbols} raw={t.output ?? ''} {...(cwd ? { cwd } : {})} /> : fileOps ? <FileOpsCard v={fileOps} raw={t.output ?? ''} {...(cwd ? { cwd } : {})} {...(step ? { step } : {})} {...(opsEditLinks?.size ? { editLinks: opsEditLinks } : {})} onJump={jumpToToolCard} /> : <LinkedOutput className={`out ${t.isError ? 'err' : ''}`} text={clip(localizeToolOutput(t.output ?? '', t.name))} tool={t.name} file={outputFile(t)} cwd={cwd} />}
         </div>
       </Collapse>
     </div>
@@ -806,7 +858,7 @@ export function TodoRow({ t, onOpen }: { t: ToolItem; onOpen?: () => void }) {
         </span>
         <span className="trow-verb">{tr('Updated plan')}</span>
         <span className="trow-arg faint">
-          {tr('{done}/{total} done', { done, total: todos.length })}{cur ? ` · ${cur.content}` : ''}
+          {tr('{done}/{total} done', { done, total: todos.length })}{cur ? ` · ${maskText(cur.content)}` : ''}
         </span>
         <span className="grow" />
         <ChevronRight size={14} className="chev" />
@@ -856,7 +908,7 @@ function SensitiveGlyph({ category }: { category: string }) {
 }
 
 /** Approval controls docked inside the card they gate, so the diff/command is shown exactly once. */
-export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decision, message?: string, scope?: AlwaysScope) => void | Promise<boolean | void> }) {
+export function ApprovalBar({ t, onAnswer, replacing }: { t: ToolItem; replacing?: boolean; onAnswer: (d: Decision, message?: string, scope?: AlwaysScope) => void | Promise<boolean | void> }) {
   const [denying, setDenying] = useState(false)
   // a quick second Enter / click used to approve the NEXT card (it takes the focus where this one was).
   // Fresh cards ignore presses for a moment, and an answered card locks its buttons until the server confirms.
@@ -929,7 +981,8 @@ export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decisi
   const draft = draftHasPreview(t.permission?.draft) ? t.permission!.draft! : undefined
   // "don't ask again for posting on this site" (never for payments)
   const trustSite = useContext(TrustSiteContext)
-  const trustable = !!trustSite && canTrustSite(sens)
+  const replay = t.permission?.reason?.startsWith(REPLAY_WARNING)
+  const trustable = !replay && !!trustSite && canTrustSite(sens)
   const [trust, setTrust] = useState(false)
   const trustRef = useRef(false)
   trustRef.current = trust && trustable
@@ -970,9 +1023,23 @@ export function ApprovalBar({ t, onAnswer }: { t: ToolItem; onAnswer: (d: Decisi
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [onAnswer, denying, escalation, safety, outsideRule, rule])
-  const what = t.name === 'Bash' ? tr('Run this command?') : t.name === 'Edit' ? tr('Apply this edit?') : t.name === 'Write' ? tr('Create this file?') : t.name === 'RenameSymbol' ? tr('Rename across these files?') : t.name === 'MoveFile' ? tr('Move this and update imports?') : t.name === 'WebFetch' ? tr('Read this web page?') : tr('Allow {tool}?', { tool: mcpParts(t.name)?.tool ?? t.name })
+  const zh = getLocale() === 'zh-CN'
+  const what = t.name === 'OfficeGraphic' ? zh ? '允许用 Inkscape 导出 PNG 图表吗？' : 'Export a PNG chart with Inkscape?' :
+    t.name === 'OfficeSlides' ? zh ? '允许导出 PowerPoint 并用 LibreOffice 验证吗？' : 'Export PowerPoint and verify with LibreOffice?' :
+    t.name === 'BrowserOpen' ? zh ? '允许浏览器查看此网页吗？' : 'Open this page in the browser?' :
+    t.name === 'BrowserFollow' ? zh ? '允许打开这个同站链接吗？' : 'Follow this link on the same site?' :
+    t.name === 'OfficePDF' && workPath(t.input?.file_path).endsWith('.xlsx') ? zh ? '允许用 LibreOffice Calc 将工作簿转为 PDF 吗？' : 'Convert this workbook to PDF with LibreOffice Calc?' :
+    t.name === 'OfficePDF' && t.input?.name ? zh ? '允许用 LibreOffice 导出 PDF 吗？' : 'Export a PDF with LibreOffice?' :
+    t.name === 'OfficePDF' ? zh ? '允许用 LibreOffice 转为 PDF 吗？' : 'Convert to PDF with LibreOffice?' :
+    t.name === 'BrowserInspect' ? zh ? '允许浏览器检查本地网页吗？' : 'Inspect a local page in the browser?' :
+    t.name === 'OfficeExport' ? zh ? '允许导出这些文件吗？' : 'Export these files?' :
+    t.name === 'WebSearch' ? zh ? '允许发送这些搜索词吗？' : 'Send this search query?' :
+    t.name === 'WorkTeam' ? zh ? '开始综合任务吗？' : 'Start this general task?' :
+    t.name === 'AnalyzeTable' ? zh ? '允许核算这份数据吗？' : 'Analyze this table?' :
+    t.name === 'Bash' ? tr('Run this command?') : t.name === 'Edit' ? tr('Apply this edit?') : t.name === 'Write' ? replacing ? tr('Replace the contents of this file?') : tr('Write this file?') : t.name === 'RenameSymbol' ? tr('Rename across these files?') : t.name === 'MoveFile' ? tr('Move this and update imports?') : t.name === 'WebFetch' ? tr('Read this web page?') : tr('Allow {tool}?', { tool: mcpParts(t.name)?.tool ?? t.name })
   return (
     <div ref={root} className={`approval ${escalation ? 'escalation' : ''}${safety ? ' safety' : ''}${arming ? ' arming' : ''}${sent ? ' sent' : ''}`} aria-busy={sent ? true : undefined} role="group" aria-label={sens ? tr('Approval required: sensitive action on a website') : escalation ? tr('Approval required: run outside the sandbox') : draft ? tr('Approval required: review outbound draft') : tr('Approval required')}>
+      {replay && (sens || escalation || draft) && <div className="approval-safety-reason" role="alert">{tr(REPLAY_WARNING)}</div>}
       {denying ? (
         <form
           className="approval-row"
@@ -1234,10 +1301,15 @@ function StepDiagNote({ step, cwd, clip }: { step: StepDiagLink; cwd?: string; c
 }
 
 export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolItem; cwd?: string; mode: DiffMode; setMode: (m: DiffMode) => void; onAnswer?: (d: Decision, m?: string) => void; /** this edit was checked later, with the step's last edit */ step?: StepDiagLink; }) {
+  const fold = useFold()
   const awaiting = t.status === 'awaiting'
-  const [collapsed, setCollapsed] = useState(false)
+  const beside = useContext(CanvasBesideChat)
+  const [manual, setManual] = useState<{ status: ToolItem['status']; collapsed: boolean }>()
   // language-server errors appended after the edit are shown in their own strip, not as diff lines
   const { body: output, diag } = splitAutoDiagnostics(t.output)
+  const compact = beside && !diag && !step && !t.hooks?.length && !t.permission?.outsideSandbox &&
+    t.status === 'done' && t.output !== undefined && !t.isError
+  const collapsed = manual && (!fold || manual.status === t.status) ? manual.collapsed : compact
   const src = looksLikeDiff(output) ? output!.replace(/^Edited /, '') : looksLikeDiff(t.preview) ? t.preview : undefined
   const { lines } = src ? parseDiff(src) : { lines: [] }
   const { adds, dels } = diffStat(lines)
@@ -1271,8 +1343,8 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
   return (
     <Card
       tone={awaiting ? 'awaiting' : t.status}
-      collapsed={collapsed}
-      onToggle={() => setCollapsed(!collapsed)}
+      collapsed={collapsed && !(fold && awaiting)}
+      onToggle={fold && awaiting ? undefined : () => setManual({ status: t.status, collapsed: !collapsed })}
       toolId={t.id}
       icon={t.status === 'running' ? <Spinner /> : toolIcon(t.name)}
       title={
@@ -1304,6 +1376,7 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
           ) : null)}
           {t.status === 'denied' && lines.length > 0 && <span className="pill not-applied">{tr(t.name === 'Write' ? 'Not written' : 'Not applied')}</span>}
           {!awaiting && <StatusMark t={t} />}
+          {fold && <FoldToolMark t={t} />}
         </>
       }
       actions={
@@ -1314,7 +1387,7 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
             <FileSearch size={13} />
           </button>
         )}
-        {lines.length > 0 && (
+        {lines.length > 0 && !collapsed && (
           <div className="seg" role="radiogroup" aria-label={tr('Diff layout')}>
             <button role="radio" aria-checked={mode === 'unified'} className={mode === 'unified' ? 'on' : ''} onClick={() => setMode('unified')} title={tr('Unified')}>
               <Rows3 size={13} />
@@ -1334,11 +1407,12 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
       ) : output && !isUserDenial(t) ? (
         <LinkedOutput className={`out pad ${t.isError ? 'err' : ''}`} text={clip(localizeToolOutput(output, t.name))} tool={t.name} cwd={cwd} />
       ) : null}
+      {fold && !awaiting && <FoldToolTrace t={t} />}
       {diag && <AutoDiagStrip diag={diag} {...(cwd ? { cwd } : {})} clip={clip} {...(editLinks?.size ? { editLinks, onEditLink: (id: string) => jumpToToolCard(id) } : {})} />}
       {!diag && step && t.status === 'done' && <StepDiagNote step={step} {...(cwd ? { cwd } : {})} clip={clip} />}
       <HookChips hooks={t.hooks} card />
       <PermNote t={t} />
-      {awaiting && onAnswer && <ApprovalBar key={t.permission?.requestId} t={t} onAnswer={onAnswer} />}
+      {awaiting && onAnswer && <ApprovalBar key={t.permission?.requestId} t={t} replacing={dels > 0} onAnswer={onAnswer} />}
     </Card>
   )
 }
@@ -1346,22 +1420,32 @@ export function EditCard({ t, cwd, mode, setMode, onAnswer, step }: { t: ToolIte
 /** Shell command card: shown when a command needs approval, failed, or the user expands it. */
 export function CommandCard({ t, onAnswer, jobs }: { t: ToolItem; onAnswer?: (d: Decision, m?: string) => void; jobs?: JobInfo[] }) {
   const awaiting = t.status === 'awaiting'
-  const [collapsed, setCollapsed] = useState(false)
+  const fold = useFold()
+  const beside = useContext(CanvasBesideChat)
+  const [manual, setManual] = useState<{ status: ToolItem['status']; collapsed: boolean }>()
   const cmd = String(t.input?.command ?? t.preview ?? '')
   const bg = !!t.input?.run_in_background
   const parsed = bg ? parseBackgroundResult(t.output) : undefined
   const job = parsed?.id ? jobs?.find((j) => j.id === parsed.id) : undefined
-  const out = parsed ? parsed.body : (t.output ?? '')
+  const out = parsed ? parsed.body : (t.output ?? (fold && t.status === 'running' ? t.live?.text : undefined) ?? '')
   const live = job && jobStatus(job)
   const outside = isEscalation(t)
+  // A failure after a manually folded live command needs to come back into view.
+  // Keep requests, sandbox exceptions, failures and hook decisions in view.
+  const compact = fold && !bg && !outside && !t.hooks?.length && !t.permission?.sensitive && !t.permission?.safety &&
+    (((!t.permission || beside) && t.status === 'done' && t.output !== undefined && !t.isError) || (beside && t.status === 'running'))
+  const collapsed = manual && (!fold || manual.status === t.status) ? manual.collapsed : compact
   return (
     <Card
+      toolId={fold ? t.id : undefined}
       tone={awaiting ? (outside ? 'awaiting escalation' : 'awaiting') : t.status}
       collapsed={collapsed && !awaiting}
-      onToggle={awaiting ? undefined : () => setCollapsed(!collapsed)}
+      onToggle={awaiting ? undefined : () => setManual({ status: t.status, collapsed: !collapsed })}
       icon={t.status === 'running' ? <Spinner /> : <SquareTerminal size={14} />}
       title={
-        <span className="trow-verb">
+        fold && collapsed && !awaiting && !bg && !outside && cmd ? (
+          <span className="fold-tool-command mono">{maskCommand(cmd)}</span>
+        ) : <span className="trow-verb">
           {awaiting ? (bg ? tr('Background command') : tr('Command')) : bg ? (t.status === 'running' ? tr('Starting in background') : parsed?.ended ? tr('Background job ended') : tr('Started in background')) : verb(t)}
           {bg && parsed?.id && <span className="bg-badge mono">{parsed.id}</span>}
           {outside && (
@@ -1372,14 +1456,16 @@ export function CommandCard({ t, onAnswer, jobs }: { t: ToolItem; onAnswer?: (d:
         </span>
       }
       meta={
-        !awaiting &&
-        (live ? (
-          <span className={`st job-st ${live.tone}`}>
-            <span className={`job-dot ${live.tone}`} aria-hidden /> {live.label}
-          </span>
-        ) : (
-          <StatusMark t={t} />
-        ))
+        <>
+          {fold && (awaiting || !bg) && <FoldToolMark t={t} />}
+          {!awaiting && (live ? (
+            <span className={`st job-st ${live.tone}`}>
+              <span className={`job-dot ${live.tone}`} aria-hidden /> {live.label}
+            </span>
+          ) : fold && t.status === 'running' ? null : (
+            <StatusMark t={t} />
+          ))}
+        </>
       }
       actions={<CopyButton text={cmd} label={tr('Copy command')} />}
     >
@@ -1390,6 +1476,7 @@ export function CommandCard({ t, onAnswer, jobs }: { t: ToolItem; onAnswer?: (d:
         </div>
         {out && t.permission?.decision !== 'deny_hook' && !isUserDenial(t) && <LinkedOutput className={`term-out ${t.isError ? 'err' : ''}`} text={clip(maskCommand(localizeToolOutput(out, t.name)))} tool={t.name} />}
       </div>
+      {fold && !awaiting && <FoldToolTrace t={t} />}
       <HookChips hooks={t.hooks} card />
       <PermNote t={t} />
       {awaiting && onAnswer && <ApprovalBar key={t.permission?.requestId} t={t} onAnswer={onAnswer} />}
@@ -1399,27 +1486,33 @@ export function CommandCard({ t, onAnswer, jobs }: { t: ToolItem; onAnswer?: (d:
 
 /** what the approval card's title names next to “Wants to …” */
 export function approvalArg(t: Pick<ToolItem, 'name' | 'input' | 'preview'>, cwd?: string): string {
+  if (t.name === 'BrowserFollow' && t.preview) return shortUrl(maskText(t.preview.split('\n', 1)[0]!))
   return toolArg(t.name, t.input, cwd)
 }
 
 /** Generic approval card for other tools (MCP, web…). */
 export function GenericApproval({ t, cwd, onAnswer }: { t: ToolItem; cwd?: string; onAnswer: (d: Decision, m?: string) => void }) {
+  const fold = useFold()
   // the title says what is about to happen, not the done verb
-  const arg = mcpParts(t.name) ? '' : approvalArg(t, cwd)
+  const split = (fold || t.input?.adaptive === true) && t.name === 'Split' && Array.isArray(t.input?.tasks)
+  const work = workApproval(t, getLocale() === 'zh-CN')
+  const arg = split || mcpParts(t.name) ? '' : approvalArg(t, cwd)
   // a MoveFile / RenameSymbol preview shows the files it would touch as a tree
   const fileOps = (t.name === 'MoveFile' || t.name === 'RenameSymbol') && t.preview != null ? parseFileOpsOutput(t.name, t.preview) : undefined
   return (
     <Card
+      toolId={fold ? t.id : undefined}
+      meta={fold && <FoldToolMark t={t} />}
       tone={isEscalation(t) ? 'awaiting escalation' : 'awaiting'}
       icon={toolIcon(t.name)}
       title={
         <span className="approval-title">
-          <span className="trow-verb">{verb(t)}</span>
+          <span className="trow-verb">{split ? displayTarget(t, []) : verb(t)}</span>
           {arg && <span className="trow-arg mono" title={arg}>{arg}</span>}
         </span>
       }
     >
-      {fileOps ? <FileOpsCard v={fileOps} raw={t.preview ?? ''} awaiting inCard {...(cwd ? { cwd } : {})} /> : <pre className="out pad">{t.preview != null ? t.preview : JSON.stringify(t.input, null, 2)}</pre>}
+      {work ? <pre className={t.name === 'BrowserOpen' || t.name === 'BrowserFollow' ? 'out pad wt-address' : 'out pad'} data-testid="work-approval">{work}</pre> : (split || (fold && t.name === 'Split')) ? <SplitBrief item={t} /> : fileOps ? <FileOpsCard v={fileOps} raw={t.preview ?? ''} awaiting inCard {...(cwd ? { cwd } : {})} /> : <pre className="out pad">{fold ? foldPreview(t) : t.preview != null ? t.preview : JSON.stringify(t.input, null, 2)}</pre>}
       <ApprovalBar key={t.permission?.requestId} t={t} onAnswer={onAnswer} />
     </Card>
   )

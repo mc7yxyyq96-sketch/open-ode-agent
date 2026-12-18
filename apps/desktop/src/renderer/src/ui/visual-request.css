@@ -1,0 +1,27 @@
+.vs-setup { font:12px/1.55 var(--font-ui); color:var(--text-2); margin: 0 6px 5px; min-width:0; }
+.vs-summary, .vs-summary label, .vs-summary button { display:flex; gap:5px; align-items:center; min-width:0; }
+.vs-summary { flex-wrap:wrap; gap:4px 12px; min-height:26px; }
+.vs-summary label { cursor:pointer; color:var(--text); }
+.vs-setup input[type=checkbox] { width:14px; height:14px; margin:0; accent-color:var(--fold-violet); }
+.vs-summary button { margin-left:auto; min-height:24px; color:var(--fold-violet); border-radius:7px; padding:2px 4px; }
+.vs-summary button:hover { background:var(--fc-tint); }
+.vs-summary button[aria-expanded=true] svg:last-child { transform:rotate(180deg); }
+.vs-summary bdi { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:90px; }
+.vs-edit { max-height:min(33vh,320px); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; padding:7px 5px 6px; border-top:1px solid var(--fc-rule,var(--border)); display:grid; grid-template-columns:minmax(0,1fr); gap:7px; }
+.vs-edit p { margin:0; }
+.vs-assertion { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.vs-edit label { display:grid; min-width:0; gap:2px; }
+.vs-edit input:not([type=checkbox]), .vs-edit textarea, .vs-options select { border-radius:7px; border:1px solid var(--fc-rule,var(--border)); background:transparent; min-width:0; width:100%; padding:4px 7px; font:12px/1.48 var(--font-mono,monospace); color:var(--text-1); user-select:text; }
+.vs-edit textarea { resize:vertical; min-height:30px; max-height:105px; }
+.vs-edit :is(input,textarea,select):focus-visible { outline:1px solid var(--fold-violet); }
+.vs-edit [role=alert] { color:var(--danger); }
+.vs-chosen, .vs-edit .vs-options label { display:inline-flex; align-items:center; gap:5px; }
+.vs-chosen, .vs-options label:has(:checked) { color:var(--fold-violet); }
+.vs-edit .vs-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px 14px; }
+.vs-options label { cursor:pointer; }
+.vs-options label:has(:disabled) { opacity:.65; cursor:default; }
+.vs-options label:last-child { margin-inline-start:auto; }
+.vs-edit .vs-options select { width:auto; font:inherit; padding:2px 4px; cursor:pointer; }
+.vs-more { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:7px 9px; border-radius:9px; background:color-mix(in srgb,var(--fold-violet) 6%,transparent); }
+.vs-more bdi { color:var(--text-1); overflow-wrap:anywhere; }
+.vs-more textarea[data-testid=visual-goal] { font-family:var(--font-ui); }

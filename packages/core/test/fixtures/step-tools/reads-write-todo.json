@@ -84,7 +84,7 @@
    "type": "tool.result",
    "toolCallId": "id4",
    "name": "Write",
-   "output": "Wrote 2 lines to c.txt",
+   "output": "Wrote 1 line to c.txt",
    "isError": false
   },
   {
@@ -279,7 +279,7 @@
      "toolName": "Write",
      "output": {
       "type": "text",
-      "value": "Wrote 2 lines to c.txt"
+      "value": "Wrote 1 line to c.txt"
      }
     },
     {

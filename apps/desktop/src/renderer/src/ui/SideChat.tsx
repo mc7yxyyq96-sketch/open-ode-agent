@@ -93,6 +93,7 @@ export function SideChatPanel(p: {
           ref={ta}
           rows={2}
           value={q}
+          aria-label={t('Ask about this chat')}
           disabled={!!p.disabled}
           placeholder={p.agentBusy ? t('Ask while the agent works — not added to the chat') : t('Ask about this chat — not added to the chat')}
           onChange={(e) => setQ(e.target.value)}

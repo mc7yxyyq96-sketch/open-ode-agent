@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { AgentClient } from '@ode/client'
 import { getLocale, t } from '../i18n'
 import { cancelRisk, askRiskConsent, closeRiskPanel, confirmRisk, openRiskPanel, refreshRisk, riskIndicator, riskText, riskUi, turnRiskOff, type RiskSwitch } from '../lib/risk'
-import { RiskConsentDialog } from './RiskConsentDialog'
+import { RiskConsentDialog, useRiskDialog } from './RiskConsentDialog'
 import { AutoArchiveHost } from './AutoArchive' // rides along too
 import { PresetsHost } from './Presets' // 预设: and this one
 
@@ -34,9 +34,10 @@ export function RiskIndicator(props: { on: RiskSwitch[]; reconfirm: RiskSwitch[]
 
 /** the list: each switch with what it does, its state, when and where it was turned on; on needs the warning, off is one press */
 export function RiskSwitchesPanel(props: { switches: RiskSwitch[]; error?: string; onOn(id: string): void; onOff(id: string): void; onClose(): void }) {
+  const dialog = useRiskDialog(props.onClose)
   return (
     <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && props.onClose()} data-testid="risk-panel">
-      <div className="sheet risk-panel pop-in" role="dialog" aria-labelledby="risk-panel-title" aria-modal="true">
+      <div ref={dialog} tabIndex={-1} onKeyDown={(e) => e.stopPropagation()} className="sheet risk-panel pop-in" role="dialog" aria-labelledby="risk-panel-title" aria-modal="true">
         <h2 id="risk-panel-title">
           <ShieldAlert size={16} /> {t('Risk switches')}
           <button className="btn ghost icon rk-close" onClick={props.onClose} aria-label={t('Close')}>
@@ -73,7 +74,7 @@ export function RiskSwitchesPanel(props: { switches: RiskSwitch[]; error?: strin
             </div>
           )
         })}
-        {props.error && <div className="rk-error">{props.error}</div>}
+        {props.error && <div className="rk-error" role="alert">{props.error}</div>}
       </div>
     </div>
   )

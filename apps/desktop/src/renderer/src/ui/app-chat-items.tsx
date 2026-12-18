@@ -1,4 +1,6 @@
 // @ts-nocheck — mechanical extract of App.tsx chat item renderers; App.tsx stays the typed owner.
+import { repeatedWorkError } from '../lib/work-team'
+import { WorkTeamCard } from './WorkTeam'
 import { SplitCard } from './Split'
 /**
  * chat transcript item / row renderers (extracted from App.tsx, no behavior change).
@@ -16,7 +18,7 @@ import { LoopNote, RetryCard } from './Resilience'
 import { SpendNote } from './SpendLimit'
 import { TurnBudgetCard } from './TurnBudgetCard'
 import { CompactionDivider } from './Compaction'
-import { t, tn } from '../i18n'
+import { getLocale, t, tn } from '../i18n'
 import { serverError } from '../lib/core-text'
 import { RelayRow } from './VisionRelay'
 import { relayLabel } from '../lib/vision-relay'
@@ -40,6 +42,7 @@ import { LearningSwitchedNote, MemoryRefreshedNote, MemorySuggestNote } from './
 import { lastSwitchedId } from '../lib/learning-switch'
 import { ExperienceNote, ExperienceRefreshedNote, ExperienceRetiredNote } from './Experience'
 import { RegenerateButton, UserTurnRow } from './TurnActions'
+import { TurnMark } from './FoldInk'
 
 /** Structural bag: App passes closures/state; keep free of App's type machine. */
 export type AppChatItemsDeps = {
@@ -77,6 +80,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
     setPanel,
     setNotice,
     openAgent,
+    rowsAgents,
     openGoal,
     helperMap,
     planLatest,
@@ -99,6 +103,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
     reloadChat,
   } = d
 
+  const transcript = !!detail?.retryTranscript
   const rowDepCtx = buildRowDepCtx(d)
 
   function renderRowsInner(items: ChatItem[]) {
@@ -107,6 +112,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
 
   /** edit cards get 「回到这一步之前」 for steps the server still has (re-read after each turn / rewind / undo) */
   function withStepRewind(children: ReactNode) {
+    if (transcript) return children
     const stepKey = stepRewindKey ?? `${state.items.length}:${state.items.filter((i: ChatItem) => i.kind === 'notice' && i.rewind?.undone).length}`
     return <StepRewindProvider client={client} sessionId={detail?.meta.id} refreshKey={stepKey} busy={!!state.busy} onOpen={(index, step) => setOverlay({ kind: 'rewind', index, step })}>{children}</StepRewindProvider>
   }
@@ -118,7 +124,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
           <UserTurnRow
             key={it.id}
             item={it}
-            hasDetail={!!detail}
+            hasDetail={!!detail && !transcript}
             busy={!!state.busy}
             onRewind={(idx) => setOverlay({ kind: 'rewind', index: idx })}
             onFork={(idx) => void forkAt(idx)}
@@ -133,21 +139,22 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
         return <HookNote key={it.id} h={it} />
       case 'assistant':
         return (
-          <div key={it.id} data-reply={it.id} className={`msg assistant ${it.streaming ? 'live' : ''} ${forks.has(it.id) ? 'forkable' : ''}`}>
+          <div key={it.id} data-reply={it.id} className={`msg assistant ${it.streaming ? 'live' : ''} ${!transcript && forks.has(it.id) ? 'forkable' : ''}`}>
+            <TurnMark author="assistant" />
             <Md text={it.text} live={it.streaming} />
-            {!it.streaming && !!it.text.trim() && (
+            {!transcript && !it.streaming && !!it.text.trim() && (
               <span className="dl-reply-actions">
                 <RegenerateButton items={state.items} replyId={it.id} busy={!!state.busy} onRegenerate={onRegenerate} />
               </span>
             )}
-            {reviews.has(it.id) && (
+            {!transcript && reviews.has(it.id) && (
               <button className="review-chip" onClick={() => setOverlay({ kind: 'review', scope: 'turn', index: reviews.get(it.id)!.index })} title={t("Review this turn's changes and comment on lines")}>
                 <FileDiff size={13} />
                 <span>{tn(reviews.get(it.id)!.files, '{n} file changed', '{n} files changed')}</span>
                 <span className="review-chip-cta">{t('Review')}</span>
               </button>
             )}
-            {forks.has(it.id) && (
+            {!transcript && forks.has(it.id) && (
               <button
                 className="branch-btn"
                 onClick={() => void forkAt(forks.get(it.id) ?? undefined)}
@@ -163,7 +170,11 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
         return <Thinking key={it.id} item={it} />
       case 'tool':
         if (it.name === GOAL_VERDICT_TOOL && it.status !== 'error' && it.status !== 'denied') return null
-        if (it.name === 'Split' && it.status !== 'awaiting') return <SplitCard key={it.id} item={it} client={client} cwd={cwd} onNotice={setNotice} />
+        if (it.name === 'WorkTeam' && it.status !== 'awaiting') return <WorkTeamCard key={JSON.stringify([detail?.meta.id, cwd, it.id])}
+          previewSid={config?.workPreview && detail?.memory !== false && !detail?.meta.keepOutOfPastChats && !transcript ? detail?.meta.id : undefined}
+          item={it} items={state.items} rows={rowsAgents ?? []} paused={state.turnControl?.state === 'paused'} client={client} cwd={cwd} onOpen={openAgent} onReviewLesson={d.onReviewLesson} onReviewBaseline={d.onReviewBaseline} />
+        if (it.name === TASK_TOOL && rowDepCtx.workMembers?.has(it.id) && !helperMap.followUps.get(it.id)?.length) return null
+        if (it.name === 'Split' && it.status !== 'awaiting') return <SplitCard key={JSON.stringify([detail?.meta.id, cwd, it.id])} item={it} client={client} cwd={cwd} onNotice={setNotice} onGitChanged={() => cwd && loadGit?.(cwd)} />
         if (it.name === TASK_TOOL && (it.agent || it.input?.subagent_type))
           return (
             <Fragment key={it.id}>
@@ -191,6 +202,7 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
         if (it.status === 'awaiting') return <GenericApproval key={it.id} t={it} cwd={cwd} onAnswer={onAnswer(it)} />
         return <ToolRow key={it.id} t={it} cwd={cwd} step={links.get(it.id)} />
       case 'error':
+        if (repeatedWorkError(state.items, it)) return null
         return (
           <div key={it.id} className="msg error" role="alert">
             <CircleAlert size={15} /> <span>{serverError(it.text)}</span>
@@ -248,10 +260,11 @@ function buildChatRenderersImpl(d: any): ChatRenderers {
       case 'notice':
         if (it.settings) return <SettingsNotice key={it.id} change={it.settings} providers={config?.providers ?? []} />
         if (it.rewind) return <RewindNotice key={it.id} info={it.rewind} client={client} sessionId={detail?.meta.id} cwd={cwd} busy={!!state.busy} onDone={(r) => (cwd && loadGit?.(cwd), r.chat === 'restored' || r.chat === 'cut' ? reloadChat?.() : undefined)} />
-        if (it.resume) return <StepLimitNotice key={it.id} id={it.id} steps={it.resume.steps} items={state.items} busy={!!state.busy} onContinue={() => void d.send(stepLimitContinueText())} />
+        if (it.resume && !transcript) return <StepLimitNotice key={it.id} id={it.id} steps={it.resume.steps} items={state.items} busy={!!state.busy} onContinue={() => void d.send(stepLimitContinueText())} />
+        if (it.text === 'Stopped by you.' && repeatedWorkError(state.items, it)) return null
         return (
           <div key={it.id} className="notice">
-            {it.text}
+            {it.text === 'Stopped by you.' && getLocale() === 'zh-CN' ? '已按你的要求停止。' : it.text}
           </div>
         )
     }

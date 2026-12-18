@@ -13,7 +13,7 @@ Open Ode Agent 0.3.0 新增两个功能，用 **你自己的评测任务** 改�
 
 ### 评测集
 
-评测集是一组来自你自己工作的任务，每个任务有一段提示词，以及可选的检查命令（退出码 0 = 通过；没有检查命令时，对话正常结束就算通过）。
+评测集是一组来自你自己工作的任务，每个任务有一段提示词，以及可选的检查命令。只有对话正常结束且检查命令退出码为 0 才得 1 分。未配置检查命令的任务会标记为未验证，得 0 分。对话异常结束时跳过检查，得 0 分。
 
 ```bash
 ode evalset import tasks.json --name my-tasks   # [{"prompt": "...", "check": "pnpm test"}, ...]
@@ -89,7 +89,7 @@ Both are **on by default**, and neither runs by itself: every run shows a cost e
 
 ### Evaluation sets
 
-An evaluation set is a list of tasks from your own work: a prompt and an optional check command (exit code 0 = pass; without a check, a chat that ends normally passes).
+An evaluation set is a list of tasks from your own work: a prompt and an optional check command. A task earns one point only when the chat ends normally and the check exits with code 0. Tasks without a check are unverified and earn zero points. Abnormal chat termination skips the check and earns zero points.
 
 ```bash
 ode evalset import tasks.json --name my-tasks   # [{"prompt": "...", "check": "pnpm test"}, ...]

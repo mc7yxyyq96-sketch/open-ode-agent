@@ -6,6 +6,11 @@ import type { AttentionKind } from './protocol-git'
 type ModelMessage = ReturnType<Session['messages']>[number]
 
 export type { PlanExecuteMode, PlanRecord, GoalRecord, GoalRound, CheckResult }
+export type { WorkHistoryItem } from '@ode/core/work-memory'
+export type { WorkLesson, WorkLessonPage, WorkLessonChange } from '@ode/core'
+export type { WorkBaseline, WorkBaselinePage, WorkBaselineChange, BaselineSample, WorkInsight } from '@ode/core'
+export type { WorkFilePreview } from '@ode/core'
+export type { WorkLibraryItem, WorkLibraryPage, WorkLibraryQuery, WorkFileState } from '@ode/core'
 
 /** POST /api/sessions/:id/goal */
 export interface StartGoalBody {
@@ -41,13 +46,21 @@ export interface ExecutePlanResponse {
   missing: boolean
 }
 
+/** Cooperative suspension belongs to one foreground turn. Only "paused" means the generator is held. */
+export interface TurnControl {
+  id: string
+  state: 'running' | 'requested' | 'paused'
+}
+
 /** Events on a session's SSE stream: core events plus server-level ones, numbered per session. */
 export type ServerEvent =
   | AgentEvent
   /** `index`: stored index of the turn's user message (rewind target) */
   /** `images`: pictures the user attached to this message (saved files; fetch with GET /api/sessions/:id/image) */
   /** `notRemembered` — the message asked not to be remembered (the composer switch, or saying so) */
-  | { type: 'turn.start'; text: string; index?: number; images?: AttachedImage[]; notRemembered?: 'switch' | 'words' }
+  | { type: 'turn.start'; text: string; index?: number; images?: AttachedImage[]; notRemembered?: 'switch' | 'words'; controlId?: string }
+  | { type: 'turn.control'; control: TurnControl }
+  | import('@ode/core').TeamControlEvent
   /** the session was rewound to the user message at `index` (code, conversation or both); `kept` = files left as you changed them, `restorePoint` = what undo puts back; `session.rewind_undone` = it was undone */
   | { type: 'session.rewound'; index: number; code: boolean; conversation: boolean; prompt: string; restored: string[]; kept?: string[]; restorePoint?: number; step?: StepInfo; /** a step + conversation rewind cut the chat mid-turn at this stored message (reload it) */ at?: number; /** the agent shell's folder / variables put back */ shell?: ShellChange } | { type: 'session.rewind_undone'; id: number; restored: string[]; kept: string[]; conversation: boolean; /** 'undo' = a redo; the chat came back / was cut again / had moved on; the point that reverses this */ kind?: 'rewind' | 'step' | 'undo' | 'edit'; chat?: 'restored' | 'cut' | 'changed'; redo?: number; shell?: ShellChange }
   /** `providerLabel`: the saved connection's name for `conn:` (or connection-backed built-in) providers */
@@ -80,6 +93,8 @@ export type ServerEvent =
 
 export type WireEvent = ServerEvent & {
   seq: number
+  /** Server time (ms) at call, permission decision or result. Preserved across event replays. */
+  toolEventAt?: number
   costUSD?: number // server-side estimate for `usage` events (DeepSeek only for now)
 }
 
@@ -101,6 +116,28 @@ export interface QueueItem {
 
 /** POST /api/sessions/:id/messages. Without `delivery`, a busy session answers 409. */
 export interface SendBody {
+  /** Request a validated checklist before running other actions. */
+  planFirst?: true
+  /** Explicit, one-turn team request. Only valid for an idle, non-plan chat with no queued work or images. */
+  team?: import('@ode/core').TeamProfile
+  /** If the desktop preview displayed a Git starting commit, check it again before planning. */
+  developHead?: string
+  /** Reject an element-specific request if the local input revision is no longer available. */
+  liveBase?: { entry: string; digest: string; stack?: import('@ode/core').LiveStack }
+  /** Explicit, one-turn preview and browser acceptance request. */
+  visual?: import('@ode/core').VisualSpec
+  /** Displayed destination when the user opted in to sending preview images. */
+  visualRecipient?: string
+  /** Latest completed WorkTeam id here, or an explicit project-history reference. */
+  workResume?: string
+  /** Resume an interrupted run in this chat. Exclusive with workResume and workResearch. */
+  workRetry?: string
+  /** One-turn opt-in to searching for pages in addition to explicit links. */
+  workResearch?: true
+  /** Opt this one fresh work turn into extended checks and eligible crash recovery. */
+  workLong?: true
+  /** Optional fresh-turn selection. An interrupted task restores its own mode. */
+  workMode?: import('@ode/core').WorkMode
   /** may be empty when `attachments` are given */
   text: string
   /** when a turn is running: `queue` (default for the desktop) runs it afterwards, `steer` injects it */
@@ -171,6 +208,28 @@ export interface ProviderInfo {
 }
 
 export interface ConfigResponse extends SessionsDbStartNote {
+  /** Servers without this flag would ignore the team option and run an ordinary turn instead. */
+  teamTurns?: true
+  /** A model-authored, read-only team with two or three independent workers. */
+  dynamicTeamTurns?: true
+  /** Explicit isolated development, separate from the read-only team profiles. */
+  developTeamTurns?: true
+  /** General tasks with scoped research, review and optional export. */
+  workTeamTurns?: true
+  workHistory?: true
+  workLibrary?: true
+  workPreview?: true
+  /** Explicitly opened local projects, in a private browser separate from chat. */
+  livePreview?: true
+  visualChecks?: true
+  visualRuntime?: true
+  workLessons?: true
+  workBaselines?: true
+  workRetry?: true
+  workResearch?: true
+  workLong?: true
+  workModes?: true
+  planFirstTurns?: true
   version: string
   home: string
   providers: ProviderInfo[]

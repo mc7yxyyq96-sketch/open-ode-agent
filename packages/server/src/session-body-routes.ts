@@ -1,4 +1,7 @@
-import { riskConsentNeeded } from './risk-routes'
+import { checkLiveBase, validLiveBase } from './live-base'
+import { fullAccessGate, riskConsentNeeded } from './risk-routes'
+import { presetSessionOpts } from './preset-routes'
+import { workLibraryRoutes } from './work-library-routes'
 import { workflowRoutes } from './workflow-routes'
 import { serveSessionImage, waitForSessionRebuild, withSessionRebuild } from './live-session-runtime'
 import { agentTree, childAgentRoutes, childExtras, childMessages, childNow, rootAgentOf } from './child-agent-routes'
@@ -16,10 +19,19 @@ import {
   AttachmentError,
   PLAN_EXECUTE_MODES,
   PERMISSION_MODES,
+  PermissionEngine,
+  workHistory,
+  workModeError,
+  validVisualSpec,
+  resolveVisualReviewer,
+  visualStackAllowed,
+  bashTool,
+  validWorkReference,
   createModel,
   decodeAttachments,
   saveAttachments,
   draftCommitMessage,
+  runGit,
   exportSession,
   chatPictureFolders,
   deleteChatTree,
@@ -71,6 +83,7 @@ import type {
 
 /** What session CRUD / turn / queue / compact routes need from `createApp` (extract). */
 export interface SessionBodyRouteDeps {
+  retryChildren?: (id: string) => string[]
   home: string
   env: NodeJS.ProcessEnv
   store: SessionStore
@@ -91,6 +104,16 @@ export interface SessionBodyRouteDeps {
     images?: AttachedImage[],
     remember?: boolean,
     context?: string[],
+    team?: SendBody['team'],
+    interactive?: boolean,
+    planFirst?: true,
+    developHead?: string,
+    workResume?: string,
+    workRetry?: string,
+    workResearch?: true,
+    workLong?: true,
+    workMode?: SendBody['workMode'],
+    visual?: SendBody['visual'],
   ) => Promise<string | undefined>
   runCompact: (l: LiveSession, instructions?: string) => Promise<void>
   gitFail: (c: any, e: unknown) => Response
@@ -115,6 +138,21 @@ export interface SessionBodyRouteDeps {
   sideChatTimeoutMs?: number
   splitModelId: (id: string) => { provider: ProviderId; model: string }
   validThinking: (p: ProviderId, t: unknown, model?: string) => t is ThinkingLevel
+}
+
+/** Shared with the running engine so a pending selection or checkpoint cannot outlive
+ * a privacy setting change. Do not start MCP or make a model request here. */
+export function allowProjectWork(l: LiveSession, store: SessionStore, home: string, file?: string, lessons = false) {
+  try {
+    const settings = loadSettings(l.cwd, home)
+    if (!(l.memory ?? settings.memory?.enabled ?? true) || settings.memory?.pastChats === false) return false
+    if (lessons && !(l.experience ?? settings.experience?.enabled ?? true)) return false
+    const allow = presetSessionOpts(l, store).toolAllow
+    if (allow?.('PastChats') === false || (file !== undefined && allow?.('Read') === false)) return false
+    const rules = new PermissionEngine({ cwd: l.cwd, mode: l.mode, fullAccessGate: fullAccessGate(home), rules: settings.permissions })
+    return rules.evaluate({ tool: 'PastChats', kind: 'read', paths: [] }).decision === 'allow' &&
+      (file === undefined || rules.evaluate({ tool: 'Read', kind: 'read', paths: [file] }).decision === 'allow')
+  } catch { return false }
 }
 
 /**
@@ -192,9 +230,14 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   /** sub-agents a session started, oldest first */
   app.get('/api/sessions/:id/agents', (c) => {
     const id = c.req.param('id')
-    if (!store.get(id)) return c.json({ error: 'not found' }, 404)
+    const parent = store.get(id)
+    if (!parent) return c.json({ error: 'not found' }, 404)
     const busy = !!live.get(id)?.busy
-    const list = agentTree(store.list(), id).map((m) => agentSummary(m, busy)) // sub-agents of sub-agents follow their parent
+    const list = agentTree(store.list(), id).map((m) => {
+      const summary = agentSummary(m, busy)
+      if (m.parentId === id && m.cwd === parent.meta.cwd && m.agentReadPaths?.length) summary.readPaths = m.agentReadPaths
+      return summary
+    })
     return c.json(list)
   })
 
@@ -209,10 +252,8 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
 
   childAgentRoutes(app, { store, getLive, ensureSession }) // talk to / stop a sub-agent
 
-  app.delete('/api/sessions/:id', (c) => {
-    const id = c.req.param('id')
+  function deleteSession(id: string) {
     const l = live.get(id)
-    if (l?.busy) return c.json({ error: 'stop the running turn before deleting' }, 409)
     const pictures = chatPictureFolders(home, store, id) // a fork's pictures can live in its (deleted) original's folder
     const [existed, ...kids] = deleteChatTree(store, id) // sub-agent transcripts go too, sub-agents of sub-agents as well
     if (existed) removeChatAttachments(home, store, [id, ...kids], pictures) // and the pictures attached to them (not ones a fork or another chat still uses)
@@ -225,7 +266,17 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
       for (const fn of l.listeners) fn({ type: 'error', message: 'session deleted', seq: ++l.seq } as WireEvent)
       live.delete(id)
     }
-    return existed ? c.json({ ok: true }) : c.json({ error: 'not found' }, 404)
+    return !!existed
+  }
+
+  app.delete('/api/sessions/:id', (c) => {
+    const id = c.req.param('id')
+    // Retries have independently openable sessions. Capture their ids before the FK cascade.
+    const retries = d.retryChildren?.(id) ?? []
+    if ([id, ...retries].some(key => live.get(key)?.busy)) return c.json({ error: 'stop the running turn before deleting' }, 409)
+    if (!deleteSession(id)) return c.json({ error: 'not found' }, 404)
+    for (const child of retries) deleteSession(child)
+    return c.json({ ok: true })
   })
 
   app.post('/api/sessions/:id/git/draft', async (c) => {
@@ -373,6 +424,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     if (b.archived !== undefined) Object.assign(listPatch, b.archived ? { archivedAt: at, archivedBy: undefined, pinnedAt: undefined } : back) // by hand = not 自动归档's
     if (b.keepOutOfPastChats !== undefined && b.keepOutOfPastChats !== !!store.get(l.id)?.meta.keepOutOfPastChats) listPatch.keepOutOfPastChats = b.keepOutOfPastChats ? at : undefined // keeps the first time it was kept out of past chats
     if (Object.keys(listPatch).length) store.updateMeta(l.id, listPatch)
+    if (listPatch.archivedAt) l.closePreviews?.()
     if (plugPick) {
       l.plugins = plugPick.picked ?? undefined
       store.updateMeta(l.id, { plugins: plugPick.picked ?? undefined })
@@ -461,10 +513,72 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     return c.json({ q, matches } satisfies SessionSearchResponse)
   })
 
+  workLibraryRoutes(app, store, getLive, (l, file, lessons) => allowProjectWork(l, store, home, file, lessons))
+
+  app.get('/api/sessions/:id/work-history', async (c) => {
+    c.header('Cache-Control', 'no-store')
+    const id = c.req.param('id')
+    const l = getLive(id)
+    if (!l || !store.get(id)) return c.json({ error: 'not found' }, 404)
+    try {
+      await waitForSessionRebuild(l)
+      // A local listing must not create a model client or start MCP servers.
+      return c.json({ items: l.session ? l.session.workHistory() : workHistory(store, id, allowProjectWork(l, store, home)) })
+    } catch (e: any) {
+      return c.json(ensureFailed(e), 400)
+    }
+  })
+
+  // A Stop can arrive before runTurn creates its AbortController. Only the request
+  // that claimed busy may release it. Other requests can still be waiting for a rebuild.
+  function startGuard(l: LiveSession) {
+    const epoch = l.stopEpoch
+    let claimed = false
+    return {
+      claim() { claimed = true; l.busy = true },
+      cancelled() {
+        if (l.stopEpoch === epoch && live.get(l.id) === l) return false
+        if (claimed) l.busy = false
+        return true
+      },
+    }
+  }
+  const cancelled = { error: 'Stopped before the turn started.', code: 'turn_cancelled' }
+
   app.post('/api/sessions/:id/messages', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
+    const launch = startGuard(l)
     const b = (await c.req.json().catch(() => ({}))) as Partial<SendBody>
+    if (b.planFirst !== undefined) {
+      if (b.planFirst !== true || b.team !== undefined || b.delivery !== undefined || typeof b.text !== 'string' || !b.text.trim())
+        return c.json({ error: 'Plan and execute requires a separate text request.' }, 400)
+    }
+    if (b.liveBase !== undefined && (!validLiveBase(b.liveBase) || b.planFirst !== undefined ||
+        b.delivery !== undefined || (b.team !== undefined && b.team !== 'develop')))
+      return c.json({ error: 'Invalid preview request.', code: 'live_unavailable' }, 400)
+    if (b.visual !== undefined && (b.team !== 'develop' || !b.liveBase || !validVisualSpec(b.visual) || b.visual.entry !== b.liveBase.entry))
+      return c.json({ error: 'Visual verification must match this development preview.', code: 'visual_invalid' }, 400)
+    if (b.developHead !== undefined && (b.team !== 'develop' || typeof b.developHead !== 'string' || !/^[a-f0-9]{7,64}$/.test(b.developHead)))
+      return c.json({ error: 'Invalid development starting commit.' }, 400)
+    const modeError = workModeError(b.text, b)
+    if (modeError) return c.json({ error: modeError, code: 'work_mode_invalid' }, 400)
+    if (b.workResume !== undefined && (b.team !== 'work' || typeof b.workResume !== 'string' || !validWorkReference(b.workResume)))
+      return c.json({ error: 'Invalid prior work task.', code: 'work_resume_invalid' }, 400)
+    if ((b as { workAuto?: unknown }).workAuto !== undefined || (b.workLong !== undefined && (b.team !== 'work' || b.workLong !== true || b.workRetry !== undefined)))
+      return c.json({ error: 'Long work requires a fresh general task.', code: 'work_long_invalid' }, 400)
+    if (b.workRetry !== undefined && (b.team !== 'work' || typeof b.workRetry !== 'string' || !/^call_[A-Za-z0-9_-]{1,123}$/.test(b.workRetry) ||
+        b.workResume !== undefined || b.workResearch !== undefined))
+      return c.json({ error: 'Invalid interrupted work task.', code: 'work_retry_invalid' }, 400)
+    if (b.workResearch !== undefined && (b.team !== 'work' || b.workResearch !== true))
+      return c.json({ error: 'Invalid research option.', code: 'work_research_invalid' }, 400)
+    if (b.team !== undefined) {
+      if (b.team !== 'brief' && b.team !== 'code' && b.team !== 'dynamic' && b.team !== 'develop' && b.team !== 'work')
+        return c.json({ error: 'Unknown team profile.' }, 400)
+      if (b.delivery !== undefined) return c.json({ error: 'A team turn cannot be queued or steered.' }, 400)
+      if (b.attachments !== undefined && (!Array.isArray(b.attachments) || b.attachments.length)) return c.json({ error: 'A team turn does not support image attachments.' }, 400)
+      if (typeof b.text === 'string' && b.text.length > 32_000) return c.json({ error: 'Team messages are limited to 32,000 characters.' }, 400)
+    }
     // images ride along with the message that starts a turn
     let decoded: ReturnType<typeof decodeAttachments>
     try {
@@ -476,6 +590,14 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     if (b.text.length > MAX_TEXT) return c.json({ error: 'text is too long' }, 400)
     if (b.delivery !== undefined && b.delivery !== 'queue' && b.delivery !== 'steer') return c.json({ error: `bad delivery ${b.delivery}` }, 400)
     await waitForSessionRebuild(l)
+    if (launch.cancelled()) return c.json(cancelled, 409)
+    if (b.planFirst && (store.get(l.id)?.meta.parentId || l.mode === 'plan' || pendingItems(l).length))
+      return c.json({ error: 'Choose an idle main chat outside read-only plan mode.' }, 409)
+    if (b.team) {
+      if (store.get(l.id)?.meta.parentId) return c.json({ error: 'Start team turns in the main chat.' }, 409)
+      if (l.mode === 'plan') return c.json({ error: 'Leave plan mode before starting a team turn.' }, 409)
+      if (pendingItems(l).length) return c.json({ error: 'Finish or remove pending messages before starting a team turn.' }, 409)
+    }
     if (!l.busy) {
       const refused = spendRefusal(c, l)
       if (refused) return refused
@@ -492,9 +614,61 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
       }
       return c.json({ ok: true, pending: addPending(l, b.text, b.delivery, undefined, false, pendingImages, b.remember !== false) } satisfies SendResponse, 202)
     }
-    l.busy = true // claim the session while MCP servers connect
+    launch.claim() // claim the session while MCP servers connect
+    let developHead: string | undefined
     try {
-      await ensureSession(l)
+      if (b.team === 'develop') {
+        // Confirm a real commit before spending a planner turn. Never use a client-provided ref in a command.
+        const git = await runGit(l.cwd, ['--no-replace-objects', 'rev-parse', '--is-inside-work-tree', '--verify', 'HEAD^{commit}']).catch(() => '')
+        if (launch.cancelled()) return c.json(cancelled, 409)
+        const [inside, head] = git.trim().split(/\r?\n/)
+        if (inside !== 'true' || !head) {
+          l.busy = false
+          return c.json({ error: 'Open a Git project with at least one commit to start development.', code: 'team_git_required' }, 409)
+        }
+        if (b.developHead && !head.startsWith(b.developHead)) {
+          l.busy = false
+          return c.json({ error: 'The starting commit changed. Review the new starting point and send again.', code: 'team_git_changed' }, 409)
+        }
+        developHead = head
+      }
+      const s = await ensureSession(l)
+      if (launch.cancelled()) return c.json(cancelled, 409)
+      if (b.liveBase) {
+        const destination = b.visual?.vision && await resolveVisualReviewer(s)
+        if (b.visual?.vision && (!destination || !b.visualRecipient ||
+            b.visualRecipient !== (s.vision ? destination.id : s.visionRelay))) {
+          l.busy = false
+          return c.json({ code: 'visual_model', error: 'Select a vision model or relay that accepts two screenshots.' }, 409)
+        }
+        if (b.visual?.stack && (s.tools.get('Bash') !== bashTool || !s.sandbox().policy.network ||
+          !visualStackAllowed(s.permissions, b.visual.stack, presetSessionOpts(l, store)))) {
+          l.busy = false
+          return c.json({ code: 'visual_stack', error: 'This session cannot launch the selected Node services.' }, 403)
+        }
+        if (launch.cancelled()) return c.json(cancelled, 409)
+        const code = await checkLiveBase(l, store, home, b.liveBase, developHead, b.visual)
+        if (launch.cancelled()) return c.json(cancelled, 409)
+        if (code) {
+          l.busy = false
+          return c.json({ code, error: code === 'live_uncommitted'
+            ? 'Preview files differ from the selected commit. Use the current workspace or commit the preview files.'
+            : 'Preview changed or permission expired. Reopen the page and select the element again.' }, 409)
+        }
+      }
+      if (b.team || b.planFirst) {
+        const error = b.team ? s.teamError(b.team, b.workResume, b.workRetry, b.workResearch) : s.planFirstError()
+        if (error) {
+          l.busy = false
+          if (b.team === 'work' && !s.teamError('work')) {
+            if (b.workRetry) return c.json({ error, code: 'work_retry_invalid' }, 400)
+            if (b.workResearch && s.teamError('work', undefined, undefined, true))
+              return c.json({ error, code: 'work_research_invalid' }, 400)
+            if (b.workResume) return c.json({ error, code: 'work_resume_invalid' }, 400)
+          }
+          return c.json({ error }, 400)
+        }
+      }
     } catch (e: any) {
       l.busy = false
       return c.json(ensureFailed(e), 400)
@@ -506,7 +680,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
       l.busy = false
       return c.json({ error: `couldn't save the images: ${e.message}` }, 500)
     }
-    void runTurn(l, b.text, undefined, images, b.remember !== false)
+    void runTurn(l, b.text, undefined, images, b.remember !== false, undefined, b.team, true, b.planFirst, developHead, b.workResume, b.workRetry, b.workResearch, b.workLong, b.workMode, b.visual)
     return c.json({ ok: true } satisfies SendResponse, 202)
   })
 
@@ -514,19 +688,22 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   app.post('/api/sessions/:id/plan/execute', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
+    const launch = startGuard(l)
     const b = (await c.req.json().catch(() => ({}))) as Partial<ExecutePlanBody>
     const mode = b.mode ?? 'default'
     if (!PLAN_EXECUTE_MODES.includes(mode as PlanExecuteMode)) return c.json({ error: `mode must be one of ${PLAN_EXECUTE_MODES.join(', ')}` }, 400)
     const plan = store.get(l.id)?.meta.plan
     if (!plan) return c.json({ error: 'this session has no plan' }, 404)
     await waitForSessionRebuild(l)
+    if (launch.cancelled()) return c.json(cancelled, 409)
     if (l.busy) return c.json({ error: 'a turn is already running' }, 409)
     const refused = spendRefusal(c, l)
     if (refused) return refused
-    l.busy = true
+    launch.claim()
     let s: Session
     try {
       s = await ensureSession(l)
+      if (launch.cancelled()) return c.json(cancelled, 409)
     } catch (e: any) {
       l.busy = false
       return c.json(ensureFailed(e), 400)
@@ -541,6 +718,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   app.post('/api/sessions/:id/goal', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
+    const launch = startGuard(l)
     const b = (await c.req.json().catch(() => ({}))) as Partial<StartGoalBody>
     let spec: ReturnType<typeof normalizeGoal>
     try {
@@ -551,13 +729,15 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     const mode = b.mode ?? (l.mode === 'plan' ? 'default' : l.mode)
     if (!PLAN_EXECUTE_MODES.includes(mode as PlanExecuteMode)) return c.json({ error: `mode must be one of ${PLAN_EXECUTE_MODES.join(', ')}` }, 400)
     await waitForSessionRebuild(l)
+    if (launch.cancelled()) return c.json(cancelled, 409)
     if (l.busy) return c.json({ error: 'a turn is already running' }, 409)
     const refused0 = spendRefusal(c, l)
     if (refused0) return refused0
-    l.busy = true
+    launch.claim()
     let s: Session
     try {
       s = await ensureSession(l)
+      if (launch.cancelled()) return c.json(cancelled, 409)
     } catch (e: any) {
       l.busy = false
       return c.json(ensureFailed(e), 400)
@@ -572,6 +752,7 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     let hookBlocked: Awaited<ReturnType<Session['goalCheckHookBlocks']>>
     try {
       hookBlocked = await s.goalCheckHookBlocks(spec.checks)
+      if (launch.cancelled()) return c.json(cancelled, 409)
     } catch (e: any) {
       l.busy = false
       return c.json({ error: e?.message ?? String(e) }, 400)
@@ -586,13 +767,12 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   })
 
   /** a message for a busy session: steer the running turn when possible, otherwise queue it */
-  // `remember` false = the "Don't remember this message" switch; a queued message keeps it until it runs (a steer is
-  // never suggested as a memory anyway, so it needs no flag)
+  // A steer can be delivered now, edited, or put back in the queue. Keep the privacy choice in all three cases.
   function addPending(l: LiveSession, text: string, kind: 'queue' | 'steer', id: string = crypto.randomUUID(), front = false, images: AttachedImage[] = [], remember = true): QueueItem {
     const t = text.trim()
     let item: QueueItem
     if (kind === 'steer' && steerable(l)) {
-      l.session!.steer(t, id, images)
+      l.session!.steer(t, id, images, remember)
       item = { ...l.session!.pendingSteers().find((x) => x.id === id)!, kind: 'steer' }
     } else {
       item = { id, text: t, kind: 'queue', at: new Date().toISOString(), ...(images.length ? { images } : {}), ...(remember ? {} : { remember: false as const }) }
@@ -655,10 +835,12 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
   app.post('/api/sessions/:id/queue/:itemId/send', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
+    const launch = startGuard(l)
     const itemId = c.req.param('itemId')
+    await waitForSessionRebuild(l)
+    if (launch.cancelled()) return c.json(cancelled, 409)
     const cur = pendingItems(l).find((x) => x.id === itemId)
     if (!cur) return c.json({ error: 'no such pending message (it may have been sent already)' }, 404)
-    await waitForSessionRebuild(l)
     if (l.busy) {
       if (!steerable(l)) return c.json({ error: 'busy compacting; it will run afterwards' }, 409)
       if (cur.kind === 'steer') return c.json({ ...cur })
@@ -667,30 +849,39 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     }
     const refused = spendRefusal(c, l)
     if (refused) return refused
-    l.busy = true
+    launch.claim()
     try {
       await ensureSession(l)
+      if (launch.cancelled()) return c.json(cancelled, 409)
     } catch (e: any) {
       l.busy = false
       return c.json(ensureFailed(e), 400)
     }
-    takePending(l, itemId)
+    // While initialization was pending the user could have edited or removed the message.
+    const latest = takePending(l, itemId)
+    if (!latest) {
+      l.busy = false
+      return c.json({ error: 'no such pending message' }, 404)
+    }
     emitQueue(l)
-    void runTurn(l, cur.text, undefined, cur.images ?? [], cur.remember !== false)
+    void runTurn(l, latest.text, undefined, latest.images ?? [], latest.remember !== false, undefined, undefined, true)
     return c.json({ ok: true }, 202)
   })
 
   app.post('/api/sessions/:id/compact', async (c) => {
     const l = getLive(c.req.param('id'))
     if (!l) return c.json({ error: 'not found' }, 404)
+    const launch = startGuard(l)
     const b = (await c.req.json().catch(() => ({}))) as CompactBody
     await waitForSessionRebuild(l)
+    if (launch.cancelled()) return c.json(cancelled, 409)
     if (l.busy) return c.json({ error: 'a turn is running; compact after it finishes' }, 409)
     const refused = spendRefusal(c, l)
     if (refused) return refused
-    l.busy = true
+    launch.claim()
     try {
       await ensureSession(l)
+      if (launch.cancelled()) return c.json(cancelled, 409)
     } catch (e: any) {
       l.busy = false
       return c.json(ensureFailed(e), 400)

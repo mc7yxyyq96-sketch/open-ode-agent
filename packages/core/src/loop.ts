@@ -14,7 +14,7 @@ import { isSecretFile, PermissionEngine, type PermissionMode } from './permissio
 import { applyRewind, MemoryCheckpointStore, planRewind } from './session/checkpoints'
 import { createAgentShell } from './session/agent-shell'
 import { MemorySessionStore, } from './session/store'
-import { countToolImages, DEFAULT_MAX_IMAGES, IMAGE_TOKEN_ESTIMATE, imageMeta, modelAcceptsImages, type ToolImage } from './context/images'
+import { countToolImages, DEFAULT_MAX_IMAGES, IMAGE_TOKEN_ESTIMATE, modelAcceptsImages, type ToolImage } from './context/images'
 import type { ImageDescription } from './context/vision-relay'
 import { applyPatchTool, BackgroundJobs, builtinTools, createSessionReadFiles, registerSkillTool, ToolRegistry, usesApplyPatchModel, type AgentTool, type ToolContext } from './tools'
 import { createRunCheckpoint, interruptedRun } from './session/run-state'
@@ -31,21 +31,36 @@ import { createSessionOverflow, createSessionRecorder, createSessionRules, creat
 import { DEFAULT_MAX_IMAGE_PIXELS } from './context/image-resize'
 import { createLearning } from './engine/learn'
 import { createSubagents } from './engine/subagents'
+import { VISUAL_CHECK, visualStackAllowed } from './engine/author-visual'
 import { createModelStep } from './engine/model-step'
 import { createToolRunner } from './engine/tool-runner'
 import { createParallelReads } from './engine/parallel-reads'
 import { createDeferCodeTools, deferCodeToolsEnabled } from './engine/defer-code-tools'
 import { createGoalRunner, type GoalState } from './engine/goal-run'
 import { createVisionRelay, relayIdOf } from './engine/vision-relay'
+import { validOpening } from './engine/plan-first'
+import { confirmedTodos } from './session/todo-history'
+import { todoWriteTool } from './tools/todo'
 import { priorTasksFrom } from './engine/plan-helpers'
 import { runCompaction, type RunCompactionOptions } from './engine/compaction'
 import { createSessionSlow } from './engine/slow-chat'
-import { createStepTools } from './engine/step-tools'
-import { createTurnStart } from './engine/turn-start'
+import { isTeamReader, TEAM_ROLES } from './agents/roles'
+import { dynamicTeamCalls, dynamicTeamSynthesis, INVALID_TEAM_PLAN, teamCalls, TEAM_SYNTHESIS } from './engine/team-turn'
+import { createStepTools, type StepCall } from './engine/step-tools'
+import { runWorkTurn } from './engine/work-turn'
+import { workBudget } from './engine/work-limits'
+import { workHistory, workMemory } from './engine/work-plan'
+import { readWorkSnapshot } from './engine/work-checkpoint'
+import { DEVELOPMENT_SUMMARY, startingCommit } from './engine/development'
+import { parseDevelopmentPlan } from './engine/development-plan'
+import { appendUserInput, createTurnStart } from './engine/turn-start'
 import { createTurnEnd } from './engine/turn-end'
 import { resolveSessionMaxSteps } from './engine/step-limit'
 import { toolJsonSchema, storedReasoning, withMeta, withPluginAgents, withPluginHooks, } from './engine/helpers'
-import type { SendOptions, Session, SessionOptions, SteerItem } from './engine/types'
+import { validVisualSpec } from './tools/visual-audit'
+import { bashTool } from './tools/bash'
+import { resolveVisualReviewer } from './tools/visual-model'
+import { workModeError, type SendOptions, type Session, type SessionOptions, type SteerItem } from './engine/types'
 export * from './engine/types'
 export { toolJsonSchema } from './engine/helpers'
 export function createSession(o: SessionOptions): Session {
@@ -129,6 +144,8 @@ export function createSession(o: SessionOptions): Session {
   deferRebuild.run = () => { system = buildPrompt() }
   const jobs = o.jobs ?? new BackgroundJobs()
   const ctx: ToolContext = { cwd: permissions.cwd, readFiles: createSessionReadFiles(store, id, permissions.cwd), jobs, sandbox: sandboxState, readDenied: (p, tool) => !!permissions.denyReason({ tool, kind: 'read', paths: [p] }), editDenied: (p) => permissions.denyReason({ tool: 'Edit', kind: 'edit', paths: [p] }) ?? (isSecretFile(p) ? 'possible secret file' : undefined), ...(o.lsp ? { lsp: o.lsp } : {}), ...(o.autoBackground ? { autoBackground: o.autoBackground } : {}), ...(o.commandEnv ? { commandEnv: o.commandEnv } : {}) }
+  const restoreTodos = () => { ctx.todos = confirmedTodos(store.get(id)?.messages ?? []) ?? [] }
+  restoreTodos()
   const checkpoints = o.checkpoints ?? store.checkpoints ?? new MemoryCheckpointStore()
   const recorder = createSessionRecorder(checkpoints, o.checkpointTo?.sessionId ?? id, o.home)
   const checkpointIndex = () => (o.checkpointTo ? o.checkpointTo.index() : userIndex) // checkpoint key for the edit being made now (a sub-agent records under its parent's user message)
@@ -199,7 +216,7 @@ export function createSession(o: SessionOptions): Session {
   const imagesField = (images?: ToolImage[]) => (images?.length ? { images, imagesToModel: vision } : {})
   const tokens = createTokenState({ store, id, model: o.model, customSystemPrompt: o.systemPrompt !== undefined, systemText, imageTokens, toolSchemas: () => modelTools().map((t) => ({ name: t.name, description: t.description, schema: toolJsonSchema(t) })) })
   const { currentTokens } = tokens
-  const { mark: runMark, repair: repairRun, fail: runFail } = createRunCheckpoint(store, id) // /b
+  const { mark: runMark, repair: repairRun, fail: runFail, isInterruptedReplay } = createRunCheckpoint(store, id) // /b
   const compactNow = (reason: 'auto' | 'manual', signal?: AbortSignal, instructions?: string, compactOpts?: RunCompactionOptions) =>
     wrapCompactionRun(o.model, (model) =>
       runCompaction({ store, id, model, modelId, local, fastCompaction: localCfg.fastCompaction, window: () => window, threshold, todos: () => ctx.todos, systemText, toolTokens: tokens.toolTokens, imageTokens, currentTokens, repairRun, resetReported: tokens.resetReported }, reason, signal, instructions, compactOpts),
@@ -227,22 +244,98 @@ export function createSession(o: SessionOptions): Session {
         if (n && setWindow === undefined && connWindow() === undefined) window = calcWindow(n)
       }, () => {})
     : undefined
+  const allowWorkHistory = () => learn.memoryOn && learn.memory && o.pastChats !== false && o.canReadWorkHistory?.() !== false && !!registry.get('PastChats') &&
+    permissions.evaluate({ tool: 'PastChats', kind: 'read', paths: [] }).decision === 'allow' && !o.toolGuard?.('PastChats', {})
+
+  function teamError(profile: NonNullable<SendOptions['team']>, workResume?: string, workRetry?: string, workResearch?: true): string | undefined {
+    if (profile !== 'brief' && profile !== 'code' && profile !== 'dynamic' && profile !== 'develop' && profile !== 'work') return 'Unknown team profile.'
+    if (workResearch !== undefined && (profile !== 'work' || workResearch !== true || o.toolAllow?.('WebSearch') === false || o.toolAllow?.('WebFetch') === false || sandboxState.policy.network === false))
+      return 'Public research is unavailable in this session.'
+    if (workRetry !== undefined) {
+      const previous = profile === 'work' && workResume === undefined && workResearch === undefined && typeof workRetry === 'string'
+        ? readWorkSnapshot(store, id, workRetry) : undefined
+      if (!previous || (previous.resume && !workMemory(store, id, previous.resume, allowWorkHistory())) ||
+        (previous.research && (o.toolAllow?.('WebSearch') === false || o.toolAllow?.('WebFetch') === false || sandboxState.policy.network === false)))
+        return 'The checkpoint is unavailable. Start a new general task.'
+    }
+    if (workResume !== undefined && (profile !== 'work' || !workResume || typeof workResume !== 'string' || !workMemory(store, id, workResume, allowWorkHistory())))
+      return 'Select the latest completed result in this conversation.'
+    if (profile === 'work' && (maxSteps < 3 || store.get(id)?.meta.parentId || registry.get('Read')?.kind !== 'read'))
+      return 'General tasks require a main conversation, Read and three model steps.'
+    if (profile === 'dynamic' && maxSteps < 2) return 'Dynamic teamwork requires at least two model steps.'
+    if (o.agentPreamble || o.agentDepth || !registry.get(TASK_TOOL)) return 'Team mode requires a main chat with the Task tool.'
+    if (permissions.mode === 'plan') return 'Leave plan mode before starting a team.'
+    if (taskLimits.maxPerTurn < TEAM_ROLES.length) return 'This team needs a budget of at least three Task calls.'
+    if (store.get(id)?.meta.workflow?.paused) return 'Resume the paused workflow before starting a team.'
+    if (profile === 'develop') {
+      if (maxSteps < 3) return 'Autonomous development requires at least three model steps.'
+      if (store.get(id)?.meta.parentId || !registry.get(SPLIT_TOOL) || registry.get('Read')?.kind !== 'read' ||
+          !['Write', 'Edit', 'ApplyPatch'].some(name => registry.get(name)?.kind === 'edit') ||
+          !agentRoles.some(r => r.name === 'build' && r.source === 'builtin'))
+        return 'Autonomous development requires a main chat, Split and the built-in build role with read and edit tools.'
+      return
+    }
+    if (!['Read', 'Grep', 'Glob'].some((name) => registry.get(name)?.kind === 'read')) return 'No supported read tools are available for the team.'
+    for (const name of TEAM_ROLES) {
+      const role = agentRoles.find((r) => r.name === name)
+      if (!role || !isTeamReader(role)) return `Team mode requires the built-in ${name} role.`
+    }
+  }
+
+  function planFirstError(): string | undefined {
+    if (o.agentPreamble || o.agentDepth || registry.get('TodoWrite') !== todoWriteTool) return 'Planning requires a main chat with the built-in TodoWrite tool.'
+    if (permissions.mode === 'plan') return 'Leave read-only plan mode before choosing plan and execute.'
+    if (maxSteps < 2) return 'Planning requires at least two model steps.'
+  }
+
   async function* send(text: string, opts: SendOptions = {}): AsyncGenerator<AgentEvent> {
     if (running) throw new Error('a turn is already running in this session')
+    if (opts.planFirst !== undefined) {
+      if (opts.planFirst !== true || opts.team !== undefined || !text.trim()) throw new Error('Plan and execute requires a separate text request.')
+      const problem = planFirstError()
+      if (problem) throw new Error(problem)
+    }
+    const imageDestination = opts.visual?.vision && o.pinVisualDestination?.(relayId ?? modelId)
+    if (opts.visual !== undefined) {
+      if (opts.team !== 'develop' || !validVisualSpec(opts.visual)) throw new Error('Invalid visual development request.')
+      if (o.toolAllow?.(VISUAL_CHECK) === false) throw new Error('Visual checks are unavailable in this session.')
+      if (opts.visual.stack && (registry.get('Bash') !== bashTool || !sandboxState.policy.network ||
+          !visualStackAllowed(permissions, opts.visual.stack, o)))
+        throw new Error('Starting the visual project is not allowed in this session.')
+      opts = { ...opts, visual: structuredClone(opts.visual) }
+    }
+    const modeError = workModeError(text, opts)
+    if (modeError) throw new Error(modeError)
+    if (opts.workLong !== undefined && (opts.workLong !== true || opts.team !== 'work' || opts.workRetry !== undefined))
+      throw new Error('Select sustained execution only for new general tasks.')
+    if (opts.workAuto !== undefined) {
+      const saved = opts.workRetry && opts.team === 'work' && readWorkSnapshot(store, id, opts.workRetry)
+      if (opts.workAuto !== true || !saved || !saved.autoResume || !allowWorkHistory() ||
+          !store.get(id)?.meta.workCheckpoint?.autoResume || opts.remember === false || opts.dontRemember)
+        throw new Error('Automatic recovery is unavailable. Check the interrupted task.')
+    }
+    if ((opts.workResume !== undefined || opts.workRetry !== undefined || opts.workResearch !== undefined) && opts.team !== 'work') throw new Error('Select general tasks to reuse a result.')
+    if (opts.team !== undefined) {
+      const problem = teamError(opts.team, opts.workResume, opts.workRetry, opts.workResearch)
+      if (problem) throw new Error(problem)
+      if (!text.trim() || text.length > 32_000 || opts.images?.length) throw new Error('Team mode requires a text brief of 1–32000 characters, without images.')
+    }
     // a switch asked for as the last turn ended (no step left to pick it up)
     if (learn.applySwitch()) system = buildPrompt()
     // memories saved since the prompt was built (Remember, settings) apply from the next turn
-    if (learn.promptStale()) system = buildPrompt()
+    if (learn.promptStale(opts.remember === false || opts.dontRemember ? '' : text)) system = buildPrompt()
     running = true
     inTurn = true
     // give the server probe a moment on the first turn (it started when the session was made)
     if (serverWindow) await Promise.race([serverWindow, new Promise((r) => setTimeout(r, 1500).unref?.())])
     learn.startTurn()
     let turnError = false
+    let remember = opts.remember !== false && !opts.dontRemember
     try {
-      for await (const e of turn(text, opts)) {
+      for await (const e of turn(text, opts, imageDestination)) {
         if (e.type === 'error') turnError = true
-        yield* learn.afterEvent(e, { turnError, text, remember: opts.remember !== false && !opts.dontRemember })
+        if (e.type === 'steer.applied' && e.notRemembered) remember = false
+        yield* learn.afterEvent(e, { turnError, text, remember })
         if (e.type === 'done') {
           // from here on a message can't reach this turn; undelivered steers (stop, error, step limit) go back
           inTurn = false
@@ -267,24 +360,136 @@ export function createSession(o: SessionOptions): Session {
       .filter(Boolean)
       .join('\n\n')
     const images = items.flatMap((x) => x.images ?? [])
-    const attached = imageMeta(images)
-    store.append(id, { role: 'user', content: attached ? [{ type: 'text', text, providerOptions: attached }] : text })
-    userIndex = store.get(id)!.messages.length - 1
-    yield { type: 'steer.applied', ids: items.map((x) => x.id), text, index: userIndex, ...(images.length ? { images } : {}) }
+    // Steering messages arrive together. The most restrictive choice covers the merged prompt.
+    const input = appendUserInput(store, id, text, { images, dontRemember: items.some(x => x.remember === false) })
+    userIndex = input.userIndex
+    yield { type: 'steer.applied', ids: items.map((x) => x.id), text, index: userIndex,
+      ...(input.notRemembered ? { notRemembered: input.notRemembered } : {}), ...(images.length ? { images } : {}) }
     return true
   }
 
-  async function* turn(text: string, opts: SendOptions): AsyncGenerator<AgentEvent> {
+  async function* turn(text: string, opts: SendOptions, imageDestination?: () => boolean): AsyncGenerator<AgentEvent> {
     const signal = opts.signal
     ctx.signal = signal
     planSaved = false
     const hookOpts = () => ({ signal, permissionMode: permissions.mode })
     if (!(yield* startTurn(text, opts, hookOpts))) return // hooks, reminders, the stored user message
-    subagents.newTurn()
+    const savedWork = opts.workRetry ? readWorkSnapshot(store, id, opts.workRetry) : undefined
+    const long = opts.workLong || savedWork?.long
+    const mode = opts.workMode ?? savedWork?.mode
+    const workLimit = workBudget(!!long, o.taskLimits)
+    subagents.newTurn(!!opts.team, workLimit)
     loopGuard?.reset()
     let compactFailed = false
     const stopState = { stopContinues: 0 }
-    for (let step = 1; step <= maxSteps; step++) {
+    let synthesis = TEAM_SYNTHESIS
+    let planningSteps = opts.team === 'dynamic' ? 1 : 0
+    if (opts.team === 'work') {
+      const answer = yield* runWorkTurn({
+        sessionId: id, store, registry, signal, request: text, resume: opts.workResume, limit: workLimit, maxSteps,
+        long, mode: opts.workMode, auto: opts.workAuto, parallel: taskLimits.maxRunning,
+        retry: opts.workRetry, research: opts.workResearch, allowHistory: () => mode !== 'quick' && allowWorkHistory(),
+        allowLessons: () => mode !== 'quick' && learn.experienceOn && learn.experience && o.canReadWorkLessons?.() !== false,
+        network: () => sandboxState.policy.network !== false,
+        privateWork: !learn.memoryOn || opts.remember === false || !!opts.dontRemember,
+        active: () => !steers.length && !teamError('work'), allow: o.toolAllow, runTool, runMark,
+        checkRead: (tool, args) => {
+          // Replay only unconditionally permitted, local, read-only operations.
+          // Hooks, interactive rules or a custom guard require a fresh assignment.
+          if (hooks.has('PreToolUse') || hooks.has('PostToolUse') || signal?.aborted ||
+              o.toolGuard || o.toolAllow?.(tool.name) === false ||
+              permissions.evaluate({ tool: TASK_TOOL, kind: 'read', paths: [] }).decision !== 'allow' ||
+              permissions.evaluate(tool.subject(args, ctx)).decision !== 'allow') return
+          return { ...ctx, readFiles: new Set(), signal }
+        },
+        model: (step, work) => {
+          planningSteps = step
+          return modelStep(signal, undefined, step, { work })
+        },
+      })
+      if (!answer || signal?.aborted) return yield { type: 'done', reason: signal?.aborted ? 'aborted' : 'error' }
+      // A late steer or Stop hook must never promote a constrained work mode to a regular tool-enabled turn.
+      if ((yield* endTurn(answer, mode ? maxSteps : planningSteps, signal, hookOpts, stopState)) !== 'continue') return
+    } else if (opts.team) {
+      // An explicit user action, not a request for the model to *consider* delegating.
+      // Use the ordinary task ledger, hooks, permission checks, slots and cancellation.
+      let calls: StepCall[]
+      if (opts.team === 'develop') {
+        const baseSha = await startingCommit(o.cwd)
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        if (!baseSha || (opts.developHead !== undefined && opts.developHead !== baseSha)) {
+          yield { type: 'error', message: !baseSha ? 'Open a Git project with at least one commit to start development.'
+            : 'The starting commit changed. Review the new starting point and send again.' }
+          return yield { type: 'done', reason: 'error' }
+        }
+        yield { type: 'step.start', step: ++planningSteps }
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        const brief = [text, ...steers.map(s => s.text)].filter(Boolean).join('\n\n')
+        yield* applySteers()
+        const limit = Math.min(6, taskLimits.maxPerTurn)
+        const plan = yield* modelStep(signal, undefined, planningSteps, { development: { brief, limit } })
+        if (!plan) return
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        const input = parseDevelopmentPlan(plan.calls, limit)
+        if (!input) {
+          yield { type: 'error', message: INVALID_TEAM_PLAN }
+          return yield { type: 'done', reason: 'error' }
+        }
+        const toolCallId = 'call_' + randomUUID().replaceAll('-', '').slice(0, 24)
+        calls = [{ toolCallId, toolName: SPLIT_TOOL, input }]
+        synthesis = DEVELOPMENT_SUMMARY
+        runMark({ step: planningSteps })
+        subagents.setDevelopment({
+          toolCallId, baseSha, brief, limit, reserve: input.reserve, visual: opts.visual,
+          allowed: () => !steers.length && !teamError('develop') && (!imageDestination || imageDestination()),
+          canReview: () => planningSteps + 1 < maxSteps,
+          async *review(request) {
+            yield { type: 'step.start', step: ++planningSteps }
+            if (signal?.aborted || steers.length || teamError('develop')) return
+            runMark({ step: planningSteps })
+            const stream = modelStep(signal, undefined, planningSteps, { development: request })
+            // A failed private review must first settle the Split ledger. Only
+            // the outer turn can finish, after earlier branches are recorded.
+            try {
+              while (true) {
+                const part = await stream.next()
+                if (part.done) return part.value
+                if (part.value.type !== 'done' && part.value.type !== 'error') yield part.value
+              }
+            } finally { await stream.return(undefined) }
+          },
+        })
+      } else if (opts.team === 'dynamic') {
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        yield { type: 'step.start', step: 1 }
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        // Only the current brief goes to the planner, never earlier chat messages.
+        const brief = [text, ...steers.map((s) => s.text)].filter(Boolean).join('\n\n')
+        yield* applySteers()
+        const plan = yield* modelStep(signal, undefined, 1, { planTeam: taskLimits.maxPerTurn, brief })
+        if (!plan) return
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        const proposed = dynamicTeamCalls(plan.calls, brief, taskLimits.maxPerTurn)
+        if (!proposed) {
+          yield { type: 'error', message: INVALID_TEAM_PLAN }
+          return yield { type: 'done', reason: 'error' }
+        }
+        calls = proposed
+        synthesis = dynamicTeamSynthesis(calls.length - 1)
+        runMark({ step: 1 })
+      } else calls = teamCalls(opts.team, text)
+      store.append(id, {
+        role: 'assistant',
+        content: calls.map(({ toolCallId, toolName, input }) => ({ type: 'tool-call' as const, toolCallId, toolName, input })),
+      })
+      runMark({ phase: 'tools', pending: calls.map((c) => c.toolCallId) })
+      try {
+        if ((yield* stepTools(calls, signal)) === 'loop') return yield { type: 'done', reason: 'loop' }
+      } finally { subagents.setDevelopment() }
+      if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+      yield* applySteers()
+    }
+    for (let step = planningSteps + 1; step <= maxSteps; step++) {
       if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
       if (step > 1) yield* applySteers()
       if (step > 1) yield* learn.refresh(() => { system = buildPrompt() })
@@ -297,6 +502,10 @@ export function createSession(o: SessionOptions): Session {
         if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
       }
       yield { type: 'step.start', step }
+      // The consumer may have held this boundary. Abort before starting a relay or
+      // model call, and apply any steering received while the turn was paused.
+      if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+      if (steers.length) yield* applySteers()
       let descriptions: Map<string, ImageDescription> | undefined
       if (relayId) {
         const now = store.get(id)!
@@ -306,9 +515,26 @@ export function createSession(o: SessionOptions): Session {
           if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
         }
       }
-      const modelOut = yield* modelStep(signal, descriptions, step)
+      const opening = opts.planFirst && step === 1
+      const modelOut = yield* modelStep(signal, descriptions, step, opts.team ? { summary: synthesis } : opening ? 'plan' : opts.planFirst ? 'execute' : undefined)
       if (!modelOut) return
       const { textOut, reasoningOut, reasoningBlocks, textMeta, calls } = modelOut
+      if (opening && !validOpening(calls)) {
+        yield { type: 'error', message: 'The model did not return a valid task list. No actions were run.' }
+        return yield { type: 'done', reason: 'error' }
+      }
+      if (opts.team && (calls.length || !textOut.trim())) {
+        yield { type: 'error', message: calls.length ? 'Team synthesis cannot execute tools.' : 'The main model returned an empty team summary.' }
+        return yield { type: 'done', reason: 'error' }
+      }
+      // Host-owned final check goes through the same hooks, tool ledger and
+      // permissions as an explicit call. A repair uses the remaining steps
+      // of this turn, rather than creating another task or resetting limits.
+      const visual = !calls.length ? o.authorVisual : undefined
+      if (visual) {
+        visual.begin(step + 2 <= maxSteps)
+        calls.push({ toolCallId: 'call_' + randomUUID().replaceAll('-', '').slice(0, 24), toolName: VISUAL_CHECK, input: {} })
+      }
       store.append(id, {
         role: 'assistant',
         content: [
@@ -326,13 +552,26 @@ export function createSession(o: SessionOptions): Session {
         return
       }
 
+      const beforePlan = ctx.todos
       if ((yield* stepTools(calls, signal)) === 'loop') return yield { type: 'done', reason: 'loop' }
+      if (visual) {
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        if (step < maxSteps && visual.repair()) continue
+        if ((yield* endTurn(textOut, step, signal, hookOpts, stopState)) === 'continue') continue
+        return
+      }
+      if (opening && ctx.todos === beforePlan) {
+        if (signal?.aborted) return yield { type: 'done', reason: 'aborted' }
+        yield { type: 'error', message: 'The task list could not be saved. Execution stopped.' }
+        return yield { type: 'done', reason: 'error' }
+      }
     }
     if (Number.isFinite(maxSteps)) store.updateMeta(id, { stepPause: { steps: maxSteps, at: new Date().toISOString() } })
     yield { type: 'done', reason: 'max_steps', ...(Number.isFinite(maxSteps) ? { steps: maxSteps } : {}) }
   }
 
   const { runTool, writePlan, runPlanned } = createToolRunner({
+    isInterruptedReplay,
     o, id, store, registry, permissions, ctx, learn, planOn, goalState, hooks, hookEvents, audit, verdictActor, sessionRules, pending, questions, recorder, checkpointIndex, redactOutput, agentRoles,
     subagents: () => subagents,
     onPlanSaved: () => { planSaved = true },
@@ -385,6 +624,13 @@ export function createSession(o: SessionOptions): Session {
     messages: () => store.get(id)!.messages,
     interrupted: () => interruptedRun(store.get(id)!.meta, store.get(id)!.messages, { live: running }),
     send,
+    teamError,
+    workHistory: () => workHistory(store, id, allowWorkHistory()),
+    canReadWorkLibrary: file => allowWorkHistory() && (file === undefined ||
+      (o.toolAllow?.('Read') !== false && !!registry.get('Read') && !o.toolGuard?.('Read', { file_path: file }) &&
+        !hooks.has('PreToolUse') && !hooks.has('PostToolUse') &&
+        permissions.evaluate({ tool: 'Read', kind: 'read', paths: [file] }).decision === 'allow')),
+    planFirstError,
     respond(requestId, decision, message, opts) {
       const r = pending.get(requestId)
       if (r) return r({ decision, message, ...(opts?.scope ? { scope: opts.scope } : {}), ...(opts?.edit ? { edit: opts.edit } : {}) })
@@ -419,10 +665,11 @@ export function createSession(o: SessionOptions): Session {
       }
     },
     jobs,
-    helpers, childAgents: { state: (c) => subagents.childState(c), message: (c, t) => subagents.messageChild(c, t), stop: (c) => subagents.stopChild(c) },
+    helpers, childAgents: { control: subagents.controlChild, state: (c) => subagents.childState(c), message: (c, t) => subagents.messageChild(c, t), stop: (c) => subagents.stopChild(c) },
     hooks,
     agents: applyRoleModels(agentRoles, o.roleModels),
     vision,
+    resolveVisualReviewer: async () => resolveVisualReviewer(o),
     get memory() {
       return learn.memory
     },
@@ -445,7 +692,7 @@ export function createSession(o: SessionOptions): Session {
       const r = applyRewind({ store, checkpoints, sessionId: id, index, ...opts })
       // the model must re-read restored files before editing them
       for (const p of r.restored) ctx.readFiles.delete(p)
-      if (opts.conversation) tokens.resetReported()
+      if (opts.conversation) { tokens.resetReported(); restoreTodos() }
       return r
     },
     get busy() {
@@ -463,12 +710,12 @@ export function createSession(o: SessionOptions): Session {
       replyLanguage = next
       system = buildPrompt()
     },
-    steer(text, sid, images) {
+    steer(text, sid, images, remember = true) {
       const t = text.trim()
       if (!t && !images?.length) throw new Error('steer text is empty')
       if (!inTurn) throw new Error('no turn is running; send the message instead')
       if (sid && steers.some((x) => x.id === sid)) throw new Error(`duplicate steer id ${sid}`)
-      const item: SteerItem = { id: sid ?? randomUUID(), text: t, at: new Date().toISOString(), ...(images?.length ? { images: images.map((i) => ({ ...i })) } : {}) }
+      const item: SteerItem = { id: sid ?? randomUUID(), text: t, ...(remember ? {} : { remember: false as const }), at: new Date().toISOString(), ...(images?.length ? { images: images.map((i) => ({ ...i })) } : {}) }
       steers.push(item)
       return item.id
     },

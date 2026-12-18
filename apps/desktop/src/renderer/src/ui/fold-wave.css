@@ -1,0 +1,106 @@
+/* A completed round becomes an addressable row of smaller folds. */
+.sw-team { --flow-ink: color-mix(in srgb, var(--fold-violet) 58%, var(--text-2)); }
+.sw-stage { margin-block: auto; width: 100%; flex: none; }
+.sw-archive, .sw-current { display: flex; justify-content: center; }
+.sw-stage :is(.sw-archive, .sw-current) .fr-member { flex: 1 1 0; padding-block: 4px; }
+.sw-stage .sw-archive .fr-member { gap: 0; font-size: 12px; color: var(--text-2); }
+.sw-archive svg { width: min(82%, 49px, 14cqh); height: auto; }
+.sw-archive button[data-linked=false] { opacity: .64; }
+.sw-team .fr-member:disabled { cursor: default; opacity: 1; background: none; }
+.sw-team .sw-archive .sw-index { display: none; }
+.sw-team .sw-archive .sw-label { line-height: 1.65; }
+@container retry-teams (max-width: 330px) {
+  .sw-team .sw-archive:is([data-count="4"], [data-count="5"]) .sw-label {
+    font-size: 11px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+}
+@container retry-teams (max-width: 224px) or (max-height: 230px) {
+  .sw-team .sw-archive:is([data-count="4"], [data-count="5"]) .sw-label { display: none; }
+  .sw-team .sw-archive .sw-index { display: block; }
+}
+.sw-team .sw-archive:is([data-count="6"], [data-count="7"], [data-count="8"]) .sw-label { display: none; }
+.sw-team .sw-archive:is([data-count="6"], [data-count="7"], [data-count="8"]) .sw-index { display: block; }
+.sw-stage .sw-roster, .sw-stage .sw-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  line-height: 1.55;
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  margin-block: 0 7px;
+}
+.sw-stage .sw-roster svg { color: var(--fold-violet); flex: none; }
+.sw-stage .sw-roster[data-running="0"] + .sw-pages { margin-top: 4px; }
+.sw-stage .sw-pages button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.sw-stage .sw-pages button:disabled { opacity: .35; cursor: default; background: transparent; }
+.sw-stage .sw-archive [data-superseded=true] bdi { text-decoration: line-through; }
+.sw-stage:has(.sw-roster) .fr-member[data-state=queued] .fr-art { opacity: .65; }
+@container retry-teams (max-height: 330px) {
+  .sw-stage .sw-pages, .sw-stage .sw-roster { margin-bottom: 0; }
+  .sw-stage .sw-pages button { height: 22px; }
+  .sw-stage:has(.sw-roster) .sw-archive svg { display: none; }
+}
+@container retry-teams (max-height: 200px) {
+  .sw-stage .sw-roster { display: none; }
+}
+.sw-stage .sw-lead { margin-inline: auto; }
+.sw-team .fr-member[data-state=awaiting] {
+  background: color-mix(in srgb, var(--fold-paper) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fold-orange) 54%, transparent);
+}
+.sw-team .sw-current .fr-art { width: min(92%, 146px, 32cqh); }
+.sw-stage .sw-note {
+  margin: clamp(5px, 3cqh, 14px) auto 0;
+  padding-inline: 10px;
+  text-align: center;
+  width: min(92%, 330px);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sw-team .fc-flow path[data-lit=true] { animation: fc-travel 1.7s linear infinite; opacity: .92; }
+  .sw-current .fr-member, .sw-lead { animation: sw-arrive .42s ease-out both; }
+  .sw-current .fr-member:nth-child(2) { animation-delay: 55ms; }
+  .sw-current .fr-member:nth-child(3) { animation-delay: 110ms; }
+}
+@keyframes sw-arrive { from { opacity: .54; transform: translateY(-7px) scale(.95); } }
+@container retry-teams (max-height: 365px) {
+  .sw-stage .sw-note { display: none; }
+  .sw-stage .fc-flow { height: 6cqh; margin-block: 0; }
+  .sw-stage .fr-member .fr-art { width: min(88%, 26cqh); margin-bottom: 0; }
+}
+@container retry-teams (max-height: 265px) {
+  .sw-stage .sw-archive svg, .sw-stage .fc-flow { display: none; }
+  .sw-stage .sw-lead .fr-art { width: min(82%, 20cqh); }
+  .sw-stage .fr-member { padding-block: 2px; }
+  .sw-team .fr-open { margin-bottom: 0; }
+}
+
+.sw-stage .fr-member[aria-current=true] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--fold-lilac) 11%, var(--fold-paper) 68%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fold-violet) 60%, transparent);
+}
+.sw-stage .fr-member[aria-current=true] bdi { color: var(--fold-violet); }
+.sw-team .fr-member:is([data-verdict=revise], [data-verdict=object]) small { color: var(--warn); }

@@ -1,0 +1,223 @@
+/* Preserve the left desk only when there's room for all three surfaces. */
+.app.fold-mode.panel-canvas { --panel-w: clamp(392px, 34vw, 650px); }
+.app.fold-mode.panel-canvas.has-leaf { --sidebar-w: clamp(285px, 23vw, 390px); }
+.app.fold-mode.panel-canvas .side-panel {
+  --fc-rule: color-mix(in srgb, var(--fold-hill) 18%, transparent);
+  --fc-tint: color-mix(in srgb, var(--fold-lilac) 11%, transparent);
+  background: color-mix(in srgb, var(--fold-sky) 26%, var(--fold-paper));
+  border-color: var(--fc-rule);
+}
+.fold-mode.panel-canvas .sp-head {
+  padding-left: 20px;
+  border-bottom: none;
+  font-size: 14px;
+}
+.fold-mode.panel-canvas .sp-head::before {
+  content: '';
+  width: 13px;
+  height: 15px;
+  border-radius: 2px 2px 7px 2px;
+  background: linear-gradient(135deg,var(--fold-lilac) 67%,var(--fold-violet) 68%);
+  transform: rotate(-10deg);
+  margin-right: 9px;
+}
+.fold-canvas-toggle { position: relative; }
+.fold-canvas-toggle[data-busy=true]::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  right: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: var(--fold-violet);
+}
+.fold-mode .fold-canvas-toggle[aria-pressed=true] { background: var(--fold-sky); color: var(--fold-violet); }
+.fold-canvas {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  color: var(--text-1);
+  font: 13px/1.55 var(--font-ui);
+  container: workcanvas / inline-size;
+}
+.fc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 19px;
+  border-bottom: 1px solid var(--fc-rule);
+  flex: none;
+}
+.fc-tabs button, .fc-link, .fc-transport button {
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 0;
+}
+.fc-tabs button { position: relative; min-height: 40px; font-size: 13px; }
+.fc-tabs button small { font-size: 11px; font-variant-numeric: tabular-nums; }
+.fc-tabs button[aria-pressed=true], .fc-tabs button:hover { color: var(--fold-violet); font-weight: 550; }
+.fc-tab[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+.fc-follow { margin-left: auto; width: 28px; }
+.fc-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  margin: 10px 15px;
+  color: var(--text-2);
+}
+.fc-select select {
+  font: 12px var(--font-ui);
+  padding: 9px 30px 9px 9px;
+  color: var(--text-1);
+  background: var(--fold-paper);
+  border: 1px solid var(--fc-rule);
+  border-radius: 9px;
+  appearance: none;
+  width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.fc-select > svg { position: absolute; right: 10px; top: calc(50% - 7px); pointer-events: none; }
+.fold-canvas .fd-doc > header .fc-select { flex: 1; min-width: 0; margin: 0; }
+.fold-canvas .fd-doc > header .fc-file-select {
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 550;
+}
+.fold-canvas .fd-doc > header .fc-file-select:hover { background: var(--fc-tint); }
+.fold-canvas .fc-select option { background: var(--fold-paper); }
+.fc-shots, .fc-log {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 12px 16px 28px;
+}
+.fc-select + .fc-log { padding-top: 0; }
+.fc-shots .timgs { display: grid; grid-template-columns: minmax(0, 1fr); }
+.fc-shots .timg, .fc-shots .timg img { width: 100%; height: auto; max-height: 50vh; max-width: none; object-fit: contain; }
+.fc-step { position: relative; }
+.fc-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  bottom: -15px;
+  left: 16px;
+  width: 1px;
+  background: var(--fc-rule);
+}
+.fc-step-button {
+  text-align: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 9px 1px;
+}
+.fc-stamp {
+  display: grid;
+  flex: none;
+  place-items: center;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px 7px 12px 7px;
+  background: var(--fold-paper);
+  color: var(--fold-violet);
+  box-shadow: 0 0 0 1px var(--fc-rule), 0 3px 4px var(--fc-rule);
+}
+.fc-step-button:hover .fc-stamp, .fc-step[data-open=true] .fc-stamp { background: var(--fold-sky); }
+.fc-name { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.fc-name b { font-weight: 550; font-size: 13px; }
+.fc-name b, .fc-name bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-name bdi { color: var(--text-2); font-size: 12px; }
+.fc-chevron { color: var(--text-2); flex: none; }
+.fc-step[data-open=true] .fc-chevron { transform: rotate(180deg); }
+.fc-status, .fc-links details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.fc-step[data-status=done] .fc-status svg { color: var(--success, var(--fold-green)); }
+.fc-step[data-status=running] .fc-status { color: var(--fold-violet); }
+.fc-step:is([data-status=awaiting], [data-status=unknown]) .fc-status { color: var(--warn); }
+.fc-step:is([data-status=error], [data-status=denied]) .fc-status { color: var(--danger); }
+.fc-details { position: relative; margin: 0 0 12px 41px; overflow-wrap: anywhere; }
+.fc-terminal, .fc-output {
+  background: var(--fold-paper);
+  border-radius: 11px;
+  border: 1px solid var(--fc-rule);
+  overflow: hidden;
+}
+.fc-terminal { background: var(--fold-terminal-bg); color: var(--fold-terminal-ink); }
+.fc-terminal code { display: block; padding: 12px 13px 0; color: var(--fold-terminal-command); }
+.fc-details pre, .fc-details code {
+  white-space: pre-wrap;
+  font: 12px/1.65 var(--font-mono);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.fc-details pre {
+  max-height: min(42vh, 380px);
+  overflow: auto;
+  margin: 0;
+  padding: 11px 13px;
+  scrollbar-width: thin;
+}
+.fc-details small { display: block; padding: 11px 13px 0; font-size: 11px; }
+.fc-links { display: flex; align-items: baseline; gap: 10px; padding: 5px 1px; flex-wrap: wrap; }
+.fc-links details { margin-left: auto; font-size: 11px; color: var(--text-2); }
+.fc-links details[open] { width: 100%; }
+.fc-links summary { cursor: pointer; }
+.fc-links details code { display: block; margin-top: 6px; }
+.fc-link { color: var(--fold-violet); padding: 4px 0; }
+.fc-link:hover { text-decoration: underline; }
+.fc-foot { padding: 12px 15px; font-size: 11px; color: var(--text-2); border-top: 1px solid var(--fc-rule); }
+.fc-foot label { display: flex; align-items: center; gap: 6px; width: fit-content; cursor: pointer; }
+.fc-foot input { accent-color: var(--fold-violet); margin: 0; }
+.fc-empty { color: var(--text-2); padding: 8px 4px; }
+.fc-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  padding: 0 5px 7px;
+}
+.fc-transport button { border-radius: 8px; padding: 5px 8px; }
+.fc-transport button:hover, .fc-transport button[data-state=paused] { color: var(--fold-violet); background: var(--fold-sky); }
+.fc-transport small { color: var(--danger); }
+@container workcanvas (max-width: 380px) {
+  .fc-tabs { gap: 10px; padding: 0 10px; }
+  .fc-tabs .fc-tab { font-size: 12px; gap: 3px; }
+  .fc-tab svg { display: none; }
+  .fc-log { padding-inline: 11px; }
+  .fc-details { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fc-step[data-status=running] .fc-status svg { animation: fc-spin 1.3s linear infinite; }
+  @keyframes fc-spin { to { transform: rotate(360deg); } }
+}

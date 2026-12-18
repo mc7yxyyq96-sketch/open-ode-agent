@@ -251,3 +251,65 @@
     --dur-slow: 0ms;
   }
 }
+
+/* Pigments for the folded paper artwork, independent of the OS theme. */
+:root {
+  --fold-ivory: #fffdf6;
+  --fold-parchment: #f7ede3;
+  --fold-edge: #dbc7bd;
+  --fold-ink: #292532;
+  --fold-lilac: #9d8bc8;
+  --fold-lilac-light: #e4deff;
+  --fold-blue: #749acf;
+  --fold-blue-light: #d6ecff;
+  --fold-green: #7ba79b;
+  --fold-green-light: #d3f2e4;
+  --fold-orange: #d39167;
+  --fold-rust: #b1483c;
+  --fold-orange-light: #ffe9cb;
+  --fold-paper: #fdfbf7;
+  --print-ink: #333;
+  --print-accent: #403864;
+  --fold-sky: #efeafa;
+  --fold-dusk: #f8ddc8;
+  --fold-hill: #8a84ba;
+  --fold-violet: #665293;
+}
+:root[data-theme='dark'] {
+  --fold-paper: #1a1920;
+  --fold-sky: #282535;
+  --fold-dusk: #4d3840;
+  --fold-hill: #988fc0;
+  --fold-violet: #c7b6fa;
+}
+
+:root {
+  --fold-note-rule: #cec5e4;
+  --fold-terminal-bg: #252430;
+  --fold-terminal-ink: #f3effb;
+  --fold-terminal-command: #d5c2fd;
+}
+.app.fold-mode {
+  --wing-top: #d9cff9;
+  --wing: #8264c7;
+  --wing-shadow: #57418d;
+  --wing-back: #ab94e4;
+  --letter: #fffefa;
+  --letter-rim: #e8e1db;
+  --letter-flap: #e6def8;
+  --letter-shadow: rgb(60 38 77 / 10%);
+}
+:root[data-theme='dark'] .app.fold-mode {
+  --wing: #b79bf3;
+  --wing-shadow: #77609d;
+  --letter: #292731;
+  --letter-rim: #403c49;
+  --letter-flap: #4e435f;
+  --letter-shadow: rgb(0 0 0 / 24%);
+}
+.fold-mode .thread .msg.user .ink-mark {
+  --wing-top: #f0c19e;
+  --wing: #cb855c;
+  --wing-back: #e7aa82;
+  --wing-shadow: #965332;
+}

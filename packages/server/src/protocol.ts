@@ -1,5 +1,6 @@
 // HTTP / event wire types. split by area; this file only re-exports them.
 export * from './protocol-chat'
+export type { LiveRequest, LiveResponse, LiveView, LiveAction, LiveTarget, LiveViewport } from '@ode/core'
 export * from './protocol-plugins'
 export * from './protocol-skills'
 export * from './protocol-sessions'

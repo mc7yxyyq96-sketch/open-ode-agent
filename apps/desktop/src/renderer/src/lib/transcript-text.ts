@@ -1,4 +1,5 @@
-import { t } from '../i18n'
+import { REPLAY_WARNING } from '@ode/core/always-offer'
+import { getLocale, t } from '../i18n'
 import { SANDBOX_MODE_INFO, sandboxText } from './sandbox'
 import { sensitiveKind, sensitiveReason } from './sensitive'
 
@@ -69,6 +70,28 @@ function dangerWhy(why: string): string {
 }
 
 export function permReason(reason: string): string {
+  if (reason.startsWith(REPLAY_WARNING)) {
+    const detail = reason.slice(REPLAY_WARNING.length).trim()
+    return detail ? `${t(REPLAY_WARNING)} ${ordinaryReason(detail)}` : t(REPLAY_WARNING)
+  }
+  return ordinaryReason(reason)
+}
+
+function ordinaryReason(reason: string): string {
+  if (getLocale() === 'zh-CN') {
+    if (reason === 'Confirm one run of the front-end and back-end project code for this check.')
+      return '请确认本次检查可运行项目的前端和后端脚本。'
+    if (reason === 'Confirm local HTML inspection in an isolated browser.') return '仅在隔离的浏览器中检查这份本地网页。'
+    if (reason === 'Confirm this page in the isolated browser.') return '请核对要在隔离浏览器中查看的网页地址。'
+    if (reason === 'Confirm the next linked page in the isolated browser.') return '请核对要继续打开的同站链接。'
+    if (reason === 'Confirm PNG export with Inkscape.') return '请核对图表内容和保存位置。'
+    if (reason === 'Confirm PowerPoint export with LibreOffice.') return '请确认允许本机 LibreOffice 验证并导出 PowerPoint 演示文稿。'
+    if (reason === 'Confirm PDF export with LibreOffice.') return '请确认允许本机的 LibreOffice 在当前项目中创建 PDF。'
+    if (reason === 'Confirm PDF conversion with LibreOffice.') return '请确认允许本机的 LibreOffice 读取本轮生成的文档并创建 PDF。'
+    if (reason === 'Confirm the report and destination files for this export.') return '请确认报告内容和要导出的文件。'
+    if (reason === 'Confirm this search query before sending it to a public search engine.') return '发送到公共搜索引擎前，请核对搜索词。'
+    if (reason === 'Confirm access to this public URL for this task.') return '请确认本次任务可以访问此公开网址。'
+  }
   if ((FIXED_REASONS as readonly string[]).includes(reason)) return t(reason)
   let m = /^rule (.+) requires approval$/.exec(reason)
   if (m) return t('rule {rule} requires approval', { rule: m[1]! })

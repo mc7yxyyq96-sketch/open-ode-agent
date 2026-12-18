@@ -1,7 +1,9 @@
 /**
  * Outbound address allowlist for enterprise intranet mode.
  *
- * Enforced inside this process at two layers:
+ * Enforced inside this process at three layers:
+ *  - the built-in HTTP and HTTPS agents check the requested origin before a
+ *    proxy or a pooled socket can replace the destination seen by connect();
  *  - `fetch` (globalThis.fetch and every fetch the core hands to a provider): the target URL is checked before the
  *    request starts, redirects are followed by hand so each hop is checked too;
  *  - raw sockets: `net.Socket.prototype.connect` (used by http/https, TLS, undici, WebSocket clients) refuses hosts
@@ -11,6 +13,8 @@
  * off and the outbound-command approval gate; the desktop also blocks Chromium requests with `session.webRequest`.
  */
 import dns from 'node:dns'
+import http from 'node:http'
+import https from 'node:https'
 import net from 'node:net'
 import type { EgressPolicy } from './config'
 
@@ -360,9 +364,48 @@ const reportBlocked = (e: EgressBlockedError) => blockedListeners.forEach((f) =>
 
 export const currentEgressMatcher = () => current
 
+// Node's environment proxy can replace the origin with a loopback socket.
+// Inspect the request before dispatch on both built-in agents. addRequest
+// and the error argument of onSocket are internal to Node, so keep their
+// narrow types and lifecycle local to this adapter.
+type Dispatch = (req: http.ClientRequest, opts: http.RequestOptions, ...rest: unknown[]) => void
+type AgentDispatch = { addRequest: Dispatch; options?: { proxyEnv?: Record<string, string | undefined> } }
+const originalDispatch = new Map<AgentDispatch, Dispatch>()
+
+function installOriginGuard() {
+  for (const [proto, defaultPort] of [[http.Agent.prototype, 80], [https.Agent.prototype, 443]] as const) {
+    const agent = proto as unknown as AgentDispatch
+    if (originalDispatch.has(agent) || typeof agent.addRequest !== 'function') continue
+    const original = agent.addRequest
+    originalDispatch.set(agent, original)
+    agent.addRequest = function (req, opts, ...rest) {
+      const m = current
+      if (m && m.policy.mode !== 'open' && opts && !opts.socketPath) {
+        const host = String(opts.hostname || opts.host || req.host || 'localhost')
+        const port = Number(opts.port || defaultPort)
+        const absolute = /^https?:\/\//i.test(req.path)
+        const decision = absolute ? m.checkUrl(req.path) : { ...m.check(host, port), host, port }
+        const env = this.options?.proxyEnv
+        const viaProxy = absolute || (defaultPort === 443 && (env?.https_proxy || env?.HTTPS_PROXY))
+        // A remote proxy resolves names itself. A local address lookup cannot
+        // certify its destination, so proxied DNS needs an explicit host rule.
+        if (!decision.allowed && (decision.reason !== 'resolve' || viaProxy)) {
+          const err = new EgressBlockedError(normalizeHost(decision.host ?? host), decision.port ?? port)
+          reportBlocked(err)
+          const pending = req as unknown as { onSocket(socket: null, error: Error): void }
+          pending.onSocket(null, err)
+          return
+        }
+      }
+      return original.call(this, req, opts, ...rest)
+    }
+  }
+}
+
 /** Install (or update) the process-wide guard. Returns an uninstall function (tests). */
 export function installEgressGuard(policy: EgressPolicy, modelHosts: string[] = []): () => void {
   current = new EgressPolicyMatcher(policy, modelHosts)
+  installOriginGuard()
   if (!originalConnect) {
     originalConnect = net.Socket.prototype.connect
     const orig = originalConnect
@@ -412,6 +455,8 @@ export function installEgressGuard(policy: EgressPolicy, modelHosts: string[] = 
 }
 
 export function uninstallEgressGuard(): void {
+  for (const [proto, original] of originalDispatch) proto.addRequest = original
+  originalDispatch.clear()
   if (originalConnect) net.Socket.prototype.connect = originalConnect
   if (originalFetch) globalThis.fetch = originalFetch
   originalConnect = undefined

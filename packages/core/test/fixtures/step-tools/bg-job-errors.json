@@ -89,6 +89,13 @@
    }
   },
   {
+   "type": "tool.progress",
+   "toolCallId": "id4",
+   "name": "Bash",
+   "elapsedMs": "<t>",
+   "text": "waited\n"
+  },
+  {
    "type": "tool.result",
    "toolCallId": "id4",
    "name": "Bash",

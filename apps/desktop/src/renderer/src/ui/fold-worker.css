@@ -1,0 +1,107 @@
+/* A single viewBox keeps moving parts registered when the roster shrinks. */
+svg.fold-worker {
+  --fw-rim: color-mix(in srgb, var(--fw-dye) 54%, var(--fold-ink));
+  --fw-tilt: -6deg;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.fold-worker[data-tone="green"] { --fw-tilt: 5deg; }
+.fold-worker[data-tone="orange"] { --fw-tilt: -3deg; }
+.fold-worker[data-tone="lilac"] { --fw-tilt: 3deg; }
+.fold-worker .fw-sheet {
+  transform-origin: 75px 58px;
+  rotate: var(--fw-tilt);
+  filter: drop-shadow(0 4px 4px rgb(53 42 74 / 18%));
+}
+.fold-worker .fw-prop { filter: drop-shadow(0 3px 2.5px rgb(53 42 74 / 18%)); }
+.fold-worker .fw-eyes { transform-origin: 75px 52px; }
+.fold-worker:is([data-pose="reading"],[data-pose="writing"],[data-pose="checking"]) .fw-look { translate: 0 4px; }
+.fold-worker[data-pose="thinking"] .fw-look { translate: 4px -4px; }
+.fold-worker[data-pose="searching"] .fw-look { translate: 3px 4px; }
+.fold-worker[data-pose="paused"] .fw-sheet { translate: 0 6px; rotate: -8deg; }
+.fold-worker[data-pose="failed"] .fw-sheet { rotate: -11deg; }
+.fold-worker .fw-page { opacity: 0; transform-origin: 75px 86px; }
+.fold-worker .fw-stamp { transform: translate(17px, -23px) rotate(9deg); transform-origin: 99px 99px; }
+.fold-worker .fw-pen { transform-origin: 88px 104px; }
+.fold-worker .fw-envelope { transform-origin: 76px 99px; rotate: -5deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fold-worker .fw-prop { animation: fw-arrival .25s ease-out both; }
+  .fold-worker:not([data-pose="paused"],[data-pose="failed"],[data-pose="done"]) .fw-sheet {
+    animation: fw-breathe 3.4s ease-in-out var(--fw-delay) infinite;
+  }
+  .fold-worker .fw-eyes { animation: fw-blink 5.3s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker:is([data-pose="paused"],[data-pose="done"]) .fw-eyes { animation: none; }
+  .fold-worker[data-pose="reading"] .fw-look { animation: fw-read 3s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-page { animation: fw-leaf 3s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-lens { animation: fw-search 3.3s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker[data-pose="searching"] .fw-look { animation: fw-track 3.3s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-stamp { animation: fw-stamp 2.9s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-seal { animation: fw-proof 2.9s linear var(--fw-delay) infinite; }
+  .fold-worker .fw-ink { stroke-dasharray: 1; animation: fw-mark 2.7s linear var(--fw-delay) infinite; }
+  .fold-worker .fw-pen { animation: fw-write 2.7s linear var(--fw-delay) infinite; }
+  .fold-worker .fw-idea circle { animation: fw-idea 1.8s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-idea circle:nth-of-type(2) { animation-delay: calc(var(--fw-delay) + .14s); }
+  .fold-worker .fw-idea circle:nth-of-type(3) { animation-delay: calc(var(--fw-delay) + .28s); }
+  .fold-worker .fw-glass { animation: fw-time 5.5s ease-in-out var(--fw-delay) infinite; }
+  .fold-worker .fw-envelope { animation: fw-deliver .58s ease-out both; }
+}
+@keyframes fw-arrival { from { opacity: 0; translate: 0 4px; } }
+@keyframes fw-breathe { 50% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes fw-blink { 0%, 63%, 67%, 100% { transform: scaleY(1); } 65% { transform: scaleY(.08); } }
+@keyframes fw-read {
+  0%, 100% { transform: translate(-5px, -2px); }
+  24% { transform: translate(5px, -2px); }
+  31% { transform: translate(-5px, 2px); }
+  58% { transform: translate(5px, 2px); }
+}
+@keyframes fw-leaf {
+  0%, 58% { opacity: 0; transform: scaleX(1); }
+  63% { opacity: 1; }
+  75% { transform: skewY(-23deg) scaleX(.5); }
+  86% { transform: skewY(20deg) scaleX(-.62); }
+  91% { opacity: 1; }
+  96%, 100% { opacity: 0; transform: scaleX(-1); }
+}
+@keyframes fw-search {
+  0%, 100% { transform: translate(5px, -2px); }
+  37% { transform: translate(-14px, 4px); }
+  62% { transform: translate(-19px, -5px); }
+}
+@keyframes fw-track {
+  0%, 100% { transform: translateX(2px); }
+  37% { transform: translate(-4px, 3px); }
+  62% { transform: translate(-6px, -4px); }
+}
+@keyframes fw-stamp {
+  0%, 16%, 78%, 100% { transform: translate(17px, -23px) rotate(9deg); }
+  33% { transform: translateY(-14px); }
+  40%, 46% { transform: translateY(5px); }
+  56% { transform: translate(4px, -11px); }
+}
+@keyframes fw-proof { 0%, 39%, 100% { opacity: 0; } 40%, 91% { opacity: 1; } }
+@keyframes fw-mark {
+  0% { stroke-dashoffset: 1; }
+  72%, 100% { stroke-dashoffset: 0; }
+  0%, 82% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes fw-write {
+  0%, 100% { transform: translate(-42px, 2px) rotate(22deg); }
+  12% { transform: translate(-35px, -1px) rotate(18deg); }
+  25% { transform: translate(-28px, 2px) rotate(14deg); }
+  37% { transform: translate(-20px, -2px) rotate(7deg); }
+  51% { transform: translate(-12px, 1px) rotate(5deg); }
+  63% { transform: translate(-6px, -1px) rotate(2deg); }
+  72% { transform: translate(0, 0); }
+  86% { transform: translate(-20px, -7px) rotate(8deg); }
+}
+@keyframes fw-idea { 22% { translate: 0 -4px; } 55%, 100% { translate: 0 0; } }
+@keyframes fw-time { 0%, 82% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+@keyframes fw-deliver {
+  from { opacity: 0; transform: translateY(-13px) rotate(7deg); }
+  64% { opacity: 1; transform: translateY(2px) rotate(-2deg); }
+}

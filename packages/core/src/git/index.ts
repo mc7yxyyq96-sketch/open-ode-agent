@@ -58,6 +58,8 @@ export type GitErrorCode =
   | 'dirty'
   | 'dirty-target'
   | 'unmerged'
+  | 'verification-required'
+  | 'verification-stale'
   | 'nothing-to-merge'
   | 'busy'
 

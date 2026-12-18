@@ -91,6 +91,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone(title?: stri
         aria-label={t('Session title')}
         onChange={(e) => setV(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return
           if (e.key === 'Enter') (e.preventDefault(), finish(cleanTitle(v, initial)))
           else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), finish())
         }}
@@ -132,6 +133,7 @@ export function Sidebar({
   onCollapse,
   onPin,
   onClosePeek,
+  underDialog,
   pastChats,
   learning,
 }: {
@@ -152,6 +154,7 @@ export function Sidebar({
   /** keep the full sidebar open even in narrow windows */
   onPin?(): void
   onClosePeek?(): void
+  underDialog?: boolean
   /** finished runs you haven't looked at yet */
   marks?: Map<string, 'done' | 'failed'>
   sessions: SessionSummary[]
@@ -201,22 +204,28 @@ export function Sidebar({
   const nav = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (searchFocus) searchRef.current?.focus()
+    if (searchFocus && !renaming) searchRef.current?.focus()
   }, [searchFocus])
   // a peek closes on Esc and on a click outside it (menus and confirms handle their own Esc first)
-  const busyUi = !!menu || !!confirm || !!renaming
+  const busyUi = !!underDialog || !!menu || !!confirm || !!renaming
   useOutside(nav, !!peek && !busyUi, () => onClosePeek?.())
   useEffect(() => {
-    if (!peek) return
+    if (!peek && !confirm) return
     const h = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || busyUi) return
+      if (e.key === 'Escape' && confirm && !underDialog && !e.defaultPrevented) {
+        e.preventDefault()
+        e.stopPropagation()
+        setConfirm(undefined)
+        return
+      }
+      if (e.key !== 'Escape' || e.defaultPrevented || busyUi || document.querySelector('[aria-modal=true]')) return
       if (e.target instanceof HTMLInputElement && e.target.type === 'search' && e.target.value) return // Esc clears the search first
       e.preventDefault()
       onClosePeek?.()
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
-  }, [peek, busyUi, onClosePeek])
+  }, [peek, busyUi, confirm, underDialog, onClosePeek])
 
   const railNav = rail && (
       <RailNav

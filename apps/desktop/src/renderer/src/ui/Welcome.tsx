@@ -30,6 +30,7 @@ import { modKey } from './hooks'
 import { projectName } from './Sidebar'
 import { t, tn } from '../i18n'
 import { OdeMark } from './OdeMark'
+import { useFold } from '../lib/fold-mode'
 
 const short = (p: string, home?: string) => (home && p.startsWith(home) ? '~' + p.slice(home.length) : p)
 
@@ -38,6 +39,7 @@ export const OPEN_CONNECTIONS = 'agent:open-connections'
 export const openConnections = () => window.dispatchEvent(new Event(OPEN_CONNECTIONS))
 
 export function ConnectCard({ config, compact }: { config?: ConfigResponse; compact?: boolean }) {
+  const fold = useFold()
   if (!config || config.providers.some((p) => p.id !== 'mock' && p.available)) return null
   // never env var names here: a key is added on Connections
   if (compact)
@@ -48,7 +50,7 @@ export function ConnectCard({ config, compact }: { config?: ConfigResponse; comp
           <b>{t('No model provider connected.')}</b> <span className="faint">{t('Add a key to start.')}</span>
         </span>
         <button className="btn xs primary connect-open" onClick={openConnections}>
-          {t('Connect')}
+          {t('Connect')} {fold && <ArrowRight size={13} aria-hidden />}
         </button>
       </div>
     )

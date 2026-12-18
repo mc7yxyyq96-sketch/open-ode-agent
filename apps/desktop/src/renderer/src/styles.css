@@ -5689,9 +5689,47 @@ button.ud-tr:disabled {
 }
 
 /* ---------- sub-agent (Task) cards ---------- */
-.card.agent-card .card-title {
-  flex: 1 1 auto;
+.card.agent-card > .card-head {
+  container: agent-header / inline-size;
+  height: auto;
+  min-height: 38px;
+}
+.card.agent-card > .card-head > .card-title {
+  flex: 1 1 0;
   min-width: 0;
+  height: auto;
+  padding-block: 6px;
+}
+.card.agent-card > .card-head > .grow {
+  display: none;
+}
+/* Fold previews leave the transcript narrow. Keep the task and its final
+ * usage on separate lines before they can overlap in the shared header. */
+@container agent-header (max-width: 550px) {
+  .agent-meta :is(.agent-model, .agent-peek) {
+    display: none;
+  }
+  .card.agent-card > .card-head > .card-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .card-title > .agent-title {
+    max-width: 100%;
+  }
+  .card-title > .agent-meta {
+    grid-column: 2;
+    margin-left: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .agent-meta:empty {
+    display: none;
+  }
+}
+@container agent-header (max-width: 355px) {
+  .agent-open span { display: none; }
 }
 .agent-title {
   display: flex;
@@ -5720,6 +5758,7 @@ button.ud-tr:disabled {
   flex: 1 1 auto;
   justify-content: flex-end;
   margin-left: 8px;
+  overflow: hidden;
 }
 .agent-peek {
   min-width: 0;
@@ -5732,9 +5771,16 @@ button.ud-tr:disabled {
   text-align: right;
 }
 .agent-meta .st {
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .agent-model {
+  max-width: 15ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11px;
   padding: 1px 6px;
   border-radius: var(--r-sm, 4px);

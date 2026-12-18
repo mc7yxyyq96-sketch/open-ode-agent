@@ -1,0 +1,360 @@
+.fold-team-warning {
+  border-inline-start: 2px solid var(--warn);
+  color: var(--text-2);
+  padding: 4px 12px;
+  margin: 12px 0;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+}
+.fold-team {
+  container: team / size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  color: var(--text-1);
+  isolation: isolate;
+}
+
+.fold-team-stage {
+  container: stage / size;
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  margin: 0 1.5%;
+}
+.fold-team-stage[data-count="1"] .fold-team-member,
+.fold-team-stage[data-count="3"] .fold-team-member[data-tone="orange"] {
+  grid-column: 1 / -1;
+  width: min(68%, 280px);
+  justify-self: center;
+}
+.fold-team-threads {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: color-mix(in srgb, var(--accent) 48%, transparent);
+  stroke-linecap: round;
+  stroke-dasharray: 1.6 6;
+  stroke-width: 1.5px;
+}
+.fold-team-threads [data-kind="parent"] {
+  stroke: color-mix(in srgb, var(--text-2) 38%, transparent);
+}
+.fold-team-threads [data-flow="forward"],
+.fold-team-threads [data-flow="reverse"] {
+  animation: fold-team-flow 1.7s linear infinite;
+}
+.fold-team-threads [data-flow="reverse"] {
+  animation-direction: reverse;
+}
+@keyframes fold-team-flow {
+  to { stroke-dashoffset: -30.4; }
+}
+
+.fold-team-member {
+  --tone: var(--accent);
+  --status: var(--text-2);
+  --angle: -7deg;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  transition: background var(--dur-med) var(--ease-out);
+}
+.fold-team-member[data-tone="blue"] {
+  --tone: var(--fold-blue);
+}
+.fold-team-member[data-tone="green"] {
+  --tone: var(--fold-green);
+  --angle: 8deg;
+}
+.fold-team-member[data-tone="orange"] {
+  --tone: var(--fold-orange);
+  --angle: -4deg;
+}
+.fold-team-member[data-state="running"] { --status: var(--fold-violet); }
+.fold-team-member[data-state="awaiting"] { --status: var(--warn); }
+.fold-team-member[data-state="failed"] { --status: var(--danger); }
+.fold-team-member[data-state="done"] { --status: var(--success); }
+.fold-team-member:is(:hover, :focus-visible, [aria-current="true"]) {
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+.fold-team-member[aria-current="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 25%, transparent);
+}
+.fold-team-member:focus-visible,
+.fold-team-all:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.fold-team-stage .fold-team-member {
+  --size: clamp(58px, min(30cqw, 25cqh), 142px);
+  flex-direction: column;
+  gap: clamp(3px, 1cqh, 7px);
+  width: 100%;
+  padding: 0 6%;
+}
+.fold-team-stage:not([data-count="3"]) .fold-team-member {
+  --size: clamp(64px, min(33cqw, 39cqh), 158px);
+  max-height: min(100%, 340px);
+  align-self: center;
+  height: 100%;
+}
+.fold-team-stage[data-count="1"] .fold-team-member {
+  --size: clamp(86px, min(44cqw, 46cqh), 184px);
+}
+.fold-team-scene {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: start center;
+  width: var(--size);
+  height: calc(var(--size) * 1.14);
+  margin-bottom: 4px;
+  pointer-events: none;
+  isolation: isolate;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.fold-team-member:is(:hover, :focus-visible) .fold-team-scene {
+  transform: translateY(-4px);
+}
+.fold-team-light {
+  position: absolute;
+  inset: -19% -22% -12%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 65%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 65%);
+}
+.fold-team-paper {
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--angle));
+  width: var(--size);
+  height: var(--size);
+}
+.fold-team-paper .fold-sprite {
+  width: 100%;
+  height: 100%;
+}
+.fold-team-desk {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10%;
+  bottom: 2%;
+  width: 66%;
+  height: 30%;
+  transform: perspective(185px) rotateX(31deg) rotateZ(calc(var(--angle) * -0.75));
+  border: 1px solid var(--paper);
+  border-radius: 10% / 18%;
+  background: linear-gradient(155deg, var(--paper), color-mix(in srgb, var(--tone) 13%, var(--paper)));
+  color: color-mix(in srgb, var(--tone) 74%, var(--logo-tile-a));
+  box-shadow:
+    0 2px 1px color-mix(in srgb, var(--tone) 26%, var(--paper)),
+    0 9px 12px -4px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+.fold-team-desk svg {
+  width: 33%;
+  height: 76%;
+  stroke-width: 1.8;
+}
+.fold-team-desk > span {
+  width: 31%;
+  height: 38%;
+  border-radius: 1px;
+  background: linear-gradient(currentColor 0 16%, transparent 16% 42%, currentColor 42% 58%, transparent 58% 84%, currentColor 84%);
+  opacity: 0.47;
+}
+.fold-team-desk[data-desk="terminal"] {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--logo-tile-a) 80%, var(--tone)), var(--logo-tile-b));
+  color: color-mix(in srgb, var(--tone) 44%, var(--paper));
+  border-color: color-mix(in srgb, var(--logo-tile-a) 60%, var(--paper));
+}
+.fold-team-desk[data-desk="terminal"] > span { display: none; }
+.fold-team-desk[data-desk="terminal"] svg { width: 55%; height: 85%; }
+.fold-team-desk[data-desk="browser"] {
+  height: 35%;
+  padding-top: 6%;
+  background: linear-gradient(color-mix(in srgb, var(--tone) 32%, var(--paper)) 22%, var(--paper) 23%);
+}
+.fold-team-desk[data-desk="page"] {
+  width: 55%;
+  height: 32%;
+  transform: rotate(-9deg) skewX(8deg);
+  border-radius: 7%;
+}
+.fold-team-caption {
+  max-width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  line-height: 1.45;
+}
+.fold-team-caption strong, .fold-team-model, .fold-team-job, .fold-team-activity {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fold-team-caption strong {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.fold-team-job {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+.fold-team-model {
+  color: var(--text-2);
+  font-size: 11px;
+  max-width: 100%;
+}
+@container stage (height < 475px) or (width < 275px) {
+  .fold-team-model { display: none; }
+}
+.fold-team-status {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.fold-team-status > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--status);
+  flex: 0 0 auto;
+  font-weight: 500;
+}
+.fold-team-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  animation: fold-team-pulse 2.2s ease-out infinite;
+}
+@keyframes fold-team-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  36% { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent); }
+}
+.fold-team-activity svg {
+  vertical-align: -2px;
+  margin-inline-end: 3px;
+}
+.fold-team-activity::before {
+  content: "·";
+  margin: 0 0.4em;
+}
+.fold-team-open {
+  opacity: 0;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--text-2);
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+.fold-team-member:is(:hover, :focus-visible) .fold-team-open {
+  opacity: 1;
+}
+
+/* The bottom lip of the leaf holds the roster, including compact rows for larger teams. */
+.fold-team-pocket {
+  flex: none;
+  margin: clamp(8px, 2cqh, 20px) 4% 2%;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 63%, transparent);
+  border-radius: 42% 36% 14px 14px / 12px 10px 14px 14px;
+  background: linear-gradient(167deg, color-mix(in srgb, var(--surface-1) 64%, transparent), color-mix(in srgb, var(--surface-1) 18%, transparent));
+  box-shadow: 0 -8px 20px -14px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.fold-team-all {
+  width: 100%;
+  padding: 15px 10px 11px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: start;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.fold-team-all span {
+  text-wrap: balance;
+  word-break: keep-all;
+  flex: 1;
+  min-width: 0;
+}
+.fold-team-all bdi { display: inline-block; white-space: pre; }
+.fold-team-all:is(:hover, :focus-visible) { color: var(--accent); }
+.fold-team-stack {
+  max-height: 22cqh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fold-team-stack .fold-team-member {
+  width: 100%;
+  gap: 8px;
+  padding: 6px 10px;
+  text-align: start;
+  border-radius: 10px;
+}
+.fold-team-stack .fold-team-caption { flex: 1; gap: 0; }
+.fold-team-stack .fold-team-caption strong { font-size: var(--fs-13); }
+.fold-team-stack .fold-team-job { font-size: var(--fs-12); }
+.fold-team-stack :is(.fold-team-open, .fold-team-activity) { display: none; }
+
+@container stage (height < 350px) {
+  .fold-team-stage[data-count="3"] .fold-team-member {
+    --size: clamp(45px, 21cqh, 72px);
+    gap: 1px;
+  }
+  .fold-team-scene { margin: 0; }
+}
+@container stage (width < 390px) {
+  .fold-team-member[data-state="awaiting"] .fold-team-activity { display: none; }
+}
+@container stage (height < 280px) {
+  .fold-team-stage[data-count="3"] .fold-team-job { display: none; }
+}
+@container stage (height < 218px) or (width < 245px) {
+  .fold-team-stage .fold-team-member,
+  .fold-team-stage[data-count="3"] .fold-team-member[data-tone="orange"] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    width: 100%;
+    padding: 4px 8px;
+    gap: 10px;
+  }
+  .fold-team-scene { --size: clamp(34px, 20cqh, 66px); }
+  .fold-team-caption { flex: 1; text-align: start; }
+  .fold-team-member .fold-team-activity, .fold-team-threads, .fold-team-open { display: none; }
+}
+@container stage (height < 130px) {
+  .fold-team-scene { --size: 26px; }
+  .fold-team-desk { display: none; }
+}
+@container team (height < 310px) {
+  .fold-team-stack { max-height: 42px; }
+  .fold-team-all { padding: 8px; }
+  .fold-team-pocket { margin-block: 2px; }
+  .fold-team-job { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-team-status i, .fold-team-threads path[data-flow] { animation: none; }
+  .fold-team-scene, .fold-team-member, .fold-team-open { transition: none; }
+}

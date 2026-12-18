@@ -45,8 +45,8 @@ async function collect(s: Session, text: string, onEvent?: (e: AgentEvent) => vo
 }
 
 describe('roles', () => {
-  it('ships 8 built-in roles and loads user/project roles from .ode/agents', () => {
-    expect(BUILTIN_ROLES.map((r) => r.name)).toEqual(['explore', 'review', 'research', 'test', 'build', 'map', 'trace', 'reverse'])
+  it('ships 11 built-in roles and loads user/project roles from .ode/agents', () => {
+    expect(BUILTIN_ROLES.map((r) => r.name)).toEqual(['explore', 'review', 'research', 'test', 'build', 'map', 'trace', 'reverse', 'analyst', 'challenger', 'verifier'])
     fs.mkdirSync(path.join(home, '.ode', 'agents'), { recursive: true })
     fs.mkdirSync(path.join(dir, '.ode', 'agents'), { recursive: true })
     fs.writeFileSync(path.join(home, '.ode', 'agents', 'docs.md'), '---\ndescription: User docs writer\ntools: Read, Write\n---\nWrite docs.\n')
@@ -57,7 +57,7 @@ describe('roles', () => {
     const docs = roles.find((r) => r.name === 'docs')!
     expect(docs).toMatchObject({ description: 'Project docs writer', tools: ['Read'], model: 'mock/other', maxSteps: 5, source: 'project' })
     expect(roles.find((r) => r.name === 'explore')).toMatchObject({ description: 'Our explorer', source: 'project', tools: ['Read', 'Grep', 'Glob', 'RepoMap', 'CodeOutline', 'CodeSymbol', 'CodeImpact', 'CodeCalls', 'Diagnostics', 'FindReferences', 'GoToDefinition', 'TypeInfo', 'Symbols'] })
-    expect(roles).toHaveLength(9)
+    expect(roles).toHaveLength(BUILTIN_ROLES.length + 1)
     expect(errors).toHaveLength(1)
     expect(errors[0]).toMatch(/invalid name/)
     fs.writeFileSync(path.join(dir, 'nodesc.md'), 'just a body\n')
@@ -72,6 +72,62 @@ describe('roles', () => {
     expect(names).not.toContain('Task')
     expect(names).not.toContain('AskUserQuestion')
     expect(toolsForRole(BUILTIN_ROLES.find((r) => r.name === 'research')!, all).map((t) => t.name)).toEqual(['Read', 'Glob', 'Grep', 'RepoMap', 'CodeOutline', 'CodeSymbol', 'CodeImpact', 'CodeCalls', 'Diagnostics', 'FindReferences', 'GoToDefinition', 'TypeInfo', 'Symbols', 'mcp__docs__search'])
+  })
+})
+
+describe('read-only team roles', () => {
+  it.each(['analyst', 'challenger', 'verifier'])('%s cannot delegate or use tools outside the allowed reads', async (name) => {
+    const { s, model, store } = session({
+      turns: [[{ toolCalls: [task(name, 'First pass')] }, { text: 'ok' }]],
+      subagents: [{ match: 'First pass', steps: [{ toolCalls: [task('build', 'nested')] }, { text: 'Checked.' }] }],
+    }, { maxAgentDepth: 3, memory: true })
+    await collect(s, 'go')
+    const childCalls = model.calls.filter((c) => String(c.prompt[0]?.content).startsWith('You are a sub-agent'))
+    expect(childCalls).toHaveLength(2)
+    for (const c of childCalls) expect(c.tools?.map((t) => t.name).sort()).toEqual(['Glob', 'Grep', 'Read'])
+    expect(store.list().filter((m) => m.parentId)).toHaveLength(1)
+    expect(BUILTIN_ROLES.find((r) => r.name === name)?.maxSteps).toBe(12)
+  })
+
+  it('respects the parent tool subset and keeps the project override separate', () => {
+    const reader = BUILTIN_ROLES.find((r) => r.name === 'analyst')!
+    const subset = builtinTools().filter((t) => t.name === 'Read' || t.name === 'Write')
+    expect(toolsForRole(reader, subset).map((t) => t.name)).toEqual(['Read'])
+    const override = { ...reader, source: 'project' as const, tools: ['Write'] }
+    expect(toolsForRole(override, subset).map((t) => t.name)).toEqual(['Write'])
+  })
+
+  it('fails an empty final report and skips verification even after an earlier progress message', async () => {
+    const first = task('analyst', 'Inspect')
+    const second = task('verifier', 'Recheck')
+    const { s, store } = session({
+      turns: [[{ toolCalls: [
+        { ...first, input: { ...first.input, id: 'evidence' } },
+        { ...second, input: { ...second.input, id: 'verify', depends_on: ['evidence'] } },
+      ] }, { text: 'ok' }]],
+      subagents: [{ match: 'Inspect', steps: [{ text: 'Reading', toolCalls: [{ name: 'Read', input: { file_path: 'app.ts' } }] }, { text: '' }] }],
+    })
+    const events = await collect(s, 'go')
+    expect(events.find((e) => e.type === 'subagent.done')).toMatchObject({ status: 'failed', summary: 'The sub-agent finished without a report.' })
+    expect(events.some((e) => e.type === 'tool.result' && e.isError && e.output.includes('Skipped: "evidence" failed'))).toBe(true)
+    expect(store.list().filter((m) => m.parentId)).toEqual([expect.objectContaining({ agentRole: 'analyst', agentRun: expect.objectContaining({ status: 'failed' }) })])
+  })
+
+  it('marks an empty follow-up from a reader as failed', async () => {
+    const { s, store } = session({
+      turns: [[{ toolCalls: [task('challenger', 'Counterexample')] }, { text: 'ok' }]],
+      subagents: [{ match: 'Counterexample', steps: [{ text: 'Not enough evidence' }, { text: '   ' }] }],
+    })
+    await collect(s, 'go')
+    const child = store.list().find((m) => m.parentId === s.id)!
+    const end = new Promise<string>((resolve) => {
+      const off = s.helpers.onChange((c) => {
+        if (c.kind === 'end') { off(); resolve(c.helper.status) }
+      })
+    })
+    s.childAgents.message(child.id, 'Check once more')
+    expect(await end).toBe('failed')
+    expect(store.get(child.id)?.meta.agentRun?.status).toBe('failed')
   })
 })
 

@@ -1,4 +1,5 @@
 import { defaultProviderOf } from './model-default'
+import { workRestart } from './work-restart'
 import { wireAutoContinue } from './auto-continue-wiring'
 import { settingsForView, settingsProblem } from './settings-problem'
 import { loadQueue, saveQueue } from './queue-store'
@@ -90,6 +91,9 @@ import { sessionRoutes } from './session-routes'
 import { approvalsRoutes } from './approvals-routes'
 import { gitRoutes } from './git-routes'
 import { splitRoutes, splitRerunner, type SplitRerunOptions } from './split-routes'
+import { splitCheckRoutes } from './split-checks'
+import { splitRetryRoutes } from './split-retries'
+import { retryScopes } from './split-retry-child'
 import { memoryRoutes } from './memory-routes'
 import { pluginRoutes } from './plugin-routes'
 import { skillRoutes, type SkillRouteOptions } from './skill-routes'
@@ -99,9 +103,13 @@ import { permissionRoutes } from './permission-routes'
 import { filesRoutes } from './files-routes'
 import { settingsRoutes } from './settings-routes'
 import { workspaceRoutes } from './workspace-routes'
-import { sessionBodyRoutes } from './session-body-routes'
+import { allowProjectWork, sessionBodyRoutes } from './session-body-routes'
 import { startRoutes } from './start-routes'
 import { turnBudgetRoutes, turnGate } from './turn-budget-gate'
+import { beginTurnControl, turnControlRoutes } from './turn-control'
+import { workBackgroundRoutes } from './work-background'
+import { livePreviewRoutes } from './live-preview-routes'
+import { pinVisualDestination } from './visual-destination'
 import { createLocalReach } from './local-reach'
 import { enterpriseRoutes } from './enterprise-routes'
 import { refineProxyRoutes } from './refine-proxy-routes'
@@ -117,6 +125,7 @@ import type {
   ConfigResponse,
   CreateSessionBody,
   QueueItem,
+  SendBody,
   AttachedImage,
   ServerEvent,
   SessionDetail,
@@ -274,6 +283,7 @@ export function createApp(o: AppOptions) {
     // the helper list outlives the app (as a record; helpers do not run again)
     l.helperSaves = persistHelpers(l.helpers, { home, sessionId: () => l.id, ...(o.helperSaveDelayMs !== undefined ? { delayMs: o.helperSaveDelayMs } : {}) })
     l.observer = (e) => {
+      restart.observe(l, e)
       switch (e.type) {
         case 'turn.start':
           l.waiting.clear()
@@ -413,7 +423,7 @@ export function createApp(o: AppOptions) {
         connection: { id: c.id, preset: c.preset, protocol: c.protocol, ...(preset?.tint ? { tint: preset.tint } : {}), enabled: c.enabled, keySource: r.keySource },
       })
     }
-    return { version: VERSION, home, providers, modes: PERMISSION_MODES, defaultProvider: defaultProviderOf(providers, !!env.ODE_MOCK_SCRIPT, typeof o.defaultProvider === 'function' ? o.defaultProvider() : o.defaultProvider), ...(opened?.setAside ? { sessionsSetAside: opened.setAside } : {}) }
+    return { version: VERSION, teamTurns: true, dynamicTeamTurns: true, developTeamTurns: true, workTeamTurns: true, workHistory: true, workLibrary: true, workPreview: true, livePreview: true, visualChecks: true, visualRuntime: true, workLessons: true, workBaselines: true, workRetry: true, workResearch: true, workLong: true, workModes: true, planFirstTurns: true, home, providers, modes: PERMISSION_MODES, defaultProvider: defaultProviderOf(providers, !!env.ODE_MOCK_SCRIPT, typeof o.defaultProvider === 'function' ? o.defaultProvider() : o.defaultProvider), ...(opened?.setAside ? { sessionsSetAside: opened.setAside } : {}) }
   }
 
   /** the name people know a provider by (saved connection name, else none: clients name built-ins) */
@@ -481,12 +491,14 @@ export function createApp(o: AppOptions) {
   const sessionMcp = new WeakMap<LiveSession, { m: McpManager; seen: number }>()
   /** Build (or rebuild) the core session; throws on a missing API key. */
   async function ensureSession(l: LiveSession): Promise<Session> {
-    if (l.session && !((l.stepLimitStale || sessionMcp.get(l)?.m.closed || (!l.controller && ((await sessionMcp.get(l)?.m.retryFailed()) ?? -1) > (sessionMcp.get(l)?.seen ?? 0))) && !l.controller)) return l.session
+    if (l.session && !((l.stepLimitStale || l.roleModelsStale || sessionMcp.get(l)?.m.closed || (!l.controller && ((await sessionMcp.get(l)?.m.retryFailed()) ?? -1) > (sessionMcp.get(l)?.seen ?? 0))) && !l.controller)) return l.session
     return dedupeEnsureSession(l, async () => {
     l.stepLimitStale = false
+    l.roleModelsStale = false
     l.session = undefined
-    const settings = loadSettings(l.cwd, home)
-    const manager = mcpFor(l.cwd)
+    const retry = retryScopes.get(l)
+    const settings = loadSettings(retry?.cwd ?? l.cwd, home)
+    const manager = mcpFor(retry?.cwd ?? l.cwd)
     await manager.start()
     sessionMcp.set(l, { m: manager, seen: manager.version })
     const modelOpts: ModelOptions = {
@@ -500,8 +512,10 @@ export function createApp(o: AppOptions) {
       mockChunkDelayMs: o.modelOptions?.mockChunkDelayMs ?? (env.ODE_MOCK_DELAY_MS ? Number(env.ODE_MOCK_DELAY_MS) : undefined),
     }
     const m = makeModel(modelOpts)
+    restart.bind(l, modelOpts, settings)
     l.session = createSession({
       model: m.model,
+      onTeamControl: (event) => l.emit(event),
       modelId: m.id,
       cwd: l.cwd,
       ...(l.worktree ? { worktree: l.worktree } : {}),
@@ -518,7 +532,7 @@ export function createApp(o: AppOptions) {
           exclude: (() => {
             // servers of plugins this chat did not pick
             const ex = new Set<string>()
-            if (l.plugins) for (const k of Object.keys(pluginMcpServers(pluginsFor(l.cwd).plugins.filter((p) => !l.plugins!.includes(p.name))))) ex.add(k)
+            if (l.plugins) for (const k of Object.keys(pluginMcpServers(pluginsFor(retry?.cwd ?? l.cwd).plugins.filter((p) => !l.plugins!.includes(p.name))))) ex.add(k)
             return ex.size ? ex : undefined
           })(),
         }),
@@ -528,6 +542,10 @@ export function createApp(o: AppOptions) {
       stream: settings.stream,
       loopGuard: settings.loopGuard,
       vision: settings.vision,
+      pinVisualDestination: id => {
+        const valid = pinVisualDestination(id, home)
+        return () => valid() && !spendNow().blocked
+      },
       ...(settings.localModels ? { localModels: settings.localModels } : {}),
       jobs: l.jobs,
       helpers: l.helpers,
@@ -540,7 +558,7 @@ export function createApp(o: AppOptions) {
       disableAllHooks: settings.disableAllHooks,
       hookLog: hookLogFile,
       permissionAudit: { file: auditFile },
-      plugins: pluginsFor(l.cwd, l.plugins).plugins,
+      plugins: pluginsFor(retry?.cwd ?? l.cwd, l.plugins).plugins,
       resolveModel: modelResolver(modelOpts, makeModel),
       roleModels: settings.agentModels,
       // Remember tool + saved memories in the prompt (per-session switch, else the setting; on by default)
@@ -554,6 +572,8 @@ export function createApp(o: AppOptions) {
       memoryAutoLearn: settings.memory?.autoLearn ?? true,
       // PastChats searches and reads earlier chats (memory.pastChats, default on)
       pastChats: settings.memory?.pastChats ?? true,
+      canReadWorkHistory: () => allowProjectWork(l, store, home),
+      canReadWorkLessons: () => allowProjectWork(l, store, home, undefined, true),
       ...(autoDiagnosticsOn(settings, env) ? { autoDiagnostics: true, autoDiagnosticsLevel: autoDiagnosticsLevel(settings, env) } : {}),
       lsp: lspPool,
       ...((rl) => (rl ? { replyLanguage: rl } : {}))(resolveReplyLanguage(settings.replyLanguage, uiLocale)),
@@ -562,8 +582,9 @@ export function createApp(o: AppOptions) {
         const r = applyRuleChange(l, undefined, { list: 'allow', source: scope, rule })
         if ('error' in r) throw new Error(r.error)
       },
+      ...retry?.options,
     })
-    followRules(l, settings.permissions)
+    followRules(l, settings.permissions, retry?.cwd)
     return l.session
     })
   }
@@ -576,12 +597,12 @@ export function createApp(o: AppOptions) {
    * app) applies from the next permission check, keeping the chat's own "Allow always" rules; a broken file keeps
    * the rules in force. Open views hear about it through a `permissions.rules` event.
    */
-  function followRules(l: LiveSession, base: PermissionRules | undefined) {
+  function followRules(l: LiveSession, base: PermissionRules | undefined, cwd = l.cwd) {
     const engine = l.session!.permissions
     const follower = new RulesFollower({
       engine,
-      files: () => ruleFilePaths(l.cwd),
-      load: () => loadSettings(l.cwd, home).permissions,
+      files: () => ruleFilePaths(cwd),
+      load: () => loadSettings(cwd, home).permissions,
       base: base ?? {},
       onChange: (r) => l.emit(rulesEvent(l, r), {}, false),
     })
@@ -643,7 +664,7 @@ export function createApp(o: AppOptions) {
     if (st?.blocked) return l.emit({ type: 'spend.limit', action: 'refused', status: st })
     const next = l.queue.shift()!
     emitQueue(l)
-    void runTurn(l, next.text, undefined, next.images ?? [], next.remember !== false)
+    void runTurn(l, next.text, undefined, next.images ?? [], next.remember !== false, undefined, undefined, true)
   }
 
   const hookLogFile = path.join(home, '.ode', 'logs', 'hooks.jsonl')
@@ -681,7 +702,16 @@ export function createApp(o: AppOptions) {
     })
   }
 
-  async function runTurn(l: LiveSession, text: string, start?: (signal: AbortSignal) => AsyncGenerator<AgentEvent>, images: AttachedImage[] = [], remember = true, context?: string[]): Promise<string | undefined> {
+  const restart = workRestart({
+    home, store, live, getLive, ensureSession, modelEnv, modelOptions: o.modelOptions,
+    resolveConnection, policy: () => enterprise?.policy,
+    permitted: l => available(l.provider) && !spendGate(l)?.blocked && allowProjectWork(l, store, home) &&
+      !pluginsFor(l.cwd).plugins.length && !o.createModel && !o.modelOptions?.fetch,
+    resume: (l, workRetry, text) => runTurn(l, text, signal => l.session!.send(text,
+      { team: 'work', workRetry, workAuto: true, signal }), [], true, undefined, 'work', true),
+  })
+
+  async function runTurn(l: LiveSession, text: string, start?: (signal: AbortSignal) => AsyncGenerator<AgentEvent>, images: AttachedImage[] = [], remember = true, context?: string[], team?: SendBody['team'], interactive = false, planFirst?: true, developHead?: string, workResume?: string, workRetry?: string, workResearch?: true, workLong?: true, workMode?: SendBody['workMode'], visual?: SendBody['visual']): Promise<string | undefined> {
     const s = l.session!
     // a settings file edited since the session started (replyLanguage) applies from this turn
     try {
@@ -701,14 +731,21 @@ export function createApp(o: AppOptions) {
     if (meta && !meta.title && title) store.updateMeta(l.id, { title })
     // the user's "Don't remember this message" switch (or saying so) tags the message; goal / plan runs aren't tagged
     const notRemembered = start ? undefined : !remember ? 'switch' : NO_REMEMBER.test(text) ? 'words' : undefined
-    l.emit({ type: 'turn.start', text, index: store.get(l.id)?.messages.length, ...(images.length ? { images } : {}), ...(notRemembered ? { notRemembered } : {}) })
+    const release = workLong && !notRemembered && !workResume && !workResearch ? restart.begin(l, l.controller.signal) : undefined
+    const control = interactive && !meta?.parentId ? beginTurnControl(l, l.controller.signal) : undefined
+    l.emit({ type: 'turn.start', text, index: store.get(l.id)?.messages.length, ...(control ? { controlId: control.id } : {}), ...(images.length ? { images } : {}), ...(notRemembered ? { notRemembered } : {}) })
     // a rule file edited by hand since the last look is reported before the turn's first tool call
     l.rulesFollower?.check()
     const gate = turnGate(l, { spendGate, turnCny: loadSettings(home, home).spendLimit?.turnCny, env }) // daily limit + per-turn budget
     gate.note()
     try {
-      for await (const e of (start ? start(l.controller.signal) : s.send(text, { signal: l.controller.signal, ...(images.length ? { images } : {}), ...(remember ? {} : { remember: false, dontRemember: true }), ...(context?.length ? { context } : {}) })) as AsyncGenerator<AgentEvent>) {
+      for await (const e of (start ? start(l.controller.signal) : s.send(text, { signal: l.controller.signal, ...(team ? { team } : {}), ...(developHead ? { developHead } : {}), ...(workResume ? { workResume } : {}), ...(workRetry ? { workRetry } : {}), ...(workResearch ? { workResearch } : {}), ...(workLong ? { workLong } : {}), ...(workMode ? { workMode } : {}), ...(visual ? { visual } : {}), ...(planFirst ? { planFirst } : {}), ...(images.length ? { images } : {}), ...(remember ? {} : { remember: false, dontRemember: true }), ...(context?.length ? { context } : {}) })) as AsyncGenerator<AgentEvent>) {
         await gate.hold(e) // may wait here for continue / stop
+        if (control && e.type === 'step.start' && !('agent' in e && e.agent)) {
+          await control.hold()
+          if (l.controller.signal.aborted) continue
+        }
+        if (e.type === 'done') control?.close()
         if (gate.endedByLimit(e)) {
           reason = 'blocked'
           continue
@@ -748,6 +785,8 @@ export function createApp(o: AppOptions) {
       l.emit({ type: 'done', reason: 'error' })
       reason = 'error'
     } finally {
+      release?.()
+      control?.close()
       l.busy = false
       l.activity = undefined
       l.controller = undefined
@@ -836,7 +875,7 @@ export function createApp(o: AppOptions) {
     syncModelUrls()
     for (const l of live.values()) if (!l.busy) l.session = undefined
   }
-  connectionRoutes(app, { home, env, keys: connectionKeys, fetch: o.modelOptions?.fetch, onChange: notifyKeysChanged })
+  connectionRoutes(app, { home, env, keys: connectionKeys, fetch: o.modelOptions?.fetch, onChange: notifyKeysChanged, usageFile, spendNow })
 
   settingsRoutes(app, {
     home,
@@ -864,7 +903,10 @@ export function createApp(o: AppOptions) {
   filesRoutes(app, { home })
 
   const { dirOf, gitFail } = gitRoutes(app, { live })
-  splitRoutes(app, { dirOf, gitFail, rerunner: splitRerunner({ inject: o.splitRerunTask, hasProvider: () => !!config().defaultProvider, openSession, runTurn }) })
+  const checks = splitCheckRoutes(app, { home, getUiLocale: () => uiLocale, store, getLive, ensureSession, openSession, runTurn, spendRefusal,
+    usageCost, logUsage, canSpendVision: () => !spendNow().blocked })
+  splitRoutes(app, { dirOf, gitFail, withProof: checks.withProof, rerunner: splitRerunner({ inject: o.splitRerunTask, hasProvider: () => !!config().defaultProvider, openSession, runTurn }) })
+  const splitRetries = splitRetryRoutes(app, { checkParent: checks.parent, home, store, getLive, ensureSession, openSession, runTurn, spendRefusal, inject: o.splitRerunTask })
 
 
 
@@ -927,7 +969,10 @@ export function createApp(o: AppOptions) {
 
   const detail = (l: LiveSession): SessionDetail => {
     const s = store.get(l.id)!
-    return { meta: s.meta, mode: l.mode, busy: l.busy, messages: s.messages, queue: pendingItems(l), jobs: l.jobList(), helpers: l.helpers.list(), vision: visionFor(l), ...relayFor(l), memory: l.session ? l.session.memory : (l.memory ?? settingsForView(home, home).memory?.enabled ?? true), ...(l.memory !== undefined ? { memoryOverride: l.memory } : {}), ...learningFor(l), ...(l.session?.learningPending ? { learningPending: true } : {}), ...interruptedFor(l, s), context: contextFor(l, s), usage: sessionUsageTotals(usageFile, l.id, l.spend) }
+    const { agentReadPaths: _privatePaths, ...meta } = s.meta
+    const checkTranscript = !!checks.parent(l.id)
+    const retryTranscript = checkTranscript || splitRetries.isTranscript(l.id)
+    return { meta, ...(retryTranscript ? { retryTranscript, ...(checkTranscript ? { checkTranscript } : {}) } : {}), mode: l.mode, busy: l.busy, messages: s.messages, queue: pendingItems(l), jobs: l.jobList(), helpers: l.helpers.list(), vision: visionFor(l), ...relayFor(l), memory: l.session ? l.session.memory : (l.memory ?? settingsForView(home, home).memory?.enabled ?? true), ...(l.memory !== undefined ? { memoryOverride: l.memory } : {}), ...learningFor(l), ...(l.session?.learningPending ? { learningPending: true } : {}), ...(!retryTranscript ? interruptedFor(l, s) : {}), context: contextFor(l, s), usage: sessionUsageTotals(usageFile, l.id, l.spend) }
   }
 
   /** a turn cut off by a crash or quit that nobody runs now (the desktop offers "Continue") */
@@ -971,8 +1016,13 @@ export function createApp(o: AppOptions) {
 
   ;({ applyRuleChange, ruleFiles } = permissionRoutes(app, { home, live, store, getLive, auditFile, env, sandboxSupport }))
   turnBudgetRoutes(app, { live })
+  turnControlRoutes(app, live)
+  workBackgroundRoutes(app, { store, live, home })
+  const previews = livePreviewRoutes(app, { store, live, home, getLive, ensureSession,
+    transcript: id => !!checks.parent(id) || splitRetries.isTranscript(id) })
 
   sessionBodyRoutes(app, {
+    retryChildren: id => [...splitRetries.children(id), ...checks.children(id)],
     home,
     env,
     store,
@@ -1067,10 +1117,14 @@ export function createApp(o: AppOptions) {
   const rulesTimer = rulesWatchMs > 0 ? setInterval(syncAllRules, rulesWatchMs) : undefined; rulesTimer?.unref?.()
 
   async function close() {
+    restart.close()
     clearInterval(rulesTimer); autoArchive.close(); enterpriseView.close() // the sweep timer
+    await previews.close()
+    await checks.close()
+    await splitRetries.close()
     await refineProxy.close()
     await selfImprove.close()
-    for (const l of live.values()) l.controller?.abort()
+    for (const l of live.values()) l.stop()
     await Promise.all([...live.values()].map((l) => l.dispose({ quit: true })))
     // let aborted turns flush their last messages before the store closes
     for (let i = 0; i < 40 && [...live.values()].some((l) => l.busy); i++) await new Promise((r) => setTimeout(r, 50))
@@ -1084,7 +1138,7 @@ export function createApp(o: AppOptions) {
     return () => void activityListeners.delete(fn)
   }
 
-  return { app, store, live, migration, close, onActivity, notifyKeysChanged }
+  return { app, store, live, migration, close, onActivity, notifyKeysChanged, recoverWork: restart.start }
 }
 
 export { permissionRuleSources } from './permission-helpers'

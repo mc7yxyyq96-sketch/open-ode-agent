@@ -1,0 +1,250 @@
+/* Paper at the desk's right edge, including the same tools when opened inline.
+   Leave syntax, add/remove, warning, permission and running-state colors intact. */
+:root[data-fold='on'] :is(.side-panel, .thread :is(.trow, .card[data-tool-id], .codeblock, .diff-frame, .split-card, .goal-card,
+  .qcard, .plan-card, .agent-card, .retry-card, .loop-card, .relay-card, .rewind-notice, .settings-notice, .int-bar), .queue-panel) {
+  --bg-sidebar: color-mix(in srgb, var(--fold-sky) 22%, var(--fold-paper));
+  --surface-1: var(--fold-paper);
+  --surface-2: color-mix(in srgb, var(--fold-sky) 65%, var(--fold-paper));
+  --surface-3: color-mix(in srgb, var(--fold-hill) 12%, var(--fold-sky));
+  --border: color-mix(in srgb, var(--fold-hill) 22%, var(--fold-paper));
+  --border-strong: color-mix(in srgb, var(--fold-hill) 44%, var(--fold-paper));
+  --accent: var(--fold-violet);
+  --accent-hover: color-mix(in srgb, var(--fold-violet) 80%, var(--text-1));
+  --accent-soft: color-mix(in srgb, var(--fold-lilac) 14%, transparent);
+  --accent-ring: color-mix(in srgb, var(--fold-violet) 58%, transparent);
+  --text-on-accent: var(--fold-paper);
+  --fp-shadow: 0 3px 12px color-mix(in srgb, var(--fold-ink) 5%, transparent);
+}
+
+:root[data-fold='on'] .side-panel {
+  --fp-tab: var(--fold-lilac);
+  container: foldpanel / inline-size;
+  background: var(--bg-sidebar);
+}
+:root[data-fold='on'] .side-panel:is([data-panel='plan'], [data-panel='git']) { --fp-tab: var(--fold-green); }
+:root[data-fold='on'] .side-panel:is([data-panel='file'], [data-panel='search'], [data-panel='mcp']) { --fp-tab: var(--fold-blue); }
+:root[data-fold='on'] .side-panel:is([data-panel='hooks'], [data-panel='audit']) { --fp-tab: var(--fold-orange); }
+:root[data-fold='on'] .side-panel .sp-head { padding-inline-start: 19px; }
+:root[data-fold='on'] .side-panel .sp-title { font-size: 14px; }
+:root[data-fold='on'] .side-panel .sp-head::before {
+  content: '';
+  flex: none;
+  width: 13px;
+  height: 15px;
+  margin-inline-end: 9px;
+  border-radius: 2px 2px 7px 2px;
+  background: linear-gradient(135deg, var(--fp-tab) 67%, var(--fold-violet) 68%);
+  transform: rotate(-10deg);
+}
+:root[data-fold='on'] .side-panel .sp-head .icon-btn { width: 28px; height: 28px; border-radius: 50%; }
+:root[data-fold='on'] .side-panel .sp-head .icon-btn:hover { color: var(--accent); background: var(--accent-soft); }
+:root[data-fold='on'] .side-panel .sp-body { scroll-padding-block: 12px; }
+:root[data-fold='on'] .side-panel :is(.panel-empty, .panel-sub) { overflow-wrap: anywhere; line-height: 1.6; }
+:root[data-fold='on'] .side-panel .panel-sub { flex-wrap: wrap; row-gap: 3px; }
+:root[data-fold='on'] .side-panel .panel-empty code { display: inline; white-space: normal; overflow-wrap: anywhere; }
+:root[data-fold='on'] .side-panel :is(.fp-quiet, .fp-error, .ag-empty) {
+  flex-flow: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(24px, 11vh, 94px) 12px 18px;
+  max-width: 360px;
+  margin-inline: auto;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+:root[data-fold='on'] .side-panel .fp-quiet > div { min-width: 0; max-width: 100%; }
+:root[data-fold='on'] .side-panel .fp-error [role='alert'] { color: var(--danger); }
+:root[data-fold='on'] .side-panel .ag-empty-icon { width: 44px; height: 44px; border-radius: 14px 14px 22px 14px; }
+:root[data-fold='on'] .side-panel .ag-empty-actions { justify-content: center; }
+:root[data-fold='on'] .side-panel :is(.search-q, .search-field, .perm-test-input, .git-message, .wt-name, .chat-review-model select) {
+  border-radius: 10px;
+  border-color: var(--border-strong);
+  background: var(--fold-paper);
+}
+:root[data-fold='on'] .side-panel :is(.search-q, .search-field, .perm-test-input, .git-message, .wt-name, .sc-compose):focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:root[data-fold='on'] .side-panel button:focus-visible,
+:root[data-fold='on'] .thread :is(.card[data-tool-id], .trow, .diff-nav) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The side thread keeps its own question and controls on one sheet. */
+:root[data-fold='on'] .side-panel .sc-empty { padding-inline: 14px; line-height: 1.75; text-wrap: pretty; }
+:root[data-fold='on'] .side-panel .sc-empty > svg { color: var(--accent); }
+:root[data-fold='on'] .side-panel .sc-bubble { background: var(--fold-sky); line-height: 1.6; }
+:root[data-fold='on'] .side-panel .sc-compose {
+  margin: 4px 12px 14px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 15px 15px 23px 15px;
+  box-shadow: var(--fp-shadow);
+}
+:root[data-fold='on'] .side-panel .sc-compose textarea {
+  padding: 3px 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 1.55;
+}
+:root[data-fold='on'] .side-panel .sc-actions { flex-wrap: wrap; }
+
+/* Separate stage, task and identity. Even a generated task ID must leave the
+   description readable and the workflow state intact in the narrowest dock. */
+:root[data-fold='on'] .side-panel .plan-list { gap: 5px; }
+:root[data-fold='on'] .side-panel .plan-list li { overflow-wrap: anywhere; }
+:root[data-fold='on'] .side-panel .ag-row:hover { box-shadow: var(--fp-shadow); }
+:root[data-fold='on'] .side-panel :is(.ag-model, .ag-brief, .plan-node-desc, .wf-chip, .wf-task-title) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:root[data-fold='on'] .side-panel .wf-board { background: transparent; padding: 3px 0 10px; border: none; }
+:root[data-fold='on'] .side-panel .wf-stage { border-radius: 14px; background: var(--surface-2); }
+:root[data-fold='on'] .side-panel .wf-task { border-radius: 10px; padding: 10px; }
+:root[data-fold='on'] .side-panel .wf-task-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+:root[data-fold='on'] .side-panel .wf-task-top > .grow { display: none; }
+:root[data-fold='on'] .side-panel .wf-pill { white-space: nowrap; }
+:root[data-fold='on'] .side-panel .wf-task-link {
+  min-width: 0;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+:root[data-fold='on'] .side-panel :is(.wf-task-title, .wf-task-link) .mono {
+  display: block;
+  font-weight: var(--fw-regular, 400);
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+:root[data-fold='on'] .side-panel .ag-detail-head { background: var(--bg-sidebar); }
+
+/* Configuration, permissions and history use the same reading width. */
+:root[data-fold='on'] .side-panel :is(.mcp-name, .skill-name, .hp-cmd, .mcp-tool code, .chat-review-text, .perm-cmd) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-fold='on'] .side-panel .mcp-server:has([aria-expanded='true']) {
+  background: var(--fold-paper);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-fold='on'] .side-panel .mcp-head { min-height: 38px; }
+:root[data-fold='on'] .side-panel .mcp-head .pill { flex: none; }
+:root[data-fold='on'] .side-panel .skill { padding-block: 11px; }
+:root[data-fold='on'] .side-panel .skill.used { background: var(--accent-soft); }
+:root[data-fold='on'] .side-panel .skills-manage { text-align: end; color: var(--accent); }
+:root[data-fold='on'] .side-panel .hp-example { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 10px; line-height: 1.65; }
+:root[data-fold='on'] .side-panel :is(.hp-event, .audit-day-head) { color: var(--text-2); }
+:root[data-fold='on'] .side-panel :is(.perm-views, .audit-scope) {
+  background: var(--surface-2);
+  padding: 3px;
+  border-radius: 11px;
+}
+:root[data-fold='on'] .side-panel :is(.perm-view, .audit-scope-btn).on {
+  color: var(--accent);
+  background: var(--fold-paper);
+  box-shadow: var(--fp-shadow);
+  border-radius: 8px;
+}
+:root[data-fold='on'] .side-panel :is(.chat-review, .perm-test) { padding: 12px; border-radius: 14px; line-height: 1.55; }
+:root[data-fold='on'] .side-panel .chat-review-model select { min-height: 31px; }
+:root[data-fold='on'] .side-panel .audit-empty { padding-inline: 14px; line-height: 1.7; }
+
+/* File navigation and source control. Keep editor and diff line metrics fixed. */
+:root[data-fold='on'] .side-panel :is(.peek-head, .fe-bar, .search-form) { background: var(--bg-sidebar); }
+:root[data-fold='on'] .side-panel :is(.peek-body, .fe-area, .search-results) { background: var(--fold-paper); }
+:root[data-fold='on'] .side-panel .peek-base { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:root[data-fold='on'] .side-panel .peek-find { flex-wrap: wrap; }
+:root[data-fold='on'] .side-panel .search-q { height: 34px; }
+:root[data-fold='on'] .side-panel .search-file-head { background: var(--bg-sidebar); }
+:root[data-fold='on'] .side-panel .search-line:hover { background: var(--accent-soft); }
+:root[data-fold='on'] .side-panel .git-head:not(.warn) { box-shadow: var(--fp-shadow); }
+:root[data-fold='on'] .side-panel .git-actions { flex-wrap: wrap; }
+:root[data-fold='on'] .side-panel .git-file.open .git-file-row { background: var(--accent-soft); }
+:root[data-fold='on'] .side-panel :is(.git-diff, .wt-form, .wt-row) { border-radius: 10px; }
+:root[data-fold='on'] .side-panel .git-compose { background: var(--bg-sidebar); }
+:root[data-fold='on'] .side-panel .fc-tab:focus-visible { outline-offset: -2px; }
+
+/* A tool can appear in the main transcript or inside a worker transcript. */
+:root[data-fold='on'] :is(.thread, .side-panel) :is(.card[data-tool-id], .codeblock) {
+  border-radius: 13px;
+  min-width: 0;
+}
+:root[data-fold='on'] :is(.thread, .side-panel) :is(.cb-head, .card[data-tool-id]:not(.error, .awaiting) > .card-head) {
+  background: var(--bg-sidebar);
+}
+:root[data-fold='on'] :is(.thread, .side-panel) :is(.agent-report, .split-task, .goal-summary, .term-cmd, .approval-sensitive) { overflow-wrap: anywhere; }
+:root[data-fold='on'] :is(.thread, .side-panel) .term { background: var(--fold-paper); }
+:root[data-fold='on'] :is(.thread, .side-panel) .term-out:not(.err) { color: var(--text-2); }
+:root[data-fold='on'] :is(.thread, .side-panel) .diff-nav { border-radius: 10px; }
+:root[data-fold='on'] :is(.thread, .side-panel) .approval-acts { flex-wrap: wrap; }
+:root[data-fold='on'] :is(.thread, .side-panel) .trow.open > .trow-head:hover { background: var(--accent-soft); }
+
+@container foldpanel (max-width: 500px) {
+  /* Put file actions on their own line after the path and jump target. */
+  :root[data-fold='on'] .side-panel .peek-head:has(button + .peek-title) { flex-wrap: wrap; }
+  :root[data-fold='on'] .side-panel .peek-head:has(button + .peek-title) > .grow { flex: 0 0 100%; height: 0; }
+}
+@container foldpanel (max-width: 390px) {
+  :root[data-fold='on'] .side-panel :is(.wf-actions, .wt-actions, .fe-bar) { flex-wrap: wrap; }
+  :root[data-fold='on'] .side-panel .wf-task-top { grid-template-columns: auto minmax(0, 1fr); }
+  :root[data-fold='on'] .side-panel .wf-task-top .wf-pill { grid-area: 1 / 2; justify-self: end; }
+  :root[data-fold='on'] .side-panel :is(.wf-task-title, .wf-task-link) { grid-area: 2 / 1 / 3 / -1; }
+  :root[data-fold='on'] .side-panel .wf-task-title .mono { margin-bottom: 3px; }
+  :root[data-fold='on'] .side-panel .ag-facts { flex-wrap: wrap; }
+  :root[data-fold='on'] .side-panel .plan-node-line { flex-wrap: wrap; }
+  :root[data-fold='on'] .side-panel .wf-head { flex-wrap: wrap; }
+}
+@media (max-height: 610px) {
+  :root[data-fold='on'] .side-panel .git-compose { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-fold='on'] .side-panel :is(.ag-row, .plan-node, .audit-row, .wf-task) { animation: none; transition: none; }
+}
+
+/* Follow-up questions sit inside the conversation, sometimes next to an open inspector. */
+:root[data-fold=on] .thread :is(.qcard, .plan-card, .agent-card, .retry-card, .loop-card, .relay-card, .int-bar),
+:root[data-fold=on] .queue-panel {
+  border-radius: 15px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-fold=on] .qcard {
+  container: question / inline-size;
+  background: var(--fold-paper);
+}
+:root[data-fold=on] .qcard:not(.answered) {
+  border-color: var(--border-strong);
+  box-shadow: var(--fp-shadow);
+}
+:root[data-fold=on] .qcard:not(.answered) .q-title {
+  font: 600 16px/1.45 var(--ode-title);
+}
+:root[data-fold=on] .qcard:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+:root[data-fold=on] .qblock.active { background: var(--accent-soft); border-color: transparent; }
+:root[data-fold=on] .qopts { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; }
+:root[data-fold=on] .qopt { border-radius: 11px; min-width: 0; }
+:root[data-fold=on] .qopt:not(.on,:hover) { border-color: var(--border); background: var(--fold-paper); }
+:root[data-fold=on] :is(.qopt-body,.q-input,.q-text > span) { overflow-wrap: anywhere; min-width: 0; }
+:root[data-fold=on] :is(.q-head,.q-foot,.q-keys,.jobs-pop-head,.hl-auto,.retry-side,.tb-actions,.int-bar) { flex-wrap: wrap; }
+:root[data-fold=on] :is(.q-foot .btn,.q-input,.int-bar .btn) { border-radius: 10px; }
+:root[data-fold=on] .q-foot .btn { min-height: 32px; }
+:root[data-fold=on] .q-foot .btn.primary { background: var(--fold-violet); color: var(--fold-paper); }
+:root[data-fold=on] .q-foot .btn.primary:enabled:hover { background: var(--accent-hover); }
+@container question (max-width: 400px) {
+  .qblock { padding-inline: 7px; margin-inline: 5px; }
+  .q-foot .q-keys { flex-basis: 100%; }
+  .q-foot .q-keys:empty { display: none; }
+  .q-foot .btn .kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-fold=on] :is(.qcard,.qopt,.qblock,.int-bar,.queue-panel) { animation: none; transition: none; }
+}

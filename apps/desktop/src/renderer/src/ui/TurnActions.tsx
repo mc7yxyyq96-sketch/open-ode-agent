@@ -7,6 +7,7 @@ import { notRememberedTag } from '../lib/no-remember'
 import { precedingUserTurn } from '../lib/turn-actions'
 import { BlockedPrompt } from './HooksView'
 import { UserImages } from './ToolImages'
+import { TurnMark } from './FoldInk'
 
 type UserChatItem = Extract<ChatItem, { kind: 'user' }>
 
@@ -44,6 +45,7 @@ export function UserTurnRow({
 
   return (
     <div data-msg-index={it.index} className={`msg user ${it.steered ? 'msg-steered' : ''} ${it.blocked ? 'msg-blocked' : ''}`}>
+      <TurnMark author="user" />
       {it.steered && (
         <span className="steered-tag" title={t('Sent while the agent was working; added to the running turn')}>
           <CornerDownRight size={11} /> {t('Steered')}
@@ -89,10 +91,13 @@ export function UserTurnRow({
               rows={Math.min(8, Math.max(2, editText.split('\n').length))}
               autoFocus
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return e.stopPropagation()
+                if (e.key === 'Enter' && e.repeat && !e.shiftKey) return e.preventDefault()
                 if (e.key === 'Escape') {
                   e.preventDefault()
+                  e.stopPropagation()
                   setEditing(false)
-                } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !e.shiftKey) && !e.nativeEvent.isComposing) {
+                } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
                   e.preventDefault()
                   void submit()
                 }
@@ -109,7 +114,7 @@ export function UserTurnRow({
           </div>
         ) : (
           !!it.text && (
-            <div className="bubble">
+            <div className={it.text.length > 120 || it.text.split('\n', 4).length > 3 ? 'bubble ink-long' : 'bubble'}>
               {splitMentions(it.text).map((part, i) =>
                 part.kind === 'text' ? (
                   part.text

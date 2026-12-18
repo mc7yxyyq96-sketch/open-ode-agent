@@ -2,6 +2,8 @@
 import type { CodeIndexStatus, CodeIndexWarm, LspStatus } from '@ode/core'
 
 // ---- provider connections (keys never appear in any response) ----
+/** POST /api/connections/:id/model-check with a saved model id. */
+export type ModelCheckResponse = import('@ode/core').ModelCheck
 export interface ConnectionSummary {
   id: string
   name: string

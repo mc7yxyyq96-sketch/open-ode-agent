@@ -120,3 +120,28 @@ describe('steering messages and a crash', () => {
 
   })
 })
+
+it('retains the privacy switch through editing, queue conversion, stop and recovery', async () => {
+  const home = tmpHome()
+  const { a, id, get } = await busyChat(home, [{ text: 'working', hangMs: 60_000 }])
+  const request = (method: string, route: string, body?: unknown) => a.call(method, '/api/sessions/' + id + route, body)
+  const res = await request('POST', '/messages', { text: 'private preference', delivery: 'steer', remember: false })
+  const { pending } = (await res.json()) as { pending: { id: string } }
+  const route = '/queue/' + pending.id
+  expect(pending).toMatchObject({ kind: 'steer', remember: false })
+  expect(loadQueue(home, id)).toMatchObject([{ kind: 'queue', remember: false }])
+  for (const kind of ['queue', 'steer']) {
+    const edited = await request('PATCH', route, { kind, text: 'updated private preference' })
+    expect(await edited.json()).toMatchObject({ kind, remember: false })
+  }
+  await request('POST', '/abort')
+  await until(async () => !(await get()).busy)
+  expect((await get()).queue).toMatchObject([{ kind: 'queue', remember: false, text: 'updated private preference' }])
+  await a.close()
+  const b = boot(home, [{ text: 'okay' }])
+  const url = '/api/sessions/' + id
+  expect((await b.call('POST', url + route + '/send')).status).toBe(202)
+  const read = async () => (await (await b.call('GET', url)).json()) as Detail
+  await until(async () => !(await read()).busy)
+  expect(await read()).toMatchObject({ queue: [], meta: { notRemembered: [{ by: 'switch' }] } })
+})

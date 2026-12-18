@@ -360,8 +360,11 @@ export function settingsRoutes(app: Hono, d: SettingsRouteDeps): void {
     } catch (e: any) {
       return c.json({ error: e.message }, 400)
     }
-    // idle sessions pick the new choice up on their next turn; busy ones after it
-    for (const l of live.values()) if (!l.busy) l.session = undefined
+    // Never change the verifier halfway through a team run. Rebuild on the next send.
+    for (const l of live.values()) {
+      if (l.busy) l.roleModelsStale = true
+      else l.session = undefined
+    }
     return c.json({ role: name, model: models[name] ?? null, agentModels: models })
   })
 

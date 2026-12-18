@@ -1,4 +1,5 @@
 import http from 'node:http'
+import https from 'node:https'
 import net from 'node:net'
 import tls from 'node:tls'
 import type { AddressInfo } from 'node:net'
@@ -191,6 +192,42 @@ describe('installEgressGuard (process-wide)', () => {
     } finally {
       off()
       await srv.close()
+    }
+  })
+
+  it('checks the original destination before HTTP proxy dispatch and HTTPS tunneling', async () => {
+    let calls = 0
+    const proxy = await server((_req, res) => { calls++; res.end('unexpected') })
+    const proxyEnv = { HTTP_PROXY: proxy.url, HTTPS_PROXY: proxy.url }
+    const web = new http.Agent({ proxyEnv, keepAlive: true })
+    const secure = new https.Agent({ proxyEnv })
+    const before = (http.Agent.prototype as any).addRequest
+    try {
+      const off = installEgressGuard(policy())
+      installEgressGuard(policy())
+      const request = (tls: boolean) => new Promise<Error>((resolve) => {
+        const onResponse = (res: http.IncomingMessage) => { res.resume(); resolve(new Error('unexpected response')) }
+        const req = tls ? https.get('https://' + PUBLIC_V4 + '/', { agent: secure }, onResponse)
+          : http.get('http://' + PUBLIC_V4 + '/', { agent: web }, onResponse)
+        req.once('error', resolve)
+      })
+      expect(await request(false)).toMatchObject({ code: 'ODE_EGRESS_BLOCKED', host: PUBLIC_V4, port: 80 })
+      expect(await request(true)).toMatchObject({ code: 'ODE_EGRESS_BLOCKED', host: PUBLIC_V4, port: 443 })
+      expect(calls).toBe(0)
+      // One explicit origin on the same local proxy may pass. Revoking it
+      // must take effect on the next request, even on a pooled connection.
+      installEgressGuard(policy({ allow: [PUBLIC_V4 + ':80'] }))
+      expect((await request(false)).message).toBe('unexpected response')
+      expect(calls).toBe(1)
+      installEgressGuard(policy())
+      expect(await request(false)).toBeInstanceOf(EgressBlockedError)
+      expect(calls).toBe(1)
+      off()
+      expect((http.Agent.prototype as any).addRequest).toBe(before)
+    } finally {
+      web.destroy()
+      secure.destroy()
+      await proxy.close()
     }
   })
 

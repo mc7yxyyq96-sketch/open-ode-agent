@@ -1,6 +1,98 @@
-// Split retained-branch merge / discard protocol (split out of protocol-git.ts)
-/** POST /api/split/merge — merge one retained Split branch into HEAD (--no-ff; never pushes) */
+import type { SplitBranchStates, SplitTaskState, VisualReport, VisualSpec } from '@ode/core'
+
+export type SplitCheckStatus = 'preparing' | 'conflict' | 'coordinating' | 'repairing' | 'awaiting_tool' | 'awaiting_test' | 'testing' | 'retesting' | 'passed' | 'failed' | 'stopped' | 'error' | 'merging' | 'merged' | 'stale'
+export interface StartSplitCheckBody {
+  requestId: string
+  toolCallId: string
+  branches: string[]
+  command: string
+  maxRepairs: number
+  /** The gate is inherited from the development turn, even if omitted here. */
+  visual?: VisualSpec
+}
+export interface SplitCheckEvent {
+  at: number
+  status: SplitCheckStatus
+  attempt: number
+  branch?: string
+  files?: string[]
+  message?: string
+  exitCode?: number | null
+  childSessionId?: string
+  candidate?: string
+  visualReport?: VisualReport
+}
+export interface SplitCheck extends StartSplitCheckBody {
+  id: string
+  sessionId: string
+  status: SplitCheckStatus
+  active: boolean
+  createdAt: number
+  updatedAt: number
+  taskIds: string[]
+  repairs: number
+  files: string[]
+  events: SplitCheckEvent[]
+  exitCode: number | null
+  output: string
+  candidate?: string
+  /** The session's visual reviewer pinned for this approval. Never supplied by a client. */
+  visualModel?: string
+  visualCandidate?: string
+  visualReport?: VisualReport
+  visualRunning?: boolean
+  diff?: string
+  base?: string
+  into?: string
+  branch?: string
+  approvalId?: string
+  childSessionId?: string
+  recoveryPath?: string
+  error?: string
+}
+export interface SplitCheckList {
+  checks: SplitCheck[]
+  commands: string[]
+}
+
+/** Retry a settled Split task using the original stored brief in a new isolated checkout. */
+export interface SplitRetryBody {
+  toolCallId: string
+  taskId: string
+  /** Stable client nonce. Repeating a request returns the same attempt. */
+  requestId: string
+}
+
+export interface SplitRetry extends SplitRetryBody {
+  id: string
+  sessionId: string
+  previous?: string
+  childSessionId?: string
+  status: 'queued' | 'running' | 'awaiting' | 'stopping' | 'done' | 'failed' | 'interrupted'
+  /** Uses the original task id. Never includes the input prompt. */
+  task: Omit<SplitTaskState, 'prompt'>
+  /** Milliseconds since epoch. */
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SplitRetryList {
+  /** Newest first, including active attempts even when older than the recent history. */
+  retries: SplitRetry[]
+  /** A detached retry transcript can return to its parent after reload. */
+  parent?: Pick<SplitRetry, 'sessionId' | 'toolCallId' | 'taskId'> & { check?: boolean }
+}
+
+/** POST /api/split/states — read the ancestry of up to six retained tips relative to HEAD. */
+export interface SplitBranchStatesBody {
+  cwd: string
+  branches: string[]
+}
+export type SplitBranchStatesResponse = SplitBranchStates
+
+/** POST /api/split/merge — apply a verified candidate. */
 export interface MergeSplitBranchBody {
+  checkId?: string
   cwd: string
   branch: string
   message?: string
@@ -22,8 +114,9 @@ export interface DiscardSplitBranchResponse {
   branch: string
   deleted: true
 }
-/** POST /api/split/merge-ordered — merge Split branches in order; stop on conflict with help */
+/** POST /api/split/merge-ordered — apply a verified combination atomically. */
 export interface MergeSplitOrderedBody {
+  checkId?: string
   cwd: string
   branches: string[]
   message?: string

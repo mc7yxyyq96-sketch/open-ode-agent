@@ -95,3 +95,21 @@ describe('sending with the switch on', () => {
     expect(store.get(s.id)!.meta.notRemembered).toBeUndefined()
   })
 })
+
+it('carries the private choice through merged steering into the prompt and the reopened conversation', async () => {
+  const model = new ScriptedMockModel([{ text: 'Working' }, { text: 'Updated' }])
+  const store = new MemorySessionStore()
+  const s = createSession({ cwd: proj, home, skillDirs: [], model, store })
+  const events: AgentEvent[] = []
+  for await (const e of s.send('Review the list')) {
+    events.push(e)
+    if (e.type === 'step.start' && model.calls.length === 0) {
+      s.steer('check part one', 'public')
+      s.steer('include private note', 'private', undefined, false)
+    }
+  }
+  const applied = events.find(e => e.type === 'steer.applied')
+  expect(applied).toMatchObject({ ids: ['public', 'private'], notRemembered: 'switch' })
+  expect(store.get(s.id)!.meta.notRemembered).toEqual([{ index: applied!.index, by: 'switch' }])
+  expect(JSON.stringify(model.calls.at(-1)!.prompt)).toContain('don\'t save anything from it as a memory')
+})

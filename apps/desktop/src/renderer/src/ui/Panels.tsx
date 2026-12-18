@@ -2,29 +2,37 @@ import type { TodoItem } from '@ode/client'
 import type { McpResponse, SkillSummary } from '@ode/server'
 import { Check, ChevronRight, Circle, CircleDot, RotateCw, Search, X } from 'lucide-react'
 import { useState } from 'react'
+import { maskText } from '../lib/mask'
+import { useFold } from '../lib/fold-mode'
 import { Collapse } from './Collapse'
+import { FoldSprite } from './FoldSprite'
 import { Spinner } from './Tool'
 import { t as tr, tn } from '../i18n'
 import { tj } from '../i18n/react'
 
-export type PanelId = 'plan' | 'side' | 'agents' | 'mcp' | 'skills' | 'hooks' | 'audit' | 'git' | 'file' | 'search'
+export type PanelId = 'plan' | 'side' | 'agents' | 'mcp' | 'skills' | 'hooks' | 'audit' | 'git' | 'file' | 'search' | 'canvas'
 
-export function PlanPanel({ todos }: { todos: TodoItem[] }) {
-  if (!todos.length) return <Empty>{tr("The agent's plan appears here when it works through multi-step tasks.")}</Empty>
+export function PlanPanel({ todos, busy, onResume }: { todos: TodoItem[]; busy?: boolean; onResume?(): void }) {
+  const fold = useFold()
+  if (!todos.length) return <PanelEmpty color="green">{tr("The agent's plan appears here when it works through multi-step tasks.")}</PanelEmpty>
   const done = todos.filter((t) => t.status === 'completed').length
   return (
     <div className="plan">
-      <div className="progress" aria-label={tr('{done} of {total} done', { done, total: todos.length })}>
+      {fold && <div className="fold-plan-count"><b>{done} / {todos.length}</b>{busy ? tr('Task progress') :
+        done < todos.length ? tr('Checklist still open') : tr('All steps marked complete')}</div>}
+      <div className="progress" role="progressbar" aria-valuenow={done} aria-valuemax={todos.length} aria-label={tr('{done} of {total} done', { done, total: todos.length })}>
         <div className="progress-bar" style={{ width: `${(done / todos.length) * 100}%` }} />
       </div>
       <ol className="plan-list">
         {todos.map((t, i) => (
           <li key={i} className={t.status}>
             <span className="plan-mark">{t.status === 'completed' ? <Check size={12} strokeWidth={3} /> : t.status === 'in_progress' ? <CircleDot size={14} /> : <Circle size={14} />}</span>
-            <span>{t.content}</span>
+            <span dir="auto">{maskText(t.content)}</span>
           </li>
         ))}
       </ol>
+      {fold && !busy && done < todos.length && onResume && <button type="button" className="fold-plan-resume" onClick={onResume}>
+        {tr('Draft a follow-up')}<ChevronRight size={14} /></button>}
     </div>
   )
 }
@@ -32,16 +40,34 @@ export function PlanPanel({ todos }: { todos: TodoItem[] }) {
 /** MCP server states as shown on the pill (unknown states pass through). */
 export const MCP_STATUS: Record<string, string> = { connected: 'connected', connecting: 'connecting', failed: 'failed', disabled: 'disabled' }
 
-const Empty = ({ children }: { children: React.ReactNode }) => <div className="panel-empty">{children}</div>
+export function PanelEmpty({ children, color }: { children: React.ReactNode; color?: 'green' | 'blue' | 'lilac' | 'orange' }) {
+  const fold = useFold()
+  if (fold && color) return (
+    <div className="panel-empty fp-quiet">
+      <FoldSprite size={66} color={color} />
+      <div>{children}</div>
+    </div>
+  )
+  return <div className="panel-empty">{children}</div>
+}
+
+export function PanelError({ error, onRefresh }: { error: string; onRefresh?: () => void }) {
+  return (
+    <div className="panel-empty fp-error">
+      <span role="alert">{maskText(error)}</span>
+      {onRefresh && <button type="button" className="btn sm" onClick={onRefresh}><RotateCw size={13} />{tr('Retry')}</button>}
+    </div>
+  )
+}
 
 export function McpPanel({ data, error, onRefresh, onRestart, busy }: { data?: McpResponse; error?: string; onRefresh(): void; onRestart(name: string): void; busy?: string }) {
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  if (error) return <Empty>{error}</Empty>
+  if (error) return <PanelError error={error} onRefresh={onRefresh} />
   if (!data)
     return (
-      <Empty>
+      <PanelEmpty>
         <Spinner /> {tr('Connecting MCP servers…')}
-      </Empty>
+      </PanelEmpty>
     )
   const tools = data.servers.reduce((n, s) => n + s.tools.length, 0)
   return (
@@ -56,9 +82,9 @@ export function McpPanel({ data, error, onRefresh, onRestart, busy }: { data?: M
         </button>
       </div>
       {data.servers.length === 0 && (
-        <Empty>
-          {tj('No MCP servers. Add an {key} map to {project}, {mcp} or {user}.', { key: <code>mcpServers</code>, project: <code>.agent/settings.json</code>, mcp: <code>.mcp.json</code>, user: <code>~/.ode/settings.json</code> })}
-        </Empty>
+        <PanelEmpty color="blue">
+          <span>{tj('No MCP servers. Add an {key} map to {project}, {mcp} or {user}.', { key: <code>mcpServers</code>, project: <code>.agent/settings.json</code>, mcp: <code>.mcp.json</code>, user: <code>~/.ode/settings.json</code> })}</span>
+        </PanelEmpty>
       )}
       {data.servers.map((s) => {
         const isOpen = open[s.name] ?? s.status === 'failed'
@@ -105,13 +131,14 @@ export function McpPanel({ data, error, onRefresh, onRestart, busy }: { data?: M
   )
 }
 
-export function SkillsPanel({ skills, used, home, onManage }: { skills?: SkillSummary[]; used: Set<string>; home?: string; onManage?: () => void }) {
+export function SkillsPanel({ skills, used, home, onManage, error, onRefresh }: { skills?: SkillSummary[]; used: Set<string>; home?: string; onManage?: () => void; error?: string; onRefresh?: () => void }) {
   const [q, setQ] = useState('')
+  if (error) return <PanelError error={error} onRefresh={onRefresh} />
   if (!skills)
     return (
-      <Empty>
+      <PanelEmpty>
         <Spinner /> {tr('Loading skills…')}
-      </Empty>
+      </PanelEmpty>
     )
   const ql = q.trim().toLowerCase()
   const shown = skills.filter((s) => !ql || s.name.toLowerCase().includes(ql) || s.description.toLowerCase().includes(ql))
@@ -138,6 +165,7 @@ export function SkillsPanel({ skills, used, home, onManage }: { skills?: SkillSu
             {tr('Manage in Extensions')}
           </button>
         )}
+        {onRefresh && <button type="button" className="icon-btn sm" onClick={onRefresh} title={tr('Refresh')} aria-label={tr('Refresh')}><RotateCw size={13} /></button>}
       </div>
       {shown.map((s) => (
         <div key={s.path} className={`skill ${used.has(s.name) ? 'used' : ''}`} title={s.path}>
@@ -149,7 +177,7 @@ export function SkillsPanel({ skills, used, home, onManage }: { skills?: SkillSu
           <div className="faint xsmall mono ellipsis">{where(s)}</div>
         </div>
       ))}
-      {!shown.length && <Empty>{tr('No skills match “{q}”.', { q })}</Empty>}
+      {!shown.length && <PanelEmpty color="lilac">{ql ? tr('No skills match “{q}”.', { q: q.trim() }) : tr('No skills yet')}</PanelEmpty>}
     </div>
   )
 }

@@ -48,18 +48,13 @@ export async function* rerunSplitChild(cwd: string, input: SplitRerunInput, runT
   if (bad) throw new GitError(bad, 'bad-path')
   const root = (await runGit(cwd, ['rev-parse', '--show-toplevel'])).trim()
   if (input.branch) {
-    const tip = await runGit(root, ['rev-parse', '--verify', `${input.branch}^{commit}`]).catch(() => '')
+    const tip = await runGit(root, ['show-ref', '--verify', '--hash', 'refs/heads/' + input.branch]).catch(() => '')
     if (!tip.trim()) throw new GitError(`branch not found: ${input.branch}`, 'not-found')
   }
   const description = (input.description?.trim() || input.prompt.trim().split('\n')[0]!.slice(0, 80)).slice(0, 120)
   const callId = `rerun-${randomUUID().slice(0, 8)}`
-  const gen = runSplit(callId, { tasks: [{ description, prompt: input.prompt, subagent_type: input.subagent_type ?? 'build' }], concurrency: 1 }, root, signal, runTask, { namePrefix: SPLIT_RERUN_NAME })
-  let out: { output: string; isError: boolean }
-  for (;;) {
-    const next = await gen.next()
-    if (next.done) { out = next.value; break }
-    yield next.value
-  }
+  // Delegate return/throw as well as next, so a disconnected listener closes the worktree.
+  const out = yield* runSplit(callId, { tasks: [{ description, prompt: input.prompt, subagent_type: input.subagent_type ?? 'build' }], concurrency: 1 }, root, signal, runTask, { namePrefix: SPLIT_RERUN_NAME })
   const task = (JSON.parse(out.output).tasks as SplitTaskState[])[0]!
   return { id: input.id ?? task.id, ...(input.branch ? { previous: input.branch } : {}), task: { ...task, id: input.id ?? task.id, prompt: input.prompt } }
 }
@@ -70,6 +65,9 @@ export async function rerunSplitChildToEnd(cwd: string, input: SplitRerunInput, 
   for (;;) {
     const next = await gen.next()
     if (next.done) return next.value
-    o.onEvent?.(next.value)
+    try { o.onEvent?.(next.value) } catch (error) {
+      await gen.throw(error)
+      throw error
+    }
   }
 }

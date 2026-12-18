@@ -101,8 +101,10 @@ export function Palette({ commands, onClose, initial = '' }: { commands: Command
             role="combobox"
             aria-expanded="true"
             aria-controls="pal-list"
+            aria-activedescendant={results[active] ? 'pal-option-' + active : undefined}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.min(results.length - 1, a + 1)))
+              if (e.nativeEvent.isComposing) return
+              if (e.key === 'ArrowDown') (e.preventDefault(), setActive((a) => Math.max(0, Math.min(results.length - 1, a + 1))))
               else if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(0, a - 1)))
               else if (e.key === 'Enter') (e.preventDefault(), run(results[active]))
               else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), onClose())
@@ -120,6 +122,7 @@ export function Palette({ commands, onClose, initial = '' }: { commands: Command
                 {show && <div className="pal-group">{head}</div>}
                 <div
                   role="option"
+                  id={'pal-option-' + i}
                   aria-selected={i === active}
                   className={`pal-item ${i === active ? 'active' : ''}`}
                   onPointerMove={() => {

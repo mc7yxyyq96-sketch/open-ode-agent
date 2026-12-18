@@ -1,0 +1,119 @@
+.fi-bar, .fi-strip, .fi-head > div, .fi-note, .fi-route, .fi-route button {
+  display: flex;
+  align-items: center;
+}
+.fi-bar { justify-content: space-between; padding: 0 19px 6px; }
+.fi-bar button { min-height: 29px; }
+.fi-bar button:first-child { color: var(--text-2); }
+.fi-panel button:focus-visible { outline: 2px solid var(--fold-violet); outline-offset: -2px; border-radius: 8px; }
+.fi-strip {
+  flex: none;
+  padding: 6px 16px 10px;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--fc-rule);
+}
+.fi-strip button {
+  flex: 1 0 40px;
+  max-width: 74px;
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 5px;
+  border-radius: 11px;
+  color: var(--text-2);
+  position: relative;
+}
+.fi-strip button:hover { background: var(--fc-tint); }
+.fi-strip button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--fold-lilac) 14%, var(--fold-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fold-lilac) 40%, transparent);
+  color: var(--fold-violet);
+}
+.fi-strip small {
+  display: inline-flex;
+  align-items: center;
+  font: 11px/1.5 var(--font-mono);
+  gap: 4px;
+}
+.fi-strip button:is([data-state=running], [data-state=failed]) small::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fold-violet);
+}
+.fi-strip button[data-state=failed] small::before { background: var(--danger); }
+.fi-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 18px 20px 32px;
+  overflow-wrap: anywhere;
+}
+.fi-head { margin-bottom: 14px; }
+.fi-head .fi-run { margin-top: 6px; flex-wrap: wrap; line-height: 1.6; }
+.fi-strip button[data-state=queued] { color: var(--text-3); }
+.fi-strip button[data-state=queued] svg { opacity: .65; }
+.fi-head > div { gap: 10px; font-size: 12px; color: var(--text-2); }
+.fi-head [role=status] { color: var(--fold-violet); }
+.fi-head [role=status][data-state=superseded] { color: var(--text-2); }
+.fi-strip button[data-state=superseded] small { text-decoration: line-through; }
+.fi-head [role=status][data-state=done] { color: var(--success); }
+.fi-head [role=status][data-state=failed] { color: var(--danger); }
+.fi-head [role=status][data-state=awaiting], .fi-caution { color: var(--warn); }
+.fi-head h3 { margin: 6px 0 0; font: 600 20px/1.44 var(--font-ui); }
+.fi-empty, .fi-note, .fi-route { font-size: 12px; color: var(--text-2); }
+.fi-empty { padding: 8px 0; margin: 0; }
+.fi-route { gap: 5px 10px; margin: 10px 0; flex-wrap: wrap; }
+.fi-route button { max-width: 100%; padding: 2px 0; gap: 4px; color: var(--fold-violet); }
+.fi-route button bdi { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.fi-route button:hover bdi { text-decoration: underline; }
+.fi-route button small { font: 11px var(--font-mono); opacity: .85; }
+.fi-steps { margin: 15px 0 22px; border-top: 1px solid var(--fc-rule); }
+.fi-note { justify-content: space-between; min-height: 32px; padding-top: 8px; flex-wrap: wrap; gap: 4px; }
+.fi-find { display: grid; gap: 5px; color: var(--text-2); font-size: 12px; padding: 6px 0; }
+.fi-find input { width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--fc-rule);
+  color: inherit; background: var(--fc-tint); border-radius: 9px; font: inherit; }
+.fi-find input:focus-visible { outline: 1px solid var(--fold-violet); }
+.fi-snippet { margin: -3px 0 8px 32px; font-size: 12px; line-height: 1.65; color: var(--text-2); }
+.fi-steps .fc-step-button { min-height: 50px; }
+.fi-panel .fi-preview { margin: 3px 0 12px; border-radius: 11px; background: var(--fold-paper); }
+.fi-steps .fc-step:not(:last-child)::before { bottom: -10px; }
+.fi-preview .wt-detail { border: 1px solid var(--fc-rule); border-radius: 11px; padding-inline: 4px; }
+.fi-preview .wt-detail summary bdi { white-space: normal; overflow-wrap: anywhere; }
+.fi-source summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-2);
+  padding: 9px 11px;
+  cursor: pointer;
+}
+.fi-source[open] summary svg { transform: rotate(180deg); }
+.fi-source summary:hover { color: var(--fold-violet); }
+.fi-preview .fc-output pre { font: 13px/1.8 var(--font-ui); max-height: min(34vh, 300px); }
+.fi-report { margin: 16px 0; }
+.fi-report h4 { font-weight: 550; margin: 0 0 6px; }
+.fi-report p { margin: 0; white-space: pre-wrap; line-height: 1.8; }
+.fi-diff summary { color: var(--fold-violet); cursor: pointer; }
+.fi-diff pre { max-height: 320px; overflow: auto; white-space: pre; padding: 12px; font: 12px/1.7 var(--font-mono); background: var(--fold-paper); }
+@container workcanvas (max-width: 385px) {
+  .fi-body { padding: 14px 13px 28px; }
+  .fi-strip { padding-inline: 10px; }
+  .fi-bar { padding-inline: 13px; }
+  .fi-strip button { flex-basis: 36px; }
+  .fi-strip .fold-sprite { width: 30px; height: 30px; }
+  .fi-steps .fc-step-button { gap: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fi-strip button .fold-sprite { transition: transform .22s ease; }
+  .fi-strip button:hover .fold-sprite { transform: translateY(-2px) rotate(-5deg); }
+  .fi-body { animation: fi-arrive .22s ease-out; }
+  @keyframes fi-arrive { from { opacity: .2; transform: translateY(6px); } }
+}

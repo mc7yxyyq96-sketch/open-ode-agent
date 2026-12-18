@@ -33,7 +33,13 @@ export class LiveSession {
   busy = false
   /** memory / lessons were switched during the running turn (a settings event follows when it ends) */
   learnAsked = false
+  /** Stop also invalidates a launch waiting for a rebuild, Git, MCP connections or goal hooks. */
+  stopEpoch = 0
   controller?: AbortController
+  stop() {
+    this.stopEpoch++
+    this.controller?.abort()
+  }
   seq = 0
   /** events of the running (or last) turn, replayed to clients that connect mid-turn */
   buffer: WireEvent[] = []
@@ -54,6 +60,8 @@ export class LiveSession {
   autoContinue?: HelperAutoContinue
   /** saves the helper list to ~/.ode/helpers/<id>.json */
   helperSaves?: HelperPersistence
+  /** Close any session-bound browser views, including pending launches. */
+  closePreviews?: () => void
   /** set when the session runs in a task worktree */
   worktree?: SessionMeta['worktree']
   /** installed plugins picked for this session (unset = all enabled) */
@@ -67,6 +75,8 @@ export class LiveSession {
   /** the chat's preset (instructions + tool groups off; null = none, unset = not read yet) */
   chatPreset?: import('@ode/core').SessionPreset | null
   stepLimitStale?: boolean
+  /** A role model changed during the active turn. Rebuild before starting another one. */
+  roleModelsStale?: boolean
   /** sees every emitted event (cross-session activity) */
   observer?: (e: WireEvent) => void
   /** approvals / questions the running turn waits on (requestId → kind) */
@@ -107,6 +117,7 @@ export class LiveSession {
   }
   /** `quit`: Open Ode Agent is closing (helpers are saved as stopped by the close); otherwise the chat is going away */
   async dispose(o: { quit?: boolean } = {}) {
+    this.closePreviews?.()
     if (this.jobsTimer) clearTimeout(this.jobsTimer)
     this.jobsTimer = undefined
     this.autoContinue?.dispose()
@@ -124,6 +135,8 @@ export class LiveSession {
   /** `buffered: false` for high-rate live updates that a reconnecting client gets from GET instead */
   emit(e: ServerEvent, extra: Partial<WireEvent> = {}, buffered = true) {
     const w = { ...e, ...extra, ...this.answered.tag(e), seq: ++this.seq } as WireEvent
+    // Stamp before buffering so reconnecting clients never time their replay as execution.
+    if (e.type === 'tool.call' || e.type === 'permission.result' || e.type === 'tool.result') w.toolEventAt = Date.now()
     this.answered.note(e)
     if (buffered) this.buffer.push(w)
     for (const l of this.listeners) l(w)

@@ -1,3 +1,4 @@
+import { confirmedTodos } from '@ode/core/todo-history'
 import { canMerge, changedFields, mergeChange, MODE_LABELS, settingsFromEvent, settingsText, type SessionSettings, type SettingsChange } from './settings'
 import type { OutboundDraft, SpendLimitStatus } from '@ode/core'
 import type { CheckResult, GoalRecord, GoalRound, HelperInfo, JobInfo, PlanExecuteMode, PlanRecord, QuestionAnswerBody, QueueItem, WireEvent } from '@ode/server'
@@ -40,6 +41,9 @@ export type ChatItem =
       name: string
       input: any
       status: ToolStatus
+      /** Server clock, starting after any permission decision. Older events have no clock. */
+      callStartedAt?: number
+      durationMs?: number
       output?: string
       isError?: boolean
       /** images the tool returned (screenshot, image file, MCP picture) */
@@ -152,6 +156,7 @@ export type ToolImageInfo = {
 }
 
 export type SubagentInfo = {
+  control?: import('@ode/core').TeamControl
   id: string
   role: string
   description: string
@@ -178,6 +183,7 @@ export interface ChatState {
   usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; costUSD: number }
   /** usage of the turn now running (or the last one), counted from its `turn.start`; undefined before the first live turn */
   turn?: TurnUsage
+  turnControl?: import('@ode/server').TurnControl
   lastSeq: number
   /** context window usage from the latest model call (for the composer ring) */
   context?: { tokens: number; window: number; threshold: number }
@@ -301,8 +307,15 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
         ...st,
         items: updateTool(st.items, e.toolCallId, () => ({
           waitingOn: undefined,
-          agent: { id: e.agentId, role: e.role, description: e.description, model: e.model, status: 'running', startedAt: Date.now(), items: [] },
+          agent: { id: e.agentId, role: e.role, description: e.description, model: e.model, status: 'running', ...(e.control ? { control: e.control } : {}), startedAt: Date.now(), items: [] },
         })),
+      }
+    case 'subagent.control':
+      return {
+        ...st,
+        items: updateTool(st.items, e.toolCallId, (t) =>
+          t.agent?.id === e.agentId && t.agent.status === 'running' && t.agent.control
+            ? { agent: { ...t.agent, control: e.control } } : {}),
       }
     case 'subagent.done':
       return {
@@ -311,6 +324,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
           agent: {
             ...(t.agent ?? { id: e.agentId, role: e.role, description: '', items: [] }),
             status: e.status,
+            control: undefined,
             steps: e.steps,
             toolCalls: e.toolCalls,
             tokens: e.inputTokens + e.outputTokens,
@@ -320,8 +334,11 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
         })),
       }
     case 'hello':
-      return { ...st, busy: e.busy }
+      return { ...st, busy: e.busy, turnControl: e.busy ? st.turnControl : undefined }
+    case 'turn.control':
+      return st.busy && st.turnControl?.id === e.control.id ? { ...st, turnControl: e.control } : st
     case 'turn.start': {
+      st.turnControl = e.controlId ? { id: e.controlId, state: 'running' } : undefined
       const auto = parseAutoContinue(e.text)
       if (auto) return { ...st, busy: true, turn: emptyTurnUsage(), items: [...st.items, { kind: 'auto-continue', id: uid('ac'), helpers: auto, ...(e.index !== undefined ? { index: e.index } : {}) }] }
       return { ...st, busy: true, turn: emptyTurnUsage(), items: [...st.items, { kind: 'user', id: uid('u'), text: e.text, ...(e.index !== undefined ? { index: e.index } : {}), ...(e.images?.length ? { images: e.images } : {}), ...(e.notRemembered ? { notRemembered: e.notRemembered } : {}) }] }
@@ -363,13 +380,14 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
     case 'tool.call':
       return {
         ...st,
-        items: [...finishStreaming(st.items), { kind: 'tool', id: e.toolCallId, name: e.name, input: e.input, status: 'running' }],
+        items: [...finishStreaming(st.items), { kind: 'tool', id: e.toolCallId, name: e.name, input: e.input, status: 'running', ...(e.toolEventAt != null ? { callStartedAt: e.toolEventAt } : {}) }],
       }
     case 'permission.request':
       return {
         ...st,
-        items: updateTool(st.items, e.toolCallId, () => ({
+        items: updateTool(st.items, e.toolCallId, (t) => ({
           status: 'awaiting',
+          ...(t.callStartedAt != null ? { callStartedAt: undefined } : {}),
           preview: e.preview,
           permission: { requestId: e.requestId, reason: e.reason, suggestedRule: e.suggestedRule, ...(e.outsideSandbox !== undefined ? { outsideSandbox: e.outsideSandbox } : {}), ...(e.sensitive ? { sensitive: e.sensitive } : {}), ...(e.safety ? { safety: true as const } : {}), ...(e.draft ? { draft: e.draft } : {}), ...(e.review ? { review: e.review } : {}) },
         })),
@@ -392,6 +410,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
         ...st,
         items: updateTool(st.items, e.toolCallId, (t) => ({
           status: e.decision === 'deny' || e.decision === 'deny_rule' || e.decision === 'deny_hook' ? 'denied' : 'running',
+          ...(e.toolEventAt != null ? { callStartedAt: e.toolEventAt } : {}),
           permission: t.permission
             ? { ...t.permission, decision: e.decision, message: e.message, rule: e.rule, ...(e.scope ? { scope: e.scope } : {}), ...(e.edited ? { edited: true as const } : {}) }
             : e.decision === 'deny_rule'
@@ -412,6 +431,8 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
           status: t.status === 'denied' ? 'denied' : e.isError ? 'error' : 'done',
           output: e.output,
           isError: e.isError,
+          ...(t.status === 'running' && t.callStartedAt != null && e.toolEventAt != null && e.toolEventAt >= t.callStartedAt
+            ? { durationMs: e.toolEventAt - t.callStartedAt } : {}),
           ...(e.images?.length ? { images: e.images, imagesToModel: e.imagesToModel } : {}),
         })),
       }
@@ -437,8 +458,11 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
     case 'steer.applied':
       return {
         ...st,
+        // A steer received during a manual pause may land just after step.start.
+        // Retrying a failed stream must not roll back that user message.
+        ...(st.stepMark === st.items.length ? { stepMark: st.items.length + 1 } : {}),
         queue: st.queue.filter((q) => !e.ids.includes(q.id)),
-        items: [...finishStreaming(st.items), { kind: 'user', id: uid('u'), text: e.text, steered: true, ...(e.index !== undefined ? { index: e.index } : {}), ...(e.images?.length ? { images: e.images } : {}) }],
+        items: [...finishStreaming(st.items), { kind: 'user', id: uid('u'), text: e.text, steered: true, ...(e.notRemembered ? { notRemembered: e.notRemembered } : {}), ...(e.index !== undefined ? { index: e.index } : {}), ...(e.images?.length ? { images: e.images } : {}) }],
       }
     case 'todo.update':
       return { ...st, todos: e.todos }
@@ -606,7 +630,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
         if (isBackgroundTask(t)) return it
         if (t.status === 'running' || t.status === 'awaiting') t = { ...t, status: 'error', output: t.output ?? 'Interrupted' }
         if (t.agent && (t.agent.status === 'running' || t.agent.items.some((c) => c.status === 'running' || c.status === 'awaiting')))
-          t = { ...t, agent: { ...t.agent, status: t.agent.status === 'running' ? 'interrupted' : t.agent.status, items: t.agent.items.map(settle) } }
+          t = { ...t, agent: { ...t.agent, control: undefined, status: t.agent.status === 'running' ? 'interrupted' : t.agent.status, items: t.agent.items.map(settle) } }
         return t as T
       }
       let items = finishStreaming(st.items)
@@ -615,7 +639,7 @@ export function applyEvent(s: ChatState, e: WireEvent): ChatState {
         .map(settleBudget)
       if (e.reason === 'aborted') items = [...items, { kind: 'notice', id: uid('n'), text: 'Stopped by you.' }]
       if (e.reason === 'max_steps') items = [...items, stepPausedNotice(uid('n'), e.steps)]
-      return { ...st, busy: false, items, stepMark: undefined }
+      return { ...st, busy: false, items, stepMark: undefined, turnControl: undefined }
     }
     case 'goal.started':
       return {
@@ -720,7 +744,7 @@ export function historyToItems(
     if (active) for (const r of active.rounds) if (!shown.has(`${active.id}:${r.round}`)) pushVerdict(active, r)
   }
   const items: ChatItem[] = []
-  let todos: TodoItem[] = []
+  const todos = confirmedTodos(messages) ?? []
   const tools = new Map<string, Extract<ChatItem, { kind: 'tool' }>>()
   let prevIndex = 0
   const dividers = [...compactions].sort((a, b) => a.index - b.index)
@@ -820,7 +844,7 @@ export function historyToItems(
           const t = { kind: 'tool' as const, id: p.toolCallId, name: p.toolName, input: p.input, status: 'done' as ToolStatus }
           tools.set(p.toolCallId, t)
           items.push(t)
-          if (p.toolName === 'TodoWrite' && Array.isArray(p.input?.todos)) todos = p.input.todos
+          if (p.toolName === 'TodoWrite') t.status = 'running'
           if (p.toolName === QUESTION_TOOL) Object.assign(t, { question: { questions: questionsOf(p.input) } })
         }
       }
@@ -864,6 +888,9 @@ export function historyToItems(
         }
       }
     }
+  }
+  for (const tool of tools.values()) {
+    if (tool.name === 'TodoWrite' && tool.status === 'running') Object.assign(tool, { status: 'error', isError: true, output: 'Plan update was not confirmed.' })
   }
   flushDividers(messages.length)
   closeGoal()

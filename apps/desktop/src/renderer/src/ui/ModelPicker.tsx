@@ -12,10 +12,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import type { MediaGroup, PickerItem } from '../lib/model-picker'
 import { THINKING_INFO, type Thinking } from '../lib/thinking'
 import { t } from '../i18n'
+import { useFold } from '../lib/fold-mode'
+import { FoldSprite } from './FoldSprite'
 import { FluidSlider, restStopIndex } from './FluidSlider'
 import { ModelPickerList } from './ModelPickerList'
 import { useOutside } from './hooks'
 import './model-picker.css'
+import './fold-model-sheets.css'
 
 export type PickerView = 'control' | 'models'
 
@@ -135,6 +138,7 @@ export function pickerRows(items: PickerItem[], q: string, recent: string[], gro
 export const levelName = (l: Thinking | null): string => (l === 'off' ? t('No thinking') : l ? t(THINKING_INFO[l].label) : t('Auto'))
 
 export function ModelPicker(p: ModelPickerProps) {
+  const fold = useFold()
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<PickerView>('control')
   const [preview, setPreview] = useState<Thinking | undefined>(undefined)
@@ -237,13 +241,13 @@ export function ModelPicker(p: ModelPickerProps) {
       {open && (
         <div
           id={id}
-          className={`ym-pop ${view}`}
+          className={`ym-pop ${view}${fold ? ' ym-fold' : ''}`}
           role="dialog"
           aria-label={t('Model and thinking')}
           data-testid="model-picker"
           data-view={view}
           onKeyDown={(e) => {
-            if (e.key !== 'Escape' || e.defaultPrevented) return
+            if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return
             e.preventDefault()
             e.stopPropagation()
             finish()
@@ -265,6 +269,7 @@ export function ModelPicker(p: ModelPickerProps) {
                 </button>
               )}
               <div className="ym-head-stack">
+                {fold && <div className="ym-effort-label">{t('Thinking effort')}</div>}
                 <div className="ym-effort-title" data-testid="effort-level">
                   {levelName(shownLevel)}
                 </div>
@@ -278,11 +283,13 @@ export function ModelPicker(p: ModelPickerProps) {
                   title={current ? `${current.section} · ${routeName}` : routeName}
                   onClick={() => setView('models')}
                 >
+                  {fold && <FoldSprite size={26} />}
                   <span className="ym-route-name">{routeName}</span>
                   <ChevronRight size={12} className="ym-route-chev" aria-hidden />
                 </button>
               </div>
               <div className="ym-effort" data-testid="model-effort-rows">
+                {fold && shownLevel && <div className="ym-effort-description">{t(THINKING_INFO[shownLevel].description)}</div>}
                 <div className="ym-track-wrap">
                   <FluidSlider
                     stops={stops}
@@ -298,6 +305,7 @@ export function ModelPicker(p: ModelPickerProps) {
             </div>
           ) : (
             <ModelPickerList
+              fold={fold}
               id={id}
               items={p.items}
               recent={p.items.length >= FILTER_FROM ? recent : []}

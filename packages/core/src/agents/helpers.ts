@@ -96,6 +96,8 @@ export interface HelperStart {
   description: string
   model: string
   prompt: string
+  /** Fail if the last step of this run has no report, including on a follow-up. */
+  requireReport?: boolean
   /** builds the child session; called once the helper may start */
   session: () => HelperSession
   /** runs before the child starts (e.g. wait for a writer slot); resolve false to give up */
@@ -283,6 +285,7 @@ export class BackgroundHelpers {
         for await (const ev of child.send(s.prompt, { signal })) {
           switch (ev.type) {
             case 'step.start':
+              if (s.requireReport) e.lastText = ''
               e.info.steps++
               e.info.activity = 'thinking'
               this.change('update', e)
@@ -333,7 +336,8 @@ export class BackgroundHelpers {
       reason = 'error'
     }
     const stopped = reason === 'aborted' || signal.aborted
-    const status: HelperState = stopped ? 'stopped' : reason === 'stop' ? 'done' : 'failed'
+    const complete = reason === 'stop' && (!s.requireReport || !!e.lastText.trim())
+    const status: HelperState = stopped ? 'stopped' : complete ? 'done' : 'failed'
     e.info.status = status
     e.info.endedAt = new Date().toISOString()
     e.info.activity = undefined

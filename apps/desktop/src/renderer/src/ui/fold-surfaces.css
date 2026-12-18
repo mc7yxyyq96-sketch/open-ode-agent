@@ -1,0 +1,134 @@
+/* Short windows also occur in the classic layout, e.g. while split-screen. */
+.overlay:has(> :is(.ps-panel, .goal-dialog, .timeline-panel, .rewind-dialog, .aa-panel)) {
+  padding: max(12px, var(--chrome-overlay-top, 12px)) 12px 12px;
+  align-items: center;
+}
+.overlay > .sheet:is(.ps-panel, .goal-dialog, .timeline-panel, .rewind-dialog, .aa-panel), .skl-save-modal {
+  max-height: min(94vh, calc(100vh - var(--chrome-overlay-top, 12px) - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 18px 64px;
+}
+:where(.goal-dialog, .rewind-dialog) .rw-foot {
+  position: sticky;
+  bottom: -1px;
+  background: var(--bg);
+  padding-block: 12px 6px;
+  z-index: 1;
+}
+@media (max-height: 690px) {
+  .overlay .sheet.goal-dialog { padding: 14px 20px; }
+  .goal-dialog .gd-field { margin-bottom: 8px; gap: 3px; }
+  .goal-dialog .gd-lead { margin-bottom: 8px; }
+  .goal-dialog .rw-foot { padding-block: 8px 2px; }
+}
+
+:root[data-fold=on] {
+  --ode-title: 'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  --ode-wash: color-mix(in srgb, var(--fold-hill) 11%, transparent);
+  --ode-line: color-mix(in srgb, var(--fold-hill) 22%, transparent);
+  --ode-drawer: linear-gradient(165deg, var(--fold-paper), var(--fold-sky));
+  --ode-float: 0 16px 46px color-mix(in srgb, var(--fold-ink) 15%, transparent), 0 2px 6px color-mix(in srgb, var(--fold-ink) 7%, transparent);
+}
+:root[data-fold=on] :is(.palette, .findbar, .cpick, .inbox, .jobs-pop, .menu:not(.ym-pop), .skl-save-modal,
+  .sheet:is(.goal-dialog, .ps-panel, .timeline-panel, .rw-panel, .rewind-dialog, .aa-panel), .review-dialog, .sidebar.peek) {
+  --bg: var(--fold-paper);
+  --surface-1: color-mix(in srgb, var(--fold-hill) 5%, var(--fold-paper));
+  --surface-2: color-mix(in srgb, var(--fold-hill) 10%, var(--fold-paper));
+  --surface-3: color-mix(in srgb, var(--fold-hill) 18%, var(--fold-paper));
+  --accent: var(--fold-violet);
+  --accent-ring: color-mix(in srgb, var(--fold-violet) 41%, transparent);
+  --text-on-accent: var(--fold-paper);
+  --border: var(--ode-line);
+  --border-strong: color-mix(in srgb, var(--fold-hill) 34%, transparent);
+  background: var(--fold-paper);
+  border-color: var(--ode-line);
+  box-shadow: var(--ode-float);
+}
+:root[data-fold=on] .overlay:has(> :is(.palette,.goal-dialog,.ps-panel,.timeline-panel,.rewind-dialog,.aa-panel,.review-dialog)) {
+  background: color-mix(in srgb, var(--overlay) 70%, transparent);
+  backdrop-filter: blur(8px);
+}
+:root[data-fold=on] :is(.sheet:is(.goal-dialog,.timeline-panel,.rewind-dialog,.ps-panel,.aa-panel), .palette, .review-dialog, .skl-save-modal) {
+  border-radius: 20px;
+}
+:root[data-fold=on] :is(.sheet:is(.goal-dialog,.timeline-panel,.rewind-dialog,.ps-panel,.aa-panel) h2, .skl-save-modal .modal-h h2, .rv-title h2, .inbox-empty-title) {
+  font-family: var(--ode-title);
+  font-size: 20px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+:root[data-fold=on] :is(.sheet:is(.goal-dialog,.timeline-panel,.rewind-dialog,.ps-panel,.aa-panel), .review-dialog, .skl-save-modal, .jobs-pop, .inbox) .btn,
+:root[data-fold=on] :is(.gd-field, .rv-composer, .skl-form, .ps-panel) :is(textarea, input:not([type=checkbox],[type=radio]), select) {
+  border-radius: 10px;
+}
+:root[data-fold=on] :is(.sheet:is(.goal-dialog,.timeline-panel,.rewind-dialog,.ps-panel,.aa-panel), .review-dialog, .skl-save-modal) .btn.primary:not(.danger) {
+  background: var(--fold-violet);
+  border-color: var(--fold-violet);
+  color: var(--fold-paper);
+  box-shadow: none;
+}
+:root[data-fold=on] :is(.sheet,.review-dialog,.inbox,.menu,.sidebar.peek,.jobs-pop,.skl-save-modal,.cpick,.palette) :is(button,a,[role=option]):focus-visible {
+  outline: 2px solid var(--fold-violet);
+  outline-offset: -2px;
+}
+:root[data-fold=on] :is(.rv-side, .tl-points, .inbox-head) {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--fold-sky) 46%, var(--fold-paper)), var(--fold-paper));
+}
+:root[data-fold=on] :is(.rv-row.on, .tl-point.on, .tl-row.on, .ps-tab.on, .inbox-tab.on) {
+  background: var(--ode-wash);
+  color: var(--fold-violet);
+}
+:root[data-fold=on] :is(.rv-empty, .inbox-empty, .panel-empty, .job-empty) { line-height: 1.65; text-wrap: pretty; }
+:root[data-fold=on] .rv-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-fold=on] :is(.rv-foot, .rv-head, .timeline-panel h2, .ps-current, .rw-foot) { gap: 8px; }
+:root[data-fold=on] .palette .pal-input { padding: 16px 18px; background: linear-gradient(145deg, var(--fold-paper), color-mix(in srgb, var(--fold-sky) 50%, var(--fold-paper))); }
+:root[data-fold=on] .pal-input input { min-width: 0; font-size: var(--fs-15,15px); }
+:root[data-fold=on] .palette .pal-icon { color: var(--fold-violet); }
+:root[data-fold=on] :is(.palette .pal-group, .menu .menu-section, .cpick .cpick-head) { color: var(--text-2); font-weight: 550; font-size: 12px; letter-spacing: .01em; text-transform: none; }
+:root[data-fold=on] :is(.palette .pal-item, .cpick .cpick-item, .menu .menu-item, .plugpick-row) { border-radius: 9px; }
+:root[data-fold=on] :is(.palette .pal-item.active, .cpick .cpick-item.active, .menu .menu-item.active:not(.danger), .plugpick-row:hover) {
+  background: var(--ode-wash);
+  color: var(--text-1);
+}
+:root[data-fold=on] :is(.menu .mi-check, .cpick .cpick-icon, .palette .hit, .cpick .hit) { color: var(--fold-violet); }
+:root[data-fold=on] :is(.menu .mi-body, .cpick .cpick-name, .palette .pal-label, .inbox .inbox-row, .jobs-pop .job-title) { min-width: 0; overflow-wrap: anywhere; }
+:root[data-fold=on] :is(.menu:not(.ym-pop), .cpick, .jobs-pop, .inbox) {
+  border-radius: 15px;
+  max-width: calc(100vw - 18px);
+  overscroll-behavior: contain;
+}
+:root[data-fold=on] :is(.pal-foot, .cpick-foot, .plugpick-foot) { background: var(--surface-1); color: var(--text-2); border-color: var(--ode-line); }
+:root[data-fold=on] :is(.pal-foot, .cpick-foot, .sidebar.peek, .menu, .palette, .findbar) .kbd { background: var(--fold-paper); color: var(--text-2); border-color: var(--ode-line); border-radius: 5px; box-shadow: 0 1px 0 var(--ode-line); }
+:root[data-fold=on] .findbar { border-radius: 12px; }
+:root[data-fold=on] .findbar:focus-within { border-color: var(--fold-violet); box-shadow: 0 0 0 2px var(--ode-wash); }
+:root[data-fold=on] .findbar.none { border-color: var(--danger); }
+:root[data-fold=on] .sidebar.peek {
+  width: min(324px, 86vw);
+  background: var(--ode-drawer);
+  border-right: 1px solid var(--ode-line);
+  border-radius: 0 20px 20px 0;
+}
+:root[data-fold=on] .sidebar.peek .brand-name { font: 18px var(--ode-title); color: var(--text-1); }
+:root[data-fold=on] .sidebar.peek .logo { color: var(--fold-violet); }
+:root[data-fold=on] .sidebar.peek .side-actions { padding-inline: 14px; }
+:root[data-fold=on] .sidebar.peek :is(.side-btn,.search-field) { border-radius: 10px; }
+:root[data-fold=on] .sidebar.peek .side-btn.primary { background: var(--ode-wash); color: var(--fold-violet); border-color: transparent; }
+:root[data-fold=on] .sidebar.peek .side-btn.primary:hover { background: var(--surface-3); }
+:root[data-fold=on] .sidebar.peek .search-field { background: color-mix(in srgb, var(--fold-paper) 78%, transparent); border-color: var(--ode-line); }
+:root[data-fold=on] .sidebar.peek .search-field:focus-within { border-color: var(--fold-violet); box-shadow: 0 0 0 2px var(--ode-wash); }
+:root[data-fold=on] .sidebar.peek .sgroup-label { color: var(--text-2); font-size: var(--fs-12); letter-spacing: normal; text-transform: none; }
+:root[data-fold=on] .sidebar.peek .session { border-radius: 11px; }
+:root[data-fold=on] .sidebar.peek .session.active { background: var(--fold-paper); box-shadow: 0 2px 7px color-mix(in srgb, var(--fold-ink) 5%, transparent); }
+:root[data-fold=on] .sidebar.peek .session .s-title { font-size: var(--fs-13); }
+:root[data-fold=on] .sidebar.peek .s-rename input { min-width: 0; color: var(--text-1); background: var(--fold-paper); border-color: var(--fold-violet); }
+:root[data-fold=on] .sidebar.peek .side-foot { background: transparent; border-color: var(--ode-line); }
+:root[data-fold=on] .toast { border-radius: 14px; max-width: min(calc(100vw - 24px), 560px); overflow-wrap: anywhere; }
+:root[data-fold=on] .toast:not(.error,.warn,.danger) { background: var(--fold-paper); box-shadow: var(--ode-float); border-color: var(--ode-line); color: var(--text-1); }
+:root[data-fold=on] :is(.att-chip, .plan-ready, .goal-strip, .refine-card) { border-radius: 12px; border-color: var(--ode-line); }
+:root[data-fold=on] .att-chip:not(.error) { background: color-mix(in srgb, var(--fold-sky) 50%, var(--fold-paper)); }
+:root[data-fold=on] :is(.jobs-pop .job-log, .jobs-pop .hl-note) { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-fold=on] :is(.sidebar.peek,.overlay,.sheet,.modal,.palette,.cpick,.jobs-pop,.menu,.inbox,.toast,.findbar,.review-dialog,.pop-in) { animation: none; transition: none; }
+}

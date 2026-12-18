@@ -2,6 +2,7 @@
 import './data-folder-boot'
 import { hydrateGuiProcessEnv } from './shell-env'
 import { createServerSupervisor, type ServerSupervisor } from './server-supervisor'
+import { createFoldWindow } from './fold-window'
 import { bindWindowState, loadWindowState, WINDOW_STATE_FILE } from './window-state'
 import { serverEnvFor } from './mock-gate'
 import { chmod, writeFile } from 'node:fs/promises'
@@ -142,6 +143,8 @@ app.on('open-file', (e, filePath) => {
 })
 
 let appWin: BrowserWindow | undefined
+let foldWindow: ReturnType<typeof createFoldWindow> | undefined
+ipcMain.handle('fold:compact', (event, value: unknown) => foldWindow?.setCompact(event, value) ?? false)
 let appLock: AppLockHost | undefined // 应用锁
 let quitting = false
 function createWindow() {
@@ -170,11 +173,15 @@ function createWindow() {
       nodeIntegration: false,
     },
   })
-  bindWindowState(win, stateFile, winState)
+  const fold = createFoldWindow(win, (bounds) => screen.getDisplayMatching(bounds).workArea, () => quitting || !!appLock?.isLocked())
+  bindWindowState(win, stateFile, winState, { normalState: fold.normalState })
   win.once('ready-to-show', () => win.show())
   appLock?.guardWindow(win)
   win.on('closed', () => {
-    if (appWin === win) appWin = undefined
+    if (appWin === win) {
+      appWin = undefined
+      foldWindow = undefined
+    }
   })
   // links open in the system browser only after a click, never inside the app
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -191,6 +198,7 @@ function createWindow() {
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void win.loadFile(join(here, '../renderer/index.html'))
   appWin = win
+  foldWindow = fold
   return win
 }
 
@@ -240,6 +248,7 @@ ipcMain.handle('notify:show', (e, req: unknown) => {
     const win = liveWindow(senderWin ?? undefined) ?? mainWindow() ?? (app.isReady() ? showWindow() : undefined)
     if (!win) return
     if (win.isMinimized()) win.restore()
+    if (win === appWin) foldWindow?.restore()
     win.show()
     win.focus()
     if (r.sessionId && !appLock?.isLocked()) win.webContents.send('notify:click', r.sessionId)
@@ -306,6 +315,7 @@ ipcMain.handle('git:info', async (e, cwd: unknown) => {
 function showWindow() {
   const win = appWin && !appWin.isDestroyed() ? appWin : createWindow()
   if (win.isMinimized()) win.restore()
+  foldWindow?.restore()
   win.show()
   win.focus()
   return win
@@ -331,6 +341,7 @@ app.whenReady().then(() => {
     locale: getNativeLocale,
     getWin: mainWindow,
     onLock: () => {
+      foldWindow?.restore()
       quickAsk?.hide()
       for (const old of [...shown]) old.close()
       applyMenu()

@@ -423,7 +423,7 @@ function EvalSetsTab({ client, sets, busy, act }: { client: AgentClient; sets: E
   const bad = (parsed && 'error' in parsed ? parsed.error : undefined) ?? (name && !EVALSET_NAME_RE.test(name) ? t('Name the evaluation set with lowercase letters, digits and dashes.') : undefined)
   return (
     <>
-      <div className="faint small">{t('An evaluation set is a list of tasks from your own work, each with an optional check command (for example pnpm test) that decides if the task passed. Sets are stored encrypted and never leave this computer except as part of the chats they run.')}</div>
+      <div className="faint small">{t('Each task needs a normally completed chat and a successful check (for example pnpm test) to earn a point. Without a check the task stays unverified and earns zero points. Sets are stored encrypted and never leave this computer except as part of the chats they run.')}</div>
       {sets.map((s) => (
         <div className="sec-row" key={s.name} data-testid="si-evalset-row">
           <div className="sec-row-text">

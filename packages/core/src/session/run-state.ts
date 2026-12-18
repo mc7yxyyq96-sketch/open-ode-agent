@@ -4,8 +4,10 @@
  * next start can tell "this chat has an unfinished turn" and the history can be repaired: a crash between the assistant
  * message (with tool calls) and the tool results leaves orphan tool calls, which every provider rejects with a 400.
  */
+import { createHash } from 'node:crypto'
 import type { ModelMessage } from 'ai'
 import { outboundCheck } from '../permission/outbound'
+import { stableStringify } from '../resilience'
 
 export interface RunMarker {
   /** one id per turn */
@@ -91,6 +93,40 @@ export function cutTurnWentOutside(messages: readonly ModelMessage[], from?: num
 
 /** what the user sends to carry on after a crash ("Continue" card, `agent --continue-turn`) */
 export const CONTINUE_PROMPT = 'Continue the unfinished work from where you were interrupted.'
+
+// Call ids change when the model retries. Match the original action, including nested inputs with
+// reordered keys. A new timeout, description or background flag does not change a shell command.
+function replayKey(name: string, input: unknown): string {
+  const command = (input as { command?: unknown } | null)?.command
+  const action = name === 'Bash' && typeof command === 'string' ? { command } : input
+  return createHash('sha256').update(stableStringify([name, action])).digest('hex')
+}
+
+/**
+ * Reconstruct the unfinished sequence from the session's own history. Pair each repair result
+ * only with its preceding batch (a provider can reuse call ids). Includes repairs made before a
+ * manual compaction, a second crash or a model outage. A final assistant reply ends the sequence.
+ * No extra copy of commands or file contents is persisted.
+ */
+function replayKeys(messages: readonly ModelMessage[], pending: InterruptedRun['pending']): Set<string> {
+  const keys = new Set<string>()
+  const interrupted = new Map(pending.map((p) => [p.toolCallId, p.toolName]))
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!
+    if (m.role === 'tool') {
+      for (const p of m.content) {
+        if (p.type === 'tool-result' && p.output.type === 'text' && p.output.value === INTERRUPTED_RESULT) interrupted.set(p.toolCallId, p.toolName)
+      }
+    } else if (m.role === 'assistant') {
+      if (!Array.isArray(m.content) || !m.content.some((p) => p.type === 'tool-call')) break
+      for (const p of m.content) {
+        if (p.type === 'tool-call' && interrupted.get(p.toolCallId) === p.toolName) keys.add(replayKey(p.toolName, p.input))
+      }
+      interrupted.clear()
+    }
+  }
+  return keys
+}
 
 export function newRunMarker(init: { runId: string; pid?: number; userIndex: number; prompt: string; now?: string }): RunMarker {
   const now = init.now ?? new Date().toISOString()
@@ -186,7 +222,12 @@ interface MetaStore {
 export function createRunCheckpoint(store: MetaStore, id: string) {
   let cur: RunMarker | undefined
   let failed: string | undefined
+  let replays = new Set<string>()
   return {
+    /** An approval authorizes only that call. Another identical attempt must ask again. */
+    isInterruptedReplay(name: string, input: unknown): boolean {
+      return replays.size > 0 && replays.has(replayKey(name, input))
+    },
     mark(m: RunMarker | Partial<RunMarker> | undefined) {
       try {
         if (m === undefined) {
@@ -214,6 +255,7 @@ export function createRunCheckpoint(store: MetaStore, id: string) {
     repair(): string {
       const s = store.get(id)
       const cut = s && interruptedRun(s.meta, s.messages)
+      replays = replayKeys(s?.messages ?? [], cut?.pending ?? [])
       if (!cut) return ''
       const outside = cutTurnWentOutside(s.messages, s.meta.run?.userIndex)
       const fix = closeOrphans(orphanToolCalls(s.messages))

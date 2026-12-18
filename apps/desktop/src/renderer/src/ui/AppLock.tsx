@@ -8,6 +8,8 @@ import { FREE_TRIES, IDLE_CHOICES, isLockShortcut, lockShortcutLabel, waitText, 
 import { t } from '../i18n'
 import { useLocale } from '../i18n/react'
 import { OdeMark } from './OdeMark'
+import { useFold } from '../lib/fold-mode'
+import { FoldSprite } from './FoldSprite'
 import './app-lock.css'
 
 export const LOCK_ROOT_ID = 'app-lock-root'
@@ -92,6 +94,7 @@ export function AppLockHost() {
 }
 
 export function AppLockScreen({ s, onTry, onState, now: fixedNow }: { s: AppLockState; onTry(password: string): Promise<AppLockResult>; onState(s: AppLockState): void; now?: number }) {
+  const fold = useFold()
   const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<AppLockError>()
@@ -125,7 +128,7 @@ export function AppLockScreen({ s, onTry, onState, now: fixedNow }: { s: AppLock
     <div className="al-screen" role="dialog" aria-modal="true" aria-labelledby="al-title" data-testid="app-lock-screen" data-waiting={waiting ? 'yes' : 'no'}>
       <form className="al-card" onSubmit={submit}>
         <div className="al-mark">
-          <OdeMark size={40} />
+          {fold ? <FoldSprite size={75} /> : <OdeMark size={40} />}
           <span className="al-badge">
             <Lock size={12} />
           </span>
@@ -145,10 +148,11 @@ export function AppLockScreen({ s, onTry, onState, now: fixedNow }: { s: AppLock
           placeholder={t('Password')}
           aria-label={t('Password')}
           aria-invalid={!!shown}
+          aria-describedby={shown ? 'al-password-error' : undefined}
           data-testid="app-lock-input"
         />
         {shown && (
-          <div className="al-error" role="alert" data-testid="app-lock-error" data-error={shown}>
+          <div className="al-error" id="al-password-error" role="alert" data-testid="app-lock-error" data-error={shown}>
             {appLockErrorText(shown, s, now)}
           </div>
         )}

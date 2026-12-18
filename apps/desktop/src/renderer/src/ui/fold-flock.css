@@ -1,0 +1,172 @@
+.flock-stage {
+  container: flock / inline-size;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--text-2);
+  margin: 12px 0;
+  min-width: 0;
+  width: 100%;
+}
+.flock-stage [data-tone="blue"] { --tone: var(--fold-blue); }
+.flock-stage [data-tone="green"] { --tone: var(--fold-green); }
+.flock-stage [data-tone="orange"] { --tone: var(--fold-orange); }
+.flock-stage [data-tone="lilac"] { --tone: var(--fold-lilac); }
+.flock-stage button { border-radius: 10px; color: inherit; font: inherit; }
+.flock-stage button:focus-visible { outline: 2px solid var(--fold-violet); outline-offset: 2px; }
+.flock-stage strong { color: var(--text-1); font-weight: var(--fw-semibold); }
+.flock-title, .flock-status, .flock-checkpoint, .flock-detail-head, .flock-controls, .flock-detail button, .flock-instruction, .flock-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flock-title { width: 100%; padding: 6px 0; }
+.flock-title::before {
+  content: "";
+  height: 10px;
+  width: 10px;
+  background: var(--fold-violet);
+  clip-path: polygon(0 8%, 100% 0, 80% 100%, 21% 80%, 80% 16%, 13% 64%);
+}
+.flock-title::after {
+  content: "";
+  height: 1px;
+  background: color-mix(in srgb, var(--fold-hill) 20%, transparent);
+  flex: 1;
+  margin-inline: 8px;
+}
+.flock-title span, .flock-title svg { order: 1; font-size: var(--fs-12); }
+.flock-title:hover span, .flock-title:hover svg, .flock-title strong { color: var(--fold-violet); }
+.flock-members { display: flex; justify-content: space-around; margin-top: 3px; }
+.flock-worker { min-width: 0; width: 33.333%; }
+.flock-person {
+  width: 100%;
+  height: 100%;
+  padding: 0 3px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.flock-art { display: block; width: min(100%, 23cqi, 172px); transition: transform .22s ease; }
+.flock-person strong {
+  font-size: var(--fs-14);
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.flock-status { font-size: var(--fs-12); justify-content: center; gap: 5px; }
+.flock-person .flock-status { margin-top: auto; }
+.flock-worker:not([data-state=done]) .flock-status::before {
+  display: block;
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.flock-worker[data-state=running] .flock-status::before { animation: flock-blink 2.2s ease-in-out infinite; }
+.flock-worker[data-state=paused] .flock-status::before { border-radius: 0; background: none; border-inline: 2px solid var(--tone); height: 9px; }
+.flock-stage [data-state=done] .flock-status { color: color-mix(in srgb, var(--fold-green) 62%, var(--text-1)); }
+.flock-paths { display: block; width: 100%; height: clamp(24px, 6cqi, 44px); overflow: visible; }
+.flock-paths path { fill: none; stroke: var(--tone); opacity: .56; stroke-dasharray: 2.5 4; stroke-linecap: round; stroke-width: 1.5; }
+.flock-paths [data-state=done] { stroke-dasharray: none; opacity: .95; animation: flock-arrive .7s ease both; }
+.flock-paths .flock-arrival {
+  stroke-dasharray: .04 1;
+  stroke-width: 4px;
+  opacity: 0;
+  animation: flock-send .8s ease-out both;
+}
+@keyframes flock-send {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  20%, 75% { opacity: 1; }
+  100% { stroke-dashoffset: -.96; opacity: 0; }
+}
+.flock-stage [data-highlight=true] .flock-art {
+  transform: translateY(-4px) scale(1.04);
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--tone) 50%, transparent));
+}
+.flock-stage [data-highlight=true] strong { color: var(--fold-violet); text-decoration: underline; text-underline-offset: 4px; }
+.flock-paths [data-state=running] { animation: flock-connect 2s linear infinite; }
+.flock-checkpoint { margin: 0 auto; justify-content: center; gap: 10px; padding: 1px 12px 1px 3px; }
+.flock-checkpoint .flock-art { width: clamp(52px, 10cqi, 76px); }
+.flock-person:hover .flock-art, .flock-checkpoint:hover .flock-art { transform: translateY(-3px); }
+.flock-person:hover strong, .flock-checkpoint:hover strong, .flock-stage button[aria-expanded=true] strong { color: var(--fold-violet); }
+.flock-stage .flock-person[aria-expanded=true], .flock-stage .flock-checkpoint[aria-expanded=true] {
+  background: radial-gradient(ellipse closest-side at 50% 60%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 120%);
+}
+.flock-stage[data-incomplete=true] .flock-title strong, .flock-warning, .flock-confirm button:first-of-type { color: var(--warn); }
+.flock-warning { margin-top: 6px; }
+.flock-detail {
+  margin: 8px auto;
+  padding: 10px 15px;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  border-top: 1px solid color-mix(in srgb, var(--fold-hill) 24%, transparent);
+  background: color-mix(in srgb, var(--fold-sky) 58%, transparent);
+  border-radius: 3px 3px 16px 16px;
+  overflow-wrap: anywhere;
+}
+.flock-detail-head, .flock-controls, .flock-confirm { flex-wrap: wrap; gap: 4px 10px; }
+.flock-detail-head strong { font-size: var(--fs-13); }
+.flock-detail-head bdi { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.flock-detail-head button, .flock-controls .flock-inspect { margin-left: auto; }
+.flock-detail button { padding: 4px 8px; min-height: 28px; color: var(--fold-violet); }
+.flock-detail button:hover { background: color-mix(in srgb, var(--fold-hill) 12%, transparent); }
+.flock-detail button:disabled { opacity: .5; }
+.flock-files { max-height: 4.5em; overflow: auto; }
+.flock-report { max-height: 10.5em; overflow: auto; white-space: pre-wrap; margin: 4px 0 8px; font-size: var(--fs-13); color: var(--text-1); }
+.flock-controls { margin: 4px -6px 0; }
+.flock-instruction { margin-top: 6px; }
+.flock-instruction textarea {
+  border-radius: 10px;
+  resize: vertical;
+  min-width: 0;
+  flex: 1;
+  padding: 7px 10px;
+  color: var(--text-1);
+  background: var(--fold-paper);
+  font: inherit;
+  font-size: var(--fs-13);
+  border: 1px solid color-mix(in srgb, var(--fold-hill) 30%, transparent);
+}
+.flock-detail button.flock-apply { background: var(--fold-violet); color: var(--fold-paper); padding-inline: 12px; }
+@keyframes flock-connect { to { stroke-dashoffset: -26; } }
+@keyframes flock-blink { 50% { opacity: .4; } }
+@keyframes flock-arrive { from { stroke-width: 3px; opacity: .36; } }
+@container flock (max-width: 465px) {
+  .flock-art { width: min(100%, 29cqi); }
+  .flock-evidence { display: none; }
+  .flock-person strong { font-size: var(--fs-12); }
+  .flock-checkpoint { gap: 6px; flex-wrap: wrap; }
+  .flock-detail { padding: 8px 10px; }
+  .flock-controls { gap: 1px; }
+  .flock-detail button { padding: 5px; }
+}
+.fold-mini[data-flock=true] { gap: 2px; padding-bottom: 6px; }
+.fold-mini[data-flock=true] .fold-mini-head { padding: 12px 20px; text-align: left; }
+:root[data-chrome=mac] .fold-mini[data-flock=true] .fold-mini-head { padding-left: 82px; }
+.fold-mini[data-flock=true] .fold-restore { position: absolute; top: 6px; right: 12px; font-size: var(--fs-12); }
+:root[data-chrome=windows] .fold-mini[data-flock=true] .fold-restore { right: 146px; }
+.fold-mini[data-flock=true] .fold-mini-task { margin: 6px 0 0; padding: 0 20px; justify-items: start; }
+.fold-mini[data-flock=true] .fold-mini-task strong { font-size: var(--fs-14); }
+.flock-pocket { margin: auto; width: 100%; padding-inline: 18px; }
+.flock-pocket .flock-stage { margin: 0; }
+.flock-pocket .flock-title { padding-block: 4px; }
+.flock-pocket .flock-members { margin-top: 0; }
+.flock-pocket button.flock-person { padding: 0 2px 4px; gap: 2px; }
+.flock-pocket .flock-person strong { white-space: nowrap; display: block; text-overflow: ellipsis; }
+.flock-pocket .flock-person .flock-art { width: clamp(72px, 25vh, 104px); max-width: 100%; }
+.flock-pocket .flock-paths { height: 20px; }
+.flock-pocket button.flock-checkpoint { display: flex; padding: 0 8px; min-width: 56%; gap: 7px; font-size: var(--fs-12); }
+.flock-pocket button:disabled { opacity: 1; cursor: default; background: transparent; }
+.flock-pocket button:disabled .flock-art { transform: none; }
+.flock-pocket button:disabled strong { color: var(--text-1); }
+.fold-mini[data-flock=true] .fold-mini-all { font-size: var(--fs-12); }
+@media (prefers-reduced-motion: reduce) {
+  .flock-stage *, .flock-stage *::before { animation: none !important; transition: none !important; }
+  .flock-stage [data-highlight=true] .flock-art, .flock-person:hover .flock-art, .flock-checkpoint:hover .flock-art { transform: none; }
+}

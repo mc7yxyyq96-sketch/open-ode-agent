@@ -187,6 +187,7 @@ export class PlanRun {
   private _paused: boolean
   private pauseWaiters: Array<() => void> = []
   private activeScopes = new Map<string, string[]>()
+  private readonly lifetime = new AbortController()
   private scopeWaiters: Array<() => void> = []
 
   constructor(
@@ -253,7 +254,8 @@ export class PlanRun {
 
   async admit(key: string, signal?: AbortSignal): Promise<{ aborted: true } | { aborted: false; deps: DepOutcome[] }> {
     const n = this.nodes.find((x) => x.key === key)
-    if (signal?.aborted) return { aborted: true }
+    signal = signal ? AbortSignal.any([signal, this.lifetime.signal]) : this.lifetime.signal
+    if (signal.aborted) return { aborted: true }
     let deps: DepOutcome[] = []
     if (n && n.dependsOn.length) {
       let onAbort: () => void = () => {}
@@ -270,37 +272,33 @@ export class PlanRun {
       }
       if (deps.some((d) => d.status !== 'done')) return { aborted: false, deps }
     }
-    while (this._paused) {
-      this.opts.onTaskPaused?.(key, n?.id)
+    const scopes = cleanWriteScope(n?.writeScope)
+    // A workflow can pause while a writer is waiting for a scope, or another
+    // writer can claim the same scope while this one is paused. Recheck both.
+    while (!signal.aborted) {
+      const paused = this._paused
+      if (!paused && (!scopes.length || !this.hasScopeConflict(key, scopes))) break
+      if (paused) this.opts.onTaskPaused?.(key, n?.id)
+      const queue = paused ? this.pauseWaiters : this.scopeWaiters
       const ok = await waitAbortable((wake) => {
-        this.pauseWaiters.push(wake)
+        queue.push(wake)
         return () => {
-          this.pauseWaiters = this.pauseWaiters.filter((w) => w !== wake)
+          const index = queue.indexOf(wake)
+          if (index >= 0) queue.splice(index, 1)
         }
       }, signal)
       if (!ok) return { aborted: true }
-      this.opts.onTaskResumed?.(key, n?.id)
+      if (paused) this.opts.onTaskResumed?.(key, n?.id)
     }
-    const scopes = cleanWriteScope(n?.writeScope)
-    if (scopes.length) {
-      while (this.hasScopeConflict(key, scopes)) {
-        const ok = await waitAbortable((wake) => {
-          this.scopeWaiters.push(wake)
-          return () => {
-            this.scopeWaiters = this.scopeWaiters.filter((w) => w !== wake)
-          }
-        }, signal)
-        if (!ok) return { aborted: true }
-      }
-      this.activeScopes.set(key, scopes)
-    }
+    if (signal.aborted) return { aborted: true }
+    if (scopes.length) this.activeScopes.set(key, scopes)
     return { aborted: false, deps }
   }
 
   settle(id: string | undefined, o: Omit<DepOutcome, 'id'>, key?: string): void {
     const node = key ? this.nodes.find((x) => x.key === key) : id ? this.byId.get(id) : undefined
     if (node) this.releaseScope(node.key)
-    if (!id || this.outcomes.has(id) || this.gates.has(id)) return
+    if (this.lifetime.signal.aborted || !id || this.outcomes.has(id) || this.gates.has(id)) return
     const out: DepOutcome = { id, ...o }
     const hasDownstream = this.nodes.some((x) => x.dependsOn.includes(id))
     if (node?.gate && o.status === 'done' && !this.approved.has(id) && hasDownstream) {
@@ -353,6 +351,8 @@ export class PlanRun {
   }
 
   dispose(): void {
+    this.lifetime.abort()
+    this.waiters.clear()
     for (const [, g] of this.gates) if (g.timer) clearTimeout(g.timer)
     this.gates.clear()
     this.activeScopes.clear()
@@ -373,7 +373,7 @@ export function planBrief(prompt: string, deps: DepOutcome[], acceptance: string
     out += `\n\n## Write scope\nStay within these relative path prefixes when creating or editing files:\n${scopes.map((p) => `- ${p}`).join('\n')}`
   }
   if (acceptance.length) {
-    out += `\n\n## Acceptance criteria\n${acceptance.map((a) => `- ${a}`).join('\n')}\n\nEnd your report with an "Acceptance" section that marks each criterion met or not met, with the evidence.`
+    out += `\n\n## Acceptance criteria\n${acceptance.map((a) => `- ${a}`).join('\n')}\n\nEnd your report with an "Acceptance" section. For each criterion, write one line exactly as "- <original criterion>: met" or "- <original criterion>: not met". Put supporting evidence on a separate line.`
   }
   return out
 }

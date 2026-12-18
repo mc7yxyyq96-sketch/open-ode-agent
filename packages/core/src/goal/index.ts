@@ -5,12 +5,13 @@ import { defineTool } from '../tools/types'
 import { killCommandTree } from '../sandbox/shell'
 import type { PlanExecuteMode } from '../plan/document'
 import type { HookRun } from '../hooks'
+import { GOAL_VERDICT_TOOL, matchesObservation, type Observation } from './observations'
 
 // Goal mode. The user states an objective and acceptance criteria; the agent works on it, then
 // a bounded acceptance loop verifies every criterion (plus optional check commands the user gave) and
 // repairs only concrete failures, for at most `maxRounds` rounds.
 
-export const GOAL_VERDICT_TOOL = 'GoalVerdict'
+export { GOAL_VERDICT_TOOL }
 export const GOAL_DEFAULT_ROUNDS = 3
 export const GOAL_MAX_ROUNDS = 6
 export const GOAL_MAX_CRITERIA = 12
@@ -38,6 +39,8 @@ export interface CriterionResult {
   status: CriterionStatus
   /** what the agent saw (command output, file:line, observed behaviour) */
   evidence: string
+  /** Runtime provenance for new passes. Historical rounds have no source. */
+  source?: { kind: 'tool'; name: string; toolCallId: string } | { kind: 'checks' }
 }
 
 export interface CheckResult {
@@ -116,6 +119,7 @@ export const goalVerdictInput = z.object({
       z.object({
         index: z.number().int().min(1).describe('1-based number of the acceptance criterion'),
         status: z.enum(['pass', 'fail', 'unverified']).describe('pass: you checked it and it holds; fail: you saw a concrete failure; unverified: you could not check it'),
+        quote: z.string().max(500).optional().describe('For a pass without app-run checks, quote one complete line from a successful inspection result from this verification turn. Omit secrets.'),
         evidence: z.string().max(2_000).describe('What you observed: the command and its result, file:line, or the behaviour you saw. A fail needs a concrete failure.'),
       }),
     )
@@ -172,6 +176,9 @@ export function verifyMessage(g: GoalRecord, round: number, checks: CheckResult[
     `Goal: ${g.objective.slice(0, 1_500)}`,
     g.criteria.length ? `Acceptance criteria:\n${list(g.criteria)}` : '',
     checkBlock(checks),
+    g.criteria.length && !checks.length
+      ? 'For each pass, set quote to one distinctive, complete line (up to 500 characters) from a successful Read, Grep, Glob, foreground Bash, code inspection or MCP result in an EARLIER step of this verification turn. Explain its relevance in evidence. Do not quote secrets. Without a matching result, report unverified.'
+      : '',
     g.criteria.length
       ? `Check each criterion with your tools (read files, run tests or commands, try the behaviour), then call ${GOAL_VERDICT_TOOL} once with one entry per criterion. Use fail only for a concrete failure you observed and put the evidence in it; use unverified when you could not check it.`
       : `There are no written criteria; the check commands decide. Call ${GOAL_VERDICT_TOOL} with an empty criteria list and a one-sentence summary.`,
@@ -201,17 +208,31 @@ export function repairMessage(g: GoalRecord, round: number, failures: string[]):
 }
 
 /** turn the agent's GoalVerdict input (or none) plus the check results into a round */
-export function judgeRound(g: GoalRecord, round: number, verdict: GoalVerdictInput | undefined, checks: CheckResult[], now = new Date()): GoalRound {
-  const byIndex = new Map<number, { status: CriterionStatus; evidence: string }>()
+export function judgeRound(g: GoalRecord, round: number, verdict: GoalVerdictInput | undefined, checks: CheckResult[], now = new Date(), observations: readonly Observation[] = []): GoalRound {
+  // Never infer that a missing, blocked, timed-out or inconsistent result passed.
+  const checksPassed = g.checks.every((command, i) => checks[i]?.command === command)
+    && checks.every((c) => c.ok && c.exitCode === 0 && !c.timedOut && !c.denied)
+  const byIndex = new Map<number, CriterionResult>()
   for (const c of verdict?.criteria ?? []) {
     const i = c.index - 1
     if (i < 0 || i >= g.criteria.length) continue
-    // a fail without evidence is not concrete: count it as unverified
-    const status: CriterionStatus = c.status === 'fail' && !c.evidence.trim() ? 'unverified' : c.status
-    byIndex.set(i, { status, evidence: c.evidence.trim().slice(0, 2_000) })
+    const evidence = c.evidence.trim().slice(0, 2_000)
+    const result: CriterionResult = { index: i, status: evidence ? c.status : 'unverified', evidence }
+    if (result.status === 'pass') {
+      // User-provided checks remain authoritative. Without them, a plausible
+      // sentence alone isn't evidence: link the quote to an observed call.
+      const quote = (c.quote ?? evidence).trim()
+      const source = observations.find((o) => matchesObservation(o, quote))
+      if (source) result.source = { kind: 'tool', name: source.name, toolCallId: source.toolCallId }
+      else if (checks.length && checksPassed && c.quote === undefined) result.source = { kind: 'checks' }
+      else result.status = 'unverified'
+    }
+    // A duplicate entry must not overwrite a failure or upgrade a missing proof.
+    const previous = byIndex.get(i)
+    if (!previous || result.status === 'fail' || (result.status === 'unverified' && previous.status === 'pass')) byIndex.set(i, result)
   }
-  const criteria: CriterionResult[] = g.criteria.map((_, index) => ({ index, ...(byIndex.get(index) ?? { status: 'unverified' as const, evidence: '' }) }))
-  const passed = criteria.every((c) => c.status === 'pass') && checks.every((c) => c.ok) && (!!verdict || !g.criteria.length)
+  const criteria: CriterionResult[] = g.criteria.map((_, index) => byIndex.get(index) ?? { index, status: 'unverified' as const, evidence: '' })
+  const passed = checksPassed && (criteria.length > 0 || checks.length > 0) && criteria.every((c) => c.status === 'pass')
   return {
     round,
     criteria,

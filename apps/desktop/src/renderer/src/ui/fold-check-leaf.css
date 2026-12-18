@@ -1,0 +1,40 @@
+/* The same people remain on screen when work changes hands. */
+.fc-team {
+  --flow-ink: color-mix(in srgb, var(--fold-violet) 64%, var(--text-2));
+  gap: 3px;
+}
+.fc-stage { width: 100%; margin-block: auto; flex: none; }
+.fc-authors { display: flex; justify-content: center; }
+.fc-team .fc-authors .fr-member { width: 50%; min-width: 0; padding-block: 3px; gap: 1px; }
+.fc-team .fc-authors .fr-art { width: min(88%, 114px, 24cqh); }
+.fc-team .fc-authors .fr-member bdi { font-size: var(--fs-13); }
+.fc-team .fc-authors .fr-member[data-engaged=true] { background: color-mix(in srgb, var(--fold-paper) 48%, transparent); }
+.fc-team .fc-authors .fr-member[data-engaged=true] small { color: var(--flow-ink); }
+.fc-team .fc-main { margin-inline: auto; padding: 5px 13px 9px; gap: 2px; max-width: 100%; }
+.fc-team .fc-main .fr-art { width: clamp(53px, 24cqh, 104px); }
+.fc-team:is([data-status=awaiting_tool],[data-status=awaiting_test]) .fc-main {
+  background: color-mix(in srgb, var(--fold-paper) 66%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fold-orange) 62%, transparent);
+}
+.fc-team:is([data-status=failed],[data-status=conflict],[data-status=error]) .fc-main small { color: var(--danger); }
+.fc-team:is([data-status=passed],[data-status=merged]) .fc-main small { color: var(--success); }
+.fc-flow { display: block; height: clamp(13px, 8cqh, 40px); width: 100%; margin: 3px 0; overflow: visible; }
+.fc-flow path { fill: none; stroke: var(--flow-ink); stroke-width: 1.3px; stroke-linecap: round; stroke-dasharray: 2 5; opacity: .55; vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: no-preference) {
+  .fc-team[data-active=true] .fc-flow path[data-lit=true] { animation: fc-travel 1.3s linear infinite; opacity: .9; }
+  .fc-team[data-repair=true] .fc-flow path[data-lit=true] { animation-direction: reverse; }
+}
+@keyframes fc-travel { to { stroke-dashoffset: -28; } }
+.fc-dock { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; font-size: 13px; padding: 12px; color: var(--text-2); }
+.fc-dock button { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; background: var(--accent-soft); color: var(--accent); border-radius: 9px; }
+.fc-dock button:focus-visible { outline: 2px solid var(--accent); }
+@container retry-teams (max-height: 320px) {
+  .fc-team .fr-member small, .fc-team .fc-main bdi { line-height: 1.2; }
+  .fc-team .fc-authors .fr-art, .fc-team .fc-main .fr-art { width: min(72%, 20cqh, 64px); }
+  .fc-team .fc-flow { height: 4cqh; margin-block: 0; }
+  .fc-team .fc-main { padding: 2px 10px; }
+  .fc-team .fr-open { padding-block: 4px; margin-bottom: 0; }
+}
+@container retry-teams (max-height: 195px) {
+  .fc-team .fc-authors .fr-art, .fc-team .fc-flow, .fc-team .fc-main bdi { display: none; }
+}

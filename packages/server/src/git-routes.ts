@@ -46,7 +46,7 @@ export function gitRoutes(app: Hono, d: { live: Map<string, LiveSession> }) {
       const status =
         e.code === 'not-a-repo' || e.code === 'not-found'
           ? 404
-          : ['nothing-staged', 'conflicts', 'no-commits', 'dirty', 'dirty-target', 'unmerged', 'nothing-to-merge', 'busy'].includes(e.code)
+          : ['nothing-staged', 'conflicts', 'no-commits', 'dirty', 'dirty-target', 'unmerged', 'nothing-to-merge', 'busy', 'verification-required', 'verification-stale'].includes(e.code)
             ? 409
             : e.code === 'failed'
               ? 500

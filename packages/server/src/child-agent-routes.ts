@@ -1,8 +1,9 @@
+import { disarmWorkRestart } from './work-restart'
 import { ChildTalkError, redactDisplayDeep, type ChildState, type Session, type SessionMeta, type SessionStore } from '@ode/core'
 import type { Hono } from 'hono'
 import type { LiveSession } from './live-session'
 import type { SubagentSummary } from './protocol-chat'
-import type { ChildMessageBody, ChildMessageResponse, ChildStopResponse } from './protocol-child-agents'
+import type { ChildControlBody, ChildControlResponse, ChildMessageBody, ChildMessageResponse, ChildStopResponse } from './protocol-child-agents'
 
 /**
  * 可对话的子会话: talk to one of a chat's sub-agents over HTTP — a message steers it while it runs or wakes it up
@@ -24,9 +25,9 @@ export function childNow(parent: Session | undefined, childId: string): Extract<
   }
 }
 
-export function childExtras(m: SessionMeta, now: ReturnType<typeof childNow>): Pick<SubagentSummary, 'live' | 'helper' | 'followUps' | 'depth' | 'parentAgentId'> {
+export function childExtras(m: SessionMeta, now: ReturnType<typeof childNow>): Pick<SubagentSummary, 'control' | 'live' | 'helper' | 'followUps' | 'depth' | 'parentAgentId'> {
   const deep = (m.agentDepth ?? 1) > 1 && m.parentId ? { depth: m.agentDepth!, parentAgentId: m.parentId } : {}
-  return { ...(now ? { live: now.how, ...(now.how === 'helper' ? { helper: now.helper } : {}) } : {}), ...(m.agentFollowUps ? { followUps: m.agentFollowUps } : {}), ...deep }
+  return { ...(now ? { live: now.how, ...(now.how === 'helper' ? { helper: now.helper } : now.control ? { control: now.control } : {}) } : {}), ...(m.agentFollowUps ? { followUps: m.agentFollowUps } : {}), ...deep }
 }
 
 /** the main chat a sub-agent (of any level) belongs to — its parents walked up, at most 3 levels */
@@ -63,13 +64,35 @@ export function childAgentRoutes(app: Hono, d: ChildAgentDeps): void {
     if (!l || !child || rootAgentOf(d.store, child.meta) !== id) return undefined
     return { l, s: await d.ensureSession(l) }
   }
+  app.post('/api/sessions/:id/agents/:childId/control', async (c) => {
+    const b = await c.req.json<ChildControlBody>().catch(() => null)
+    if (!b || !['pause', 'resume', 'stop', 'redirect'].includes(b.action)
+      || (b.action === 'redirect' ? typeof b.text !== 'string' || Object.keys(b).length !== 2 : Object.keys(b).length !== 1))
+      return c.json({ error: 'Invalid team control.' }, 400)
+    const { id, childId } = c.req.param()
+    const child = d.store.get(childId)
+    if (!child || child.meta.parentId !== id) return c.json({ error: 'not found' }, 404)
+    // A stale request must not construct another session or wake a helper.
+    const live = d.getLive(id)
+    if (!live?.busy || !live.session) return c.json({ error: 'This team run has ended.' }, 409)
+    try {
+      const control = live.session.childAgents.control(childId, b)
+      disarmWorkRestart(live)
+      return c.json({ control } satisfies ChildControlResponse)
+    } catch (e: unknown) {
+      if (e instanceof ChildTalkError) return c.json({ error: e.message, code: e.code }, STATUS[e.code] ?? 400)
+      return c.json({ error: 'Could not change team state.' }, 409)
+    }
+  })
   app.post('/api/sessions/:id/agents/:childId/message', async (c) => {
     const t = await target(c.req.param('id'), c.req.param('childId'))
     if (!t) return c.json({ error: 'not found' }, 404)
     const b = (await c.req.json().catch(() => ({}))) as Partial<ChildMessageBody>
     if (typeof b.text !== 'string') return c.json({ error: 'text must be a string', code: 'empty' }, 400)
     try {
-      return c.json({ result: t.s.childAgents.message(c.req.param('childId'), b.text) } satisfies ChildMessageResponse)
+      const result = t.s.childAgents.message(c.req.param('childId'), b.text)
+      disarmWorkRestart(t.l)
+      return c.json({ result } satisfies ChildMessageResponse)
     } catch (e: any) {
       if (e instanceof ChildTalkError) return c.json({ error: e.message, code: e.code }, STATUS[e.code] ?? 400)
       return c.json({ error: String(e?.message ?? e) }, 400)
@@ -79,7 +102,9 @@ export function childAgentRoutes(app: Hono, d: ChildAgentDeps): void {
     const t = await target(c.req.param('id'), c.req.param('childId'))
     if (!t) return c.json({ error: 'not found' }, 404)
     try {
-      return c.json({ stopped: await t.s.childAgents.stop(c.req.param('childId')) } satisfies ChildStopResponse)
+      const stopped = await t.s.childAgents.stop(c.req.param('childId'))
+      if (stopped) disarmWorkRestart(t.l)
+      return c.json({ stopped } satisfies ChildStopResponse)
     } catch (e: any) {
       return c.json({ error: String(e?.message ?? e), ...(e instanceof ChildTalkError ? { code: e.code } : {}) }, e instanceof ChildTalkError ? (STATUS[e.code] ?? 400) : 400)
     }

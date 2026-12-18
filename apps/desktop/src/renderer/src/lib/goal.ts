@@ -10,7 +10,7 @@ export const GOAL_VERDICT_TOOL = 'GoalVerdict'
 
 export const GOAL_ROUNDS = { min: 1, max: 6, default: 3 } as const
 
-export type CriterionView = { text: string; status: 'pass' | 'fail' | 'unverified' | 'pending'; evidence?: string; /** round of that status */ round?: number }
+export type CriterionView = { text: string; status: 'pass' | 'fail' | 'unverified' | 'pending'; evidence?: string; source?: GoalRound['criteria'][number]['source']; /** round of that status */ round?: number }
 export type PipView = { round: number; state: 'passed' | 'failed' | 'inconclusive' | 'current' | 'repairing' | 'todo' }
 export type GoalTone = 'run' | 'ok' | 'bad' | 'warn' | 'muted'
 
@@ -56,7 +56,7 @@ export function goalCard(g: GoalRecord, live: GoalCheckState[] = []): GoalCardVi
   const criteria: CriterionView[] = g.criteria.map((text, i) => {
     const c = last?.criteria.find((x) => x.index === i)
     // while a new round verifies, the previous verdict stays visible (dimmed by the card) until the new one lands
-    return c ? { text, status: c.status, evidence: c.evidence || undefined, round: last!.round } : { text, status: 'pending' }
+    return c ? { text, status: c.status, evidence: c.evidence || undefined, source: c.source, round: last!.round } : { text, status: 'pending' }
   })
   const verifyingNow = g.status === 'verifying'
   const checks = g.checks.map((command) => {

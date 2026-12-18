@@ -1,0 +1,113 @@
+.fr-heading, .fr-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+.fr-heading { margin-inline-start: auto; white-space: nowrap; }
+.fr-readonly {
+  margin-top: clamp(6px, 3cqh, 18px);
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--fold-paper) 59%, transparent);
+}
+/* Retry cards stay in the Split order. The illustration changes in place during
+   a permission round-trip, even when the mini window is still on screen. */
+.fold-retry {
+  container: retry-teams / size;
+  flex: 1 1 0;
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fr-workers {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: auto;
+  gap: 1cqw;
+  width: 100%;
+  padding: 3px;
+}
+.fr-workers:is([data-count="3"], [data-count="5"], [data-count="6"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fr-workers[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.fold-retry .fr-member {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-1);
+  border-radius: 18px;
+  padding: clamp(4px, 1.6cqh, 14px) 3px;
+  font-size: var(--fs-14);
+}
+.fr-member[data-retry=true] { background: linear-gradient(to top, color-mix(in srgb, var(--fold-paper) 33%, transparent), transparent 75%); }
+.fr-art {
+  width: min(88%, 136px, 31cqh);
+  margin-bottom: 4px;
+}
+.fr-workers:is([data-count="4"], [data-count="5"], [data-count="6"]) .fr-art { width: min(84%, 110px, 22cqh); }
+.fr-member bdi, .fr-member small, .fr-member small span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.fr-member bdi { font-weight: 550; line-height: 1.5; }
+.fold-retry .fr-member small {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  line-height: 1.5;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+.fr-member small > svg { flex: none; }
+.fr-member[data-state=running] small { color: var(--fold-violet); }
+.fr-member[data-state=done] small { color: var(--success); }
+.fr-member:is([data-state=failed], [data-state=test-failure]) small { color: var(--danger); }
+.fr-member[data-state=awaiting] small { color: var(--warn); }
+.fold-retry .fr-open {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--fold-paper) 59%, transparent);
+  border-radius: 20px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  padding: 8px 14px;
+  margin-bottom: 2cqh;
+}
+.fold-retry button:focus-visible { outline: 2px solid var(--fold-violet); outline-offset: -2px; }
+.fold-retry button:hover { color: var(--text-1); background: color-mix(in srgb, var(--fold-paper) 70%, transparent); }
+.fold-mini .fold-retry { width: calc(100% - 24px); }
+.fold-mini:has(.fold-retry) .fold-mini-task { margin: 0; }
+.fold-mini .fr-open { margin-bottom: 0; }
+@container retry-teams (max-height: 285px) {
+  .fold-retry .fr-member { padding-block: 3px; gap: 1px; }
+  .fold-retry .fr-art { margin: 0; }
+  .fold-retry .fr-open { padding-block: 5px; margin-bottom: 1px; }
+  .fr-workers:is([data-count="4"], [data-count="5"], [data-count="6"]) .fr-art { width: min(56px, 18cqh); }
+}
+@container retry-teams (max-height: 205px) {
+  .fr-workers { padding-block: 0; row-gap: 0; }
+  .fold-retry .fr-member { padding-block: 1px; }
+}
+@container retry-teams (max-width: 315px) {
+  .fold-retry .fr-member { font-size: var(--fs-13); }
+  .fr-workers:is([data-count="3"], [data-count="5"], [data-count="6"]) .fr-member small svg { display: none; }
+}

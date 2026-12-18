@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { verificationLog } from '../src/goal/observations'
 import {
   concreteFailures,
   createSession,
@@ -66,6 +67,39 @@ describe('goal spec and judging', () => {
     expect(nextStep(g, none)).toMatchObject({ done: true, status: 'inconclusive' })
   })
 
+  it('does not accept missing checks, inconsistent outcomes, blank claims, or contradictory verdicts', () => {
+    const g = newGoalRecord(normalizeGoal({ objective: 'x', criteria: ['a'], checks: ['true'] }), 'default')
+    const ok = { command: 'true', exitCode: 0, ok: true, output: '', durationMs: 1 }
+    const entry = { index: 1, status: 'pass' as const, evidence: 'tested' }
+    const pass = { criteria: [entry], summary: 'passed' }
+    expect(judgeRound(g, 1, pass, []).passed).toBe(false)
+    for (const changed of [{ timedOut: true }, { command: 'other' }, { exitCode: 1 }, { denied: 'blocked' }]) {
+      expect(judgeRound(g, 1, pass, [{ ...ok, ...changed }]).passed).toBe(false)
+    }
+    expect(judgeRound(g, 1, { ...pass, criteria: [{ ...entry, evidence: ' ' }] }, [ok]).criteria[0].status).toBe('unverified')
+    expect(judgeRound(g, 1, { ...pass, criteria: [{ ...entry, status: 'fail' }, entry] }, [ok]).criteria[0].status).toBe('fail')
+    expect(judgeRound(g, 1, pass, [ok]).criteria[0].source).toEqual({ kind: 'checks' })
+  })
+
+  it('excludes failed, child, background, and non-inspection outputs and rejects cherry-picked quotes', () => {
+    const log = verificationLog()
+    const result = { type: 'tool.result' as const, toolCallId: '1', name: 'Read', output: 'passed', isError: false }
+    log.observe({ type: 'step.start', step: 1 })
+    log.observe({ ...result, isError: true })
+    log.observe({ ...result, agent: { id: 'child', toolCallId: 'child-task', role: 'worker' } })
+    log.observe({ ...result, name: 'Write' })
+    log.observe({ type: 'tool.call', toolCallId: '2', name: 'Bash', input: { run_in_background: true } })
+    log.observe({ ...result, toolCallId: '2', name: 'Bash' })
+    log.observe({ ...result, toolCallId: '3', name: 'Bash', output: 'Still running after 30s\npassed' })
+    log.observe({ ...result, toolCallId: '4', name: 'Bash', output: 'Tests did not pass' })
+    log.observe({ type: 'step.start', step: 2 })
+    log.observe({ ...result, toolCallId: '5', name: GOAL_VERDICT_TOOL })
+    expect(log.atVerdict().map((o) => o.toolCallId)).toEqual(['4'])
+    const g = newGoalRecord(normalizeGoal({ objective: 'x', criteria: ['tests pass'] }), 'default')
+    const verdict = { criteria: [{ index: 1, status: 'pass' as const, evidence: 'tests passed', quote: 'pass' }], summary: 'done' }
+    expect(judgeRound(g, 1, verdict, [], new Date(), log.atVerdict()).passed).toBe(false)
+  })
+
   it('runs check commands with exit codes, output tails and a timeout', async () => {
     const a = await runCheck('echo hello && exit 0', dir)
     expect(a).toMatchObject({ ok: true, exitCode: 0, output: 'hello' })
@@ -78,6 +112,40 @@ describe('goal spec and judging', () => {
 })
 
 describe('session.runGoal', () => {
+  const read = { name: 'Read', input: { file_path: 'flag.txt' } }
+  const claim = (quote: string) => ({
+    name: GOAL_VERDICT_TOOL,
+    input: { criteria: [{ index: 1, status: 'pass', evidence: 'flag.txt:1', quote }], summary: 'verified' },
+  })
+
+  it('links passes without user checks to a real earlier inspection in the verification turn', async () => {
+    fs.writeFileSync(path.join(dir, 'flag.txt'), 'export ready\n')
+    const model = new ScriptedMockModel({ turns: [[{ text: 'done' }], [{ toolCalls: [read] }, { toolCalls: [claim('export ready')] }, { text: 'ok' }]] })
+    const s = createSession({ model, cwd: dir, skillDirs: [], mode: 'default' })
+    const ev = await drain(s.runGoal({ objective: 'x', criteria: ['export is ready'] }))
+    const result = ofType(ev, 'tool.result').find((e) => e.name === 'Read')
+    expect(result?.isError).toBe(false)
+    const fin = ofType(ev, 'goal.finished')[0].goal
+    expect(fin.status).toBe('passed')
+    expect(fin.rounds[0].criteria[0].source).toEqual({ kind: 'tool', name: 'Read', toolCallId: result?.toolCallId })
+  })
+
+  it.each([
+    ['a text claim', [verdict([[1, 'pass', 'export ready']])]],
+    ['an observation from the work turn', [{ toolCalls: [claim('export ready')] }]],
+    ['a fabricated quote', [{ toolCalls: [read] }, { toolCalls: [claim('nonexistent text')] }]],
+    ['an observation in the verdict batch', [{ toolCalls: [read, claim('export ready')] }]],
+  ] as [string, MockStep[]][])('leaves %s unverified', async (_, steps) => {
+    fs.writeFileSync(path.join(dir, 'flag.txt'), 'export ready\n')
+    const model = new ScriptedMockModel({ turns: [[{ toolCalls: [read] }, { text: 'done' }], [...steps, { text: 'ok' }]] })
+    const s = createSession({ model, cwd: dir, skillDirs: [], mode: 'default' })
+    const ev = await drain(s.runGoal({ objective: 'x', criteria: ['export is ready'] }))
+    const fin = ofType(ev, 'goal.finished')[0].goal
+    expect(fin.status).toBe('inconclusive')
+    expect(fin.rounds[0].criteria[0].status).toBe('unverified')
+    expect(fin.rounds[0].noVerdict).toBeUndefined()
+  })
+
   it('works, verifies, repairs a concrete failure and passes in round 2', async () => {
     const store = new MemorySessionStore()
     fs.writeFileSync(path.join(dir, 'flag'), 'no')

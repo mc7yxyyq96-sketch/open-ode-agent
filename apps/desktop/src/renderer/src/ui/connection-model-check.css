@@ -1,0 +1,28 @@
+.conn-capabilities summary {
+  cursor: pointer;
+  color: var(--text-2);
+  width: fit-content;
+}
+.conn-capabilities p {
+  line-height: var(--lh-body);
+  margin: var(--sp-2) 0;
+}
+.conn-check-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin-top: var(--sp-3);
+}
+.conn-check-result [data-status] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--warn);
+}
+.conn-check-result [data-status="ok"] {
+  color: var(--success);
+}
+.conn-check-result [data-status="skipped"] {
+  color: var(--text-2);
+}

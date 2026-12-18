@@ -2,6 +2,7 @@ import { TASK_TOOL, type ChatItem } from '@ode/client'
 import type { JobInfo } from '@ode/server'
 import { memo, useCallback, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { getLocale } from '../i18n'
+import { workMemberIds } from '../lib/work-team'
 import type { Row } from '../lib/group'
 import { PLAN_TOOL } from '../lib/plan-doc'
 import { editsByFile, stepDiagLinks, type StepDiagLink } from '../lib/step-diag'
@@ -28,6 +29,8 @@ export interface ThreadRowDepCtx {
   jobs?: readonly JobInfo[]
   helperByCall?: ReadonlyMap<string, string>
   helperFollowUps?: ReadonlyMap<string, readonly unknown[]>
+  workMembers?: ReadonlySet<string>
+  workStamp?: string
   rareStamp: string
 }
 
@@ -62,6 +65,8 @@ export function buildRowDepCtx(d: Record<string, any>): ThreadRowDepCtx {
     jobs: state.jobs,
     helperByCall: helperMap?.byCall,
     helperFollowUps: helperMap?.followUps,
+    workMembers: workMemberIds(state.items, d.rowsAgents),
+    workStamp: [objStamp(d.rowsAgents), state.turnControl?.state, objStamp(client), state.items.length, !!d.config?.workPreview, detail?.memory, detail?.meta.keepOutOfPastChats, !!d.onReviewBaseline, !!d.onReviewLesson, detail?.meta.id].join('|'),
     rareStamp: `${structKey ?? stepRewindKey ?? state.items.length}|${state.busy ? 1 : 0}|${cwd ?? ''}|${detail?.meta.id ?? ''}|${detail?.mode ?? ''}|${detail?.memory ?? ''}|${detail?.experience ?? ''}|${detail?.learningPending ? 1 : 0}|${objStamp(state.goal)}|${objStamp(state.goalChecks)}|${objStamp(config)}|${client ? 1 : 0}|${objStamp(experience)}|${objStamp(memory)}`,
   }
 }
@@ -72,10 +77,11 @@ function toolDep(it: Extract<ChatItem, { kind: 'tool' }>, locale: string, ctx: T
     const bg = it.input?.run_in_background && ctx.jobs?.length ? ctx.jobs.map((j) => `${j.id}:${j.status}`).join(',') : ''
     return `${locale}|${bg}`
   }
+  if (it.name === 'WorkTeam') return `${locale}|${ctx.cwd ?? ''}|${ctx.workStamp}`
   if (it.name === TASK_TOOL) {
     const h = ctx.helperByCall?.get(it.id) ?? ''
     const f = ctx.helperFollowUps?.get(it.id)?.length ?? 0
-    return `${locale}|${ctx.cwd ?? ''}|${ctx.repoDir ?? ''}|${ctx.diffMode}|${h}|${f}`
+    return `${locale}|${ctx.cwd ?? ''}|${ctx.repoDir ?? ''}|${ctx.diffMode}|${h}|${f}|${ctx.workMembers?.has(it.id) ? 1 : 0}`
   }
   if (it.name === PLAN_TOOL) {
     return `${locale}|${it.id === ctx.planLatest ? 1 : 0}|${ctx.planStamp ?? ''}|${ctx.mode ?? ''}|${ctx.busy ? 1 : 0}`
@@ -142,6 +148,7 @@ export const MemoThreadRow = memo(function ThreadRowView({
 })
 
 export interface ThreadRowListProps {
+  substitutions?: ReadonlyMap<string, ReactNode>
   rows: readonly Row[]
   links?: ReadonlyMap<string, StepDiagLink>
   depCtx: ThreadRowDepCtx
@@ -150,7 +157,7 @@ export interface ThreadRowListProps {
   onRowRender?: (rowId: string, kind: string) => void
 }
 
-export function ThreadRowList({ rows, links, depCtx, renderItem, onOpenPlan, onRowRender }: ThreadRowListProps) {
+export function ThreadRowList({ substitutions, rows, links, depCtx, renderItem, onOpenPlan, onRowRender }: ThreadRowListProps) {
   const locale = getLocale()
   const renderItemRef = useRef<ItemRenderer>(renderItem)
   renderItemRef.current = renderItem
@@ -164,7 +171,7 @@ export function ThreadRowList({ rows, links, depCtx, renderItem, onOpenPlan, onR
 
   return (
     <>
-      {rows.map((r) => (
+      {rows.map((r) => substitutions?.has(r.id) ? substitutions.get(r.id) : (
         <MemoThreadRow
           key={r.id}
           row={r}

@@ -1,0 +1,32 @@
+.lm-bar {
+  display: flex;
+  min-width: 0;
+  margin: 5px 0;
+  align-items: center;
+  gap: 2px;
+  font: 12px/1.5 var(--font-ui);
+}
+.lm-bar button {
+  display: flex;
+  gap: 7px;
+  padding: 5px 8px;
+  align-items: center;
+  border-radius: 8px;
+  color: var(--text-2);
+}
+.lm-bar button:first-child {
+  min-width: 0;
+  background: color-mix(in srgb, var(--fold-lilac, var(--text-2)) 14%, transparent);
+}
+.lm-bar button:hover { color: var(--fold-violet, var(--accent)); }
+.lm-bar bdi { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lm-bar span, .lm-bar svg { flex: none; }
+.lm-bar span { font-variant-numeric: tabular-nums; }
+.fold-mode .live-toggle[aria-pressed=true] { background: var(--fold-sky); color: var(--fold-violet); }
+@container workcanvas (max-width: 470px) {
+  .fold-canvas:has([data-page=live]) .fc-tabs { gap: 10px; padding-inline: 12px; }
+  .fold-canvas:has([data-page=live]) .fc-tab small { display: none; }
+}
+@container workcanvas (max-width: 359px) {
+  .fold-canvas:has([data-page=live]) .fc-tab svg { display: none; }
+}

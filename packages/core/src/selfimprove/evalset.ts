@@ -1,6 +1,6 @@
 /**
  * Evaluation sets for `ode optimize` and harness evolution: a named list of tasks, each a prompt for a headless chat
- * plus an optional check command (exit code 0 = pass) run afterwards in the same throwaway worktree, network off.
+ * plus an optional check command run after normal completion in the same throwaway worktree, network off.
  * Stored only encrypted (`enc1:` with the local data key) at `~/.ode/evalsets/<name>.json`, file mode 0600.
  */
 import fs from 'node:fs'
@@ -13,7 +13,7 @@ export interface EvalTask {
   id: string
   /** what the headless chat is asked to do */
   prompt: string
-  /** shell command run in the worktree afterwards (sandboxed, no network); exit 0 = pass. Unset: the chat must end normally */
+  /** A pass requires normal completion and a zero exit code. Unset checks are unverified and earn zero points. */
   check?: string
   /** seconds for the chat + check (default 300) */
   timeoutSec?: number

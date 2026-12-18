@@ -23,10 +23,13 @@ export interface AlwaysOffer {
   rule: string
 }
 
+export const REPLAY_WARNING = 'This action may have run before the interruption. Check the result before allowing it again.'
+
 /** reasons from core's built-in safety checks (asked every time; rules and auto mode can't skip them) */
 export function isSafetyReason(reason: string | undefined): boolean {
   if (!reason) return false
   return (
+    reason.startsWith(REPLAY_WARNING) ||
     /^(?:dangerous command: |writes outside the workspace \(|accesses a possible secret file \(|reads a possible secret file \(|runs outside the sandbox: |sensitive browser action \()/.test(reason) ||
     ['command could not be parsed safely', 'runs a text as code (Invoke-Expression), which can’t be checked', 'runs a hidden (encoded) PowerShell command'].includes(reason)
   )
@@ -40,7 +43,7 @@ export function draftShown(d: unknown): boolean {
 
 export function alwaysOffer(p: AlwaysOfferInput | null | undefined): AlwaysOffer | undefined {
   const rule = typeof p?.suggestedRule === 'string' && p.suggestedRule ? p.suggestedRule : undefined
-  if (!p || !rule || p.sensitive) return undefined
+  if (!p || !rule || p.sensitive || p.reason?.startsWith(REPLAY_WARNING)) return undefined
   if (p.outsideSandbox !== undefined) return { kind: 'outside', rule }
   if (draftShown(p.draft) || p.safety || isSafetyReason(p.reason)) return undefined
   return { kind: 'rule', rule }

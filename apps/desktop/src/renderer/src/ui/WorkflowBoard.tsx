@@ -19,6 +19,7 @@ import {
 import { useState } from 'react'
 import { t } from '../i18n'
 import { shortModel } from '../lib/agents'
+import { teamRoleOf } from '../lib/fold-team'
 import { acceptanceMet, waitsFor } from '../lib/plan'
 import { detectWriteScopeOverlaps, WORKFLOW_STATUS_LABEL, workflowProgressView } from '../lib/workflow'
 import { roleName } from './Agent'
@@ -106,7 +107,7 @@ function TaskCard({
 
       <div className="wf-meta-row">
         <span className="wf-chip">{roleName(task.role)}</span>
-        {model && <span className="wf-chip mono">{model}</span>}
+        {model && <span className="wf-chip mono" title={task.model}>{model}</span>}
         {task.gate && (
           <span className="wf-gate-badge">
             <ShieldCheck size={11} /> {t('Review gate')}
@@ -122,17 +123,20 @@ function TaskCard({
       </div>
 
       {task.acceptance.length > 0 && (
-        <ul className="wf-criteria" aria-label={t('Acceptance criteria')}>
-          {task.acceptance.map((c) => {
-            const met = task.status === 'approved' || acceptanceMet(task.summary ?? '', c)
-            return (
-              <li key={c} className={`wf-criterion ${met ? 'met' : ''}`} data-criterion-met={met ? '1' : '0'}>
-                {met ? <Check size={12} /> : <Circle size={11} />}
-                <span>{c}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <div>
+          <span className="wf-chip">{t('Agent-reported criteria')}</span>
+          <ul className="wf-criteria" aria-label={t('Acceptance criteria')}>
+            {task.acceptance.map((c) => {
+              const met = (task.status === 'done' || task.status === 'awaiting_review' || task.status === 'approved') && acceptanceMet(task.summary ?? '', c)
+              return (
+                <li key={c} className={`wf-criterion ${met ? 'met' : ''}`} data-criterion-met={met ? '1' : '0'}>
+                  {met ? <Check size={12} /> : <Circle size={11} />}
+                  <span>{c}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       )}
 
       {task.reworkEvidence && (
@@ -212,11 +216,13 @@ function StageCard({
   onAction?: (body: WorkflowActionBody) => Promise<void> | void
 }) {
   const hasAwaiting = Boolean(onAction) && tasks.some((x) => x.status === 'awaiting_review')
+  // Only translate the default names of our own generated teams. The action key stays unchanged.
+  const generated = tasks.length && tasks.every((task) => teamRoleOf(task.id)) ? /^Stage ([1-9]\d*)$/.exec(stage.name) : null
   const stageApproving = busyKey === `approve:${stage.name}`
   return (
     <div className="wf-stage" data-testid={`wf-stage-${stage.index}`}>
       <div className="wf-stage-head">
-        <span className="wf-stage-name">{stage.name}</span>
+        <span className="wf-stage-name">{generated ? t('Stage {n}', { n: generated[1]! }) : stage.name}</span>
         <span className="wf-stage-count">
           {stage.completedCount}/{stage.totalCount}
         </span>

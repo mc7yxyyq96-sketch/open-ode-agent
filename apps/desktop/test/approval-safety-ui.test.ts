@@ -6,6 +6,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { APPROVAL_ARM_MS, approvalClock, type ToolItem } from '@ode/client'
+import { REPLAY_WARNING } from '@ode/core/always-offer'
 import { ApprovalBar } from '../src/renderer/src/ui/Tool'
 import { setLangPref } from '../src/renderer/src/i18n'
 
@@ -42,6 +43,13 @@ async function mount(onAnswer: (d: string, m?: string) => unknown = vi.fn()) {
 }
 
 describe('safety-check approvals', () => {
+  it('keeps the earlier safety reason alongside an interrupted replay warning', async () => {
+    setLangPref('zh-CN')
+    const m = await mount()
+    await m.show(tool('replay', 'sudo test', { reason: REPLAY_WARNING + ' dangerous command: uses sudo', safety: true }))
+    expect(m.$('.approval-safety-reason')!.textContent).toMatch(/请先核对结果.*使用 sudo/)
+    expect(m.buttons().some((b) => b.includes('始终允许'))).toBe(false)
+  })
   it('shows the warning chip and no "Always allow"; Ctrl+Enter approves once', async () => {
     const onAnswer = vi.fn(() => new Promise(() => {}))
     const m = await mount(onAnswer)

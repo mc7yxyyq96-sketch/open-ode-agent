@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矩形件排料 · 机箱背板</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><b><svg viewBox="0 0 28 24" fill="none" aria-hidden="true"><path fill="#006451" d="M1 7 14 0l13 7-13 7z"/><path d="m1 12 13 7 13-7M1 17l13 7 13-7" stroke="#006451" stroke-width="2.5"/></svg>下料估算</b><span>工单　BR–042　/　机箱背板</span></header>
+<main>
+<section>
+<div class="cap"><h1>整板排布</h1><span id="grid"></span></div>
+<div class="diagram"><svg viewBox="0 0 2500 1250" id="sheet" role="img" aria-label="整板上的矩形件阵列"></svg></div>
+<div class="cap summary"><span>板材　2,500 × 1,250 mm</span><span id="pattern"></span></div>
+<div class="stats">
+<div>每板件数<strong id="pc"></strong></div><div>整板利用率<strong id="rate"></strong></div><div>用板数量<strong id="sheets"></strong></div>
+</div>
+</section>
+<aside>
+<h2>加工参数</h2>
+<div class="field"><label>展开长 <input type="number" min="1" max="2500" id="width" value="600"></label><label>展开宽<input type="number" min="1" max="1250" id="height" value="305"></label></div>
+<label>订单数量<input type="number" min="1" max="999999" id="qty" value="48"></label>
+<p>四边留量 10 mm　·　件距 4 mm</p>
+<label class="rotate"><input id="rotate" type="checkbox">允许零件统一旋转 90°</label>
+<button id="run">重新核算</button>
+<div id="info" role="status"></div>
+</aside>
+</main>
+<footer>尺寸单位为毫米。仅供报价估算，实际生产须复核工艺与纹向要求。</footer>
+<script src="app.js"></script></body></html>

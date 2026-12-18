@@ -259,6 +259,7 @@ describe('WorkflowBoard & SideChat merge-back UI', () => {
       )
     })
     expect(host.querySelector('[data-testid="wf-rework-toggle-design"]')).not.toBeNull()
+    expect([...host.querySelectorAll('.wf-criterion')].map((el) => el.getAttribute('data-criterion-met'))).toEqual(['0', '0'])
 
     const approvedWf = sampleWorkflow()
     approvedWf.tasks[0]!.status = 'approved'
@@ -275,6 +276,7 @@ describe('WorkflowBoard & SideChat merge-back UI', () => {
       )
     })
     expect(host.querySelector('[data-testid="wf-rework-toggle-design"]')).toBeNull()
+    expect([...host.querySelectorAll('.wf-criterion')].map((el) => el.getAttribute('data-criterion-met'))).toEqual(['1', '0'])
 
     // Session switch via localStorage.agent.lastSession clears stale WorkflowBoard when new chat has null workflow
     localStorage.setItem('agent.lastSession', 'sid-with-wf')

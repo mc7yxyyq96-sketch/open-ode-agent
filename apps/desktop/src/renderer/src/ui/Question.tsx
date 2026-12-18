@@ -12,16 +12,21 @@ import { t as tr, tn } from '../i18n'
  * an "Other" free-text answer, number keys for the active question, ↵ to send and Esc to skip.
  * Once answered it collapses into a compact Q → A summary that stays in the transcript.
  */
-export function QuestionCard({ t, onAnswer }: { t: ToolItem; onAnswer?: (reply: QuestionAnswerBody) => void }) {
+type Answer = (reply: QuestionAnswerBody) => void | Promise<boolean | void>
+const obscured = () => !!document.querySelector('.overlay, [aria-modal=true], .menu[role=menu], .jobs-pop, .inbox')
+
+export function QuestionCard({ t, onAnswer }: { t: ToolItem; onAnswer?: Answer }) {
   const qs: AskedQuestion[] = t.question?.questions ?? []
   if (t.status === 'awaiting' && onAnswer) return <OpenQuestion key={t.question?.requestId} t={t} qs={qs} onAnswer={onAnswer} />
   return <AnsweredQuestion t={t} qs={qs} />
 }
 
-function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; onAnswer: (reply: QuestionAnswerBody) => void }) {
+function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; onAnswer: Answer }) {
   const [drafts, setDrafts] = useState<Draft[]>(() => qs.map(emptyDraft))
   const [active, setActive] = useState(0)
   const [sent, setSent] = useState(false)
+  const sending = useRef(false)
+  const [failed, setFailed] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const texts = useRef<Array<HTMLInputElement | null>>([])
   const reply = buildReply(qs, drafts)
@@ -29,16 +34,26 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
 
   const update = useCallback((i: number, f: (d: Draft) => Draft) => setDrafts((ds) => ds.map((d, j) => (j === i ? f(d) : d))), [])
   const submit = useCallback(
-    (r: QuestionAnswerBody | undefined) => {
-      if (!r || sent) return
+    async (r: QuestionAnswerBody | undefined) => {
+      if (!r || sending.current) return
+      sending.current = true
+      setFailed(false)
       setSent(true)
-      onAnswer(r)
+      try {
+        if ((await onAnswer(r)) !== false) return
+      } catch {
+        // Keep the user's answers and unlock this card for retry.
+      }
+      sending.current = false
+      setSent(false)
+      setFailed(true)
     },
-    [onAnswer, sent],
+    [onAnswer],
   )
 
   useEffect(() => {
-    root.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (obscured()) return
+    root.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     // take focus from the composer so number keys pick options; open questions start in the text field
     if (!qs[0]?.options?.length) texts.current[0]?.focus({ preventScroll: true })
     else root.current?.focus({ preventScroll: true })
@@ -60,17 +75,17 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement
-      if (document.querySelector('.overlay')) return
+      const el = e.target
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || obscured() || sending.current) return
+      if (!(el instanceof HTMLElement) || !root.current?.contains(el)) return
       const typing = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT'
-      if (typing && !root.current?.contains(el) && (el as HTMLInputElement).value) return
       if (e.key === 'Enter' && !e.shiftKey && !e.altKey) {
-        if (!reply) return
+        if (!reply || el.closest('button')) return
         e.preventDefault()
         submit(reply)
       } else if (e.key === 'Escape') {
         e.preventDefault()
-        if (typing && root.current?.contains(el)) return el.blur()
+        if (typing) return root.current.focus({ preventScroll: true })
         submit({ skipped: true })
       } else if (!typing && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key)) {
         const q = qs[active]
@@ -113,7 +128,7 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
         const opts = q.options ?? []
         const multi = !!q.multiSelect
         return (
-          <div key={i} className={`qblock ${i === active ? 'active' : ''}`} onMouseDown={() => setActive(i)}>
+          <div key={i} className={`qblock ${i === active ? 'active' : ''}`} onMouseDown={() => setActive(i)} onFocus={() => setActive(i)}>
             <div className="q-text">
               {q.header && <span className="q-chip">{q.header}</span>}
               <span>{q.question}</span>
@@ -128,6 +143,7 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
                       key={o.label}
                       type="button"
                       className={`qopt ${on ? 'on' : ''}`}
+                      disabled={sent}
                       role={multi ? 'checkbox' : 'radio'}
                       aria-checked={on}
                       onClick={() => choose(i, o.label)}
@@ -141,7 +157,7 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
                     </button>
                   )
                 })}
-                <button type="button" className={`qopt other ${d.other ? 'on' : ''}`} role={multi ? 'checkbox' : 'radio'} aria-checked={d.other} onClick={() => other(i)}>
+                <button type="button" disabled={sent} className={`qopt other ${d.other ? 'on' : ''}`} role={multi ? 'checkbox' : 'radio'} aria-checked={d.other} onClick={() => other(i)}>
                   <span className={`qmark ${multi ? 'box' : 'radio'}`}>{d.other ? <Check size={11} strokeWidth={3} /> : <PenLine size={10} />}</span>
                   <span className="qopt-body">
                     <span className="qopt-label">{multi ? tr('Add a note') : tr('Something else')}</span>
@@ -157,6 +173,7 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
                 }}
                 className="field q-input"
                 placeholder={opts.length ? tr('Type your answer…') : tr('Type your answer, then ↵')}
+                readOnly={sent}
                 value={d.text}
                 onFocus={() => setActive(i)}
                 onChange={(e) => update(i, (x) => ({ ...x, text: e.target.value }))}
@@ -166,6 +183,7 @@ function OpenQuestion({ t, qs, onAnswer }: { t: ToolItem; qs: AskedQuestion[]; o
           </div>
         )
       })}
+      {failed && <p className="err pad" role="alert">{tr('Could not send your answer. Try again.')}</p>}
       <div className="q-foot">
         <span className="q-keys">
           {qs.some((q) => q.options?.length) && (

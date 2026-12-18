@@ -10,7 +10,25 @@ import { MemoryCheckpointStore, type CheckpointStore } from './checkpoints'
 import { buildSnippet, matchesAll, parseSearchQuery, type MessageMatch } from './search'
 import { wakePatch } from './auto-archive'
 
+/** The UI can see the count, never the saved worker prompts or tool inputs. */
+export interface WorkCheckpoint {
+  mode?: 'quick' | 'council'
+  version: 1
+  workId: string
+  sessionId: string
+  title: string
+  stage: 'investigate' | 'followup' | 'review' | 'delivery'
+  completed: number
+  total: number
+  research?: true
+  long?: true
+  /** An additional host-side crash claim is required. Never a grant for tools or exports. */
+  autoResume?: true
+  recoveries?: number
+}
+
 export interface SessionMeta {
+  workCheckpoint?: WorkCheckpoint
   id: string
   cwd: string
   model: string
@@ -43,6 +61,8 @@ export interface SessionMeta {
   agentDepth?: number
   /** sub-agent sessions: how the run ended (written when the child finishes) */
   agentRun?: { status: 'done' | 'failed' | 'interrupted'; steps: number; toolCalls: number; inputTokens: number; outputTokens: number; durationMs: number }
+  /** Initial team task only. Up to 16 recent workspace-relative read paths, newest first. */
+  agentReadPaths?: string[]
   /** sub-agent sessions: estimated cost of the child's model calls (paid providers only) */
   agentCostUSD?: number
   /** forked sessions: the source session and the stored index the copy starts before */
@@ -215,7 +235,25 @@ export interface SessionSearchHit extends SessionMeta {
   matchCount?: number
 }
 
+/** Only the explicitly approved edit is stored. Its source remains the exact
+ * WorkTeam tool result at the given message index, not a copied transcript. */
+export interface StoredLesson {
+  pin: string
+  index: number
+  revision: string
+  state: string
+}
+export type LessonWrite = { id: string; entry: StoredLesson; expected: string }
+
 export interface SessionStore {
+  lessonSessions?(): string[]
+  loadLessons?(id: string): StoredLesson[]
+  writeLesson?(id: string, entry: StoredLesson, expected: string): boolean
+  /** Read, check and replace conflicting notes in the same write transaction. */
+  writeLessons?(prepare: () => LessonWrite[] | undefined): boolean
+  /** Private execution state. No prompt or fixture data is accepted from the UI. */
+  saveWork?(id: string, entry?: { info: WorkCheckpoint; state: string }): void
+  loadWork?(id: string): string | undefined
   create(meta: SessionMeta): void
   get(id: string): { meta: SessionMeta; messages: ModelMessage[] } | undefined
   append(id: string, ...messages: ModelMessage[]): void
@@ -264,6 +302,34 @@ export function snippetAround(text: string, query: string, width = 60): string |
 export class MemorySessionStore implements SessionStore {
   protected sessions = new Map<string, { meta: SessionMeta; messages: ModelMessage[] }>()
   readonly checkpoints: CheckpointStore = new MemoryCheckpointStore()
+  private lessons = new Map<string, Map<string, StoredLesson>>()
+  lessonSessions() { return [...this.lessons.keys()] }
+  loadLessons(id: string) { return Array.from(this.lessons.get(id)?.values() ?? [], row => ({ ...row })) }
+  writeLesson(id: string, entry: StoredLesson, expected: string) {
+    return this.writeLessons(() => [{ id, entry, expected }])
+  }
+  writeLessons(prepare: () => LessonWrite[] | undefined) {
+    const changes = prepare()
+    if (!changes?.length) return false
+    for (const { id, entry, expected } of changes) {
+      if ((this.lessons.get(id)?.get(entry.pin)?.revision ?? '') !== expected || this.get(id)?.messages[entry.index]?.role !== 'tool') return false
+    }
+    for (const { id, entry } of changes) {
+      const rows = this.lessons.get(id) ?? new Map<string, StoredLesson>()
+      rows.set(entry.pin, { ...entry })
+      this.lessons.set(id, rows)
+    }
+    return true
+  }
+  private work = new Map<string, string>()
+  saveWork(id: string, entry?: { info: WorkCheckpoint; state: string }) {
+    this.updateMeta(id, { workCheckpoint: entry?.info })
+    if (entry) this.work.set(id, entry.state)
+    else this.work.delete(id)
+  }
+  loadWork(id: string) {
+    return this.work.get(id)
+  }
   create(meta: SessionMeta) {
     this.sessions.set(meta.id, { meta, messages: [] })
   }
@@ -287,13 +353,21 @@ export class MemorySessionStore implements SessionStore {
     Object.assign(s.meta, patch)
   }
   delete(id: string) {
+    this.work.delete(id)
+    this.lessons.delete(id)
     this.checkpoints.dropFrom(id, Number.MIN_SAFE_INTEGER) // restore points too
     return this.sessions.delete(id)
   }
   truncate(id: string, count: number) {
     const s = this.get(id)
     if (!s) throw new Error(`Unknown session ${id}`)
+    if (s.meta.workCheckpoint && count < s.messages.length) this.saveWork(id)
     s.messages.splice(Math.max(0, count))
+    const rows = this.lessons.get(id)
+    if (rows) {
+      for (const [pin, row] of rows) if (row.index >= count) rows.delete(pin)
+      if (!rows.size) this.lessons.delete(id)
+    }
   }
   search(query: string, limit = 50): SessionSearchHit[] {
     const p = parseSearchQuery(query)

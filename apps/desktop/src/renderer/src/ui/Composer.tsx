@@ -1,6 +1,8 @@
 import type { ChatState } from '@ode/client'
 import type { ProviderInfo } from '@ode/server'
-import { ArrowDown, ArrowUp, BookmarkPlus, Bot, Brain, BrainOff, GraduationCap, X, ChevronDown, Columns2, Eye, FilePen, FolderOpen, Hand, ImagePlus, MessageSquarePlus, Unlock, PanelRightClose, Plus, Shield, ShieldAlert, ShieldCheck, ShieldOff, Sparkles, Square, Zap } from 'lucide-react'
+import { PaperPlane } from './FoldInk'
+import './fold-ink.css'
+import { ListChecks, ArrowDown, ArrowUp, BookmarkPlus, Bot, Brain, BrainOff, GraduationCap, X, ChevronDown, Columns2, Eye, FilePen, FolderOpen, Hand, ImagePlus, Maximize2, MessageSquarePlus, Minimize2, Paperclip, Unlock, PanelRightClose, Plus, Shield, ShieldAlert, ShieldCheck, ShieldOff, Sparkles, Square, Zap } from 'lucide-react'
 import type { SandboxChip } from '../lib/sandbox'
 import type { MemoryChip } from '../lib/memory'
 import { applySkillPick, skillMenuItems } from '../lib/skill-chip'
@@ -73,9 +75,14 @@ export const Composer = forwardRef<
   ComposerHandle,
   {
     draft: string
+    /** The expanded writing surface is local to one Fold conversation. */
+    foldSession?: string
+    planning?: { armed: boolean; onToggle(): void; blocked?: string; locked?: boolean }
     setDraft(s: string): void
     /** send the draft, or `text` when given (used when a picked command runs at once) */
     onSend(text?: string): void
+    /** Keep editing available while optional routing information loads. */
+    sendBlocked?: boolean
     /** `/` commands: builtins + skills */
     commands?: SlashCommand[]
     /** workspace files for `@` mentions, loaded on first use */
@@ -143,6 +150,12 @@ export const Composer = forwardRef<
   }
 >(function Composer(p, ref) {
   const ta = useRef<HTMLTextAreaElement>(null)
+  const fold = !!p.foldSession
+  const [writing, setWriting] = useState(false)
+  const expanded = fold && writing && !p.busy && !p.disabled
+  useLayoutEffect(() => { setWriting(false) }, [p.foldSession, p.busy, p.disabled])
+  const expandTitle = expanded ? t('Collapse writing area') : t('Expand writing area')
+  const sendKey = modKey() === '⌘' ? '⌘ Enter' : 'Ctrl + Enter'
   const fileInput = useRef<HTMLInputElement>(null)
   const atts = p.attachments ?? []
   const docFiles = p.attachedFiles ?? []
@@ -172,29 +185,47 @@ export const Composer = forwardRef<
   useLayoutEffect(() => {
     const el = ta.current
     if (!el) return
+    const dock = fold ? el.closest<HTMLElement>('.composer-dock') : null
+    const chromeHeight = () => dock ? dock.offsetHeight - el.offsetHeight : 0
     const syncHeight = () => {
+      const room = Math.floor(window.innerHeight * 0.7) - chromeHeight()
+      const scroll = el.scrollTop
+      const atEnd = el.selectionStart === el.value.length
       el.style.height = 'auto'
       const cs = getComputedStyle(el)
       const lh = parseFloat(cs.lineHeight) || 22
-      const pad = (parseFloat(cs.paddingTop) || 14) + (parseFloat(cs.paddingBottom) || 6)
-      const minH = Math.ceil(lh + pad)
-      const maxH = Math.ceil(lh * 8 + pad)
-      if (!p.draft) el.scrollTop = 0
+      const px = (v: string, fallback: number) => Number.isFinite(parseFloat(v)) ? parseFloat(v) : fallback
+      const pad = px(cs.paddingTop, 14) + px(cs.paddingBottom, 6)
+      // Keep the classic hidden mount at its 42px minimum. In Fold, margins outside
+      // the scrolling text provide the whitespace, so the viewport is whole lines.
+      const line = Math.max(fold ? 0 : 42, Math.ceil(lh + pad))
+      const target = expanded ? Math.min(350, window.innerHeight * 0.36) : Math.min(lh * 8, window.innerHeight * 0.23)
+      const rows = Math.max(1, Math.floor(Math.min(room - pad, target) / lh))
+      const maxH = fold ? Math.round(lh * rows + pad) : Math.min(px(cs.maxHeight, Infinity), Math.ceil(lh * 8 + pad))
+      const minH = expanded ? maxH : line
       const raw = el.scrollHeight
       el.style.height = `${Math.max(minH, Math.min(raw || minH, maxH))}px`
       el.style.overflowY = raw > maxH ? 'auto' : 'hidden'
+      if (!p.draft) el.scrollTop = 0
+      else if (fold && raw > maxH) el.scrollTop = atEnd ? raw : scroll
     }
     syncHeight()
-    if (typeof ResizeObserver === 'undefined') return
     let lastW = el.clientWidth
-    const ro = new ResizeObserver(() => {
-      if (el.clientWidth === lastW) return
+    let lastChrome = chromeHeight()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      if (el.clientWidth === lastW && lastChrome === chromeHeight()) return
       lastW = el.clientWidth
+      lastChrome = chromeHeight()
       syncHeight()
     })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [p.draft, p.disabled])
+    ro?.observe(el)
+    if (dock) ro?.observe(dock)
+    if (fold) window.addEventListener('resize', syncHeight)
+    return () => {
+      ro?.disconnect()
+      if (fold) window.removeEventListener('resize', syncHeight)
+    }
+  }, [p.draft, p.disabled, fold, expanded])
   useEffect(() => {
     if (!p.disabled && !p.pending) ta.current?.focus()
   }, [p.disabled, p.pending])
@@ -350,12 +381,12 @@ export const Composer = forwardRef<
     usage: '', // ui-simple: the token / cost readout is in the context ring's tooltip
     deliver: showDeliver,
     sandbox: sandboxOnBar ? p.sandbox?.label : undefined,
-    memory: p.memory?.label,
-    noRemember: !!p.noRemember,
+    memory: fold ? undefined : p.memory?.label,
+    noRemember: !fold && !!p.noRemember,
   })
-  // Signature Open Ode Agent controls (memory + no-remember) stay directly on the bar whenever width permits, folding into + only when narrow
-  const memoryOnBar = !!p.memory && bar.showMemory
-  const onBar = { noRemember: !!p.noRemember && bar.showNoRemember }
+  // Fold keeps both memory controls in +. The per-message privacy banner stays in the sheet.
+  const memoryOnBar = !fold && !!p.memory && bar.showMemory
+  const onBar = { noRemember: !fold && !!p.noRemember && bar.showNoRemember }
   // + badge: layout folded away, or no-remember when overflowed off the bar
   const addBadge = composerAddBadge({
     noRememberArmed: !!(p.noRemember?.armed && !onBar.noRemember),
@@ -364,6 +395,16 @@ export const Composer = forwardRef<
   // the strip repeated the approval/question card right above it; now it shows only while the card is out
   // of view, with a button that brings it back. Screen readers still hear the status line.
   const strip = showPendingStrip(p.pending, pendingCard.inView)
+  const sendButton = p.busy ? (
+    <button type="button" className="send stop" onClick={p.onStop} aria-label={t('Stop')} title={t('Stop (Esc)')}>
+      <Square size={12} fill="currentColor" />
+    </button>
+  ) : (
+    <button type="button" className="send" onClick={() => p.onSend()} disabled={p.sendBlocked || !canSend(p.draft, totalAttached, p.disabled)}
+      aria-label={t('Send')} title={expanded ? t('Send with {key}', { key: sendKey }) : t('Send (Enter)')}>
+      {fold ? <PaperPlane /> : <ArrowUp size={16} strokeWidth={2.4} />}
+    </button>
+  )
   const jumpBtn = pendingCard.hasCard && (
     <button type="button" className="strip-jump" onClick={pendingCard.jump} data-testid="approval-strip-jump">
       {p.pending === 'question' ? t('Show question') : t('Show it')} <ArrowDown size={12} aria-hidden />
@@ -416,7 +457,7 @@ export const Composer = forwardRef<
           onPick={pick}
           empty={pickerEmpty}
           loading={trig.kind === 'mention' && files.loading}
-          footer={trig.kind === 'mention' && files.list.length ? `${rows.length < files.list.length ? `${rows.length} of ` : ''}${files.list.length.toLocaleString()}` : undefined}
+          footer={trig.kind === 'mention' && files.list.length ? `${rows.length < files.list.length ? `${rows.length} / ` : ''}${files.list.length.toLocaleString()}` : undefined}
         />
       )}
       <div
@@ -464,71 +505,108 @@ export const Composer = forwardRef<
             }}
           />
         )}
-        {p.noRemember?.armed && (
-          <div className="no-remember-pill" data-testid="no-remember-pill" role="status">
-            <BrainOff size={13} aria-hidden />
-            <span className="nr-title">{t('This message won’t be remembered')}</span>
-            <span className="nr-sub">{t('Nothing from it is suggested or saved as a memory · only this message')}</span>
-            <button className="nr-x" onClick={p.noRemember.onToggle} aria-label={t('Remember this message as usual')} title={t('Remember this message as usual')}>
-              <X size={12} />
-            </button>
-          </div>
-        )}
-        <AttachmentChips list={atts} vision={p.vision} relay={p.visionRelay} relayName={p.relayName} onRemove={(id) => p.onRemoveAttachment?.(id)} disabled={p.disabled} />
-        <FileAttachmentChips files={docFiles} onRemove={(id) => p.onRemoveFile?.(id)} disabled={p.disabled} />
-        <div className="ta-wrap">
-        <textarea
-          ref={ta}
-          rows={1}
-          placeholder={p.disabled ? t('Open a folder to start') : p.busy ? t('Queue a follow-up (↵) or steer this turn ({key})', { key: `${modKey()}↵` }) : t('Ask anything, or describe a change')}
-          value={p.draft}
-          disabled={p.disabled}
-          aria-label={t('Message')}
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={open ? 'cpick-list' : undefined}
-          aria-activedescendant={open && rows.length ? `cpick-${active}` : undefined}
-          aria-autocomplete="list"
-          onChange={(e) => {
-            p.setDraft(e.target.value)
-            setCaret(e.target.selectionStart ?? e.target.value.length)
-            if (dismissed) setDismissed(null)
-          }}
-          onPaste={(e) => {
-            // pasted pictures become attachments; pasted text is left to the textarea
-            const files = fileList(e.clipboardData?.files).filter((f) => f.type.startsWith('image/'))
-            if (!files.length || !canAttach) return
-            e.preventDefault()
-            p.onAttach!(files)
-          }}
-          onSelect={syncCaret}
-          onCompositionStart={() => setComposing(true)}
-          onCompositionEnd={() => (setComposing(false), syncCaret())}
-          onBlur={(e) => {
-            if ((e.relatedTarget as HTMLElement | null)?.closest?.('.cpick')) return
-            setDismissed(trigKey)
-          }}
-          onFocus={() => (syncCaret(), setDismissed(null))}
-          onKeyDown={(e) => {
-            if (open && !e.nativeEvent.isComposing) {
-              const n = rows.length
-              if (e.key === 'ArrowDown' && n) return (e.preventDefault(), setActive((a) => (a + 1) % n))
-              if (e.key === 'ArrowUp' && n) return (e.preventDefault(), setActive((a) => (a - 1 + n) % n))
-              if (e.key === 'Escape') return (e.preventDefault(), e.stopPropagation(), setDismissed(trigKey))
-              if ((e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) && n) {
-                e.preventDefault()
-                e.stopPropagation()
-                return pick(Math.min(activeRef.current, n - 1), e.key === 'Tab' ? 'tab' : 'enter')
-              }
-            }
-            const d = deliveryForKey({ key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, isComposing: e.nativeEvent.isComposing }, p.busy)
-            if (d) {
+        <div className={fold ? `fold-letter${expanded ? ' expanded' : ''}` : 'composer-contents'}>
+          {fold && p.planning?.armed && (
+            <div className="fold-plan-note" role="status">
+              <ListChecks size={15} aria-hidden />
+              <strong>{t('Plan then execute')}</strong>
+              <span>{p.planning.blocked ?? t('Once, with current permissions. Extra model calls may apply.')}</span>
+              <button type="button" disabled={p.planning.locked} onClick={p.planning.onToggle} aria-label={t('Cancel planning')}><X size={14} /></button>
+            </div>
+          )}
+          {p.noRemember?.armed && (
+            <div className="no-remember-pill" data-testid="no-remember-pill" role="status">
+              <BrainOff size={13} aria-hidden />
+              <span className="nr-title">{t('This message won’t be remembered')}</span>
+              <span className="nr-sub">{t('Nothing from it is suggested or saved as a memory · only this message')}</span>
+              <button className="nr-x" onClick={p.noRemember.onToggle} aria-label={t('Remember this message as usual')} title={t('Remember this message as usual')}>
+                <X size={12} />
+              </button>
+            </div>
+          )}
+          <AttachmentChips list={atts} vision={p.vision} relay={p.visionRelay} relayName={p.relayName} onRemove={(id) => p.onRemoveAttachment?.(id)} disabled={p.disabled} />
+          <FileAttachmentChips files={docFiles} onRemove={(id) => p.onRemoveFile?.(id)} disabled={p.disabled} />
+          <div className="ta-wrap" onMouseDown={e => {
+            if (fold && e.target === e.currentTarget) {
               e.preventDefault()
-              if (d === 'send') p.onSend()
-              else if (p.draft.trim() || totalAttached > 0) p.onDeliver?.(d)
+              ta.current?.focus()
             }
-          }}
-        />
+          }}>
+            {fold && p.onAttach && <button type="button" className="fold-attach" disabled={!canAttach}
+              onClick={() => fileInput.current?.click()} title={t('Attach files or images')} aria-label={t('Attach files or images')}>
+              <Paperclip size={18} strokeWidth={1.65} />
+            </button>}
+            <textarea
+              ref={ta}
+              rows={1}
+              placeholder={p.disabled ? t('Open a folder to start') : p.busy ? t('Queue a follow-up (↵) or steer this turn ({key})', { key: `${modKey()}↵` }) : fold ? t('What shall we do next?') : t('Ask anything, or describe a change')}
+              value={p.draft}
+              disabled={p.disabled}
+              aria-label={t('Message')}
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={open ? 'cpick-list' : undefined}
+              aria-activedescendant={open && rows.length ? `cpick-${active}` : undefined}
+              aria-autocomplete="list"
+              onChange={(e) => {
+                p.setDraft(e.target.value)
+                setCaret(e.target.selectionStart ?? e.target.value.length)
+                if (dismissed) setDismissed(null)
+              }}
+              onPaste={(e) => {
+                // pasted pictures become attachments; pasted text is left to the textarea
+                const files = fileList(e.clipboardData?.files).filter((f) => f.type.startsWith('image/'))
+                if (!files.length || !canAttach) return
+                e.preventDefault()
+                p.onAttach!(files)
+              }}
+              onSelect={syncCaret}
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={() => (setComposing(false), syncCaret())}
+              onBlur={(e) => {
+                if ((e.relatedTarget as HTMLElement | null)?.closest?.('.cpick')) return
+                setDismissed(trigKey)
+              }}
+              onFocus={() => (syncCaret(), setDismissed(null))}
+              onKeyDown={(e) => {
+                if (composing || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) {
+                  e.stopPropagation()
+                  return
+                }
+                if (e.key === 'Enter' && e.repeat && !e.shiftKey) return e.preventDefault()
+                if (open) {
+                  const n = rows.length
+                  if (e.key === 'ArrowDown' && n) return (e.preventDefault(), setActive((a) => (a + 1) % n))
+                  if (e.key === 'ArrowUp' && n) return (e.preventDefault(), setActive((a) => (a - 1 + n) % n))
+                  if (e.key === 'Escape') return (e.preventDefault(), e.stopPropagation(), setDismissed(trigKey))
+                  if ((e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) && n) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    return pick(Math.min(activeRef.current, n - 1), e.key === 'Tab' ? 'tab' : 'enter')
+                  }
+                }
+                if (expanded && e.key === 'Escape') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  return setWriting(false)
+                }
+                if (expanded && e.key === 'Enter' && !e.metaKey && !e.ctrlKey) return
+                const d = deliveryForKey({ key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, isComposing: e.nativeEvent.isComposing }, p.busy)
+                if (d) {
+                  e.preventDefault()
+                  if (d === 'send') { if (!p.sendBlocked) p.onSend() }
+                  else if (p.draft.trim() || totalAttached > 0) p.onDeliver?.(d)
+                }
+              }}
+            />
+            {fold && !p.busy && <button type="button" className="fold-expand" title={expandTitle}
+              aria-label={expandTitle} aria-expanded={expanded} disabled={p.disabled}
+              onClick={() => { setWriting(!expanded); ta.current?.focus({ preventScroll: true }) }}>
+              {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>}
+            {fold && sendButton}
+          </div>
+          {expanded && <div className="fold-writing-hint" role="status">{t('Enter for a new line · {key} to send', { key: sendKey })}</div>}
         </div>
         <div className={`composer-bar slim ${bar.modeCompact ? 'mode-compact' : ''}`} ref={barRef}>
           <Menu
@@ -539,6 +617,10 @@ export const Composer = forwardRef<
               { id: 'folder', label: t('Open folder…'), icon: <FolderOpen size={14} />, section: t('Session') },
               ...(p.onNewHere ? [{ id: 'new', label: t('New session in this folder'), icon: <MessageSquarePlus size={14} />, hint: `${modKey()}N`, section: t('Session') }] : []),
               ...(p.onAttach ? [{ id: 'image', label: t('Attach files or images…'), description: t('Images, PDF, CSV, Markdown, JSON or code'), icon: <ImagePlus size={14} />, disabled: !canAttach, section: t('Attach') }] : []),
+              ...(fold && p.planning ? [{ id: 'plan-first', label: t('Plan then execute'),
+                description: p.planning.blocked ?? t('Start this task with a checklist. Keep current permissions.'),
+                section: t('Tools'), icon: <ListChecks size={14} />, checked: p.planning.armed,
+                disabled: p.disabled || p.planning.locked || !!p.planning.blocked && !p.planning.armed }] : []),
               ...(p.sandbox && !sandboxOnBar
                 ? [{ id: 'sandbox', label: t('Sandbox: {label}', { label: t(p.sandbox.label) }), description: t(p.sandbox.title), icon: SANDBOX_ICON[p.sandbox.tone], disabled: !p.onSandbox, section: t('Tools') }]
                 : []),
@@ -598,6 +680,7 @@ export const Composer = forwardRef<
               if (id === 'new') return p.onNewHere?.()
               if (id === 'image') return fileInput.current?.click()
               if (id === 'sandbox') return p.onSandbox?.()
+              if (id === 'plan-first') return p.planning?.onToggle()
               if (id === 'memory') return p.onMemory?.()
               if (id === 'no-remember') return p.noRemember?.onToggle()
               if (id === 'skill') return p.onSkills()
@@ -779,15 +862,7 @@ export const Composer = forwardRef<
               </button>
             </span>
           )}
-          {p.busy ? (
-            <button className="send stop" onClick={p.onStop} aria-label={t('Stop')} title={t('Stop (Esc)')}>
-              <Square size={12} fill="currentColor" />
-            </button>
-          ) : (
-            <button className="send" onClick={() => p.onSend()} disabled={!canSend(p.draft, totalAttached, p.disabled)} aria-label={t('Send')} title={t('Send (Enter)')}>
-              <ArrowUp size={16} strokeWidth={2.4} />
-            </button>
-          )}
+          {!fold && sendButton}
         </div>
       </div>
     </div>

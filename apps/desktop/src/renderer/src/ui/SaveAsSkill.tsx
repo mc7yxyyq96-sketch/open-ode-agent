@@ -52,7 +52,7 @@ export function SaveAsSkillDialog(p: SaveAsSkillProps) {
 
   return (
     <div className="modal-backdrop skl-save-back" data-testid="save-as-skill" onMouseDown={(e) => e.target === e.currentTarget && p.onClose()}>
-      <div className="modal skl-save-modal" role="dialog" aria-labelledby="save-as-skill-title">
+      <div className="modal skl-save-modal" role="dialog" aria-modal="true" aria-labelledby="save-as-skill-title">
         <header className="modal-h">
           <BookmarkPlus size={16} />
           <h3 id="save-as-skill-title">{t('Save as skill')}</h3>

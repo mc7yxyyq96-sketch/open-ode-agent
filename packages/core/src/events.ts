@@ -166,6 +166,7 @@ export type AgentEvent =
   | {
       /** steering messages were added to the conversation as one user message, before the next model call */
       type: 'steer.applied'
+      notRemembered?: 'switch' | 'words'
       ids: string[]
       text: string
       /** stored index of the new user message (rewind target) */
@@ -176,7 +177,7 @@ export type AgentEvent =
   | {
       /** the turn ended before these steering messages reached the model (stop, error, step limit) */
       type: 'steer.unapplied'
-      items: Array<{ id: string; text: string; at: string; images?: Array<ToolImage & { name?: string }> }>
+      items: Array<{ id: string; text: string; at: string; remember?: false; images?: Array<ToolImage & { name?: string }> }>
     }
   | ({
       /** a user hook finished (see `HookRun`); `effect` says what it changed in the turn */
@@ -187,6 +188,8 @@ export type AgentEvent =
   | {
       /** a Task call started a sub-agent (its tool calls follow with `agent` set) */
       type: 'subagent.start'
+      /** Only for this turn's foreground, read-only team members. */
+      control?: 'running'
       toolCallId: string
       agentId: string
       role: string

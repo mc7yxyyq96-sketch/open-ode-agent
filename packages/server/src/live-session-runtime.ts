@@ -85,6 +85,7 @@ export function createLiveSessionEvictor(
       if (!canEvict(l, cut)) continue
       live.delete(id)
       evicted++
+      l.closePreviews?.()
       l.autoContinue?.dispose()
       l.helperSaves?.flush()
       l.helperSaves?.dispose()

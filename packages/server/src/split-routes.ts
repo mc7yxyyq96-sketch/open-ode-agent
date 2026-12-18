@@ -1,5 +1,6 @@
 /** merge / discard / ordered-merge for retained Split branches (never pushes). */
 import {
+  splitBranchStates,
   mergeSplitBranch,
   discardSplitBranch,
   mergeSplitOrdered,
@@ -9,6 +10,8 @@ import {
 } from '@ode/core'
 import { Hono } from 'hono'
 import type {
+  SplitBranchStatesBody,
+  SplitBranchStatesResponse,
   MergeSplitBranchBody,
   MergeSplitBranchResponse,
   DiscardSplitBranchBody,
@@ -19,6 +22,7 @@ import type {
   RerunSplitChildResponse,
   CreateSessionBody,
 } from './protocol'
+import type { WithSplitProof } from './split-checks'
 import type { LiveSession } from './live-session'
 
 /** Builds the child runner for a re-run (live session or an injected fake); `null` = no runner wired (501). */
@@ -59,19 +63,33 @@ export function splitRoutes(
   d: {
     dirOf: (q: unknown) => string | { error: string }
     gitFail: (c: any, e: unknown) => Response | Promise<Response>
+    withProof: WithSplitProof
     /** how a re-run child executes (same IsolatedTask shape Split uses) */
     rerunner?: SplitRerunRunner
   },
 ) {
   const { dirOf, gitFail } = d
   const rerunning = new Set<string>()
+  app.post('/api/split/states', async (c) => {
+    const b = (await c.req.json().catch(() => undefined)) as SplitBranchStatesBody | undefined
+    const cwd = dirOf(b?.cwd)
+    if (typeof cwd !== 'string') return c.json(cwd, 400)
+    if (!Array.isArray(b?.branches)) return c.json({ error: 'branches array required' }, 400)
+    try {
+      return c.json(await splitBranchStates(cwd, b.branches) satisfies SplitBranchStatesResponse)
+    } catch (e) {
+      return gitFail(c, e)
+    }
+  })
   app.post('/api/split/merge', async (c) => {
     const b = (await c.req.json().catch(() => ({}))) as MergeSplitBranchBody
     const cwd = dirOf(b.cwd)
     if (typeof cwd !== 'string') return c.json(cwd, 400)
     if (typeof b.branch !== 'string' || !b.branch.trim()) return c.json({ error: 'branch required' }, 400)
     try {
-      return c.json(await mergeSplitBranch(cwd, b.branch.trim(), { message: typeof b.message === 'string' ? b.message : undefined }) satisfies MergeSplitBranchResponse)
+      const branch = b.branch.trim()
+      const response = await d.withProof(cwd, [branch], b.checkId, proof => mergeSplitBranch(cwd, branch, { proof }))
+      return c.json(response satisfies MergeSplitBranchResponse)
     } catch (e) {
       return gitFail(c, e)
     }
@@ -94,7 +112,9 @@ export function splitRoutes(
     if (!Array.isArray(b.branches) || !b.branches.length || b.branches.some((x) => typeof x !== 'string' || !x.trim()))
       return c.json({ error: 'branches must be a non-empty string array' }, 400)
     try {
-      return c.json(await mergeSplitOrdered(cwd, b.branches.map((x) => x.trim()), { message: typeof b.message === 'string' ? b.message : undefined }) satisfies MergeSplitOrderedResponse)
+      const branches = b.branches.map(x => x.trim())
+      const response = await d.withProof(cwd, branches, b.checkId, proof => mergeSplitOrdered(cwd, branches, { proof }))
+      return c.json(response satisfies MergeSplitOrderedResponse)
     } catch (e) {
       return gitFail(c, e)
     }

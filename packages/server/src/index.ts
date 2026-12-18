@@ -24,6 +24,8 @@ export { HINT_MIN_LENGTH, hintHash, secretHints, type SecretHintsResponse } from
 
 export interface StartOptions extends Omit<AppOptions, 'token' | 'allowedHosts'> {
   token?: string
+  /** Opt out when embedding the server for a separate command or tool. */
+  recoverWork?: boolean
   /** 0 = random free port */
   port?: number
 }
@@ -43,16 +45,23 @@ export interface RunningServer {
 export function startServer(o: StartOptions = {}): Promise<RunningServer> {
   const token = o.token ?? generateToken()
   let port = 0
-  const { app, close: closeApp, onActivity, notifyKeysChanged } = createApp({ ...o, token, allowedHosts: () => [`127.0.0.1:${port}`, `localhost:${port}`] })
+  const { app, close: closeApp, onActivity, notifyKeysChanged, recoverWork } = createApp({ ...o, token, allowedHosts: () => [`127.0.0.1:${port}`, `localhost:${port}`] })
   return new Promise((resolve, reject) => {
     const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: o.port ?? 0 }, (info) => {
       port = info.port
+      // Desktop sends its first keychain snapshot only after the ready event.
+      // A one-shot CLI command does not own the user's background work.
+      const desktop = !!(process as { parentPort?: unknown }).parentPort
+      if (!desktop && o.recoverWork !== false) recoverWork()
       resolve({
         url: `http://127.0.0.1:${port}`,
         port,
         token,
         onActivity,
-        notifyKeysChanged,
+        notifyKeysChanged() {
+          notifyKeysChanged()
+          if (desktop && o.recoverWork !== false) recoverWork()
+        },
         close: () =>
           new Promise<void>((res) => {
             server.close(() => res())

@@ -65,8 +65,8 @@ export const ZH_SELF_IMPROVE: Record<string, string> = {
   'What was tried': '尝试过的修改',
   'Nothing tried yet.': '还没有尝试过。',
   'Score change and cost change': '得分变化和开销变化',
-  'An evaluation set is a list of tasks from your own work, each with an optional check command (for example pnpm test) that decides if the task passed. Sets are stored encrypted and never leave this computer except as part of the chats they run.':
-    '评测集是一组来自你自己工作的任务，每个任务可以带一个检查命令（例如 pnpm test）来判定是否通过。评测集加密保存，除了作为运行时对话的一部分外，不会离开这台电脑。',
+  'Each task needs a normally completed chat and a successful check (for example pnpm test) to earn a point. Without a check the task stays unverified and earns zero points. Sets are stored encrypted and never leave this computer except as part of the chats they run.':
+    '每项任务须正常结束对话并通过检查命令（例如 pnpm test）才得 1 分。未设置检查命令的任务标记为未验证，得 0 分。评测集加密保存，除了作为运行时对话的一部分外，不会离开这台电脑。',
   '{n} tasks': '{n} 个任务',
   'New or replace': '新建或替换',
   Tasks: '任务',

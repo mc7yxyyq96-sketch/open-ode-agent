@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { createSession, defineTool, MemorySessionStore, ScriptedMockModel, splitInput, type AgentEvent, type Session } from '../src'
 import { runGit } from '../src/git'
+import { verifySplitCandidate } from '../src/engine/split-verification'
 import { runSplit, splitChangesFromGit, capSplitDiff } from '../src/engine/split'
-import { SPLIT_DIFF_MAX_CHARS, rerunSplitChildToEnd, checkSplitRerun, isSplitBranch, mergeSplitBranch, discardSplitBranch } from '../src'
+import { SPLIT_DIFF_MAX_CHARS, rerunSplitChild, rerunSplitChildToEnd, checkSplitRerun, isSplitBranch, mergeSplitBranch, discardSplitBranch } from '../src'
 
 let dir: string
 let home: string
@@ -138,6 +139,27 @@ describe('Split isolated Task core', () => {
     expect((await runGit(dir, ['branch'])).trim().split('\n')).toHaveLength(1)
   })
 
+  it('reports an individually stopped writer as interrupted, preserving the other branches', async () => {
+    const { session, store } = setup(2, {}, 250)
+    let stopped = ''
+    const { result, events } = await collect(session, undefined, (event) => {
+      if (!stopped && event.type === 'tool.call' && event.name === 'MockWrite' && event.agent) {
+        stopped = event.agent.id
+        void session.childAgents.stop(stopped)
+      }
+    })
+    const child = store.get(stopped)?.meta
+    expect(child?.agentRun?.status).toBe('interrupted')
+    const states = JSON.parse(result.output).tasks
+    expect(states.find((row: { id: string }) => row.id === child?.parentToolCallId)).toMatchObject({
+      status: 'interrupted', cleaned: true, tests: 'not-reported',
+    })
+    expect(states.filter((row: { status: string }) => row.status === 'done')).toHaveLength(2)
+    const saved = store.get(session.id)?.messages.find(message => message.role === 'tool')
+    expect(JSON.stringify(saved)).toContain(JSON.stringify(result.output).slice(1, -1))
+    expect(events.at(-1)).toMatchObject({ type: 'done', reason: 'stop' })
+  })
+
   it('rejects a batch exceeding the turn cap before running any child', async () => {
     const { session, cwds } = setup(3, { taskLimits: { maxPerTurn: 2 } })
     expect((await collect(session)).result).toMatchObject({ isError: true, output: expect.stringContaining('remaining Task') })
@@ -220,6 +242,16 @@ describe('split change helpers', () => {
   })
 })
 
+async function verifyFile(branch: string, file: string, content: string, message?: string) {
+  const result = await verifySplitCandidate(dir, [branch], {
+    message,
+    run: async ({ worktree }) => ({ exitCode: fs.readFileSync(path.join(worktree.path, file), 'utf8') === content ? 0 : 1, output: file }),
+  })
+  expect(result.status).toBe('passed')
+  expect(result.proof).toBeDefined()
+  return result.proof!
+}
+
 describe('Split merge / discard / ordered merge', () => {
   async function makeSplitBranch(name: string, file: string, content: string) {
     const branch = `agent/split-${name}`
@@ -237,7 +269,9 @@ describe('Split merge / discard / ordered merge', () => {
     expect(isSplitBranch('main')).toBe(false)
     const a = await makeSplitBranch('a', 'a.txt', 'A\n')
     const b = await makeSplitBranch('b', 'b.txt', 'B\n')
-    const m = await mergeSplitBranch(dir, a, { message: 'Merge split a' })
+    await expect(mergeSplitBranch(dir, a)).rejects.toMatchObject({ code: 'verification-required' })
+    const proof = await verifyFile(a, 'a.txt', 'A\n', 'Merge split a')
+    const m = await mergeSplitBranch(dir, a, { proof })
     expect(m.into).toMatch(/master|main/)
     expect(m.commits).toBeGreaterThanOrEqual(1)
     expect(fs.readFileSync(path.join(dir, 'a.txt'), 'utf8')).toBe('A\n')
@@ -252,17 +286,19 @@ describe('Split merge / discard / ordered merge', () => {
     // conflict: both edit base.txt
     const left = await makeSplitBranch('left', 'base.txt', 'LEFT\n')
     const right = await makeSplitBranch('right', 'base.txt', 'RIGHT\n')
-    await expect(mergeSplitBranch(dir, left)).resolves.toMatchObject({ branch: left })
-    let err: any
-    try { await mergeSplitBranch(dir, right) } catch (e) { err = e }
-    expect(err?.code).toBe('conflicts')
-    expect(err?.files).toContain('base.txt')
-    expect(String(err?.message)).toContain('git merge --no-ff')
+    const proof = await verifyFile(left, 'base.txt', 'LEFT\n')
+    await expect(mergeSplitBranch(dir, left, { proof })).resolves.toMatchObject({ branch: left })
+    const conflict = await verifySplitCandidate(dir, [right], { run: async () => { throw new Error('unresolved') } })
+    expect(conflict.status).toBe('conflict')
+    expect(conflict.files).toContain('base.txt')
+    expect(conflict.diff).toContain('<<<<<<<')
+    expect(conflict.proof).toBeUndefined()
+    await expect(mergeSplitBranch(dir, right)).rejects.toMatchObject({ code: 'verification-required' })
     const help = splitConflictHelp(right, 'main', ['base.txt'])
     expect(help.steps.some((s) => s.includes('git branch -D'))).toBe(true)
   })
 
-  it('mergeSplitOrdered merges in order and stops on conflict without leaving MERGE_HEAD', async () => {
+  it('ordered verification keeps all changes off the target if a later branch conflicts', async () => {
     const { mergeSplitOrdered, discardSplitBranch } = await import('../src/engine/split-merge')
     // reset to clean base
     await runGit(dir, ['checkout', '-q', (await runGit(dir, ['rev-parse', '--abbrev-ref', 'HEAD'])).trim()])
@@ -285,19 +321,109 @@ describe('Split merge / discard / ordered merge', () => {
     })()
 
     // two and three both add clash.txt from same base → second merge conflicts
-    const r = await mergeSplitOrdered(dir, [one, two, three])
-    expect(r.merged.map((m) => m.branch)).toEqual([one, two])
-    expect(r.conflict?.branch).toBe(three)
-    expect(r.conflict?.files).toContain('clash.txt')
-    expect(r.remaining).toEqual([three])
+    const original = await runGit(dir, ['rev-parse', 'HEAD'])
+    const r = await verifySplitCandidate(dir, [one, two, three], { run: async () => { throw new Error('unresolved') } })
+    expect(r.status).toBe('conflict')
+    expect(r.branch).toBe(three)
+    expect(r.files).toContain('clash.txt')
+    expect(r.proof).toBeUndefined()
+    await expect(mergeSplitOrdered(dir, [one, two, three])).rejects.toMatchObject({ code: 'verification-required' })
+    expect(await runGit(dir, ['rev-parse', 'HEAD'])).toBe(original)
     expect(fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'))).toBe(false)
-    expect(fs.readFileSync(path.join(dir, 'one.txt'), 'utf8')).toBe('1\n')
-    expect(fs.readFileSync(path.join(dir, 'clash.txt'), 'utf8')).toBe('TWO\n')
+    expect(fs.existsSync(path.join(dir, 'one.txt'))).toBe(false)
+    expect(fs.existsSync(path.join(dir, 'clash.txt'))).toBe(false)
+    expect((await runGit(dir, ['worktree', 'list', '--porcelain'])).match(/^worktree /gm)).toHaveLength(1)
     await discardSplitBranch(dir, three)
   })
 })
 
 describe('re-run one Split child', () => {
+  it('records an exception as a terminal Task event and preserves the partial diff for recovery', async () => {
+    const events: AgentEvent[] = []
+    const result = await rerunSplitChildToEnd(dir, { prompt: 'write and fail' }, async function* (_id, _task, wt) {
+      fs.writeFileSync(path.join(wt.path, 'partial.txt'), 'draft\n')
+      throw new Error('writer disconnected')
+    }, { onEvent: e => events.push(e) })
+    expect(result.task).toMatchObject({ status: 'failed', cleaned: true, tests: 'not-reported', error: 'writer disconnected' })
+    expect(result.task.diff).toContain('+draft')
+    expect(events.find(e => e.type === 'tool.result')).toMatchObject({ name: 'Task', isError: true, output: 'writer disconnected' })
+    expect(events.at(-1)).toMatchObject({ type: 'split.task', task: { status: 'failed', branch: result.task.branch } })
+    expect(await runGit(dir, ['show', result.task.branch + ':partial.txt'])).toBe('draft\n')
+  })
+
+  it('keeps only the final test verdict and never labels an interrupted or failed run as passing', async () => {
+    for (const [output, isError, stopped, tests] of [
+      ['Tests: passed\nTests: failed', false, false, 'failed'],
+      ['Tests: passed\nThe final command timed out.', false, false, 'not-reported'],
+      ['Tests: passed', true, false, 'not-reported'],
+      ['Tests: passed', false, true, 'not-reported'],
+    ] as const) {
+      const controller = new AbortController()
+      const result = await rerunSplitChildToEnd(dir, { prompt: 'verify' }, async function* () {
+        if (stopped) controller.abort()
+        return { output, isError }
+      }, { signal: controller.signal })
+      expect(result.task).toMatchObject({ status: stopped ? 'interrupted' : isError ? 'failed' : 'done', tests, cleaned: true })
+    }
+  })
+
+  it('closes a retry stream before starting the writer and waits for worktree cleanup', async () => {
+    let started = false
+    const run = rerunSplitChild(dir, { prompt: 'cancel me' }, async function* () {
+      started = true
+      return { output: 'Tests: not-run', isError: false }
+    })
+    for await (const e of run) {
+      if (e.type === 'split.task' && e.task.status === 'running') break
+    }
+    expect(started).toBe(false)
+    expect((await runGit(dir, ['worktree', 'list', '--porcelain'])).match(/^worktree /gm)).toHaveLength(1)
+  })
+
+  it('does not snapshot or remove a checkout that moved to a different branch', async () => {
+    const result = await rerunSplitChildToEnd(dir, { prompt: 'preserve me' }, async function* (_id, _task, wt) {
+      await runGit(wt.path, ['checkout', '-qb', 'unexpected-branch'])
+      fs.writeFileSync(path.join(wt.path, 'rescue.txt'), 'uncommitted\n')
+      return { output: 'Tests: passed', isError: false }
+    })
+    expect(result.task).toMatchObject({ status: 'failed', cleaned: false, tests: 'not-reported', error: expect.stringContaining('Recovery worktree retained') })
+    expect(await runGit(result.task.path!, ['status', '--porcelain'])).toContain('?? rescue.txt')
+    expect(await runGit(dir, ['rev-parse', 'unexpected-branch'])).toBe(await runGit(dir, ['rev-parse', 'HEAD']))
+  })
+
+  it('drains an in-flight writer if the retry observer disconnects', async () => {
+    let branch = ''
+    let aborted = false
+    await expect(rerunSplitChildToEnd(dir, { prompt: 'write while observed' }, async function* (_id, _task, wt, signal) {
+      branch = wt.branch
+      fs.writeFileSync(path.join(wt.path, 'rescue.txt'), 'saved on stop\n')
+      yield { type: 'message.done', text: 'waiting' }
+      if (!signal!.aborted) await new Promise<void>(resolve => signal!.addEventListener('abort', () => resolve(), { once: true }))
+      aborted = signal!.aborted
+      return { output: 'partial', isError: true }
+    }, {
+      onEvent: e => { if (e.type === 'message.done') throw new Error('observer closed') },
+    })).rejects.toThrow('observer closed')
+    expect(aborted).toBe(true)
+    expect(await runGit(dir, ['show', branch + ':rescue.txt'])).toBe('saved on stop\n')
+    expect((await runGit(dir, ['worktree', 'list', '--porcelain'])).match(/^worktree /gm)).toHaveLength(1)
+  })
+
+  it('uses actual filenames for rename pairs and preserves meaningful spaces in the patch', async () => {
+    const next = '正 文.txt'
+    const result = await rerunSplitChildToEnd(dir, { prompt: 'rename' }, async function* (_id, _task, wt) {
+      fs.renameSync(path.join(wt.path, 'base.txt'), path.join(wt.path, next))
+      fs.writeFileSync(path.join(wt.path, '末尾.txt'), 'a  \n')
+      return { output: 'Tests: not-run', isError: false }
+    })
+    expect(result.task.files).toBe(3)
+    expect(result.task.changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'base.txt', status: 'deleted' }),
+      expect.objectContaining({ path: next, status: 'added' }),
+    ]))
+    expect(capSplitDiff('@@\n+a  \n')).toBe('@@\n+a  ')
+  })
+
   const fakeWrite = (body: string, isError = false) => async function* (_id: string, _task: unknown, wt: { path: string }) {
     fs.writeFileSync(path.join(wt.path, 'search.ts'), body)
     yield { type: 'message.done', text: 'report' } as AgentEvent
@@ -351,6 +477,8 @@ describe('re-run one Split child', () => {
     await expect(rerunSplitChildToEnd(dir, { prompt: '  ' }, never)).rejects.toMatchObject({ code: 'bad-path', message: 'prompt is required' })
     await expect(rerunSplitChildToEnd(dir, { prompt: 'x', branch: 'main' }, never)).rejects.toMatchObject({ code: 'bad-path' })
     await expect(rerunSplitChildToEnd(dir, { prompt: 'x', branch: 'agent/split-gone' }, never)).rejects.toMatchObject({ code: 'not-found' })
+    await runGit(dir, ['tag', 'agent/split-gone'])
+    await expect(rerunSplitChildToEnd(dir, { prompt: 'x', branch: 'agent/split-gone' }, never)).rejects.toMatchObject({ code: 'not-found' })
     expect(checkSplitRerun({ prompt: 'x', branch: 'agent/split-rerun-abc' })).toBeUndefined()
     expect(checkSplitRerun({ prompt: 'x'.repeat(30001) })).toBe('prompt is too long')
     expect((await runGit(dir, ['branch'])).trim().split('\n')).toHaveLength(1)
@@ -369,7 +497,8 @@ describe('re-run one Split child', () => {
     expect(isSplitBranch(old.branch)).toBe(true)
     expect(isSplitBranch(r.task.branch!)).toBe(true)
     const branch = (await runGit(dir, ['symbolic-ref', '--short', 'HEAD'])).trim()
-    const m = await mergeSplitBranch(dir, r.task.branch!)
+    const proof = await verifyFile(r.task.branch!, 'search.ts', 'v2\n')
+    const m = await mergeSplitBranch(dir, r.task.branch!, { proof })
     expect(m).toMatchObject({ branch: r.task.branch, into: branch, commits: 1 })
     expect(fs.readFileSync(path.join(dir, 'search.ts'), 'utf8')).toBe('v2\n')
     await discardSplitBranch(dir, old.branch)

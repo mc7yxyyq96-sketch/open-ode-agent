@@ -1,6 +1,7 @@
 import type { ProxyPutBody, ProxyResponse, RefineBody, RefineResponse, RefineSettingsResponse } from '@ode/server'
 import type { Adoption, EstimateResponse, EvalSetResponse, EvalSetSummary, EvolveBody, EvolveDiffResponse, EvolveResponse, OptimizeBody, OptimizeRun, OptimizeRunSummary, OptimizeRunsResponse, SelfImprovePutBody, SelfImproveResponse } from '@ode/server'
-import type { EnterprisePutBody, EnterpriseResponse, ConnectionBody, ConnectionSummary, ConnectionsResponse, ConnectionTestResponse, ProbeKeyResponse, ServerInfoResponse, McpPresetsResponse, McpPresetCheckResponse, McpPresetCheckAllResponse, PluginInstallBody, PluginOp, PluginOpsResponse, PluginPreviewResponse, ActivityEvent, CompactBody, ForkBody, ExecutePlanBody, ExecutePlanResponse, StartGoalBody, StartGoalResponse, ForkResponse, ExportResponse, PermissionAuditResponse, PermissionAuditAllResponse, PermissionRulesResponse, PermissionCheckBody, PermissionCheckResponse, PermissionRuleChangeBody, PermissionRuleChangeResponse, SessionSearchResponse, ConfigResponse, CreateSessionBody, ModelChoicesResponse, FilesResponse, FilePeekResponse, FileStatResponse, SearchFilesResponse, JobInfo, HelperInfo, JobOutputResponse, WorkspaceResponse, McpResponse, HooksResponse, UsageResponse, PermissionAnswerBody, QuestionAnswerBody, QueueItem, SendResponse, SkillSummary, PluginsResponse, PluginSummary, RolesResponse, LocalModelsBody, LocalModelsResponse, SpendLimitBody, SpendLimitResponse, ReplyLanguageBody, ReplyLanguageResponse, SandboxBody, SandboxResponse, CodeIndexResponse, CodeIndexWarmResponse, CodeIndexClearResponse, LspStatusResponse, LspActionResponse, InstructionsResponse, UpdateQueueBody, SessionDetail, DismissInterruptedResponse, SessionSummary, SubagentSummary, SubagentTranscript, UpdateSessionBody, WireEvent, GitStatusResponse, GitCommitResponse, GitDiffResponse, GitDraftResponse, ReviewListResponse, ReviewDiffResponse, ReviewScope, WorktreesResponse, WorktreeInfo, MergeStrategy, MergeWorktreeResponse, RemoveWorktreeResponse, MergeSplitBranchResponse, DiscardSplitBranchResponse, MergeSplitOrderedResponse, RerunSplitChildBody, RerunSplitChildResponse, SendBody, SideChatBody, SideChatStreamEvent, SkillCreateBody, SkillDetailResponse, SkillViewResponse, SkillEditBody, SkillExportBody, SkillFromChatBody, SkillFromChatResponse, SkillImportBody, SkillImportPreview, SkillLibraryResponse, } from '@ode/server'
+import type { EnterprisePutBody, EnterpriseResponse, ConnectionBody, ConnectionSummary, ConnectionsResponse, ConnectionTestResponse, ProbeKeyResponse, ServerInfoResponse, McpPresetsResponse, McpPresetCheckResponse, McpPresetCheckAllResponse, PluginInstallBody, PluginOp, PluginOpsResponse, PluginPreviewResponse, ActivityEvent, CompactBody, ForkBody, ExecutePlanBody, ExecutePlanResponse, StartGoalBody, StartGoalResponse, ForkResponse, ExportResponse, PermissionAuditResponse, PermissionAuditAllResponse, PermissionRulesResponse, PermissionCheckBody, PermissionCheckResponse, PermissionRuleChangeBody, PermissionRuleChangeResponse, SessionSearchResponse, ConfigResponse, CreateSessionBody, ModelChoicesResponse, FilesResponse, FilePeekResponse, FileStatResponse, SearchFilesResponse, JobInfo, HelperInfo, JobOutputResponse, WorkspaceResponse, McpResponse, HooksResponse, UsageResponse, PermissionAnswerBody, QuestionAnswerBody, QueueItem, SendResponse, SkillSummary, PluginsResponse, PluginSummary, RolesResponse, LocalModelsBody, LocalModelsResponse, SpendLimitBody, SpendLimitResponse, ReplyLanguageBody, ReplyLanguageResponse, SandboxBody, SandboxResponse, CodeIndexResponse, CodeIndexWarmResponse, CodeIndexClearResponse, LspStatusResponse, LspActionResponse, InstructionsResponse, UpdateQueueBody, SessionDetail, DismissInterruptedResponse, SessionSummary, SubagentSummary, SubagentTranscript, UpdateSessionBody, WireEvent, GitStatusResponse, GitCommitResponse, GitDiffResponse, GitDraftResponse, ReviewListResponse, ReviewDiffResponse, ReviewScope, WorktreesResponse, WorktreeInfo, MergeStrategy, MergeWorktreeResponse, RemoveWorktreeResponse, SplitBranchStatesResponse, MergeSplitBranchResponse, DiscardSplitBranchResponse, MergeSplitOrderedResponse, RerunSplitChildBody, RerunSplitChildResponse, SendBody, SideChatBody, SideChatStreamEvent, SkillCreateBody, SkillDetailResponse, SkillViewResponse, SkillEditBody, SkillExportBody, SkillFromChatBody, SkillFromChatResponse, SkillImportBody, SkillImportPreview, SkillLibraryResponse, } from '@ode/server'
+import type { SplitRetry, SplitRetryBody, SplitRetryList, StartSplitCheckBody, SplitCheckList, SplitCheck } from '@ode/server'
 import { WorkflowClientMethods } from './client-workflow' // workflow board (extends PresetClientMethods ->...)
 import { SSEParser } from './sse'
 import { openSseSubscription, trackOpeningStream, waitForOpeningStream, type OpeningStreamMap } from './sse-stream'
@@ -15,6 +16,8 @@ export class ApiError extends Error {
     public files?: string[],
     /** a command that fixes it (e.g. `gh auth login`, `git push -u origin feat`) */
     public hint?: string,
+    /** Current approved edits requiring confirmation before replacement. */
+    public lessonConflicts?: Pick<import('@ode/server').WorkLesson, 'id' | 'revision' | 'title' | 'text'>[],
   ) {
     super(message)
   }
@@ -29,6 +32,7 @@ export interface Subscription {
 /** Typed HTTP + SSE client for the local agent server. */
 export class AgentClient extends WorkflowClientMethods {
   private readonly openingStreams: OpeningStreamMap = new Map()
+  private previewClient?: string
 
   constructor(
     public baseUrl: string,
@@ -58,7 +62,9 @@ export class AgentClient extends WorkflowClientMethods {
       body: body ? JSON.stringify(body) : undefined,
     })
     const json = (await res.json().catch(() => ({}))) as any
-    if (!res.ok) throw new ApiError(res.status, json.error ?? res.statusText, typeof json.code === 'string' ? json.code : undefined, Array.isArray(json.files) ? json.files : undefined, typeof json.hint === 'string' ? json.hint : undefined)
+    if (!res.ok) throw new ApiError(res.status, json.error ?? res.statusText, typeof json.code === 'string' ? json.code : undefined,
+      Array.isArray(json.files) ? json.files : undefined, typeof json.hint === 'string' ? json.hint : undefined,
+      json.code === 'lesson_overlap' && Array.isArray(json.lessonConflicts) ? json.lessonConflicts : undefined)
     return json as T
   }
 
@@ -96,17 +102,47 @@ export class AgentClient extends WorkflowClientMethods {
   removeWorktree(cwd: string, id: string, o: { force?: boolean } = {}) {
     return this.req<RemoveWorktreeResponse>('POST', `/api/worktrees/${encodeURIComponent(id)}/remove`, { cwd, ...o })
   }
-  /** merge a retained Split branch into HEAD (--no-ff; never pushes) */
-  mergeSplitBranch(cwd: string, branch: string, o: { message?: string } = {}) {
+  /** Read retained branch tips relative to HEAD. Inclusion alone does not establish a merge. */
+  splitBranchStates(cwd: string, branches: string[]) {
+    return this.req<SplitBranchStatesResponse>('POST', '/api/split/states', { cwd, branches })
+  }
+  splitChecks(sessionId: string) {
+    return this.req<SplitCheckList>('GET', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-checks')
+  }
+  startSplitCheck(sessionId: string, body: StartSplitCheckBody) {
+    return this.req<SplitCheck>('POST', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-checks', body)
+  }
+  answerSplitCheck(sessionId: string, id: string, approvalId: string, allow: boolean, visual?: true, runtime?: { vision?: true; stack?: true }) {
+    return this.req<SplitCheck>('POST', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-checks/' + encodeURIComponent(id) + '/answer', {
+      approvalId, allow, ...(allow && visual ? { visual } : {}),
+      ...(allow && visual && runtime?.vision ? { vision: true } : {}),
+      ...(allow && visual && runtime?.stack ? { stack: true } : {}),
+    })
+  }
+  stopSplitCheck(sessionId: string, id: string) {
+    return this.req<SplitCheck>('POST', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-checks/' + encodeURIComponent(id) + '/stop')
+  }
+  /** Apply the tested candidate only. Older clients without a receipt receive HTTP 409. */
+  mergeSplitBranch(cwd: string, branch: string, o: { message?: string; checkId?: string } = {}) {
     return this.req<MergeSplitBranchResponse>('POST', '/api/split/merge', { cwd, branch, ...o })
   }
   /** delete a retained Split branch after review */
   discardSplitBranch(cwd: string, branch: string) {
     return this.req<DiscardSplitBranchResponse>('POST', '/api/split/discard', { cwd, branch })
   }
-  /** merge Split branches in card order; stops on conflict with help */
-  mergeSplitOrdered(cwd: string, branches: string[], o: { message?: string } = {}) {
+  /** Apply the tested combination in one fast-forward. */
+  mergeSplitOrdered(cwd: string, branches: string[], o: { message?: string; checkId?: string } = {}) {
     return this.req<MergeSplitOrderedResponse>('POST', '/api/split/merge-ordered', { cwd, branches, ...o })
+  }
+  splitRetries(sessionId: string, toolCallId?: string) {
+    const query = toolCallId === undefined ? '' : '?toolCallId=' + encodeURIComponent(toolCallId)
+    return this.req<SplitRetryList>('GET', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-retries' + query)
+  }
+  startSplitRetry(sessionId: string, body: SplitRetryBody) {
+    return this.req<SplitRetry>('POST', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-retries', body)
+  }
+  stopSplitRetry(sessionId: string, retryId: string) {
+    return this.req<SplitRetry>('POST', '/api/sessions/' + encodeURIComponent(sessionId) + '/split-retries/' + encodeURIComponent(retryId) + '/stop')
   }
   /** re-run one Split child in a fresh agent/split-rerun-* worktree; the old branch stays */
   rerunSplitChild(body: RerunSplitChildBody) {
@@ -289,6 +325,9 @@ export class AgentClient extends WorkflowClientMethods {
   testConnection(id: string) {
     return this.req<ConnectionTestResponse>('POST', `/api/connections/${encodeURIComponent(id)}/test`, {})
   }
+  checkConnectionModel(id: string, model: string, signal?: AbortSignal) {
+    return this.req<import('@ode/server').ModelCheckResponse>('POST', `/api/connections/${encodeURIComponent(id)}/model-check`, { model }, signal)
+  }
   /** what a self-hosted server says about itself (kind, context length, refused thinking switches) */
   connectionServerInfo(id: string, o: { model?: string; fresh?: boolean } = {}) {
     const q = new URLSearchParams({ ...(o.model ? { model: o.model } : {}), ...(o.fresh ? { fresh: '1' } : {}) }).toString()
@@ -304,6 +343,13 @@ export class AgentClient extends WorkflowClientMethods {
   }
   setSpendLimit(o: SpendLimitBody) { return this.req<SpendLimitResponse>('PUT', '/api/spend-limit', o) }
   answerTurnBudget(id: string, answer: 'continue' | 'stop') { return this.req<{ ok: true }>('POST', `/api/sessions/${encodeURIComponent(id)}/turn-budget`, { answer }) }
+  /** Project-scoped activity only. Never opens another chat or submits queued work. */
+  workBackground(id: string, signal?: AbortSignal) {
+    return this.req<{ items: import('@ode/server').WorkBackgroundItem[] }>('GET', '/api/sessions/' + encodeURIComponent(id) + '/work-background', undefined, signal)
+  }
+  controlTurn(id: string, turnId: string, action: 'pause' | 'resume' | 'stop') {
+    return this.req<{ ok: true }>('POST', `/api/sessions/${encodeURIComponent(id)}/turn-control`, { turnId, action })
+  }
   /** Step cap for chats (0 = no limit) and for bots / scheduled runs; sub-agents at once (0 = automatic). */
   stepLimit() { return this.req<import('@ode/server').StepLimitView>('GET', '/api/step-limit') }
   setStepLimit(o: { maxSteps?: number; subagentParallel?: number }) { return this.req<import('@ode/server').StepLimitView>('PUT', '/api/step-limit', o) }
@@ -520,6 +566,42 @@ export class AgentClient extends WorkflowClientMethods {
   getSession(id: string) {
     return this.req<SessionDetail>('GET', `/api/sessions/${id}`)
   }
+  /** A window owns its own short-lived browser views. No tokens in URLs or local storage. */
+  livePreview(id: string, request: import('@ode/server').LiveRequest, signal?: AbortSignal) {
+    const client = this.previewClient ??= globalThis.crypto.randomUUID()
+    return this.req<import('@ode/server').LiveResponse>('POST',
+      `/api/sessions/${encodeURIComponent(id)}/live-preview`, { client, request }, signal)
+  }
+  /** Other eligible project chats. Fetch only when the user chooses general tasks. */
+  workHistory(id: string) {
+    return this.req<{ items: import('@ode/server').WorkHistoryItem[] }>('GET', `/api/sessions/${id}/work-history`)
+  }
+  /** Search only eligible project work receipts. No user prompt is sent. */
+  workLibrary(id: string, o: import('@ode/server').WorkLibraryQuery & { signal?: AbortSignal } = {}) {
+    return this.req<import('@ode/server').WorkLibraryPage>('POST', `/api/sessions/${id}/work-library`,
+      { q: o.q, limit: o.limit, offset: o.offset }, o.signal)
+  }
+  workLessons(id: string, signal?: AbortSignal) {
+    return this.req<import('@ode/server').WorkLessonPage>('GET', `/api/sessions/${id}/work-lessons`, undefined, signal)
+  }
+  saveWorkLesson(id: string, change: import('@ode/server').WorkLessonChange) {
+    return this.req<import('@ode/server').WorkLessonPage>('POST', `/api/sessions/${id}/work-lessons`, change)
+  }
+  workBaselines(id: string, signal?: AbortSignal) {
+    return this.req<import('@ode/server').WorkBaselinePage>('GET', `/api/sessions/${id}/work-baselines`, undefined, signal)
+  }
+  saveWorkBaseline(id: string, change: import('@ode/server').WorkBaselineChange) {
+    return this.req<import('@ode/server').WorkBaselinePage>('POST', `/api/sessions/${id}/work-baselines`, change)
+  }
+  checkWorkFile(id: string, reference: string, path: string, signal?: AbortSignal) {
+    return this.req<{ state: import('@ode/server').WorkFileState }>('POST',
+      `/api/sessions/${id}/work-library/check`, { reference, path }, signal)
+  }
+  previewWorkFile(id: string, reference: string, path: string, digest: string,
+    opts: { page?: number; sheet?: string; signal?: AbortSignal } = {}) {
+    return this.req<import('@ode/server').WorkFilePreview>('POST', `/api/sessions/${id}/work-library/preview`,
+      { reference, path, digest, page: opts.page, sheet: opts.sheet }, opts.signal)
+  }
   updateSession(id: string, b: UpdateSessionBody) {
     return this.req<SessionDetail>('PATCH', `/api/sessions/${id}`, b)
   }
@@ -527,10 +609,70 @@ export class AgentClient extends WorkflowClientMethods {
   /**
    * Send a message. Idle: starts a turn. Busy: without `delivery` the server answers 409; with `queue` it
    * runs after the turn, with `steer` it is added before the turn's next model call (`pending` says which).
+   * `o.remember: false` skips memory suggestions. `o.team` applies only to this turn.
    */
-  /** `o.remember: false`: nothing from this message is suggested as a memory */
-  send(id: string, text: string, delivery?: 'queue' | 'steer', attachments?: SendBody['attachments'], o: { remember?: boolean } = {}) {
-    return this.req<SendResponse>('POST', `/api/sessions/${id}/messages`, { text, ...(delivery ? { delivery } : {}), ...(attachments?.length ? { attachments } : {}), ...(o.remember === false ? { remember: false } : {}) })
+  async send(id: string, text: string, delivery?: 'queue' | 'steer', attachments?: SendBody['attachments'], o: Pick<SendBody, 'remember' | 'team' | 'developHead' | 'liveBase' | 'visual' | 'visualRecipient' | 'workResume' | 'workRetry' | 'workResearch' | 'workLong' | 'workMode' | 'planFirst'> = {}) {
+    if (o.planFirst !== undefined && (await this.config()).planFirstTurns !== true) {
+      throw new ApiError(409, 'This server cannot enforce plan-first turns.', 'planning_unavailable')
+    }
+    // Capabilities may have changed since the desktop preview. Never silently downgrade a one-shot request.
+    const { team, developHead, liveBase, visual, workResume, workRetry, workResearch, workLong, workMode } = o
+    if (visual !== undefined && (team !== 'develop' || !liveBase || !visual || visual.entry !== liveBase.entry))
+      throw new ApiError(400, 'Select the current development preview for visual verification.', 'visual_invalid')
+    if (liveBase !== undefined && (delivery !== undefined || o.planFirst !== undefined ||
+        (team !== undefined && team !== 'develop') || !(await this.config()).livePreview)) {
+      throw new ApiError(409, 'Start an immediate chat or development turn on a server with live preview.', 'live_unavailable')
+    }
+    if (workMode !== undefined && (team !== 'work' || workRetry !== undefined || (workMode !== 'quick' && workMode !== 'council') ||
+        (workMode === 'quick' && (workLong !== undefined || workResearch !== undefined || workResume !== undefined ||
+          /(?:https?|ftp):\/\/|\bwww\./i.test(text))))) {
+      throw new ApiError(400, 'Invalid work mode or incompatible task options.', 'work_mode_invalid')
+    }
+    if (workResume !== undefined && (team !== 'work' || typeof workResume !== 'string')) {
+      throw new ApiError(400, 'Only a general task can reuse prior work.', 'work_resume_invalid')
+    }
+    if (workLong !== undefined && (team !== 'work' || workLong !== true || workRetry !== undefined)) {
+      throw new ApiError(400, 'Long work requires a fresh general task.', 'work_long_invalid')
+    }
+    if (workRetry !== undefined && (team !== 'work' || workResume !== undefined || workResearch !== undefined)) {
+      throw new ApiError(400, 'Choose an interrupted task without other work options.', 'work_retry_invalid')
+    }
+    if (workResearch !== undefined && (team !== 'work' || workResearch !== true)) {
+      throw new ApiError(400, 'Only a general task can request research.', 'work_research_invalid')
+    }
+    if (team !== undefined) {
+      const config = await this.config()
+      if (config.teamTurns !== true || (team === 'dynamic' && config.dynamicTeamTurns !== true) ||
+          (team === 'develop' && config.developTeamTurns !== true) ||
+          (visual !== undefined && config.visualChecks !== true) ||
+          ((visual?.stack || visual?.vision || visual?.repairLimit !== undefined) && config.visualRuntime !== true) ||
+          (workResume?.includes(':') && config.workHistory !== true) ||
+          (workResume?.split(':').length === 3 && config.workLibrary !== true) ||
+          (workRetry !== undefined && config.workRetry !== true) ||
+          (workResearch !== undefined && config.workResearch !== true) ||
+          (workLong !== undefined && config.workLong !== true) ||
+          (workMode !== undefined && config.workModes !== true) ||
+          (team === 'work' && config.workTeamTurns !== true)) {
+        throw new ApiError(409, 'This agent server does not support team turns.', 'team_unavailable')
+      }
+    }
+    return this.req<SendResponse>('POST', `/api/sessions/${id}/messages`, {
+      text,
+      ...(delivery ? { delivery } : {}),
+      ...(attachments?.length ? { attachments } : {}),
+      ...(o.remember === false ? { remember: false } : {}),
+      ...(team !== undefined ? { team } : {}),
+      ...(developHead !== undefined ? { developHead } : {}),
+      ...(liveBase !== undefined ? { liveBase: { entry: liveBase.entry, digest: liveBase.digest, ...(liveBase.stack && { stack: liveBase.stack }) } } : {}),
+      ...(visual !== undefined ? { visual } : {}),
+      ...(visual?.vision && o.visualRecipient ? { visualRecipient: o.visualRecipient } : {}),
+      ...(workResume !== undefined ? { workResume } : {}),
+      ...(workRetry !== undefined ? { workRetry } : {}),
+      ...(workResearch !== undefined ? { workResearch } : {}),
+      ...(workLong !== undefined ? { workLong } : {}),
+      ...(workMode !== undefined ? { workMode } : {}),
+      ...(o.planFirst !== undefined ? { planFirst: o.planFirst } : {}),
+    })
   }
   /**
    * ask a side question about the chat; it is not added to the chat and works while a turn runs.

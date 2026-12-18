@@ -1,3 +1,4 @@
+import { todoSnapshot } from '@ode/core/todo-history'
 import { t as tr, tn } from '../i18n'
 import type { ChatItem } from '@ode/client'
 
@@ -32,11 +33,26 @@ export function groupRows(items: ChatItem[]): Row[] {
       continue
     }
     flush()
-    if (it.kind === 'tool' && it.name === 'TodoWrite') rows.push({ kind: 'todo', id: it.id, item: it })
+    if (it.kind === 'tool' && it.name === 'TodoWrite' && it.status === 'done' && !it.isError && todoSnapshot(it.input)) rows.push({ kind: 'todo', id: it.id, item: it })
     else rows.push({ kind: 'item', id: it.id, item: it })
   }
   flush()
   return rows
+}
+
+/** Fold keeps one current plan row per request. Raw tool history stays in the work canvas. */
+export function concisePlanRows(rows: Row[]): Row[] {
+  let latest = false
+  const hidden = new Set<Row>()
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i]!
+    if (row.kind === 'item' && (row.item.kind === 'auto-continue' || row.item.kind === 'user' && !row.item.steered)) latest = false
+    if (row.kind === 'todo') {
+      if (latest) hidden.add(row)
+      latest = true
+    }
+  }
+  return hidden.size ? rows.filter((r) => !hidden.has(r)) : rows
 }
 
 /** "Explored 3 files, 2 searches" (or "Exploring …" while a call is still running). */

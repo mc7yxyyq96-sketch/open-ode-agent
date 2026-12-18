@@ -1,0 +1,121 @@
+:root {
+  color-scheme: light;
+  --paper: #fff9eb;
+  --ink: #153f39;
+  --faded: #5a6d61;
+  --line: #cccdb8;
+  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  font: 18px/1.4 "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body, p, h1, h2 { margin: 0; }
+main { max-width: 1600px; margin: auto; }
+button {
+  font: inherit;
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+button:focus-visible { outline: 3px solid #d4662b; outline-offset: 4px; }
+button:not(:disabled):active { transform: translateY(2px); }
+button:disabled { opacity: .33; cursor: default; }
+.postcard { position: relative; height: clamp(37vw, 56svh, 41vw); overflow: hidden; }
+.mountains { position: absolute; inset: 0; width: 100%; height: 100%; }
+header { position: absolute; left: 6.25%; top: 7%; }
+.brand { display: flex; align-items: center; font-weight: 600; font-size: clamp(17px, 2vw, 26px); letter-spacing: .22em; gap: .5em; }
+.brand svg { width: 1.58em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+h1 { font: 700 clamp(53px, 7.9vw, 132px)/1.25 var(--serif); letter-spacing: .07em; margin: .11em 0 .14em; }
+.line { font: 600 clamp(11px, 1.6vw, 24px)/1.2 Arial, sans-serif; letter-spacing: .49em; }
+.train { animation: glide 18s linear infinite; }
+@keyframes glide {
+  0% { transform: translateX(74px); }
+  43% { transform: translateX(234px); animation-timing-function: ease-in; }
+  49% { transform: translateX(430px); }
+  51% { transform: translateX(626px); }
+  51.01% { transform: translateX(-492px); }
+  53% { transform: translateX(-251px); animation-timing-function: ease-out; }
+  60% { transform: translateX(-74px); }
+  100% { transform: translateX(74px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .train { animation: none; transform: translateX(82px); }
+  button { transition: none; }
+}
+.booking { padding: 0 6.25%; }
+.row, .options, .stepper, .route, .checkout, .kind { display: flex; align-items: center; }
+.row { min-height: clamp(120px, 22svh, 195px); justify-content: space-between; gap: 5%; }
+.route, .options { width: 46%; justify-content: space-between; }
+.stop { font: 700 clamp(26px, 3.55vw, 48px)/1.2 var(--serif); letter-spacing: .08em; }
+.stop time { display: block; margin-top: 6px; font: 500 .67em/1.1 Arial, sans-serif; letter-spacing: .09em; color: var(--faded); }
+.duration { position: relative; width: 46%; margin-top: -1.9em; font-size: clamp(15px, 1.8vw, 22px); text-align: center; color: var(--faded); }
+.duration i { display: block; margin-top: 8px; border-top: 2px dashed var(--line); }
+.duration i::before, .duration i::after {
+  position: absolute; bottom: -5px; content: ''; width: 8px; height: 8px;
+  border: 2px solid #cd6b36; border-radius: 50%; background: var(--paper);
+}
+.duration i::before { left: 0; }
+.duration i::after { right: 0; background: #cd6b36; }
+.kind, .stepper { border-radius: 30px; font-size: clamp(17px, 2.15vw, 28px); }
+.kind { gap: 2px; padding: 4px; background: #eaeada; }
+.kind > * { padding: .41em .84em; line-height: 1.4; border-radius: 30px; }
+.kind button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.kind button:not([aria-pressed="true"]):hover { background: #d8ddc9; }
+.stepper { border: 1.5px solid var(--line); font-weight: 600; gap: .25em; }
+.stepper button { width: 1.9em; font: 400 1.24em/1.9em Arial, sans-serif; border-radius: 50%; }
+.stepper button:not(:disabled):hover { background: #e5e8d6; }
+#count { font: 600 1.125em Arial, sans-serif; }
+.checkout { border-top: 2px dashed var(--line); }
+.quote { display: flex; align-items: center; flex-direction: row-reverse; gap: 1.4em; }
+#fare { font-size: clamp(16px, 1.9vw, 24px); color: var(--faded); }
+#total, #paid { font: 600 clamp(38px, 5vw, 64px)/1.1 Arial, sans-serif; letter-spacing: -.035em; }
+#book, #close {
+  display: inline-flex; justify-content: center; align-items: center; gap: 1em;
+  font-weight: 600; color: var(--paper); background: var(--ink); border-radius: 16px;
+  letter-spacing: .11em; width: 42%; padding: .86em; font-size: clamp(22px, 2.6vw, 34px);
+}
+#book:hover, #close:hover { background: #235e53; }
+#book svg { width: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+button > svg { pointer-events: none; }
+#ticket {
+  position: fixed; width: min(92%, 440px); padding: 28px 28px 24px; border: none; border-radius: 20px;
+  color: var(--ink); background: var(--paper); text-align: center;
+}
+#ticket::backdrop { background: #0c383786; backdrop-filter: blur(5px); }
+#ticket .brand { justify-content: center; color: var(--faded); font-size: 16px; }
+#ticket h2 { font: 700 34px/2.5 var(--serif); border-bottom: 2px dashed var(--line); }
+#ticket p { font-size: 16px; color: var(--faded); }
+#details { margin-top: 21px; }
+#paid { display: block; margin: 10px 0 21px; }
+#close { margin-top: 22px; width: 100%; font-size: 20px; }
+@media (max-width: 740px) {
+  .postcard { height: clamp(255px, min(84vw, 43svh), 380px); }
+  .mountains { width: max(100%, 210vw); left: 50%; transform: translateX(-50%); }
+  .postcard::after {
+    content: ''; position: absolute; inset: 0 34% 41% 0;
+    background: radial-gradient(ellipse at 30% 48%, #efebcccf, transparent 72%);
+  }
+  header { z-index: 1; top: 8%; }
+  .brand { font-size: 15px; }
+  h1 { font-size: clamp(43px, 12vw, 65px); }
+  .line { font-size: clamp(9px, 2.5vw, 14px); }
+  .row { padding: 24px 0; }
+  .journey { flex-direction: column; gap: 26px; }
+  .route, .options { width: 100%; }
+  .route { padding: 0 2%; }
+  .stop { font-size: 31px; }
+  .stepper, .kind { font-size: clamp(16px, 4.7vw, 21px); }
+  .quote { align-items: start; flex-direction: column; gap: 3px; }
+  #fare { font-size: clamp(11px, 3.45vw, 16px); }
+  #book { width: 45%; gap: .35em; font-size: clamp(18px, 5.1vw, 23px); padding: .95em 0; }
+  #total { font-size: 40px; }
+  .train { animation: drift 9s ease-in-out infinite alternate; }
+}
+@keyframes drift { from { transform: translateX(40px); } to { transform: translateX(125px); } }
+@media (max-width: 740px) and (prefers-reduced-motion: reduce) {
+  .train { animation: none; }
+}

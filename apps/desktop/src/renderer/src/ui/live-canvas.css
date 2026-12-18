@@ -1,0 +1,174 @@
+/* Keep room for the conversation, even when the paper desk is visible. */
+.app.fold-mode.panel-canvas:has(.lv-canvas) { --panel-w: clamp(392px, 51vw, 1040px); }
+.app.fold-mode.panel-canvas.has-leaf:has(.lv-canvas) { --panel-w: clamp(420px, 43vw, 980px); }
+.fold-canvas:has(.lv-canvas) .fc-tabs { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.fold-canvas:has(.lv-canvas) .fc-tab { white-space: nowrap; flex: none; }
+.lv-canvas {
+  --lv-pad: clamp(10px, 3.2cqw, 19px);
+  --lv-wash: color-mix(in srgb, var(--fold-violet) 10%, transparent);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  color: var(--text-2);
+  scrollbar-width: thin;
+  -webkit-app-region: no-drag;
+}
+.lv-canvas > * { flex: none; }
+.lv-launch { display: grid; gap: 9px; margin: 0 var(--lv-pad) 8px; padding: 12px 14px; border: 1px solid var(--fc-rule); border-radius: 13px; background: var(--fold-paper); font-size: var(--fs-12); }
+.lv-launch :is(strong,summary) { color: var(--text-1); }
+.lv-launch summary { cursor: pointer; }
+.lv-launch p { margin: 0; line-height: 1.6; }
+.lv-launch-cmd, .lv-launch details code { display: grid; gap: 3px; max-height: 106px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.lv-launch code { font-size: var(--fs-12); }
+.lv-canvas :is(button, select, input, textarea) { font: inherit; }
+.lv-canvas :is(button, .lv-row, .lv-devices, .lv-path, .lv-start small, .lv-status span) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lv-canvas button {
+  justify-content: center;
+  min-width: 28px;
+  min-height: 29px;
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 7px;
+  white-space: nowrap;
+  font-size: var(--fs-12);
+  line-height: 1.3;
+  flex: none;
+}
+.lv-canvas button:hover:enabled { color: var(--text-1); background: var(--fc-tint); }
+.lv-canvas button[aria-pressed=true] { color: var(--fold-violet); background: var(--lv-wash); font-weight: 540; }
+.lv-canvas button:disabled { opacity: .48; }
+.lv-canvas button.lv-primary { background: var(--fold-violet); color: var(--fold-paper); padding: 8px 13px; font-weight: 560; gap: 8px; }
+.lv-canvas button.lv-primary:hover:enabled { background: color-mix(in srgb, var(--fold-violet) 86%, var(--text-1)); color: var(--fold-paper); }
+.lv-canvas :is(button,input,textarea,select,.lv-frame):focus-visible { outline: 2px solid var(--fold-violet); outline-offset: 1px; }
+.lv-canvas small { color: var(--text-2); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.lv-canvas .lv-danger { color: var(--danger); }
+.lv-row { justify-content: space-between; }
+.lv-devices { padding: 2px; border-radius: 10px; border: 1px solid var(--fc-rule); background: var(--fold-paper); }
+.lv-canvas .lv-devices { gap: 1px; }
+.lv-canvas .lv-devices button { min-height: 25px; }
+.lv-canvas :is(select, input:not([type=range],[type=checkbox]), textarea) {
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+  background: var(--fold-paper);
+  border: 1px solid var(--fc-rule);
+  padding: 8px 11px;
+  color: var(--text-1);
+}
+
+.lv-idle {
+  padding: 20px var(--lv-pad) 36px;
+  background: radial-gradient(ellipse 56% 33% at 48% 34%, var(--fold-sky), transparent);
+}
+.lv-start { width: min(100%, 360px); margin: auto; text-align: center; }
+.lv-start h2 { font-size: var(--fs-20); font-weight: 580; color: var(--text-1); margin: 9px 0 5px; }
+.lv-start p { margin: 0; font-size: var(--fs-13); line-height: 1.7; text-wrap: pretty; }
+.lv-emblem { display: grid; place-items: center; }
+.lv-fields {
+  margin: 23px 0 15px;
+  background: color-mix(in srgb, var(--fold-paper) 78%, transparent);
+  box-shadow: 0 7px 30px var(--fc-rule);
+  border: 1px solid var(--fc-rule);
+  border-radius: 14px 14px 24px 14px;
+  padding: 12px 15px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.lv-fields strong { color: var(--text-1); font-weight: 550; }
+.lv-fields .lv-row { font-size: var(--fs-12); }
+.lv-fields .lv-custom { color: var(--fold-violet); padding-inline: 0; }
+.lv-fields .lv-primary { min-height: 38px; border-bottom-right-radius: 14px; margin-top: 4px; }
+.lv-start small { justify-content: center; flex-wrap: wrap; }
+.lv-select { position: relative; }
+.lv-select select { padding-right: 33px; text-overflow: ellipsis; cursor: pointer; appearance: none; }
+.lv-select svg { position: absolute; top: calc(50% - 7px); right: 11px; pointer-events: none; }
+
+.lv-header, .lv-actions, .lv-status { padding: 10px var(--lv-pad); }
+.lv-canvas .lv-header { gap: 4px; }
+.lv-header .lv-devices { margin-inline: 4px 8px; }
+.lv-path { flex: 1; min-width: 0; color: var(--text-1); font-weight: 540; }
+.lv-path bdi, .lv-edit :is(strong, code) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-light { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); margin-inline: 3px; }
+.lv-light[data-on=true] { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 11%, transparent); }
+.lv-header button[data-testid=live-stop]:hover { color: var(--danger); }
+.lv-canvas > .lv-stage {
+  container-type: size;
+  flex: 1;
+  min-height: 138px;
+  min-width: 0;
+  padding: 13px var(--lv-pad);
+  border-block: 1px solid var(--fc-rule);
+  display: grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  place-items: center;
+  background: radial-gradient(var(--fc-rule) .7px, transparent .85px) center/14px 14px,
+    color-mix(in srgb, var(--fold-hill) 5%, transparent);
+}
+.lv-loading { display: grid; place-items: center; gap: 10px; }
+.lv-frame {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  user-select: none;
+  box-shadow: 0 0 0 1px var(--fc-rule), 0 6px 18px var(--fc-rule);
+}
+.lv-frame img, .lv-frame input[type=range] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.lv-frame[data-control=true] { cursor: pointer; }
+.lv-frame[data-pick=true] { cursor: crosshair; outline: 2px solid var(--fold-violet); outline-offset: 3px; }
+.lv-mark { pointer-events: none; position: absolute; outline: 2px solid var(--fold-violet); border-radius: 4px; background: var(--lv-wash);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--fold-ink) 26%, transparent); }
+.lv-before { pointer-events: none; }
+.lv-frame input[type=range] { margin: 0; cursor: ew-resize; opacity: 0; }
+.lv-frame:has(input:focus-visible) { outline: 2px solid var(--fold-violet); outline-offset: 2px; }
+.lv-seam { position: absolute; inset-block: 0; width: 2px; background: var(--fold-violet); box-shadow: 0 0 0 1px var(--fold-paper); }
+.lv-seam::after {
+  content: '‹ ›';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: var(--fold-violet);
+  color: var(--fold-paper);
+  box-shadow: 0 0 0 1px var(--fold-paper);
+  font-size: 17px;
+}
+.lv-canvas .lv-actions { flex-wrap: wrap; gap: 3px; padding-block: 7px; }
+.lv-canvas .lv-actions button:first-child { color: var(--fold-violet); font-weight: 540; }
+.lv-help { margin: 0; font-size: var(--fs-12); padding: 0 var(--lv-pad) 9px; }
+.lv-type, .lv-edit { margin: 0 var(--lv-pad) 10px; }
+.lv-edit { border: 1px solid var(--fc-rule); border-radius: 14px; padding: 7px 11px 10px; background: var(--fold-paper); }
+.lv-edit strong { color: var(--text-1); font-weight: 540; }
+.lv-edit code { font-size: 11px; margin-inline-end: auto; max-width: 50%; }
+.lv-edit textarea { display: block; resize: vertical; min-height: 44px; max-height: 130px; margin: 5px 0 10px; }
+.lv-canvas > .lt-panel { padding: 0 var(--lv-pad) 7px; }
+.lv-status { font-size: var(--fs-12); border-top: 1px solid var(--fc-rule); }
+.lv-status .lv-row { flex-wrap: wrap; }
+.lv-status code { font-size: 11px; margin-inline-start: auto; }
+@container workcanvas (max-width: 370px) {
+  .lv-header .lv-devices { margin-inline: 0; }
+  .lv-canvas .lv-header { gap: 2px; font-size: 12px; }
+  .lv-canvas .lv-header button { min-width: 24px; padding-inline: 5px; }
+  .lv-canvas .lv-actions button { padding-inline: 4px; }
+  .lv-canvas .lv-actions small, .lv-canvas .lv-status, .lv-edit small { font-size: 11px; }
+  .lv-edit .lv-row:last-child { flex-wrap: wrap; }
+  .lv-edit .lv-primary { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lv-canvas .lv-mark { animation: lv-mark-in 140ms var(--ease-out); }
+  @keyframes lv-mark-in { from { transform: scale(1.05); } }
+}

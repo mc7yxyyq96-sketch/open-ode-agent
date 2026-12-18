@@ -1,0 +1,94 @@
+.work-team .wt-baseline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  color: var(--fold-violet);
+  font-size: var(--fs-12);
+}
+.wi-panel {
+  --wi-stroke: color-mix(in srgb, var(--fold-hill) 18%, transparent);
+  container: comparison / inline-size;
+  margin: 9px 0;
+  border-top: 1px solid var(--wi-stroke);
+  color: var(--text-2);
+  font: var(--fs-13)/1.5 var(--font-ui);
+  min-width: 0;
+}
+.wi-panel summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 7px;
+}
+.wi-panel summary::-webkit-details-marker { display: none; }
+.wi-panel[open] summary > svg:last-child { transform: rotate(180deg); }
+.wi-panel summary > svg:first-child { color: var(--fold-violet); }
+.wi-panel summary > span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--fold-violet);
+  font-size: var(--fs-12);
+}
+.wi-panel[data-verified=true] summary > span { color: color-mix(in srgb, var(--fold-green) 60%, var(--text-1)); }
+.wi-panel summary strong { color: var(--text-1); font-weight: var(--fw-semibold); }
+.wi-panel summary bdi, .wi-foot bdi { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wi-grid {
+  margin-inline: 6px;
+  overflow: auto;
+  max-height: 240px;
+  border-block: 1px solid var(--wi-stroke);
+  scrollbar-width: thin;
+}
+.wi-panel :is(summary,.wi-grid):focus-visible { outline: 2px solid var(--fold-violet); outline-offset: -2px; }
+.wi-grid table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  user-select: text;
+}
+.wi-grid :is(th,td) { padding: 5px 9px; text-align: inherit; font-weight: 400; white-space: nowrap; }
+.wi-grid th:first-child { text-align: start; white-space: normal; overflow-wrap: anywhere; min-width: 4em; }
+.wi-grid thead { position: sticky; top: 0; z-index: 1; background: var(--fold-paper); font-size: var(--fs-12); }
+.wi-grid tbody tr + tr { border-top: 1px solid var(--wi-stroke); }
+.wi-grid tbody tr { --tone: var(--text-2); }
+.wi-grid tr:is([data-direction=up],[data-direction=new]) { --tone: var(--fold-violet); }
+.wi-grid tr:is([data-direction=down],[data-direction=gone]) { --tone: color-mix(in srgb, var(--fold-orange) 70%, var(--text-1)); }
+.wi-grid td:nth-child(3), .wi-grid tbody th { color: var(--text-1); }
+.wi-grid td:last-child { color: var(--tone); font-weight: var(--fw-semibold); }
+.wi-bar { width: 30%; }
+.wi-bar div { position: relative; height: 6px; }
+.wi-bar div::before { content: ''; position: absolute; left: 50%; top: -5px; height: 16px; width: 1px; background: var(--wi-stroke); }
+.wi-bar i { position: absolute; height: 100%; left: 50%; border-radius: 0 4px 4px 0; background: var(--tone); opacity: .74; }
+[data-direction=down] .wi-bar i { left: auto; right: 50%; border-radius: 4px 0 0 4px; }
+.wi-foot { display: flex; gap: 9px; margin: 7px 8px 4px; font-size: var(--fs-12); }
+.wi-foot span { font-family: var(--font-mono); font-size: 11px; }
+@container comparison (max-width: 460px) {
+  .wi-grid { margin-inline: 0; font-size: var(--fs-12); }
+  .wi-grid :is(th,td) { padding-inline: 5px; }
+  .wi-grid .wi-bar { display: none; }
+}
+@container comparison (max-width: 320px) {
+  .wi-foot { flex-direction: column; gap: 2px; }
+  .wi-panel summary { gap: 4px; padding-inline: 2px; font-size: var(--fs-12); }
+}
+.wi-proof { font-size: var(--fs-12); margin: 2px 6px 6px; }
+.wi-path, .wi-hashes, .wi-checks { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.wi-path { padding: 10px 12px 0; border-radius: 12px 12px 0 0; }
+.wi-path bdi { color: var(--text-1); font-weight: var(--fw-semibold); }
+.wi-path span { flex: none; font-size: 11px; }
+.wi-path, .wi-hashes { background: color-mix(in srgb, var(--fold-violet) 7%, transparent); }
+.wi-hashes { border-radius: 0 0 12px 12px; padding: 10px 12px 12px; }
+.wi-hashes div:last-child { text-align: end; }
+.wi-hashes svg { color: var(--fold-violet); flex: none; }
+.wi-hashes code { display: block; margin-top: 2px; color: var(--fold-violet); font: 12px/1.5 var(--font-mono); user-select: text; }
+.wi-checks { margin-top: 8px; flex-wrap: wrap; }
+.wi-checks button { color: var(--fold-violet); border-radius: 8px; padding: 4px 8px; font: inherit; cursor: pointer; }
+.wi-checks button[aria-pressed=true], .wi-checks button:hover { background: color-mix(in srgb, var(--fold-violet) 12%, transparent); }
+.fi-panel .wi-grid .wi-bar { display: none; }
+.fi-panel .wi-grid tbody tr[data-direction=flat] { opacity: .8; }

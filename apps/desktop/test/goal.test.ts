@@ -19,6 +19,15 @@ const goal = (o: Partial<GoalRecord> = {}): GoalRecord => ({
 const ck = (ok: boolean) => ({ command: 'pnpm test', exitCode: ok ? 0 : 1, ok, output: ok ? '' : 'FAIL', durationMs: 1500 })
 
 describe('goal card view', () => {
+  it('keeps the verification source on the right criterion and does not invent it on older records', () => {
+    const source = { kind: 'tool' as const, name: 'Read', toolCallId: 'r1' }
+    const r = round({ criteria: [
+      { index: 1, status: 'pass', evidence: 'exact line', source },
+      { index: 0, status: 'pass', evidence: 'old check' },
+    ] })
+    const v = goalCard(goal({ rounds: [r] }))
+    expect(v.criteria.map((c) => c.source)).toEqual([undefined, source])
+  })
   it('starts with pending criteria and no rounds used', () => {
     const v = goalCard(goal())
     expect(v).toMatchObject({ tone: 'run', label: 'Working', running: true, passedCount: 0 })

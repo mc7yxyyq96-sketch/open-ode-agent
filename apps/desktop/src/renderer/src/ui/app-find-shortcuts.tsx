@@ -143,8 +143,13 @@ function useAppFindShortcutsImpl(d: AppFindShortcutsDeps): AppFindShortcutsApi {
   // global shortcuts
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
+      // A preference/consent host can own a dialog independently of App.overlay.
+      // Do not replace its draft or abort the chat behind a dismissible surface.
+      if ((d.overlay && d.overlay.kind !== 'palette') || (!d.overlay && document.querySelector('[aria-modal=true]'))) return
+      if (e.key === 'Escape' && document.querySelector('.sidebar.peek, .sidebar .confirm, .inbox, .menu[role=menu]')) return
       if (mod && k === 'k') {
         e.preventDefault()
         d.setOverlay((o) => (o?.kind === 'palette' ? null : { kind: 'palette' }))
@@ -155,13 +160,13 @@ function useAppFindShortcutsImpl(d: AppFindShortcutsDeps): AppFindShortcutsApi {
       else if (mod && k === 'f' && e.shiftKey && !e.altKey && d.cwd) (e.preventDefault(), d.openSearch())
       else if (mod && k === 'n') (e.preventDefault(), void d.newHere())
       else if (mod && k === 'o') (e.preventDefault(), d.newSession())
-      else if (mod && e.key === '.') (e.preventDefault(), d.setPanel((p) => (p ? null : 'plan')))
+      else if (mod && e.key === '.' && !d.detail?.retryTranscript) (e.preventDefault(), d.setPanel((p) => (p ? null : 'plan')))
       else if (mod && k === 'b' && !e.shiftKey && !e.altKey) (e.preventDefault(), d.toggleSidebar())
       else if (mod && e.shiftKey && k === 'l') (e.preventDefault(), d.theme.cycle())
       else if (e.key === '?' && !typing(e)) (e.preventDefault(), d.setOverlay({ kind: 'keys' }))
       else if (e.key === '/' && !typing(e)) (e.preventDefault(), d.composer.current?.focus())
-      else if (e.key === 'F2' && !typing(e) && d.detail) (e.preventDefault(), d.setRenaming(d.detail.meta.id))
-      else if (e.key === 'Escape' && d.state.busy && !d.pending) (e.preventDefault(), d.stop())
+      else if (e.key === 'F2' && !typing(e) && d.detail && !d.detail.retryTranscript) (e.preventDefault(), d.setRenaming(d.detail.meta.id))
+      else if (e.key === 'Escape' && d.state.busy && !d.pending && !d.detail?.retryTranscript) (e.preventDefault(), d.stop())
       else if (d.startScreen && d.workspace?.cwd === d.cwd) {
         const list = localStarters(d.workspace?.data?.starters ?? (d.workspace?.failed ? FALLBACK_STARTERS : []), d.workspace?.data?.profile)
         const i = starterHotkey(e, typing(e), list.length, !d.draft.trim())

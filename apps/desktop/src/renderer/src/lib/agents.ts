@@ -132,7 +132,7 @@ export function fmtCost(usd: number | undefined): string | undefined {
 export const fmtTokens = (n: number | undefined) => (n === undefined ? undefined : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
 /** model id without the provider (hidden for the mock provider) */
-export const shortModel = (m: string | undefined) => (!m || m.startsWith('mock/') ? undefined : m.replace(/^[a-z]+\//, ''))
+export const shortModel = (m: string | undefined) => (!m || m.startsWith('mock/') ? undefined : m.replace(/^(?:[a-z]+|conn:[^/]+)\//, ''))
 
 export const STATE_LABEL: Record<AgentState, string> = tmap({ running: 'Running', awaiting: 'Needs approval', done: 'Done', failed: 'Failed', interrupted: 'Stopped' })
 

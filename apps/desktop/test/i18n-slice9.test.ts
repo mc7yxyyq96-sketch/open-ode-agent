@@ -45,6 +45,7 @@ describe('core text in the UI language', () => {
     expect(out).toContain('### fix（构建 · fix rounding）')
     expect(out).toContain('## 验收标准')
     expect(out).toContain('- test passes')
+    expect(out).toContain('另起一行说明依据')
     expect(out).not.toMatch(/Results of the tasks|more characters|End your report/)
   })
 

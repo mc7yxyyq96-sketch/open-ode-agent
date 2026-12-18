@@ -9,9 +9,51 @@ import { defineTool, truncate, type ToolContext } from './types'
 import { bashShellSentence, commandSpawnOptions, currentShell, killCommandTree, type ShellInfo } from '../sandbox/shell'
 import { autoBackgroundAt, autoBackgroundText } from '../engine/auto-background'
 import { looksSandboxBlocked, NO_SANDBOX, sandboxedCommand, sandboxHint, type SandboxPolicy } from '../sandbox'
+import { secretEnvValues } from '../secrets/redact'
+import { redactDisplay } from '../secrets/redact-display'
+import { redactOutput } from '../secrets/redact-kinds'
 
 export const DEFAULT_BASH_TIMEOUT = 120_000
 const MAX_BASH_TIMEOUT = 600_000
+
+// The runner forwards progress before the final result is redacted. Emit only complete
+// lines, independently per pipe, so a split credential never appears in a partial update.
+// Leave unterminated lines to the result, including when a job takes over the streams.
+function bashProgress(emit: (text: string) => void, env: NodeJS.ProcessEnv) {
+  const pending = { stdout: '', stderr: '' }
+  const extra = secretEnvValues(env).flatMap(value => value.split(/\r?\n/))
+  let remaining = 12_000
+  let lines = 200
+  const stop = () => {
+    remaining = 0
+    pending.stdout = pending.stderr = ''
+    emit('[Live preview limited]\n')
+  }
+  return (pipe: keyof typeof pending, text: string) => {
+    if (!remaining) return
+    let start = 0
+    while (start < text.length) {
+      const end = text.indexOf('\n', start)
+      // Don't slice inside a secret or restart after losing the context of a private key.
+      if (pending[pipe].length + (end < 0 ? text.length : end) - start > 4096 || !lines) return stop()
+      if (end < 0) {
+        pending[pipe] += text.slice(start)
+        return
+      }
+      const raw = (pending[pipe] + text.slice(start, end)).replace(/\r$/, '')
+      pending[pipe] = ''
+      start = end + 1
+      if (raw.includes('\r')) return stop()
+      const clear = stripAnsi(raw)
+      if (/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\ufffd]|\p{Bidi_Control}|-----BEGIN [A-Z0-9 ]*(?:PRIVATE|SECRET) KEY/iu.test(clear)) return stop()
+      const safe = redactDisplay(redactOutput(clear, { extra }), { kind: 'command', extra }).text + '\n'
+      if (safe.length >= remaining) return stop()
+      lines--
+      remaining -= safe.length
+      emit(safe)
+    }
+  }
+}
 
 /** the Bash tool's description for this machine's shell */
 export function bashToolDescription(shell: ShellInfo = currentShell(), platform: NodeJS.Platform = process.platform): string {
@@ -28,6 +70,7 @@ export function bashToolDescription(shell: ShellInfo = currentShell(), platform:
 export const bashTool = defineTool({
   name: 'Bash',
   kind: 'exec',
+  progress: true,
   // names the shell commands really run in (Windows: Git Bash or PowerShell); read when the tools are sent
   get description() {
     return bashToolDescription()
@@ -84,11 +127,14 @@ export const bashTool = defineTool({
     const timeout = Math.min(i.timeout ?? DEFAULT_BASH_TIMEOUT, MAX_BASH_TIMEOUT)
     // past this point a still-running command becomes a background job instead of being killed
     const handAt = ctx.jobs ? autoBackgroundAt(ctx.autoBackground, i.timeout, timeout) : undefined
+    if (ctx.signal?.aborted) return { output: 'Interrupted by the user.', isError: true }
     return new Promise<{ output: string; isError: boolean }>((resolve) => {
       const startedAt = new Date().toISOString()
+      const env = bashEnv(ctx)
+      const report = ctx.progress && bashProgress(ctx.progress, env)
       const child = spawn(argv.file, argv.args, {
         cwd,
-        env: bashEnv(ctx),
+        env,
         ...commandSpawnOptions(),
       })
       let out = ''
@@ -98,10 +144,12 @@ export const bashTool = defineTool({
       const onOut = (d: Buffer) => {
         const s = outDec.write(d)
         if (out.length < 2_000_000) out += s
+        report?.('stdout', s)
       }
       const onErr = (d: Buffer) => {
         const s = errDec.write(d)
         if (out.length < 2_000_000) out += s
+        report?.('stderr', s)
       }
       child.stdout.on('data', onOut)
       child.stderr.on('data', onErr)
@@ -112,14 +160,22 @@ export const bashTool = defineTool({
       const handTimer = handAt !== undefined ? setTimeout(() => handOver(), handAt) : undefined
       const timer = setTimeout(() => { timedOut = true; kill() }, timeout)
       ctx.signal?.addEventListener('abort', kill, { once: true })
-      const onError = (e: Error) => { clearTimeout(timer); clearTimeout(handTimer); resolve({ output: `Failed to start: ${e.message}`, isError: true }) }
+      const onError = (e: Error) => {
+        clearTimeout(timer)
+        clearTimeout(handTimer)
+        ctx.signal?.removeEventListener('abort', kill)
+        resolve({ output: `Failed to start: ${e.message}`, isError: true })
+      }
       const onClose = (code: number | null) => {
         clearTimeout(timer)
         clearTimeout(handTimer)
+        ctx.signal?.removeEventListener('abort', kill)
         if (out.length < 2_000_000) out += outDec.end() + errDec.end()
-        let output = truncateWithSpill(stripAnsi(out).trimEnd())
+        const clear = stripAnsi(out).trimEnd()
+        let output = ctx.spillOutput === false ? truncate(clear) : truncateWithSpill(clear)
         if (timedOut) output += `\n[command timed out after ${timeout / 1000}s]`
         else if (code !== 0) output += `\n[exit code ${code}]`
+        ctx.onForegroundExit?.(timedOut || ctx.signal?.aborted ? null : code)
         resolve({ output: hint(output || '(no output)', !timedOut && code !== 0), isError: timedOut || code !== 0 })
       }
       child.on('error', onError)
@@ -143,7 +199,10 @@ export const bashTool = defineTool({
 })
 
 /** the environment of an agent command: the host's extras, then the agent shell's variables */
-const bashEnv = (ctx: ToolContext) => ctx.shell?.applyEnv(childEnv(ctx.commandEnv?.())) ?? childEnv(ctx.commandEnv?.())
+const bashEnv = (ctx: ToolContext) => {
+  const env = childEnv(ctx.commandEnv?.(), ctx.commandBaseEnv)
+  return ctx.shell?.applyEnv(env) ?? env
+}
 
 const sandboxOn = (ctx: ToolContext) => !!ctx.sandbox && ctx.sandbox.policy.mode !== 'full'
 

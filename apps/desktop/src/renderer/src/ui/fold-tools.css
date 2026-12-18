@@ -1,0 +1,179 @@
+/* Fold only. A tool row stays in the transcript; the trace expands in place. */
+html[data-fold="on"] .trow[data-tool-id] {
+  position: relative;
+  padding-inline-start: 20px;
+}
+html[data-fold="on"] .trow[data-tool-id]::before,
+html[data-fold="on"] .trow[data-tool-id]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+html[data-fold="on"] .trow[data-tool-id]::before {
+  top: 16px;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+}
+html[data-fold="on"] .trow[data-tool-id]:has(+ .trow[data-tool-id])::after {
+  left: 7.5px;
+  top: 24px;
+  bottom: -16px;
+  border-inline-start: 1px solid var(--border-strong);
+}
+html[data-fold="on"] .trow[data-tool-id].running::before {
+  background: var(--fold-violet, var(--accent));
+  border-color: var(--fold-violet, var(--accent));
+}
+html[data-fold="on"] .trow[data-tool-id].error::before {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+html[data-fold="on"] .trow[data-tool-id] > .trow-head {
+  gap: 9px;
+  min-height: 40px;
+  padding-inline: 6px;
+  margin: 0;
+  width: 100%;
+}
+html[data-fold="on"] .trow[data-tool-id]:has(> .trow-step:not(:empty)) > .trow-head {
+  padding-inline-end: 34px;
+}
+html[data-fold="on"] .trow[data-tool-id] > .trow-step {
+  top: 7px;
+  right: 2px;
+}
+html[data-fold="on"] .trow[data-tool-id]:not(.error,.denied,.tone-bad,.tone-warn) > .trow-head .trow-icon,
+html[data-fold="on"] .card[data-tool-id].running > .card-head .trow-icon {
+  color: var(--fold-violet, var(--accent));
+}
+html[data-fold="on"] .trow[data-tool-id] > .trow-head > .trow-verb,
+html[data-fold="on"] .fold-tool-command {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--text-1);
+}
+html[data-fold="on"] .fold-tool-command {
+  font-size: var(--fs-13);
+}
+html[data-fold="on"] .fold-tool-type {
+  color: var(--text-3);
+  font-size: var(--fs-11);
+  letter-spacing: 0.04em;
+}
+html[data-fold="on"] .fold-tool-mark,
+html[data-fold="on"] .fold-tool-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  color: var(--success);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+html[data-fold="on"] .fold-tool-wait {
+  color: var(--warn);
+}
+html[data-fold="on"] .fold-tool-time {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+html[data-fold="on"] .trow[data-tool-id] > div > .trow-body {
+  margin: 0 4px 8px 30px;
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--fold-violet, var(--accent)) 8%, transparent);
+  border-radius: 12px;
+}
+html[data-fold="on"] .trow[data-tool-id] .trow-body > .out {
+  padding: 6px 0 0;
+  border: none;
+  background: transparent;
+}
+html[data-fold="on"] .fold-tool-trace {
+  min-width: 0;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+html[data-fold="on"] .fold-tool-ref {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+html[data-fold="on"] .fold-tool-ref span {
+  margin-inline-start: auto;
+  flex: none;
+}
+html[data-fold="on"] .fold-tool-ref code {
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  user-select: all;
+}
+html[data-fold="on"] .fold-tool-ref code:last-child {
+  max-width: 52%;
+  color: var(--text-3);
+}
+html[data-fold="on"] .fold-tool-input summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+html[data-fold="on"] .fold-tool-input pre {
+  max-height: 180px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+html[data-fold="on"] .card[data-tool-id]:not(.agent-card) {
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+html[data-fold="on"] .card[data-tool-id]:not(.agent-card) > .card-head {
+  min-height: 40px;
+  height: auto;
+  background: color-mix(in srgb, var(--surface-1) 50%, transparent);
+}
+html[data-fold="on"] .card[data-tool-id] > .card-head .card-title {
+  min-height: 38px;
+}
+html[data-fold="on"] .card[data-tool-id].awaiting > .card-head {
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+}
+html[data-fold="on"] .card[data-tool-id] .term {
+  background: transparent;
+}
+html[data-fold="on"] .card[data-tool-id] > div > .fold-tool-trace {
+  padding: 5px 12px;
+  border-top: 1px solid var(--border);
+}
+html[data-fold="on"] .card[data-tool-id] .diff .dl:is(.add, .del) {
+  border-radius: 5px;
+}
+@container writing (max-width: 540px) {
+  html[data-fold="on"] .trow[data-tool-id] {
+    padding-inline-start: 12px;
+  }
+  html[data-fold="on"] .trow[data-tool-id] > .trow-head {
+    gap: 6px;
+  }
+  html[data-fold="on"] .trow[data-tool-id] > div > .trow-body {
+    margin-inline: 4px;
+  }
+  html[data-fold="on"] .card[data-tool-id] > .card-head .card-title {
+    flex-wrap: wrap;
+    padding-block: 5px;
+    row-gap: 2px;
+  }
+}

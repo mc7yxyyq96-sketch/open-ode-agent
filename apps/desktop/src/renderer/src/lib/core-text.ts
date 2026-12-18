@@ -24,7 +24,7 @@ const apply = (rules: Rule[], s: string): string | undefined => {
 
 /** Built-in role names as core writes them ("explore") → the UI's role word; other roles show as written. */
 export type RoleLabel = (role: string) => string
-const ROLE_WORD: Record<string, string> = { explore: 'Explore', review: 'Review', research: 'Research', test: 'Test', build: 'Build', map: 'Map', trace: 'Trace', reverse: 'Reverse' }
+export const ROLE_WORD: Record<string, string> = { explore: 'Explore', review: 'Review', research: 'Research', test: 'Test', build: 'Build', map: 'Map', trace: 'Trace', reverse: 'Reverse', analyst: 'Analyst', challenger: 'Challenger', verifier: 'Verifier' }
 const defaultRole: RoleLabel = (r) => (ROLE_WORD[r] ? tr(ROLE_WORD[r]!) : r)
 const STATUS_WORD: Record<string, string> = { done: 'Done', failed: 'Failed', interrupted: 'Stopped' }
 
@@ -37,6 +37,8 @@ function footerLine(m: RegExpMatchArray, role: RoleLabel): string {
 }
 
 const REPORT_LINES: Rule[] = [
+  [/^\(The user stopped this sub-agent before it finished; its work may be incomplete\. Carry on without it or ask the user\.\)$/, () => tr('You stopped this task early. Its work may be incomplete.')],
+  [/^Retry stopped\.$/, () => tr('Retry stopped.')],
   [/^\(The sub-agent hit its step limit; this report may be incomplete\.\)$/, () => tr('(The sub-agent hit its step limit; this report may be incomplete.)')],
   [/^\(The sub-agent was stopped for repeating the same tool call; this report may be incomplete\.\)$/, () => tr('(The sub-agent was stopped for repeating the same tool call; this report may be incomplete.)')],
   [/^Interrupted by the user\.$/, () => tr('Interrupted by the user.')],
@@ -69,6 +71,7 @@ export function localizeBrief(text: string, role: RoleLabel = defaultRole): stri
       if (line === '## Acceptance criteria') return `## ${tr('Acceptance criteria')}`
       if (line === 'End your report with an "Acceptance" section that marks each criterion met or not met, with the evidence.')
         return tr('End your report with an “Acceptance” section that marks each criterion met or not met, with the evidence.')
+      if (line === 'End your report with an "Acceptance" section. For each criterion, write one line exactly as "- <original criterion>: met" or "- <original criterion>: not met". Put supporting evidence on a separate line.') return tr('End your report with an "Acceptance" section. For each criterion, write one line exactly as "- <original criterion>: met" or "- <original criterion>: not met". Put supporting evidence on a separate line.')
       let m = line.match(DEP_HEAD_RE)
       if (m) return `### ${m[1]}（${role(m[2]!)}${m[3] ? ` · ${m[3]}` : ''}）`
       m = line.match(/^…\((\d+) more characters in that task's report\)$/)
@@ -93,7 +96,7 @@ export function localizeSkipped(text: string): string {
 }
 
 const TOOL_FIRST_LINE: Rule[] = [
-  [/^Wrote (\d+) lines to (.+)$/, (m) => tr('Wrote {n} lines to {path}', { n: m[1]!, path: m[2]! })],
+  [/^Wrote (\d+) lines? to (.+)$/, (m) => tr('Wrote {n} lines to {path}', { n: m[1]!, path: m[2]! })],
   [/^File (.+) already exists\. Read it before overwriting\.$/, (m) => tr('File {path} already exists. Read it before overwriting.', { path: m[1]! })],
   [/^Read (.+) before editing it\.$/, (m) => tr('Read {path} before editing it.', { path: m[1]! })],
   [/^File not found: (.+)$/, (m) => tr('File not found: {path}', { path: m[1]! })],
@@ -252,6 +255,22 @@ export function diagCounts(s: string): string {
 }
 
 export const SERVER_ERRORS = [
+  'The model did not return a valid team plan. No agents were started.',
+  'Autonomous development requires at least three model steps.',
+  'Autonomous development requires a main chat, Split and the built-in build role with read and edit tools.',
+  'Open a Git project with at least one commit to start development.',
+  'The starting commit changed. Review the new starting point and send again.',
+  'Verify original upstream branches before their handoffs.',
+  'Replan this handoff with its original upstream changes.',
+  'Dynamic teamwork requires at least two model steps.',
+  'The model did not return a valid task list. No actions were run.',
+  'The task list could not be saved. Execution stopped.',
+  'Planning requires a main chat with the built-in TodoWrite tool.',
+  'Leave read-only plan mode before choosing plan and execute.',
+  'Planning requires at least two model steps.',
+  'Choose an idle main chat outside read-only plan mode.',
+  'Plan and execute requires a separate text request.',
+  'This server cannot enforce plan-first turns.',
   'no provider available; set an API key',
   'a turn is already running',
   'cannot switch models during a turn',

@@ -68,6 +68,7 @@ function make(over: { planOn?: boolean; verifying?: boolean } = {}) {
     questions: new Map(),
     recorder: new CheckpointRecorder(new MemoryCheckpointStore(), 's'),
     checkpointIndex: () => -1,
+    isInterruptedReplay: () => false,
     redactOutput: true,
     agentRoles: [],
     subagents: () => { throw new Error('no sub-agents here') },
