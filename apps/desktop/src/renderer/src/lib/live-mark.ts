@@ -37,8 +37,8 @@ export function liveBrief(text: string, mark: LiveMark, zh: boolean) {
 export function liveError(code: string, zh: boolean) {
   if (code === 'visual_model') return zh ? '无法使用选定的视觉模型。请核对当前模型或视觉转述设置，再重新勾选「模型看图」。'
     : 'Check the vision model or relay and confirm image review again.'
-  if (code === 'visual_stack') return zh ? '无法启动项目。请核对两个 Node 入口、附带文件、执行权限和健康检查。'
-    : 'Check both Node entries, additional files, execution permissions and health endpoints.'
+  if (code === 'visual_stack') return zh ? '无法启动项目。请核对项目入口、已安装依赖、执行权限和服务状态。'
+    : 'Check the project entries, installed dependencies, permissions and service status.'
   if (code === 'visual_invalid') return zh ? '验收条件无效，请检查入口、选择器和预期文字。' : 'Check the entry, selectors and expected label.'
   if (code === 'live_changed') return zh ? '画布文件或权限已经变化。请刷新画面，重新点选控件。' : 'The preview changed. Refresh and select the element again.'
   if (code === 'live_uncommitted') return zh ? '画布包含尚未提交或与 Git 版本不一致的文件。请先提交，或关闭自主开发后在当前工作区修改。'

@@ -81,6 +81,8 @@ function ordinaryReason(reason: string): string {
   if (getLocale() === 'zh-CN') {
     if (reason === 'Confirm one run of the front-end and back-end project code for this check.')
       return '请确认本次检查可运行项目的前端和后端脚本。'
+    if (reason === 'Confirm one run of the detected project for this check.')
+      return '请确认本次检查可运行已识别的项目。'
     if (reason === 'Confirm local HTML inspection in an isolated browser.') return '仅在隔离的浏览器中检查这份本地网页。'
     if (reason === 'Confirm this page in the isolated browser.') return '请核对要在隔离浏览器中查看的网页地址。'
     if (reason === 'Confirm the next linked page in the isolated browser.') return '请核对要继续打开的同站链接。'

@@ -1,5 +1,5 @@
 import type { LiveSource, LiveView, VisualFinding, VisualReport } from '@ode/core'
-import { Check, ChevronRight, CircleAlert, Combine, Layers, Monitor } from 'lucide-react'
+import { Check, ChevronRight, CircleAlert, Combine, Layers, LockKeyhole, Monitor } from 'lucide-react'
 import { sourceKey } from '../lib/live-canvas'
 import { maskText } from '../lib/mask'
 import { FoldSprite } from './FoldSprite'
@@ -71,9 +71,9 @@ function matches(report: VisualReport, view: Thumbnail | undefined) {
   return view && 'jpeg' in view && view.digest === report.digest && view.entry === report.entry
 }
 
-export function LiveLeaves({ grid, frames, zh, choose, expanded }: {
+export function LiveLeaves({ grid, frames, zh, choose, expanded, gated }: {
   grid: ReturnType<typeof liveTiles>; frames: Record<string, Thumbnail | undefined>
-  zh: boolean; choose(s?: LiveSource): void; expanded: boolean
+  zh: boolean; choose(s?: LiveSource): void; expanded: boolean; gated?: boolean
 }) {
   const { tiles, next, current, page, pages } = grid
   return <div className="ll-strip" data-testid="live-leaves" role="group" data-expanded={expanded}
@@ -87,8 +87,9 @@ export function LiveLeaves({ grid, frames, zh, choose, expanded }: {
       const result = report && matches(report, currentView) ? report : undefined
       const title = maskText(tile.title)
       const tint = tile.index === undefined ? 'orange' : colors[tile.index % colors.length]
-      const state = !expanded ? 'idle' : currentView ? 'live' : failed ? 'unavailable' : 'opening'
-      const detail = failed ? zh ? '暂不可用' : 'Unavailable' : result ? verdict(result, tile.visualRetest, zh) : ''
+      const state = !expanded ? 'idle' : currentView ? 'live' : failed ? 'unavailable' : gated ? 'approval' : 'opening'
+      const detail = state === 'approval' ? zh ? '待确认启动' : 'Awaiting approval'
+        : failed ? zh ? '暂不可用' : 'Unavailable' : result ? verdict(result, tile.visualRetest, zh) : ''
       const revision = currentView?.revision === 'working' ? zh ? '工作中' : 'Working copy'
         : currentView?.revision?.slice(0, 8) || currentView?.digest.slice(0, 8)
       return <button type="button" key={key} className="ll-tile" aria-pressed={tile === current}
@@ -97,7 +98,7 @@ export function LiveLeaves({ grid, frames, zh, choose, expanded }: {
         onClick={() => choose(tile.source)}>
         {expanded && <span className="ll-picture">
           {currentView ? <img alt="" draggable={false} src={'data:image/jpeg;base64,' + currentView.jpeg} />
-            : failed ? <CircleAlert size={16} /> : <FoldSprite size={28} active color={tint} />}
+            : failed ? <CircleAlert size={16} /> : gated ? <LockKeyhole size={14} /> : <FoldSprite size={28} active color={tint} />}
           {result && <span className="ll-seal" data-pass={result.passed} aria-hidden>
             {result.passed ? <Check size={12} strokeWidth={3} /> : <CircleAlert size={12} />}
           </span>}

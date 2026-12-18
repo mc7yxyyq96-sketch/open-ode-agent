@@ -247,7 +247,7 @@ export function App() {
   const [liveMarks, setLiveMarks] = useState(() => new Map<string, LiveMark>())
   const [previewFocus, setPreviewFocus] = useState<PreviewFocus>()
   const [visualRun, setVisualRun] = useState<PreviewRun>()
-  const [liveEntry, setLiveEntry] = useState<{ session: string; path: string }>()
+  const [liveEntry, setLiveEntry] = useState<{ session: string; path: string; framework?: LiveMark['stack'] }>()
   const mark = detail && liveMarks.get(detail.meta.id)
   const visualModel = detail?.vision ? detail.meta.model : detail?.visionRelay
   const clearMark = (id: string, expected: LiveMark) => setLiveMarks(prev => {
@@ -1285,7 +1285,7 @@ export function App() {
         if (anchor) clearMark(sid, anchor)
         if (visual?.spec && priorTeams && current()) {
           setPreviewFocus(undefined)
-          setVisualRun({ entry: visual.spec.entry, previous: priorTeams })
+          setVisualRun({ entry: visual.spec.entry, previous: priorTeams, stack: visual.spec.stack })
         }
         // While the server validates the request the user can still edit or switch chats.
         setDraft((current) => current === draft ? '' : current, sid)
@@ -2144,7 +2144,7 @@ export function App() {
                   return
                 }
                 setPreviewFocus(undefined)
-                setLiveEntry({ session: sid, path: mark.entry })
+                setLiveEntry({ session: sid, path: mark.entry, framework: mark.stack?.framework ? mark.stack : undefined })
                 stage.showLive()
               } : undefined} />}
             {sid && mark?.visual && team === 'develop' && <VisualRequest key={sid + mark.digest} value={mark.visual}
@@ -2262,6 +2262,7 @@ export function App() {
               <FoldCanvas key={sid} sid={sid} rows={rowsAgents} client={client} cwd={cwd} items={state.items} files={sources} controls={stage.controls}
                 preview={liveAvailable ? {
                   entry: liveEntry?.session === sid ? liveEntry.path : undefined,
+                  savedStack: liveEntry?.session === sid ? liveEntry.framework : undefined,
                   stackEnabled: !!config?.visualRuntime && detail?.mode !== 'plan',
                   run: visualRun, focus: previewFocus, change: config?.visualChecks ? setPreviewFocus : undefined,
                   onDevelop: config?.visualChecks && canChooseTeam && config.developTeamTurns && git?.head && detail?.mode !== 'plan'
@@ -2273,8 +2274,8 @@ export function App() {
                       chooseTeam('develop')
                     } : undefined,
                   busy: !!(state.busy || state.queue.length || startingTeam),
-                  onEntry: path => {
-                    if (viewRef.current === sid) setLiveEntry(path ? { session: sid, path } : undefined)
+                  onEntry: (path, framework) => {
+                    if (viewRef.current === sid) setLiveEntry(path ? { session: sid, path, framework } : undefined)
                   },
                   onDraft: (view, target, note, spec) => {
                     if (!detail || viewRef.current !== sid || startingTeam || state.busy || state.queue.length) return

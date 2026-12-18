@@ -160,6 +160,36 @@ afterEach(async () => {
 })
 
 describe('Visual verification of the combined Git candidate', () => {
+  it.runIf(process.env.OPENODE_CHROMIUM_PATH && process.env.OPENODE_FRAMEWORK_DEPS)(
+    'builds the paired Vite and FastAPI candidate from its two actual branch tips', async () => {
+      fs.appendFileSync(path.join(cwd, '.git/info/exclude'), '\nnode_modules\n')
+      fs.symlinkSync(path.resolve(process.env.OPENODE_FRAMEWORK_DEPS!), path.join(cwd, 'node_modules'), 'junction')
+      git('checkout', '-q', branches[0]!)
+      write('package.json', JSON.stringify({ devDependencies: { vite: '*' } }))
+      write('index.html', '<button id="more">Quote</button><p id="total">—</p><script type="module" src="/pay.js"></script>')
+      git('add', 'package.json', 'index.html')
+      git('commit', '-qm', 'Vite frontend')
+      git('checkout', '-q', branches[1]!)
+      write('main.py', 'from fastapi import FastAPI\napp=FastAPI()\n@app.get("/api/quote")\ndef quote(): return {"cost":308}\n')
+      write('pay.js', 'document.querySelector("#more").onclick=async()=>{document.querySelector("#total").textContent=(await (await fetch("/api/quote")).json()).cost}')
+      git('add', 'pay.js', 'main.py')
+      git('commit', '-qm', 'server pricing')
+      git('checkout', '-q', 'main')
+      const pair = { framework: 'vite', frontend: 'package.json', backend: 'main.py', app: 'app' }
+      const chosen = { ...spec, stack: pair, expect: { selector: '#total', text: '308' } }
+      record(chosen)
+      const changed = { ...chosen, stack: { ...pair, app: 'other' } }
+      expect((await post(url, { ...request(), visual: changed })).status).toBe(400)
+      const pending = await start()
+      expect((await answer(pending, { visual: true, stack: true })).status).toBe(202)
+      const done = await waitFor(pending.id, 'passed')
+      expect(done.visualReport).toMatchObject({ passed: true, screens: [
+        { steps: 1, width: 1024, issues: [] }, { steps: 1, width: 390, issues: [] },
+      ] })
+      expect(done.visualCandidate).toEqual(done.candidate)
+      expect(git('rev-parse', 'HEAD')).toBe(base)
+    }, 50_000)
+
   it('requires the same goal, launchers, resources, repair limit and fresh runtime grants', async () => {
     const chosen = { ...spec, vision, stack: { ...stack, files: ['data.json'] }, repairLimit: 2 }
     record(chosen)

@@ -107,6 +107,7 @@ export async function coordinateSplitRepair(
       expect: visual.expect && { selector: evidenceText(visual.expect.selector), text: evidenceText(visual.expect.text) },
       goal: visual.vision && evidenceText(visual.vision.goal),
       stack: visual.stack && { frontend: evidenceText(visual.stack.frontend), backend: evidenceText(visual.stack.backend),
+        framework: visual.stack.framework, app: visual.stack.app && evidenceText(visual.stack.app),
         files: visual.stack.files?.map(evidenceText) },
     } } : {}),
   }

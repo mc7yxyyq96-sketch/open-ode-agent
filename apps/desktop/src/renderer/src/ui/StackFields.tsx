@@ -1,9 +1,21 @@
 import type { LiveStack } from '@ode/core'
+import { maskText } from '../lib/mask'
+import { frameworkFiles, frameworkName } from '../lib/visual-stack'
 import './stack-fields.css'
+
+export function FrameworkInfo({ stack, zh }: { stack: LiveStack; zh: boolean }) {
+  return <div className="vs-framework" data-testid="framework-info">
+    <strong>{frameworkName(stack)}</strong>
+    {frameworkFiles(stack).map(file => <code key={file}>{maskText(file)}</code>)}
+    <p>{zh ? '将使用本机已装依赖执行项目代码。不会自动安装依赖。请仅运行可信项目。'
+      : 'Runs project code with installed dependencies. Nothing will be installed. Only run trusted projects.'}</p>
+  </div>
+}
 
 export function StackFields({ stack, update, disabled, zh, prefix }: {
   stack: LiveStack; update(next: LiveStack): void; disabled: boolean; zh: boolean; prefix: string
 }) {
+  if (stack.framework) return <FrameworkInfo stack={stack} zh={zh} />
   return <div className="vs-stack">
     <label>{zh ? '前端入口' : 'Frontend entry'}
       <input data-testid={prefix + '-frontend'} disabled={disabled} placeholder="web.mjs" maxLength={512} spellCheck={false}

@@ -31,13 +31,15 @@ export function foldPreview(t: ToolItem): string {
     return maskOutput(t.preview.split('\n').map(line => {
       if (line === '在临时副本执行项目代码 / Run project code in a temporary copy')
         return zh ? '在临时副本中运行项目' : 'Run project code in a temporary copy'
+      if (line === '仅限可信项目，执行配置及已安装依赖 / Runs trusted config and installed dependencies')
+        return zh ? '会执行项目配置和已装依赖。请仅运行可信项目。' : 'Runs project configuration and installed dependencies. Only run trusted projects.'
       if (line === 'Offline visual check' && zh) return '离线视觉检查'
       if (line.startsWith(send)) {
         const id = line.slice(send.length)
         if (!zh) return 'Send both screenshots to ' + id
         return '发送桌面和手机截图给 ' + (id === 'the configured vision model.' ? '当前视觉模型' : id)
       }
-      return zh ? line.replace(/^(.+\.html? · )(\d+) clicks$/i, '$1$2 次点击') : line
+      return zh ? line.replace(/^(.+\.(?:html?|py|json) · )(\d+) clicks$/i, '$1$2 次点击').replace(/^(\d+) files$/, '$1 个文件') : line
     }).join('\n'))
   }
   if (/^\s*(?:\{|\[)/.test(t.preview)) {

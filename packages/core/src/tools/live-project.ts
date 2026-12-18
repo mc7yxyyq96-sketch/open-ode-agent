@@ -5,6 +5,7 @@ import { init as lexerReady, parse as imports } from 'es-module-lexer'
 import { parse, type DefaultTreeAdapterTypes } from 'parse5'
 import type { LiveAsset, LiveProject, LiveStack } from '../live-types'
 import { validLiveStack } from './live-stack'
+import { frameworkProject } from './framework-project'
 import { isSecretFile } from '../permission/engine'
 import { redactSecrets } from '../secrets/redact'
 import { redactAs } from '../secrets/redact-kinds'
@@ -34,7 +35,7 @@ function check(ok: unknown, message: string): asserts ok {
 
 // In addition to the workspace Read rules, exclude browser path aliases and
 // dependency, private and metadata directories. Apply this to discovery too.
-function publicPath(file: string) {
+export function publicPath(file: string) {
   return file.length <= 512 && !/[\\%?:#*<>"|\p{Cc}\p{Cf}]/u.test(file) && redactSecrets(file) === file &&
     file.split('/').every(part => part && !part.startsWith('.') && part.trim() === part && !part.endsWith('.') &&
       !/^(?:node_modules|private|secrets?|con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part) &&
@@ -216,9 +217,13 @@ async function snapshot(cwd: string, entry: string, canRead: Allow, blob?: BlobR
   return { entry, digest: hash.digest('hex'), assets, current, ...(stack && { stack }) }
 }
 
-export async function loadLiveProject(cwd: string, entry: string, canRead: Allow, blob?: BlobRead, stack?: LiveStack): Promise<LiveProject> {
-  try { return await snapshot(cwd, entry, canRead, blob, stack && structuredClone(stack)) }
-  catch (error) {
+export async function loadLiveProject(cwd: string, entry: string, canRead: Allow, blob?: BlobRead, stack?: LiveStack,
+  names?: Iterable<string>): Promise<LiveProject> {
+  try {
+    const selected = stack && structuredClone(stack)
+    if (selected?.framework) return await frameworkProject(cwd, entry, selected, canRead, publicPath, blob, names)
+    return await snapshot(cwd, entry, canRead, blob, selected)
+  } catch (error) {
     if (error instanceof WorkspaceReadError) throw error
     throw new WorkspaceReadError('Cannot read a live preview resource. Check local paths, encoding and permissions.')
   }

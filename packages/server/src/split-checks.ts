@@ -46,6 +46,7 @@ const sameVisual = (a?: VisualSpec, b?: VisualSpec) => a?.entry === b?.entry && 
   a?.expect?.selector === b?.expect?.selector && a?.expect?.text === b?.expect?.text &&
   a?.vision?.goal === b?.vision?.goal && a?.repairLimit === b?.repairLimit &&
   a?.stack?.frontend === b?.stack?.frontend && a?.stack?.backend === b?.stack?.backend &&
+  a?.stack?.framework === b?.stack?.framework && a?.stack?.app === b?.stack?.app &&
   same(a?.stack?.files ?? [], b?.stack?.files ?? [])
 const cleared = (c: SplitCheck) => !c.visual || (!!c.candidate && c.visualCandidate === c.candidate &&
   (!c.visual.vision || !!c.visualModel && c.visualReport?.review?.model === c.visualModel) && visualPassed(c.visual, c.visualReport))

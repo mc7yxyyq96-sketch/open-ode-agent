@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import {
   appendPermissionAudit, auditLogPath, auditSubject, bashTool, failureVisual, inspectVisualProject, liveMatchesCommit,
-  loadSettings, loadVisualProject, PermissionEngine, redactAs, runGit, visualStackAllowed, WORKTREE_DIR,
+  loadSettings, loadVisualProject, liveStackCommands, PermissionEngine, redactAs, runGit, visualStackAllowed, WORKTREE_DIR,
   type SandboxPolicy, type Session, type SessionStore, type SplitVerificationContext, type VisionReviewer, type VisualReport, type VisualSpec,
 } from '@ode/core'
 import { liveReadAccess } from './live-preview-routes'
@@ -33,8 +33,8 @@ type Inspection = { sandbox: SandboxPolicy; reviewer?: VisionReviewer; canReview
 // temporary worktree's settings. No frames go to hooks or the audit log.
 function inspectionHooks(spec: VisualSpec, session: Session, home: string, o: Inspection, signal?: AbortSignal) {
   const calls = [
-    ...(spec.stack ? [spec.stack.backend, spec.stack.frontend].map(file => ({
-      tool_name: 'Bash', tool_input: { command: 'node ' + file }, tool_use_id: randomUUID(),
+    ...(spec.stack ? liveStackCommands(spec.stack).map(command => ({
+      tool_name: 'Bash', tool_input: { command }, tool_use_id: randomUUID(),
     })) : []),
     ...(spec.vision || spec.stack ? [{
       tool_name: 'VisualCheck', tool_input: { entry: spec.entry, model: o.reviewer?.id }, tool_use_id: randomUUID(),
@@ -85,10 +85,12 @@ export async function inspectSplitVisual(
     let access = policy()
     function permitted(absolute: string) {
       const rel = path.relative(cwd, absolute)
-      return !signal?.aborted && parent.cwd === original && parent.mode !== 'plan' && absolute.startsWith(cwd + path.sep) &&
+      const inside = absolute.startsWith(cwd + path.sep) || (!!spec.stack?.framework && absolute === cwd)
+      return !signal?.aborted && parent.cwd === original && parent.mode !== 'plan' && inside &&
         access(absolute) && access(path.join(original, rel)) && (original === realOriginal || access(path.join(realOriginal, rel)))
     }
     const project = await loadVisualProject(cwd, spec, permitted)
+    if (spec.stack?.framework) project.frameworkRoot = realOriginal
     const current = () => {
       if (parent.session !== session || session.permissions.mode === 'plan' || parent.busy ||
           (spec.vision && o.reviewer && !o.canReview?.())) return Promise.resolve(false)

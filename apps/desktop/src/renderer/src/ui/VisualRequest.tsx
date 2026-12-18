@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useLocale } from '../i18n/react'
 import { maskText } from '../lib/mask'
 import type { VisualDraft } from '../lib/visual-request'
+import { frameworkName } from '../lib/visual-stack'
 import { StackFields } from './StackFields'
 import './visual-request.css'
 
@@ -10,7 +11,8 @@ export function VisualRequest({ value, update, disabled, runtime, model }: {
   value: VisualDraft; update(next: VisualDraft): void; disabled: boolean; runtime?: boolean; model?: string
 }) {
   const zh = useLocale().locale === 'zh-CN'
-  const [open, expand] = useState(false)
+  const framework = value.stack?.framework ? frameworkName(value.stack) : undefined
+  const [open, expand] = useState(!!framework)
   const n = value.clicks.split('\n').filter(s => !!s.trim()).length
   const patch = (p: Partial<VisualDraft>) => update({ ...value, ...p })
   const review = !!value.reviewModel
@@ -25,7 +27,7 @@ export function VisualRequest({ value, update, disabled, runtime, model }: {
         {zh ? '自动视觉验收' : 'Visual checks'}</label>
       {value.enabled && <>
         {review && <span className="vs-chosen"><Eye size={13} aria-hidden />{zh ? '模型看图' : 'Image review'}</span>}
-        {launch && <span className="vs-chosen"><Server size={13} aria-hidden />{zh ? '前后端' : 'Services'}</span>}
+        {launch && <span className="vs-chosen"><Server size={13} aria-hidden />{framework ?? (zh ? '前后端' : 'Services')}</span>}
         {!launch && !review && <span>{zh ? '桌面 + 手机' : 'Desktop + mobile'}</span>}
         <button type="button" data-testid="visual-options" aria-expanded={open} onClick={() => expand(!open)}>
           <ScanLine size={14} />
@@ -43,7 +45,7 @@ export function VisualRequest({ value, update, disabled, runtime, model }: {
             {zh ? '模型看图' : 'Image review'}</label>
           <label><input type="checkbox" data-testid="visual-stack" disabled={disabled || (!launch && !runtime)}
             checked={launch} onChange={e => patch({ launch: e.target.checked })} />
-            {zh ? '启动前后端' : 'Start services'}</label>
+            {framework ? (zh ? '本次启动 ' : 'Start ') + framework : zh ? '启动前后端' : 'Start services'}</label>
           <label>{zh ? '每个折页最多修复' : 'Repairs per Fold'}
             <select data-testid="visual-repairs" value={repairs} disabled={disabled || !runtime}
               onChange={e => patch({ repairLimit: Number(e.target.value) })}>
@@ -63,9 +65,11 @@ export function VisualRequest({ value, update, disabled, runtime, model }: {
               placeholder={zh ? '例如，确认两种尺寸下主按钮醒目，图例没有遮住曲线。'
                 : 'For example, check that the primary action stands out and legends do not cover the graph.'} /></label>
         </div>}
+        {framework && !launch && <p>{zh ? '此项目需启动服务才能验收。勾选后，每个折页会单独请求启动许可。'
+          : 'This preview needs running services. Each Fold will request launch approval.'}</p>}
         {launch && <div className="vs-more">
-          <p>{zh ? '每个折页在获准后用 Node 运行自己的两份脚本。请只运行可信项目。'
-            : 'With approval, each Fold runs its own pair of Node scripts. Only run trusted projects.'}</p>
+          {!framework && <p>{zh ? '每个折页在获准后用 Node 运行自己的两份脚本。请只运行可信项目。'
+            : 'With approval, each Fold runs its own pair of Node scripts. Only run trusted projects.'}</p>}
           <StackFields stack={value.stack ?? { frontend: '', backend: '' }} update={stack => patch({ stack })}
             disabled={disabled} prefix="visual" zh={zh} />
         </div>}

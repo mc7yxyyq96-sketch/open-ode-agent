@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { checkLiveBase, validLiveBase } from './live-base'
 import { fullAccessGate, riskConsentNeeded } from './risk-routes'
 import { presetSessionOpts } from './preset-routes'
@@ -557,7 +558,8 @@ export function sessionBodyRoutes(app: Hono, d: SessionBodyRouteDeps): void {
     if (b.liveBase !== undefined && (!validLiveBase(b.liveBase) || b.planFirst !== undefined ||
         b.delivery !== undefined || (b.team !== undefined && b.team !== 'develop')))
       return c.json({ error: 'Invalid preview request.', code: 'live_unavailable' }, 400)
-    if (b.visual !== undefined && (b.team !== 'develop' || !b.liveBase || !validVisualSpec(b.visual) || b.visual.entry !== b.liveBase.entry))
+    if (b.visual !== undefined && (b.team !== 'develop' || !b.liveBase || !validVisualSpec(b.visual) || b.visual.entry !== b.liveBase.entry ||
+        ((b.visual.stack?.framework || b.liveBase.stack?.framework) && !isDeepStrictEqual(b.liveBase.stack, b.visual.stack))))
       return c.json({ error: 'Visual verification must match this development preview.', code: 'visual_invalid' }, 400)
     if (b.developHead !== undefined && (b.team !== 'develop' || typeof b.developHead !== 'string' || !/^[a-f0-9]{7,64}$/.test(b.developHead)))
       return c.json({ error: 'Invalid development starting commit.' }, 400)

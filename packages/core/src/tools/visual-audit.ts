@@ -6,6 +6,7 @@ import { redactAs } from '../secrets/redact-kinds'
 import { isVisualSelector } from '../visual-selector'
 import { openAuditBrowser } from './live-browser'
 import { validLiveStack } from './live-stack'
+import { frameworkEntry } from './framework-discovery'
 import { reviewScreens, type VisionReviewer } from './vision-review'
 import { WorkspaceReadError } from './work-read'
 
@@ -29,7 +30,7 @@ export function validVisualSpec(spec: unknown): spec is VisualSpec {
   if (vision !== undefined && (!object(vision, ['goal']) || !plain(vision.goal, 512))) return false
   if (repairLimit !== undefined && (typeof repairLimit !== 'number' || !Number.isInteger(repairLimit) ||
       repairLimit < 0 || repairLimit > 3)) return false
-  if (!plain(entry, 512) || !/\.html?$/i.test(entry) || /[\\%?:#*<>"|]/.test(entry) ||
+  if (!plain(entry, 512) || (stack?.framework ? frameworkEntry(stack) !== entry : !/\.html?$/i.test(entry)) || /[\\%?:#*<>"|]/.test(entry) ||
       entry.split('/').some(part => !part || part.startsWith('.') || part.endsWith('.') ||
         part.trim() !== part || /^(?:node_modules|private|secrets?)$/i.test(part))) return false
   if (clicks !== undefined && (!Array.isArray(clicks) || clicks.length > 10 ||
@@ -115,7 +116,7 @@ export async function auditVisual(cwd: string, project: LiveProject, spec: Visua
       !!spec.stack !== !!project.readStack || !isDeepStrictEqual(spec.stack, project.stack))
     throw new WorkspaceReadError('Invalid visual acceptance request.')
   const request = structuredClone(spec)
-  const timeout = AbortSignal.timeout(30_000)
+  const timeout = AbortSignal.timeout(spec.stack?.framework ? 60_000 : 30_000)
   const stop = signal ? AbortSignal.any([signal, timeout]) : timeout
   const current = async (guard?: AbortSignal) => {
     guard?.throwIfAborted()

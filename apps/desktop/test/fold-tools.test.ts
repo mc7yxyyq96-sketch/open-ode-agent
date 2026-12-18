@@ -48,6 +48,18 @@ describe('Fold tool cards', () => {
       expect(box.textContent).toContain(line)
     expect(box.textContent).not.toContain('Confirm one run')
   })
+  it('identifies a standalone framework without implying that a second service will run', async () => {
+    const preview = [
+      '仅限可信项目，执行配置及已安装依赖 / Runs trusted config and installed dependencies',
+      '3 files', 'api/main.py · 0 clicks',
+    ].join('\n')
+    const permission = { requestId: 'b', reason: 'Confirm one run of the detected project for this check.', safety: true }
+    const t = tool({ name: 'VisualCheck', input: {}, preview, permission, status: 'awaiting' })
+    setLangPref('zh-CN')
+    await show(h(GenericApproval, { t, onAnswer: vi.fn() }))
+    for (const line of ['已装依赖', '3 个文件', 'api/main.py · 0 次点击', '已识别的项目']) expect(box.textContent).toContain(line)
+    expect(box.textContent).not.toContain('前端和后端脚本')
+  })
   it('shows a masked command with elapsed time, lets the user inspect it, restores the classic layout', async () => {
     const t = tool({ input: { command: 'DEPLOY_TOKEN=secretToken123 npm test' }, durationMs: 420 })
     await show(h(CommandCard, { t }))

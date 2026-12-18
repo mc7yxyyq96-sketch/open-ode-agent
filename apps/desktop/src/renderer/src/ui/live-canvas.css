@@ -90,8 +90,16 @@
 .lv-fields .lv-primary { min-height: 38px; border-bottom-right-radius: 14px; margin-top: 4px; }
 .lv-start small { justify-content: center; flex-wrap: wrap; }
 .lv-select { position: relative; }
-.lv-select select { padding-right: 33px; text-overflow: ellipsis; cursor: pointer; appearance: none; }
+.lv-canvas .lv-select select { padding-right: 33px; text-overflow: ellipsis; cursor: pointer; appearance: none; }
 .lv-select svg { position: absolute; top: calc(50% - 7px); right: 11px; pointer-events: none; }
+.lv-detected { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 12px; text-align:start; padding:3px 5px; font-size:12px; }
+.lv-detected span { color:var(--fold-violet); }
+.lv-detected code { overflow-wrap:anywhere; user-select:text; }
+.lv-start > .lv-devices { width:fit-content; margin:12px auto; }
+.lv-start .lv-launch { margin:12px 0 0; text-align:start; grid-template-columns:minmax(0,1fr); }
+.lv-start .lv-launch .lv-row { flex-wrap:wrap; }
+.lv-start .lv-launch p { font-size:12px; }
+.lv-start .lv-launch details { min-width:0; overflow-wrap:anywhere; }
 
 .lv-header, .lv-actions, .lv-status { padding: 10px var(--lv-pad); }
 .lv-canvas .lv-header { gap: 4px; }

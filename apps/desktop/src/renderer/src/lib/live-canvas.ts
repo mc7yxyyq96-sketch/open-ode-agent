@@ -1,5 +1,6 @@
 import type { AgentClient } from '@ode/client'
 import type { LiveAction, LiveRequest, LiveSource, LiveStack, LiveTarget, LiveView, LiveViewport } from '@ode/core'
+import { sameStack } from './visual-stack'
 
 type Box = LiveViewport & { left: number; top: number }
 
@@ -90,8 +91,9 @@ export function startPreview(client: AgentClient, sid: string, entry: string, vi
   async function request(req: Extract<LiveRequest, { kind: 'frame' | 'open' }>, source?: PreviewSource) {
     requesting = true
     try {
-      // Collect even a late open token so a closed panel never leaks a browser.
-      const reply = await client.livePreview(sid, req, req.kind === 'open' ? undefined : controller.signal)
+      // Cancel a lengthy build when a Fold is dismissed. Still collect and
+      // close late tokens if the server finished opening before cancellation.
+      const reply = await client.livePreview(sid, req, req.kind === 'open' && !req.stack?.framework ? undefined : controller.signal)
       if (!active) {
         if (req.kind === 'open' && reply.kind === 'view') close(reply.token)
         return
@@ -100,8 +102,7 @@ export function startPreview(client: AgentClient, sid: string, entry: string, vi
       if (reply.kind !== 'view' || !token || reply.token !== token || reply.entry !== entry ||
           sourceKey(reply.source) !== sourceKey(origin) || reply.width !== viewport.width || reply.height !== viewport.height || !reply.jpeg || !reply.digest)
         throw { code: 'live_invalid' }
-      if (launch && (reply.digest !== launch.approvedDigest || !reply.stack || reply.stack.frontend !== launch.stack.frontend ||
-          reply.stack.backend !== launch.stack.backend || JSON.stringify(reply.stack.files ?? []) !== JSON.stringify(launch.stack.files ?? [])))
+      if ((launch && reply.digest !== launch.approvedDigest) || !sameStack(launch?.stack, reply.stack))
         throw { code: 'live_changed' }
       const changed = !!digest && digest !== reply.digest
       if (changed && queue.length) {

@@ -10,6 +10,7 @@ import { redactAs } from '../secrets/redact-kinds'
 import { visualPixels, visualScan, visualStep } from './visual-observer'
 import { chromiumExecutable } from './work-browser-native'
 import { WorkspaceReadError } from './work-read'
+import { frameworkResource } from './framework-response'
 
 // Both documents are synthetic. The only trusted page is a chrome-less frame
 // holder. A sandboxed, opaque origin runs the project with no path to the
@@ -48,7 +49,7 @@ function response(asset: LiveAsset, container: boolean) {
 
 function resource(project: LiveProject) {
   const root = project.entry.slice(0, project.entry.lastIndexOf('/') + 1)
-  const page = origin + '/' + encodeURIComponent(project.entry.slice(root.length))
+  const page = origin + '/' + (project.stack?.framework ? '' : encodeURIComponent(project.entry.slice(root.length)))
   const html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}iframe{border:0;width:100vw;height:100vh;display:block}</style>' +
     '<iframe sandbox="allow-scripts" src="' + page + '"></iframe>'
   const container = { mime: 'text/html; charset=utf-8', bytes: Buffer.from(html) }
@@ -66,6 +67,10 @@ function resource(project: LiveProject) {
     if (!opened || url.length > 4096 || !url.startsWith(origin + '/')) return
     try {
       const pathname = new URL(url).pathname
+      if (project.stack?.framework) {
+        const asset = await frameworkResource(project, new URL(url), type)
+        return asset && response(asset, false)
+      }
       if (/%(?:2f|5c)/i.test(pathname)) return
       const name = decodeURIComponent(pathname.slice(1))
       if (/[:\\\p{Cc}\p{Cf}]/u.test(name) || name.split('/').some(s => !s || s.startsWith('.'))) return
@@ -217,7 +222,8 @@ export async function openAuditBrowser(cwd: string, project: LiveProject, viewpo
   if (!Number.isInteger(width) || width < 320 || width > 1440 || !Number.isInteger(height) || height < 360 || height > 1200)
     throw invalid()
   const info = project.assets.get(project.entry)
-  if (!info || !/^text\/html(?:;|$)/i.test(info.mime)) throw new WorkspaceReadError('No preview entry document.')
+  if (!info || (project.stack?.framework ? !project.readStack : !/^text\/html(?:;|$)/i.test(info.mime)))
+    throw new WorkspaceReadError('No preview entry document.')
   const serve = resource(project)
   signal?.throwIfAborted()
   const program = await chromiumExecutable(cwd)
@@ -297,7 +303,7 @@ export async function openAuditBrowser(cwd: string, project: LiveProject, viewpo
   const lifetime = timeout(30 * 60_000)
   lifetime.unref()
   const write = (method: string, params: object, sid?: string) => {
-    if (closing || input.destroyed || input.writableLength > 16_000_000) throw closed()
+    if (closing || input.destroyed || input.writableLength > (project.stack?.framework ? 32_000_000 : 16_000_000)) throw closed()
     input.write(JSON.stringify({ method, params, sessionId: sid, id: ++seq }) + '\0')
   }
   const command = (method: string, params: object = {}, sid?: string) =>

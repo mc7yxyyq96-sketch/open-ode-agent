@@ -6,10 +6,10 @@ import type { LiveLeaf } from '../ui/LiveCanvas'
 import { restricted } from './fold-inspector'
 import { splitTasks, teamOutput } from './split-retries'
 import { waveLabel } from './split-waves'
-import { validateStack } from './visual-stack'
+import { frameworkChoice, validateStack } from './visual-stack'
 
 export type PreviewFocus = { team: string; source?: LiveSource }
-export type PreviewRun = { entry: string; previous: string[] }
+export type PreviewRun = { entry: string; previous: string[]; stack?: VisualSpec['stack'] }
 export const PreviewFold = createContext<{
   open(focus: PreviewFocus): void
   viewing?: boolean
@@ -46,7 +46,7 @@ export function receiptSpec(output?: string): VisualSpec | undefined {
   const stack = spec?.stack
   if (stack !== undefined && (!stack || typeof stack.frontend !== 'string' || typeof stack.backend !== 'string' ||
     (stack.files !== undefined && (!Array.isArray(stack.files) || !stack.files.every((s: unknown) => typeof s === 'string'))) ||
-    validateStack(stack, false))) return
+    validateStack(stack, false) || (stack.framework && !frameworkChoice(spec)))) return
   if (spec?.vision !== undefined && !shortLine(spec.vision?.goal, 512)) return
   if (spec?.repairLimit !== undefined && ![0,1,2,3].includes(spec.repairLimit)) return
   if (spec && typeof spec.entry === 'string' && (spec.clicks === undefined || (Array.isArray(spec.clicks) &&
@@ -89,5 +89,8 @@ export function previewRoster(items: ChatItem[], checks: SplitCheck[], zh: boole
   })
   const first = run && previousTeams(items).find(id => !run.previous.includes(id))
   const visualEntry = first === member.id && member.input?.adaptive === true ? run?.entry : undefined
-  return { leaves, visualEntry, team: member.id }
+  // A receipt only suggests an item in the server's read-only discovery list.
+  // No launch token, revision or prior execution permission is ever reused.
+  const suggestedStack = check?.visual?.stack ?? (visualEntry && run ? run.stack : undefined) ?? receiptSpec(member.output)?.stack
+  return { leaves, visualEntry, team: member.id, suggestedStack }
 }

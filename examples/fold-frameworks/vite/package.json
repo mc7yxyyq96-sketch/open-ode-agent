@@ -1,0 +1,6 @@
+{
+  "name": "fold-bracket-view",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "vite": "^8.3.5" }
+}

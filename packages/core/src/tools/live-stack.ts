@@ -11,6 +11,7 @@ import { commandSpawnOptions, killCommandTree, sandboxedCommand, type SandboxPol
 import { redactSecrets } from '../secrets/redact'
 import { checkBrowserText } from './work-browser'
 import { sensitiveColumn, WorkspaceReadError } from './work-read'
+import { validFrameworkStack } from './framework-discovery'
 
 const HOST = '127.0.0.1'
 const MAX_FILE = 1024 * 1024
@@ -22,6 +23,7 @@ const safePath = (s: unknown): s is string => typeof s === 'string' && s.length 
     !isSecretFile(p) && !sensitiveColumn(p))
 
 export function validLiveStack(value: unknown): value is LiveStack {
+  if (validFrameworkStack(value)) return true
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
       !Object.keys(value).every(key => ['frontend', 'backend', 'files'].includes(key))) return false
@@ -33,6 +35,23 @@ export function validLiveStack(value: unknown): value is LiveStack {
       !Array.from(files).every(s => safePath(s) && /\.(?:[mc]?js|json)$/i.test(s))) return false
   const all = [frontend, backend, ...files].map(s => s.normalize().toLowerCase())
   return new Set(all).size === all.length
+}
+
+/** Fixed equivalents of the host-owned launchers, for policy, hooks and audit.
+ * No project script or renderer-supplied command is ever passed to a shell. */
+export function liveStackCommands(stack: LiveStack): string[] {
+  if (!stack.framework) return [stack.backend, stack.frontend].map(file => 'node ' + file)
+  const result = []
+  if (stack.backend) {
+    const file = path.posix.basename(stack.backend, '.py')
+    result.push('python -I -B -m uvicorn ' + file + ':' + stack.app + ' --host 127.0.0.1 --port 0 --app-dir ' + path.posix.dirname(stack.backend))
+  }
+  if (stack.frontend) {
+    const root = path.posix.dirname(stack.frontend)
+    if (stack.framework === 'next') result.push('next build ' + root + ' --webpack', 'next start ' + root + ' --hostname 127.0.0.1 --port 0')
+    else result.push('vite build ' + root, 'vite preview ' + root + ' --host 127.0.0.1 --port 0')
+  }
+  return result
 }
 
 // Let each actual listener bind port zero. Reserving then releasing a port
@@ -191,7 +210,7 @@ function address(input: string) {
 export async function startLiveStack(project: LiveProject, stack: LiveStack, signal?: AbortSignal, sandbox?: SandboxPolicy) {
   signal?.throwIfAborted()
   if (sandbox && !sandbox.network) throw new WorkspaceReadError('The current sandbox prohibits a local server pair.')
-  if (!validLiveStack(stack) || !safePath(project.entry) || !project.assets.has(project.entry) || project.assets.size > 96) throw unavailable()
+  if (!validLiveStack(stack) || stack.framework || !safePath(project.entry) || !project.assets.has(project.entry) || project.assets.size > 96) throw unavailable()
   if (project.stack && !isDeepStrictEqual(project.stack, stack)) throw unavailable()
   const { frontend, backend, files = [] } = stack
   const privateFiles = new Set([frontend, backend, ...files])

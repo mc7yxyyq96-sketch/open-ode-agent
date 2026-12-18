@@ -134,7 +134,8 @@ export function createToolRunner({ o, id, store, registry, permissions, ctx, lea
     const oneShot = stack || !!work?.office || t.source === 'work-web' || t.source === 'work-browser'
     if (oneShot && verdict.decision !== 'deny') verdict = {
       decision: 'ask', safety: true, reason: stack
-        ? 'Confirm one run of the front-end and back-end project code for this check.'
+        ? o.authorVisual?.framework ? 'Confirm one run of the detected project for this check.'
+          : 'Confirm one run of the front-end and back-end project code for this check.'
         : t.source === 'work-browser'
         ? 'Confirm local HTML inspection in an isolated browser.'
         : name === 'OfficeGraphic' ? 'Confirm PNG export with Inkscape.'

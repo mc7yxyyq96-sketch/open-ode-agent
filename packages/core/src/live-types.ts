@@ -17,10 +17,16 @@ export type LiveFrame = LiveViewport & {
   errors?: number
 }
 export type LiveAsset = { bytes: Buffer; mime: string }
-/** Explicitly authorized Node entry points inside an immutable project snapshot. */
-export type LiveStack = { frontend: string; backend: string; files?: string[] }
+/** Classic Node pair or detected framework project. Empty entry means that side is absent. */
+export type LiveStack = {
+  frontend: string; backend: string; files?: string[]
+  framework?: 'vite' | 'next' | 'fastapi'; app?: string
+}
+export type LiveFramework = { entry: string; stack: LiveStack }
 export type LiveProject = {
   entry: string; digest: string; assets: Map<string, LiveAsset> // decoded workspace-relative POSIX paths
+  /** Host-only dependency root, never accepted from the client or a model. */
+  frameworkRoot?: string
   /** Host-only bridge. The browser never connects to a user-supplied origin. */
   readStack?: (path: string) => Promise<LiveAsset | undefined>
   stack?: LiveStack
@@ -58,6 +64,6 @@ export type LiveView = LiveFrame & {
   stack?: LiveStack
   kind: 'view'; token: string; entry: string; digest: string; files: string[]; source?: LiveSource; revision?: string
 }
-export type LiveResponse = { kind: 'list'; entries: string[]; source?: LiveSource; revision?: string }
+export type LiveResponse = { kind: 'list'; entries: string[]; frameworks?: LiveFramework[]; source?: LiveSource; revision?: string }
   | { kind: 'prepared'; digest: string; files: string[]; source?: LiveSource; revision?: string }
   | LiveView | { kind: 'closed' }

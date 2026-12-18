@@ -2,6 +2,7 @@ import type { LiveProject, VisualSpec } from '../live-types'
 import type { SandboxPolicy } from '../sandbox'
 import { loadLiveProject } from './live-project'
 import { startLiveStack } from './live-stack'
+import { startFrameworkStack } from './framework-runtime'
 import { auditVisual, validVisualSpec } from './visual-audit'
 import type { VisionReviewer } from './vision-review'
 import { WorkspaceReadError } from './work-read'
@@ -18,7 +19,8 @@ export async function launchVisualProject(snapshot: LiveProject, signal?: AbortS
   const stack = snapshot.stack
   if (!stack || snapshot.readStack || !await snapshot.current()) throw new WorkspaceReadError('Invalid server snapshot.')
   signal?.throwIfAborted()
-  const pair = await startLiveStack(snapshot, stack, signal, sandbox)
+  const launch = stack.framework ? startFrameworkStack : startLiveStack
+  const pair = await launch(snapshot, stack, signal, sandbox)
   try {
     signal?.throwIfAborted()
     if (!await snapshot.current()) throw new WorkspaceReadError('The project changed during startup.')
@@ -34,6 +36,7 @@ export async function inspectVisualProject(cwd: string, project: LiveProject, sp
   signal?: AbortSignal, reviewer?: VisionReviewer, sandbox?: SandboxPolicy) {
   if (!validVisualSpec(spec) || spec.entry !== project.entry || project.readStack ||
     spec.stack?.frontend !== project.stack?.frontend || spec.stack?.backend !== project.stack?.backend ||
+    spec.stack?.framework !== project.stack?.framework || spec.stack?.app !== project.stack?.app ||
     JSON.stringify(spec.stack?.files ?? []) !== JSON.stringify(project.stack?.files ?? []))
     throw new WorkspaceReadError('Visual check does not match the authorized snapshot.')
   if (!spec.stack) return auditVisual(cwd, project, spec, signal, reviewer)

@@ -28,7 +28,7 @@ export interface SessionOptions {
   /** Bind image sharing to the saved destination and budget at the start of a development turn. */
   pinVisualDestination?: (id: string) => () => boolean
   /** @internal Installed only by the development scheduler in an isolated author. */
-  authorVisual?: Pick<import('./author-visual').AuthorVisual, 'begin' | 'repair' | 'launchCommands' | 'invalidate'>
+  authorVisual?: Pick<import('./author-visual').AuthorVisual, 'begin' | 'repair' | 'launchCommands' | 'invalidate' | 'framework'>
   /** Control changes may occur while a child is held and no generator can yield. */
   onTeamControl?: (event: TeamControlEvent) => void
   /** sending / publishing / pushing / paying / deleting always asks (default off; enterprise mode turns it on) */

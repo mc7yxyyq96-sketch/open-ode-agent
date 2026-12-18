@@ -2,7 +2,7 @@ import { isVisualSelector } from '@ode/core/visual-selector'
 import type { LiveStack, LiveView, VisualSpec } from '@ode/core'
 import type { LiveMark } from './live-mark'
 import { maskOutput } from './mask'
-import { cleanStack, validateStack } from './visual-stack'
+import { cleanStack, frameworkChoice, sameStack, validateStack } from './visual-stack'
 
 export type VisualDraft = {
   enabled: boolean
@@ -39,6 +39,11 @@ export function projectMark(view: LiveView, spec?: VisualSpec): LiveMark | undef
 export function visualRequest(mark: LiveMark, zh: boolean): { spec?: VisualSpec; error?: string } {
   const draft = mark.visual
   if (!draft?.enabled) return {}
+  if (mark.stack?.framework && !draft.launch)
+    return { error: zh ? '请勾选本次项目启动，或关闭自动视觉验收。' : 'Enable project startup for this task or turn off visual checks.' }
+  if ((mark.stack?.framework || draft.stack?.framework) &&
+      (!sameStack(mark.stack, draft.stack) || !frameworkChoice({ entry: mark.entry, stack: draft.stack })))
+    return { error: zh ? '项目入口已改变，请重新打开预览。' : 'Project entry changed. Reopen the preview.' }
   const clicks = draft.clicks.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
   const selector = draft.selector.trim()
   const text = draft.expected.trim()

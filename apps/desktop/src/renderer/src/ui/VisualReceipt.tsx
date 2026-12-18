@@ -6,6 +6,7 @@ import { useLocale } from '../i18n/react'
 import { maskText } from '../lib/mask'
 import { candidateReport, displayReport, PreviewFold } from '../lib/visual-folds'
 import { issueLabels, visualDetail } from './LiveLeaves'
+import { FrameworkInfo } from './StackFields'
 import { inspectionLabel, VisionResult } from './VisionResult'
 import './visual-receipt.css'
 
@@ -62,13 +63,13 @@ export function VisualReceipt({ check, plan }: { check?: SplitCheck; plan?: Visu
     {(!result || check?.status === 'awaiting_test') && (spec.stack || spec.vision) && <div className="vc-scope" data-testid="visual-scope">
       {spec.stack && <div>
         <Server size={13} aria-hidden />
-        <div>{zh ? '运行 Node 后端和前端' : 'Run Node backend and frontend'}
+        {spec.stack.framework ? <FrameworkInfo stack={spec.stack} zh={zh} /> : <div>{zh ? '运行 Node 后端和前端' : 'Run Node backend and frontend'}
           <div><code>{maskText(spec.stack.backend)}</code> · <code>{maskText(spec.stack.frontend)}</code></div>
           {!!spec.stack.files?.length && <details>
             <summary>{zh ? '附带文件' : 'Additional files'} · {spec.stack.files.length}</summary>
             {spec.stack.files.map((f, i) => <div key={i}><code>{maskText(f)}</code></div>)}
           </details>}
-        </div>
+        </div>}
       </div>}
       {spec.vision && <div>
         <Eye size={13} aria-hidden />

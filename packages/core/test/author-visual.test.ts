@@ -75,6 +75,25 @@ async function run(steps: MockStep[], config: {
 }
 
 describe('host-bound visual checks in isolated developer turns', () => {
+  it.runIf(process.env.OPENODE_CHROMIUM_PATH && process.env.OPENODE_FRAMEWORK_DEPS)(
+    'builds Vite from both worktrees with parent dependencies and rechecks a repaired mobile layout', async () => {
+      fs.writeFileSync(path.join(cwd, 'package.json'), JSON.stringify({ devDependencies: { vite: '^8' } }))
+      fs.writeFileSync(path.join(cwd, 'main.py'), 'from fastapi import FastAPI\napp=FastAPI()\n')
+      fs.writeFileSync(path.join(cwd, '.gitignore'), 'node_modules\n')
+      fs.symlinkSync(path.resolve(process.env.OPENODE_FRAMEWORK_DEPS!), path.join(cwd, 'node_modules'), 'junction')
+      await git('add', '.')
+      await git('commit', '-qm', 'Vite app')
+      const spec: VisualSpec = { entry: 'index.html', stack: { framework: 'vite', frontend: 'package.json', backend: 'main.py', app: 'app' } }
+      const { tasks, checks, events } = await run([...faulty, fix, finishTask], { spec })
+      expect(checks, JSON.stringify(checks)).toHaveLength(3)
+      expect(tasks[0]).toMatchObject({ visualRetest: true, visual: { passed: true, attempts: 2 } })
+      expect(tasks[1]?.visual).toMatchObject({ passed: true, attempts: 1 })
+      expect(events.filter(e => e.type === 'permission.request' && e.name === 'VisualCheck')).toHaveLength(3)
+      expect(await git('show', tasks[0]!.headSha + ':style.css')).toContain('200px')
+      expect(await git('show', tasks[1]!.headSha + ':style.css')).toContain('160px')
+      expect(await git('status', '--porcelain')).toBe('')
+    }, 120_000)
+
   native('reopens the same developer for a mobile regression and binds both independent receipts to their tips', async () => {
     const base = await loadLiveProject(cwd, 'index.html', () => true)
     const { tasks, checks, model, events } = await run([...faulty, fix, { text: 'Fixed the narrow layout.\nTests: not-run' }])

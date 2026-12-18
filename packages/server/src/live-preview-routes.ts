@@ -2,7 +2,7 @@ import path from 'node:path'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
-  listLiveEntries, loadLiveProject, openLiveBrowser, loadSettings, PermissionEngine, z,
+  discoverLiveFrameworks, frameworkEntry, listLiveEntries, liveStackCommands, loadLiveProject, openLiveBrowser, loadSettings, PermissionEngine, z,
   appendPermissionAudit, auditLogPath, bashTool, launchVisualProject, validLiveStack, visualStackAllowed,
   type LiveStack, type Session,
   type LiveBrowser, type LiveProject, type LiveRequest, type LiveResponse, type LiveSource, type LiveViewport, type SessionStore,
@@ -26,7 +26,7 @@ const action = z.discriminatedUnion('kind', [
 ])
 const id = z.string().regex(/^[a-f0-9]{64}$/)
 const stackSchema = z.custom<LiveStack>(validLiveStack)
-const entry = z.string().max(512).regex(/\.html?$/i).refine(p =>
+const entry = z.string().max(512).regex(/(?:\.html?|(?:^|\/)package\.json|\.py)$/i).refine(p =>
   !/[:\\?#\p{Cc}]/u.test(p) && p.split('/').every(part => part !== '' && !part.startsWith('.')))
 const source = z.union([
   z.strictObject({ toolCallId: z.string().min(1).max(512), taskId: z.string().min(1).max(520) }),
@@ -73,7 +73,7 @@ const messages = {
   live_closed: [410, 'This preview is no longer open.'],
   live_source: [409, 'This independent preview is not available. Check the task or verification state.'],
   live_project: [422, 'The local project is unavailable or unsupported.'],
-  live_stack: [422, 'Recheck Node entries, permissions and service health.'],
+  live_stack: [422, 'Check the project, installed dependencies, execution permissions and service health.'],
   live_changed: [409, 'This snapshot is no longer approved. Review both services again.'],
   live_limit: [429, 'Close another preview before starting this one.'],
   live_browser: [503, 'The private browser is unavailable or stopped.'],
@@ -177,7 +177,7 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
         const allowed = leafAccess(v.cwd, folder, v.allow)(absolute)
         if (!allowed) denied = true
         return allowed
-      }, v.leaf?.read, v.stack).catch(() => undefined)
+      }, v.leaf?.read, v.stack, v.stack?.framework ? await v.leaf?.names?.() : undefined).catch(() => undefined)
       if (denied) throw inaccessible()
       if (!project) continue
       recheck(v, project)
@@ -201,7 +201,7 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
       // project code. Stop and ask for the revised file list and digest.
       if (v.approvedDigest !== project.digest || v.runtime) throw new Failure('live_changed')
       const signal = v.stop.signal
-      const commands = [v.stack.backend, v.stack.frontend].map(file => 'node ' + file)
+      const commands = liveStackCommands(v.stack)
       const blocked = await v.session.goalCheckHookBlocks(commands, { signal })
       if (blocked.length) throw inaccessible()
       recheck(v, project)
@@ -211,6 +211,7 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
         tool: 'Bash', kind: 'exec', subject: command, asked: true, answer: 'once',
         by: 'user', outcome: 'allowed', reason: 'Preview snapshot ' + project.digest,
       })
+      if (v.stack.framework) project.frameworkRoot = v.cwd
       const pair = await launchVisualProject(project, signal, v.session.sandbox().policy).catch(() => { throw new Failure('live_stack') })
       if (signal.aborted) { await pair.close(); throw closed() }
       v.runtime = pair
@@ -298,6 +299,9 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
     await waitForSessionRebuild(l)
     if (signal.aborted) throw closed()
     assertOwner(owner)
+    if (req.kind === 'prepare' || req.kind === 'open') {
+      if (req.stack?.framework ? req.entry !== frameworkEntry(req.stack) : !/\.html?$/i.test(req.entry)) throw invalid()
+    }
     if (req.kind === 'prepare') {
       if (listing >= MAX_VIEWS) throw new Failure('live_limit')
       listing++
@@ -305,7 +309,8 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
         const leaf = req.source ? await lookup(l, req.source, signal) : undefined
         const folder = leaf?.cwd ?? l.cwd
         const permitted = () => leafAccess(l.cwd, folder, liveReadAccess(l, store, home, 'VisualCheck'))
-        const project = await loadLiveProject(folder, req.entry, permitted(), leaf?.read, req.stack)
+        const project = await loadLiveProject(folder, req.entry, permitted(), leaf?.read, req.stack,
+          req.stack.framework ? await leaf?.names?.() : undefined)
           .catch(() => { throw new Failure('live_project') })
         if (req.source && (await lookup(l, req.source, signal)).key !== leaf?.key) throw new Failure('live_source')
         assertOwner(owner)
@@ -322,12 +327,17 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
         const leaf = req.source ? await lookup(l, req.source, signal) : undefined
         const folder = leaf?.cwd ?? l.cwd
         const mayRead = () => leafAccess(l.cwd, folder, liveReadAccess(l, store, home))
-        const names = await leaf?.names?.().catch(() => { throw new Failure('live_source') })
+        const indexed = await leaf?.names?.().catch(() => { throw new Failure('live_source') })
+        const names = indexed && Array.from(indexed)
         const files = await listLiveEntries(folder, mayRead(), names).catch(() => { throw new Failure('live_project') })
+        const detected = await discoverLiveFrameworks(folder, mayRead(), names, leaf?.read).catch(() => [])
         if (req.source && (await lookup(l, req.source, signal)).key !== leaf?.key) throw new Failure('live_source')
         assertOwner(owner)
         const allowed = mayRead()
+        const frameworks = detected.filter(({ entry, stack }) => [entry, stack.frontend, stack.backend]
+          .filter(Boolean).every(f => allowed(path.join(folder, f))))
         return { kind: 'list', entries: files.filter(f => entry.safeParse(f).success && allowed(path.join(folder, f))),
+          ...(frameworks.length ? { frameworks } : {}),
           ...(leaf ? { source: req.source, revision: leaf.revision } : {}) }
       } finally { listing-- }
     }
@@ -357,7 +367,7 @@ export function livePreviewRoutes(app: Hono, { store, home, getLive, live, trans
     clearTimeout(view.timer)
     // Browser commands impose their own shorter deadlines. A lost caller
     // cannot keep a pending launch or an orphaned view alive indefinitely.
-    view.timer = setTimeout(abort, 25_000)
+    view.timer = setTimeout(abort, req.kind === 'open' && view.stack?.framework ? 115_000 : 25_000)
     view.timer.unref()
     if (req.kind === 'open') signal.addEventListener('abort', abort, { once: true })
     try {

@@ -154,7 +154,7 @@ function ProjectViews({ client, sid, items, preview }: Pick<Props, 'client' | 's
   const { run, focus, change, ...props } = preview
   const roster = change && previewRoster(items, checks?.checks ?? [], getLocale() === 'zh-CN', focus, run)
   return <LiveCanvas client={client} sid={sid} {...props} leaves={roster?.leaves}
-    source={focus?.source} visualEntry={roster?.visualEntry}
+    source={focus?.source} visualEntry={roster?.visualEntry} suggestedStack={roster?.suggestedStack}
     onSource={change ? source => change(source && roster?.team ? { team: roster.team, source } : undefined) : undefined} />
 }
 export function FoldCanvas({ client, sid, rows, cwd, items, files, controls, onOpen, onAgent, preview }: Props) {

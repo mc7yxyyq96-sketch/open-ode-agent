@@ -1,0 +1,40 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #44281d; background: #f8f6f2; font: 14px/1.5 system-ui, sans-serif }
+main { max-width: 970px; margin: auto; padding: clamp(24px, 10vh, 110px) 5vw 24px }
+header, .row { display: flex; justify-content: space-between; align-items: center }
+header { margin-bottom: 24px }
+header strong { display: flex; gap: 10px; align-items: center; font-size: 18px }
+header strong::before { content: ''; width: 21px; height: 24px; background: linear-gradient(150deg,#994023 50%,#eca071 50%); clip-path: polygon(0 25%,100% 0,100% 78%,0 100%) }
+article { display: grid; grid-template-columns: 1.15fr 1fr; border-radius: 22px; overflow: hidden; box-shadow: 0 12px 50px #63270710; background: white }
+figure { position: relative; margin: 0; display: grid; align-items: center; background: radial-gradient(#884c2c30 .8px, transparent 1px) 0 0 / 16px 16px, #f7eee2 }
+svg { width: 100%; max-height: 330px }
+figcaption, small { position: absolute; left: 24px; color: #844429; font-size: 12px }
+figcaption { top: 20px; letter-spacing: .12em }
+small { bottom: 20px }
+section { padding: 40px clamp(18px, 4vw, 44px) }
+h1 { margin: 0; font-size: 28px }
+p { color: #765c50; margin: 4px 0 0; font-size: 13px }
+h2 { margin: 32px 0 12px; font-size: 14px }
+.choices { display: flex; gap: 8px }
+button { flex: 1; font: inherit; cursor: pointer; color: inherit; background: white; border: 1px solid #eae0d9; border-radius: 10px; min-height: 44px }
+button[aria-pressed=true] { background: #fff2e8; border-color: #a75829; font-weight: 700 }
+button:hover { border-color: #954628 }
+button:disabled { cursor: wait }
+.row { margin-top: 28px; border-top: 1px solid #efe3dc; padding-top: 18px }
+#total { font-size: 28px; font-variant-numeric: tabular-nums }
+#quote { margin-top: 24px; width: 100%; background: #98411f; color: white; border: 0; min-height: 48px; font-weight: 600 }
+#quote:hover { background: #793119 }
+@media(max-width: 720px) {
+  main { max-width: 520px; padding: 20px 16px }
+  header { margin-bottom: 16px }
+  article { grid-template-columns: 1fr }
+  svg { margin: auto; width: 92%; max-height: 225px }
+  figure { padding: 22px 0 }
+  figcaption, small { left: 16px; font-size: 11px }
+  figcaption { top: 10px }
+  small { bottom: 10px }
+  section { padding: 22px }
+  h1 { font-size: 24px }
+  h2, .row, #quote { margin-top: 18px }
+  .row { padding-top: 12px }
+}

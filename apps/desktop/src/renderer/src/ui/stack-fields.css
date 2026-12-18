@@ -18,3 +18,7 @@
 .vs-stack textarea { resize: vertical; max-height: 95px; }
 .vs-stack summary { color: var(--fold-violet, var(--accent)); cursor: pointer; }
 .vs-stack details p { margin: 4px 0 0; overflow-wrap: anywhere; user-select: text; }
+.vs-framework { display:grid; gap:3px; font:12px/1.55 var(--font-ui); text-align:start; min-width:0; }
+.vs-framework strong { color:var(--text-1); }
+.vs-framework code { overflow-wrap:anywhere; user-select:text; color:var(--text-2); }
+.vs-framework p { margin:3px 0 0; }

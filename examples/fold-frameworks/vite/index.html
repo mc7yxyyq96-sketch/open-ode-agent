@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>安装支架 · 成型预览</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/quote.js"></script>
+</head>
+<body>
+  <main>
+    <header><strong>折弯工坊</strong><span>01　/　成型预览</span></header>
+    <div class="sheet">
+      <figure>
+        <figcaption>BR–018　/　REV A</figcaption>
+        <svg viewBox="0 0 428 284" role="img" aria-label="带两个长圆孔和四个安装孔的直角折弯支架示意">
+          <defs>
+            <linearGradient id="plate" x2="0.9" y2="0.65">
+              <stop stop-color="#6691a3"/><stop offset=".48" stop-color="#bad3dc"/><stop offset="1" stop-color="#78a2b6"/>
+            </linearGradient>
+            <linearGradient id="wall" x2=".8" y2=".6">
+              <stop stop-color="#316881"/><stop offset="1" stop-color="#1b435c"/>
+            </linearGradient>
+            <g id="hole"><ellipse rx="13" ry="6.5" fill="#244d65"/><ellipse cy="2" rx="10" ry="4.5" fill="#e0edf2"/></g>
+          </defs>
+          <path fill="#a8c4cf" opacity=".4" d="M45 197 264 86 380 143 164 255Z"/>
+          <path fill="#335e72" d="M50 181 264 74 370 127v6L156 240 50 187Z"/>
+          <path fill="#183f55" d="M156 234 370 127v6L156 240Z"/>
+          <path fill="url(#plate)" d="M50 181 264 74 370 127 156 234Z"/>
+          <path fill="#97b7c4" d="M45 118 259 11 264 14v60L50 181l-5-3Z"/>
+          <path fill="#46738b" d="m45 118 5 3v60l-5-3Z"/>
+          <path fill="url(#wall)" d="M50 121 264 14v60L50 181Z"/>
+          <path stroke="#e3f0f4" fill="none" d="M50 121 264 14M50 181 156 234 370 127"/>
+          <g transform="matrix(1 -.5 0 1 50 150)" fill="#ddeaf0" stroke="#163951" stroke-width="3">
+            <rect x="21" y="-8" width="40" height="16" rx="8"/>
+            <rect x="153" y="-8" width="40" height="16" rx="8"/>
+          </g>
+          <use href="#hole" x="116" y="173"/><use href="#hole" x="254" y="104"/>
+          <use href="#hole" x="166" y="198"/><use href="#hole" x="304" y="129"/>
+          <path stroke="#3f7387" fill="none" d="m158 268 235-117m-236 102 12 21m208-133 12 21"/>
+          <text x="279" y="230" fill="#245169" font-family="monospace" font-size="15" transform="rotate(-26.565 279 230)">180 mm</text>
+        </svg>
+        <small>折弯示意 · 非加工图</small>
+      </figure>
+      <section>
+        <h1>机柜安装支架</h1>
+        <p>冷轧钢板　·　2.0 mm　·　一道折弯</p>
+        <h2>批量试算</h2>
+        <div class="choices">
+          <button id="qty12" aria-pressed="true">12 件</button>
+          <button id="qty24" aria-pressed="false">24 件</button>
+          <button id="qty48" aria-pressed="false">48 件</button>
+        </div>
+        <div class="row">演示加工费<strong id="total" aria-live="polite">—</strong></div>
+        <p id="detail" role="status">含调机费和按件加工费</p>
+        <button id="quote">计算报价　→</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
